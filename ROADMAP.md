@@ -31,7 +31,8 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] `Basalto.Core` datos y virtualización: `GridDataEngine`, `PaginationState`, `SortDescriptor`/`SortCycle`/`SortComparer`, `GridQueryString`, `CollectionDataProvider`, `HeightIndex`/`VirtualWindow`.
 - [x] `Basalto.Core` interacción y validación: `ControlStateMachine`/`FocusOrigin`/`FocusOriginExtensions`, capas de estado y `ValidationEngine`/`ValidationRule<T>`/`ValidationRules`/`ValidationError`.
 - [x] `Basalto.Core` selección y navegación: `SelectionModel`/`SelectionIntent`, `GridKeyboardNavigator`, `ClipboardFormatter`.
-- [ ] `Basalto.Core`: escalas/ticks/LTTB/escena/SVG, comandos y animación.
+- [x] `Basalto.Core` comandos y animación: `AsyncCommandState`, `MotionPreference`, `Easing`, `AnimationSpec`, `SpringSpec`, `Transition`.
+- [ ] `Basalto.Core`: escalas/ticks/LTTB/stacking, layout/escena/hit-test/accesibilidad de gráficos y render SVG/iconos.
 - [ ] `Basalto.Blazor.Hybrid`, `Basalto.Templates`, galerías esqueleto y pruebas bUnit/snapshots.
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.

@@ -19,6 +19,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Interacción: `FocusOrigin`/`ShowsFocusRing`, `ControlStateMachine` (hover, pressed, focus visible, dragging, disabled, `StateLayerKind` con prioridad y composición de capa de estado, activación con Enter/Space/pointer).
   - Validación: `ValidationRule<T>`, `ValidationRules` (required, min/max/length, pattern, email), `ValidationError`, `ValidationEngine` (campos tipados, reglas en orden, agregación, reset y evento `ValidationChanged`).
   - Selección y navegación: `SelectionModel`/`SelectionMode`/`SelectionIntent` (modos none/single/multiple, ancla de rango, índice activo, clamped al cambiar el número de elementos y evento `SelectionChanged`), `GridKeyboardNavigator`/`GridCell`/`GridKey`/`GridNavigationModifiers`/`GridNavigationResult` (flechas, Home/End con Control, PageUp/PageDown, Tab/Shift+Tab y extensión con Shift) y `ClipboardFormatter` (TSV con escape de tabuladores, saltos de línea y comillas).
+  - Comandos: `AsyncCommandState` (predicado `CanExecute` en vivo, ejecución única con protección de reentrada, cancelación cooperativa, `LastError`/`WasCanceled`, `RefreshCanExecute`, `Reset` y eventos `StateChanged`/`CanExecuteChanged`).
+  - Animación: `MotionPreference`, `Easing` (lineal y Bézier cúbica compatible con CSS con presets de tokens), `AnimationSpec` (retardo/duración/easing, presets de duración, progreso normalizado y evaluación, `For(MotionPreference)`), `SpringSpec` (resortes subamortiguados, críticos y sobreamortiguados) y `Transition` (transición temporizada o de resorte con movimiento reducido).
 - `tools/Basalto.ThemeCompiler`: compila `themes/*.json` a C#, CSS y XAML de WPF, con auditoría de contraste bloqueante y modo `--verify`.
 - Temas: `themes/primitives.json`, `themes/semantic.{light,dark,highcontrast}.json`, `themes/components.json`, `themes/audit.json`.
 - Assets generados:
@@ -28,7 +30,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider`.
 - `Basalto.Razor` (RCL): assets web compartidos.
 - `Basalto.Wpf`: diccionarios de recursos generados, `Themes/Generic.xaml` y `ThemeInfo`.
-- `tests/Basalto.Core.Tests`: 434 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco, validación, selección/navegación por teclado y formato TSV).
+- `tests/Basalto.Core.Tests`: 509 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco, validación, selección/navegación por teclado y formato TSV, comando asíncrono con cancelación/reentrancia, easing, animación temporizada, resortes y transiciones).
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
 
