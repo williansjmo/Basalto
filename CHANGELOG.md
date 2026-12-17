@@ -16,6 +16,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - `ContrastAudit` con 41 pares semánticos auditados por tema.
   - Datos de grid: `PaginationState`, `SortDescriptor`/`SortDirection`/`NullOrder`/`SortCycle`, `GridDataRequest`/`GridDataResult`/`IGridDataProvider<T>`, `SortComparer<T>` (orden estable multiclumna con control de nulos), `CollectionDataProvider<T>`, `GridDataEngine<T>` (cancelación, versionado de respuestas obsoletas, estados Idle/Loading/Ready/Empty/Error y reintento) y `GridQueryString` (URLs de paginación/ordenación para SSR).
   - Virtualización: `HeightIndex` (árbol Fenwick de alturas variables con actualización y búsqueda O(log n)) y `VirtualWindow` (ventana visible con overscan para altura fija o variable).
+  - Interacción: `FocusOrigin`/`ShowsFocusRing`, `ControlStateMachine` (hover, pressed, focus visible, dragging, disabled, `StateLayerKind` con prioridad y composición de capa de estado, activación con Enter/Space/pointer).
+  - Validación: `ValidationRule<T>`, `ValidationRules` (required, min/max/length, pattern, email), `ValidationError`, `ValidationEngine` (campos tipados, reglas en orden, agregación, reset y evento `ValidationChanged`).
 - `tools/Basalto.ThemeCompiler`: compila `themes/*.json` a C#, CSS y XAML de WPF, con auditoría de contraste bloqueante y modo `--verify`.
 - Temas: `themes/primitives.json`, `themes/semantic.{light,dark,highcontrast}.json`, `themes/components.json`, `themes/audit.json`.
 - Assets generados:
@@ -25,7 +27,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider`.
 - `Basalto.Razor` (RCL): assets web compartidos.
 - `Basalto.Wpf`: diccionarios de recursos generados, `Themes/Generic.xaml` y `ThemeInfo`.
-- `tests/Basalto.Core.Tests`: 290 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual).
+- `tests/Basalto.Core.Tests`: 378 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco y validación).
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
 
