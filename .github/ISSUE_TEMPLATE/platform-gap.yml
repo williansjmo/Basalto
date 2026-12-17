@@ -1,0 +1,52 @@
+name: "📱 Brecha de plataforma"
+description: Documenta una diferencia de comportamiento, accesibilidad o paridad en una tecnología concreta.
+title: "platform: "
+labels: ["triage", "a11y"]
+body:
+  - type: dropdown
+    id: technology
+    attributes:
+      label: Tecnología
+      options:
+        - Blazor Server
+        - Blazor WebAssembly
+        - Blazor Hybrid
+        - Razor Pages / MVC / SSR
+        - WPF
+        - Windows Forms
+        - .NET MAUI (Android)
+        - .NET MAUI (iOS / Mac Catalyst)
+        - .NET MAUI (Windows)
+    validations:
+      required: true
+  - type: input
+    id: control
+    attributes:
+      label: Control o componente
+      placeholder: "DataGrid, Button, Chart..."
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Descripción de la brecha
+      description: ¿Qué ocurre en esta plataforma frente al comportamiento esperado o frente a otras tecnologías?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: "Versión de SO/dispositivo, lector de pantalla, DPI, tema, tamaño de texto..."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Evidencia (capturas, grabaciones, logs)

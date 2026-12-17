@@ -1,0 +1,38 @@
+# Roadmap de Basalto
+
+Basalto cubre siete tecnologías con cinco implementaciones de UI reales sobre un único núcleo headless. La hoja de ruta es deliberadamente incremental para no comprometer calidad ni sostenibilidad. Las estimaciones son orientativas (persona-semanas) y no constituyen compromisos de fecha.
+
+## Fases
+
+| Fase | Versión | Tecnologías | Contenido principal | Esfuerzo indicativo |
+|---|---|---|---|---|
+| **M0 — Fundaciones** (en curso) | `0.1.0-preview` | Núcleo + assets web + WPF base | `Basalto.Core` (theming/tokens/contraste ya disponibles; estados, validación, datos, virtualización, gráficos y escena en progreso), `ThemeCompiler` (C#/XAML/CSS + auditoría + `--verify`), repo, CI, gobernanza, ADR/RFC. | 8–10 |
+| **M1 — Ola web** | `0.2`–`0.4` | Blazor Server, Blazor WebAssembly, Blazor Hybrid, Razor | `Basalto.Blazor`, `Basalto.Razor`, `Basalto.Blazor.Hybrid`: 17 controles, fallbacks estáticos, módulo JS, bUnit + Playwright + axe, galerías web y plantillas. | 24–32 |
+| **M2 — WPF** | `1.0.0` | + WPF | `Basalto.Wpf`: 17 controles, peers propios, auditoría Narrator/NVDA, alto contraste y DPI, galería WPF. | 14–18 |
+| **M3 — Windows Forms** | `1.1.0` | + Windows Forms | `Basalto.WinForms`: 17 controles, `AccessibleObject`, DPI PerMonitorV2, paletas, galería. | 12–16 |
+| **M4 — .NET MAUI** | `1.2.0` | + .NET MAUI (siete cubiertas) | `Basalto.Maui`: 17 controles, auditoría Android/iOS, puente Hybrid. | 16–22 |
+| **M5 — Continuo** | `1.3+` / `2.0` | Todas | Nuevos controles, servicios de negocio (DataGrid editable, filtrado, exportación), gobernanza y comunidad. | continuo |
+
+Total estimado hasta cubrir las siete tecnologías: **≈ 74–98 persona-semanas**.
+
+## Alcance v1 (17 controles)
+
+1. Button · 2. IconButton · 3. ToggleButton · 4. TextBox · 5. CheckBox · 6. RadioButton · 7. ToggleSwitch · 8. ComboBox* · 9. Card · 10. Badge · 11. ProgressBar · 12. ProgressRing · 13. InfoBar · 14. DataGrid (solo lectura, con binding, paginación y ordenación, más `BasaltoPagination` pública) · 15. Chart cartesiano · 16. DonutChart · 17. Sparkline.
+
+\* ComboBox es candidato a deslizarse a 1.1 si el coste de accesibilidad/virtualización lo exige.
+
+Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, agregados, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, selección persistente, scroll infinito remoto, Tabs, TreeView, DatePicker, etc. Ver `docs/PROPUESTA-TECNICA.md` §7.3 y §7.4.
+
+## Próximos hitos técnicos inmediatos (M0)
+
+- [x] Compilador de temas con auditoría de contraste y `--verify`.
+- [x] Tokens y paletas semánticas Light/Dark/HighContrast en C#, CSS y XAML.
+- [x] `Basalto.Blazor` con CSS, manifiesto y `ThemeProvider`; `Basalto.Wpf` con diccionarios generados.
+- [ ] `Basalto.Core`: `ControlStateMachine`/`FocusOrigin`, `ValidationEngine`, `GridDataEngine` + `PaginationState` + `SortDescriptor` + `GridQueryString`, `HeightIndex`/`VirtualWindow`, `SelectionModel`/`GridKeyboardNavigator`, escalas/ticks/LTTB/escena/SVG.
+- [ ] `Basalto.Blazor.Hybrid`, `Basalto.Templates`, galerías esqueleto y pruebas bUnit/snapshots.
+- [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
+- [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
+
+## Criterios de salida de 1.0.0
+
+Los criterios completos están en `docs/PROPUESTA-TECNICA.md` §12.4: licencia y gobernanza resueltas, API pública estable con ApiCompat, cobertura de núcleo ≥ 90 %, 0 warnings, 17 controles "terminados" en la ola web + WPF, accesibilidad auditada (axe-core + checklist manual), presupuestos de rendimiento medidos y archivados, paquetes validados y documentación completa.

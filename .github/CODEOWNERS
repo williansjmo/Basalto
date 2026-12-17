@@ -1,0 +1,23 @@
+# Propietarios de revisión por área.
+# Mientras se consolida el equipo se asigna el mantenimiento general al mantenedor fundador.
+# Cuando exista la organización @basalto-ui, sustituir por equipos de área:
+#   /src/Basalto.Core/                       @basalto-ui/core
+#   /src/Basalto.Blazor/ /src/Basalto.Razor/ @basalto-ui/web
+#   /src/Basalto.Wpf/                        @basalto-ui/wpf
+#   /src/Basalto.WinForms/                   @basalto-ui/winforms
+#   /src/Basalto.Maui/                       @basalto-ui/maui
+#   /themes/ /tools/Basalto.ThemeCompiler/   @basalto-ui/themes
+#   /docs/                                   @basalto-ui/docs
+#   /src/**/wwwroot/*.css                    @basalto-ui/a11y
+
+*                       @williansjmo
+
+/src/Basalto.Core/      @williansjmo
+/src/Basalto.Blazor/    @williansjmo
+/src/Basalto.Razor/     @williansjmo
+/src/Basalto.Wpf/       @williansjmo
+/themes/                @williansjmo
+/tools/                 @williansjmo
+/tests/                 @williansjmo
+/docs/                  @williansjmo
+/.github/               @williansjmo

@@ -1,0 +1,51 @@
+name: "🧩 Propuesta de control / RFC"
+description: Propón un control nuevo o un cambio de API pública para su discusión como RFC.
+title: "rfc: "
+labels: ["needs-rfc"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Las propuestas de controles nuevos o cambios de API pública siguen el proceso RFC (`docs/rfcs/TEMPLATE.md`, periodo mínimo de comentarios: 7 días). Si la propuesta avanza, se abrirá un PR con el RFC en `docs/rfcs/`.
+  - type: input
+    id: control
+    attributes:
+      label: Nombre del control o cambio
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema y casos de uso
+    validations:
+      required: true
+  - type: checkboxes
+    id: technologies
+    attributes:
+      label: Tecnologías afectadas
+      options:
+        - label: Blazor Server / WebAssembly / Hybrid
+        - label: Razor Pages / MVC / SSR
+        - label: WPF
+        - label: Windows Forms
+        - label: .NET MAUI
+        - label: Núcleo compartido (Basalto.Core) / temas
+  - type: textarea
+    id: api
+    attributes:
+      label: API propuesta (borrador)
+      description: Propiedades, eventos, comandos, tokens, estados y semántica de teclado.
+      render: csharp
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accesibilidad
+      description: Rol, nombre, estados, teclado, foco, lector de pantalla, contraste y alto contraste.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: textarea
+    id: effort
+    attributes:
+      label: Esfuerzo estimado y riesgos

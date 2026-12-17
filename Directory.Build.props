@@ -1,0 +1,35 @@
+<Project>
+  <!--
+    Shared build settings for every project in the Basalto repository.
+    Project-specific settings (TFM, IsPackable, PackageId, ...) live in each .csproj.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <!-- Version and package identity (lockstep versioning across all Basalto packages). -->
+  <PropertyGroup>
+    <Version>0.1.0-preview.1</Version>
+    <Authors>Basalto contributors</Authors>
+    <Copyright>Copyright (c) 2026 Basalto contributors</Copyright>
+    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/williansjmo/Basalto</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/williansjmo/Basalto.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>basalto;ui;controls;blazor;razor;wpf;winforms;maui;theming;datagrid;charts</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

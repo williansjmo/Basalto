@@ -1,0 +1,66 @@
+{
+  "color": {
+    "surface": {
+      "base": "{color.neutral.950}",
+      "raised": "{color.neutral.900}",
+      "sunken": "{color.neutral.1000}"
+    },
+    "onSurface": {
+      "primary": "{color.neutral.0}",
+      "secondary": "{color.neutral.300}",
+      "disabled": "{color.neutral.600}"
+    },
+    "border": {
+      "subtle": "{color.neutral.500}",
+      "strong": "{color.neutral.300}"
+    },
+    "accent": {
+      "default": "{color.accent.300}",
+      "hover": "{color.accent.200}",
+      "pressed": "{color.accent.100}"
+    },
+    "onAccent": "{color.neutral.1000}",
+    "focus": {
+      "ring": "{color.accent.300}"
+    },
+    "danger": {
+      "container": "{color.danger.950}",
+      "onContainer": "{color.danger.100}",
+      "default": "{color.danger.400}",
+      "onDefault": "{color.neutral.1000}"
+    },
+    "success": {
+      "container": "{color.success.950}",
+      "onContainer": "{color.success.100}",
+      "default": "{color.success.400}",
+      "onDefault": "{color.neutral.1000}"
+    },
+    "warning": {
+      "container": "{color.warning.950}",
+      "onContainer": "{color.warning.100}",
+      "default": "{color.warning.400}",
+      "onDefault": "{color.neutral.1000}"
+    },
+    "info": {
+      "container": "{color.info.950}",
+      "onContainer": "{color.info.100}",
+      "default": "{color.info.400}",
+      "onDefault": "{color.neutral.1000}"
+    },
+    "overlay": {
+      "scrim": "#020617A6"
+    },
+    "data": {
+      "series": {
+        "1": "#93B4FF",
+        "2": "#67E8F9",
+        "3": "#6EE7B7",
+        "4": "#FCD34D",
+        "5": "#FDA4AF",
+        "6": "#C4B5FD",
+        "7": "#BEF264",
+        "8": "#F9A8D4"
+      }
+    }
+  }
+}

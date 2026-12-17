@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "generator": "Basalto.ThemeCompiler",
+  "cssFile": "basalto.css",
+  "themes": [
+    "light",
+    "dark",
+    "high-contrast",
+    "system"
+  ],
+  "utilities": [
+    "bsl-visually-hidden",
+    "bsl-icon",
+    "bsl-focusable"
+  ],
+  "ariaKeys": []
+}

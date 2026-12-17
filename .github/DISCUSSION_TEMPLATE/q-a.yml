@@ -1,0 +1,18 @@
+title: "[Q&A] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Pregunta
+      description: Explica qué intentas hacer, qué has probado y qué resultado obtienes.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Código o escenario relevante
+      render: csharp
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno (tecnología, versión, SO)

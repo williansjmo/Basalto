@@ -1,0 +1,30 @@
+# Matriz de paridad de controles
+
+> **Estado actual:** M0 (fundaciones). Ningún control está todavía implementado en ninguna tecnología; la matriz muestra la planificación por hito. Este archivo se mantendrá sincronizado con el manifiesto de controles y las pruebas, y será verificado en CI por `Basalto.ParityTool` cuando esté disponible.
+
+Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
+
+| # | Control | Blazor Server / WASM / Hybrid | Razor SSR | WPF | WinForms | .NET MAUI |
+|---|---|---|---|---|---|---|
+| 1 | Button | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 2 | IconButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 3 | ToggleButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 4 | TextBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 5 | CheckBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 6 | RadioButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 7 | ToggleSwitch | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 8 | ComboBox | Planificado 1.0 (M1) | Estático: `<select>` nativo (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 9 | Card | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 10 | Badge | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 11 | ProgressBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 12 | ProgressRing | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 13 | InfoBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 14 | DataGrid (binding, paginación, ordenación) | Planificado 1.0 (M1) | Estático: paginación/ordenación GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 15 | Chart cartesiano | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 16 | DonutChart | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 17 | Sparkline | Planificado 1.0 (M1) | Estático: SVG (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| — | BasaltoPagination (pública, incluida con DataGrid) | Planificado 1.0 (M1) | Estático: enlaces GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+
+## Definición de "soportado"
+
+Un control solo pasa a `Estable`, `Preview` o `Estático` en una tecnología cuando su página de documentación, su página de galería y sus pruebas (núcleo, componente/plataforma y accesibilidad) existen y pasan en CI. Ver `docs/PROPUESTA-TECNICA.md` §11 y §13.4.

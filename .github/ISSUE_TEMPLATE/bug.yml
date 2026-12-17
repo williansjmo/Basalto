@@ -1,0 +1,64 @@
+name: "🐛 Reporte de error"
+description: Informa de un comportamiento incorrecto en Basalto.
+title: "bug: "
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar un error. No incluyas información sensible ni vulnerabilidades: para vulnerabilidades sigue `SECURITY.md`.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Paquete o área
+      options:
+        - Basalto.Core
+        - Basalto.Blazor
+        - Basalto.Razor
+        - Basalto.Wpf
+        - Basalto.WinForms
+        - Basalto.Maui
+        - ThemeCompiler / themes
+        - Documentación / CI / gobernanza
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión o commit
+      placeholder: "0.1.0-preview.1 o hash corto"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: "SO, SDK de .NET, navegador/host, tema (Light/Dark/HighContrast/System), DPI, lector de pantalla si aplica."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas, logs o contexto adicional

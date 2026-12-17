@@ -1,0 +1,32 @@
+# Changelog
+
+Todos los cambios relevantes de Basalto se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa versionado SemVer adaptado al ciclo de previews descrito en `docs/PROPUESTA-TECNICA.md`.
+
+## [Unreleased]
+
+### Added
+
+- Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
+- Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
+- `Basalto.Core` (net10.0, cero dependencias):
+  - `BasaltoColor` (RGBA de 8 bits, parseo/formatos hex, luminancia relativa, contraste WCAG, composición source-over).
+  - `Contrast`, `ThemeVariant`, `Theme`, `SemanticPalette`, `ThemeCatalog` y `DesignTokens` (primitivas generadas y capas de estado).
+  - `ContrastAudit` con 41 pares semánticos auditados por tema.
+- `tools/Basalto.ThemeCompiler`: compila `themes/*.json` a C#, CSS y XAML de WPF, con auditoría de contraste bloqueante y modo `--verify`.
+- Temas: `themes/primitives.json`, `themes/semantic.{light,dark,highcontrast}.json`, `themes/components.json`, `themes/audit.json`.
+- Assets generados:
+  - `src/Basalto.Core/Theming/Generated/BasaltoThemes.g.cs` y `DesignTokens.g.cs`.
+  - `src/Basalto.Blazor/wwwroot/basalto.css` y `basalto.manifest.json` (copia idéntica en `Basalto.Razor`).
+  - `src/Basalto.Wpf/Themes/Generated/{Light,Dark,HighContrast}.xaml`.
+- `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider`.
+- `Basalto.Razor` (RCL): assets web compartidos.
+- `Basalto.Wpf`: diccionarios de recursos generados, `Themes/Generic.xaml` y `ThemeInfo`.
+- `tests/Basalto.Core.Tests`: 47 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado).
+- Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
+- CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
+
+## [0.1.0-preview.1] - No publicado
+
+Primera preview planificada de fundaciones (M0). Se publicará cuando se cumplan los criterios de la sección 12.4 de la propuesta técnica.

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Basalto.Wpf</AssemblyName>
+    <RootNamespace>Basalto.Wpf</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Wpf</PackageId>
+    <Title>Basalto for WPF</Title>
+    <Description>Basalto controls, themes and generated resource dictionaries for WPF.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+</Project>

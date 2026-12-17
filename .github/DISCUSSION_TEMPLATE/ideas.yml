@@ -1,0 +1,34 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Comparte una idea para Basalto. Si la idea implica un control nuevo o un cambio de API pública, un mantenedor te orientará para convertirla en RFC (`docs/rfcs/TEMPLATE.md`).
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: ¿Qué te gustaría que Basalto hiciera?
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema que resuelve
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Blazor / Web
+        - Razor
+        - WPF
+        - Windows Forms
+        - .NET MAUI
+        - Core (theming, datos, gráficos, render)
+        - Temas / tokens
+        - Documentación / tooling
+    validations:
+      required: true

@@ -1,0 +1,172 @@
+{
+  "color": {
+    "neutral": {
+      "0": "#FFFFFF",
+      "50": "#F8FAFC",
+      "100": "#F1F5F9",
+      "200": "#E2E8F0",
+      "300": "#CBD5E1",
+      "400": "#94A3B8",
+      "500": "#64748B",
+      "600": "#475569",
+      "700": "#334155",
+      "800": "#1E293B",
+      "900": "#0F172A",
+      "950": "#080D1A",
+      "1000": "#020617"
+    },
+    "accent": {
+      "50": "#EEF4FF",
+      "100": "#DCE8FF",
+      "200": "#BFD3FF",
+      "300": "#93B4FF",
+      "400": "#6090FA",
+      "500": "#3B6EF0",
+      "600": "#2753D6",
+      "700": "#1F42AE",
+      "800": "#1B378A",
+      "900": "#182E6E",
+      "950": "#101E48",
+      "1000": "#0A132E"
+    },
+    "success": {
+      "50": "#ECFDF3",
+      "100": "#D1FADF",
+      "200": "#A6F4C5",
+      "300": "#6CE9A6",
+      "400": "#32D583",
+      "500": "#12B76A",
+      "600": "#039855",
+      "700": "#027A48",
+      "800": "#05603A",
+      "900": "#054F31",
+      "950": "#032B1B"
+    },
+    "warning": {
+      "50": "#FFFAEB",
+      "100": "#FEF0C7",
+      "200": "#FEDF89",
+      "300": "#FEC84B",
+      "400": "#FDB022",
+      "500": "#F79009",
+      "600": "#DC6803",
+      "700": "#B54708",
+      "800": "#93370D",
+      "900": "#7A2E0E",
+      "950": "#4E1D09"
+    },
+    "danger": {
+      "50": "#FEF3F2",
+      "100": "#FEE4E2",
+      "200": "#FECDCA",
+      "300": "#FDA29B",
+      "400": "#F97066",
+      "500": "#F04438",
+      "600": "#D92D20",
+      "700": "#B42318",
+      "800": "#912018",
+      "900": "#7A271A",
+      "950": "#4A160F"
+    },
+    "info": {
+      "50": "#F0F9FF",
+      "100": "#E0F2FE",
+      "200": "#BAE6FD",
+      "300": "#7DD3FC",
+      "400": "#38BDF8",
+      "500": "#0EA5E9",
+      "600": "#0284C7",
+      "700": "#0369A1",
+      "800": "#075985",
+      "900": "#0C4A6E",
+      "950": "#082F49"
+    }
+  },
+  "space": {
+    "0": 0,
+    "2": 2,
+    "4": 4,
+    "8": 8,
+    "12": 12,
+    "16": 16,
+    "24": 24,
+    "32": 32,
+    "48": 48,
+    "64": 64
+  },
+  "radius": {
+    "none": 0,
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "xl": 16,
+    "full": 999
+  },
+  "font": {
+    "family": {
+      "base": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "mono": "ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace"
+    },
+    "size": {
+      "display": 28,
+      "title": 20,
+      "subtitle": 16,
+      "body": 14,
+      "label": 12,
+      "caption": 11
+    },
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "lineHeight": {
+      "tight": 1.2,
+      "normal": 1.45,
+      "relaxed": 1.6
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": 0,
+      "fast": 100,
+      "normal": 150,
+      "slow": 250,
+      "emphasized": 400
+    },
+    "ease": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "decelerate": "cubic-bezier(0, 0, 0, 1)",
+      "accelerate": "cubic-bezier(0.3, 0, 1, 1)",
+      "emphasized": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    "spring": {
+      "stiffness": 420,
+      "damping": 30,
+      "mass": 1
+    }
+  },
+  "elevation": {
+    "0": "none",
+    "1": "0 1px 2px rgba(2, 6, 23, 0.08), 0 1px 3px rgba(2, 6, 23, 0.06)",
+    "2": "0 2px 4px rgba(2, 6, 23, 0.08), 0 4px 8px rgba(2, 6, 23, 0.06)",
+    "3": "0 4px 8px rgba(2, 6, 23, 0.10), 0 8px 16px rgba(2, 6, 23, 0.08)",
+    "4": "0 8px 16px rgba(2, 6, 23, 0.12), 0 16px 32px rgba(2, 6, 23, 0.10)",
+    "5": "0 16px 32px rgba(2, 6, 23, 0.16), 0 32px 64px rgba(2, 6, 23, 0.12)"
+  },
+  "opacity": {
+    "state": {
+      "hover": 0.08,
+      "focus": 0.1,
+      "pressed": 0.12,
+      "dragged": 0.16,
+      "disabledContainer": 0.12,
+      "disabledContent": 0.38
+    }
+  },
+  "focus": {
+    "ringWidth": 2,
+    "ringOffset": 2
+  }
+}

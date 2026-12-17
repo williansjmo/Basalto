@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.Core</AssemblyName>
+    <RootNamespace>Basalto.Core</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Core</PackageId>
+    <Title>Basalto Core</Title>
+    <Description>Headless theming, interaction, data, layout, chart and rendering primitives shared by every Basalto UI package. Zero runtime dependencies.</Description>
+  </PropertyGroup>
+
+</Project>

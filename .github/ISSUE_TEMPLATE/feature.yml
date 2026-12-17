@@ -1,0 +1,47 @@
+name: "💡 Propuesta de funcionalidad"
+description: Propón una mejora para un control, el núcleo o las herramientas existentes.
+title: "feat: "
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Para **controles nuevos**, cambios de API pública o tecnologías nuevas usa la plantilla "Propuesta de control / RFC".
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué intentas resolver? ¿Qué limitación tienes hoy?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solución propuesta
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área principal
+      options:
+        - Core (theming, datos, gráficos, render)
+        - Blazor / Web
+        - Razor
+        - WPF
+        - WinForms
+        - MAUI
+        - Temas / tokens
+        - Documentación / tooling / CI
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Participación
+      options:
+        - label: Me gustaría enviar un pull request para implementarlo (con orientación de un mantenedor).

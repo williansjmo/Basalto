@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  CI: "true"
+
+jobs:
+  themes:
+    name: Theme compiler verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Verify generated theme assets are up to date
+        run: dotnet run --project tools/Basalto.ThemeCompiler -- --verify
+
+  core-and-web:
+    name: Core + web (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj
+      - name: Build core, web libraries and compiler
+        run: |
+          dotnet build src/Basalto.Core/Basalto.Core.csproj -c Release --no-restore -warnaserror
+          dotnet build src/Basalto.Blazor/Basalto.Blazor.csproj -c Release -warnaserror
+          dotnet build src/Basalto.Razor/Basalto.Razor.csproj -c Release -warnaserror
+          dotnet build tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj -c Release -warnaserror
+      - name: Test core with coverage
+        run: dotnet test tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj -c Release --no-restore --collect:"XPlat Code Coverage" --logger "trx;LogFileName=core-tests.trx" --results-directory artifacts/test-results
+      - name: Upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-results
+          path: artifacts/test-results
+      - name: Check web payload budgets
+        shell: bash
+        run: |
+          set -euo pipefail
+          css_bytes=$(gzip -c src/Basalto.Blazor/wwwroot/basalto.css | wc -c)
+          js_bytes=$(gzip -c src/Basalto.Blazor/wwwroot/basalto.js | wc -c)
+          echo "basalto.css gzip: ${css_bytes} bytes (budget 25600)"
+          echo "basalto.js gzip: ${js_bytes} bytes (budget 8192)"
+          test "$css_bytes" -le 25600
+          test "$js_bytes" -le 8192
+      - name: Verify Blazor and Razor assets are identical
+        shell: bash
+        run: |
+          cmp src/Basalto.Blazor/wwwroot/basalto.css src/Basalto.Razor/wwwroot/basalto.css
+          cmp src/Basalto.Blazor/wwwroot/basalto.manifest.json src/Basalto.Razor/wwwroot/basalto.manifest.json
+
+  windows:
+    name: Full solution (Windows / WPF)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build solution
+        run: dotnet build Basalto.slnx -c Release -warnaserror
+      - name: Test solution
+        run: dotnet test Basalto.slnx -c Release --no-build
+      - name: Check formatting
+        run: |
+          dotnet format whitespace Basalto.slnx --verify-no-changes
+          dotnet format style Basalto.slnx --verify-no-changes
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check Signed-off-by on every commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          missing=0
+          for sha in $(git rev-list "$base..$head"); do
+            if ! git log -1 --format=%B "$sha" | grep -qiE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing a DCO sign-off. Amend with 'git commit --amend -s' or 'git rebase --signoff'."
+              missing=1
+            fi
+          done
+          exit "$missing"

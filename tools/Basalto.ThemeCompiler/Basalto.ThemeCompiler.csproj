@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.ThemeCompiler</AssemblyName>
+    <RootNamespace>Basalto.ThemeCompiler</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    The color math is shared by source link with Basalto.Core so the compiler and
+    the runtime audit use exactly the same WCAG implementation without creating
+    a build-order dependency on generated code.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Basalto.Core\Theming\BasaltoColor.cs" Link="Shared\BasaltoColor.cs" />
+    <Compile Include="..\..\src\Basalto.Core\Theming\Contrast.cs" Link="Shared\Contrast.cs" />
+    <Compile Include="..\..\src\Basalto.Core\Theming\ThemeVariant.cs" Link="Shared\ThemeVariant.cs" />
+  </ItemGroup>
+
+</Project>

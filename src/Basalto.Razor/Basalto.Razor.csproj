@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.Razor</AssemblyName>
+    <RootNamespace>Basalto.Razor</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Razor</PackageId>
+    <Title>Basalto for Razor Pages and MVC</Title>
+    <Description>Basalto Tag Helpers, HTML helpers and generated CSS for Razor Pages, MVC and static server-side rendering. No JavaScript required.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+</Project>

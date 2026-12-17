@@ -1,0 +1,18 @@
+title: "[Gobernanza] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Espacio para debatir propuestas que afecten a `GOVERNANCE.md`, al proceso RFC/ADR, a la licencia o a la política de gratuidad. Los cambios formales se canalizan después mediante RFC o pull request.
+  - type: textarea
+    id: topic
+    attributes:
+      label: Tema a debatir
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta o postura
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Preguntas, ideas y debates
+    url: https://github.com/williansjmo/Basalto/discussions
+    about: Usa GitHub Discussions para preguntas, propuestas en borrador y mostrar proyectos.
+  - name: Reportar una vulnerabilidad de forma privada
+    url: https://github.com/williansjmo/Basalto/security/advisories/new
+    about: No publiques vulnerabilidades en issues. Consulta SECURITY.md.
+  - name: Guía de contribución
+    url: https://github.com/williansjmo/Basalto/blob/main/CONTRIBUTING.md
+    about: Convenciones, DCO 1.1, proceso RFC/ADR y checklist de PR.

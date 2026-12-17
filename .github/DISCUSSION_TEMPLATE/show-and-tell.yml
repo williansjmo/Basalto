@@ -1,0 +1,14 @@
+title: "[Show and tell] "
+body:
+  - type: textarea
+    id: project
+    attributes:
+      label: ¿Qué has construido con Basalto?
+      description: Describe tu proyecto, capturas o enlaces, y qué tecnologías usaste.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Comentarios o fricciones
+      description: ¿Qué funcionó bien y qué te gustaría mejorar de Basalto?

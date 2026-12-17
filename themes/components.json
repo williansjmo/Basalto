@@ -1,0 +1,47 @@
+{
+  "button": {
+    "height": {
+      "sm": 32,
+      "md": 40,
+      "lg": 48
+    },
+    "paddingInline": {
+      "sm": 12,
+      "md": 16,
+      "lg": 20
+    },
+    "radius": "{radius.md}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "primary": {
+      "container": "{color.accent.default}",
+      "containerHover": "{color.accent.hover}",
+      "containerPressed": "{color.accent.pressed}",
+      "label": "{color.onAccent}"
+    }
+  },
+  "card": {
+    "radius": "{radius.lg}",
+    "padding": "{space.16}",
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.subtle}",
+    "elevation": "{elevation.1}"
+  },
+  "grid": {
+    "rowHeight": 36,
+    "headerHeight": 40,
+    "cellPaddingInline": 12,
+    "border": "{color.border.subtle}"
+  },
+  "chart": {
+    "series": {
+      "1": "{color.data.series.1}",
+      "2": "{color.data.series.2}",
+      "3": "{color.data.series.3}",
+      "4": "{color.data.series.4}",
+      "5": "{color.data.series.5}",
+      "6": "{color.data.series.6}",
+      "7": "{color.data.series.7}",
+      "8": "{color.data.series.8}"
+    }
+  }
+}

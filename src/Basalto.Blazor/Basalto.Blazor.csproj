@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.Blazor</AssemblyName>
+    <RootNamespace>Basalto.Blazor</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Blazor</PackageId>
+    <Title>Basalto for Blazor</Title>
+    <Description>Basalto components, generated CSS and minimal JavaScript for Blazor Server, WebAssembly and Hybrid.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+</Project>

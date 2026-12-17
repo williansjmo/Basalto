@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Basalto.Blazor/Basalto.Blazor.csproj" />
+    <Project Path="src/Basalto.Core/Basalto.Core.csproj" />
+    <Project Path="src/Basalto.Razor/Basalto.Razor.csproj" />
+    <Project Path="src/Basalto.Wpf/Basalto.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj" />
+  </Folder>
+</Solution>
