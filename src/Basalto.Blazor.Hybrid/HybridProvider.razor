@@ -1,0 +1,110 @@
+@using Basalto.Core.Theming
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<ThemeProvider Theme="@State.Theme" />
+<CascadingValue Value="State">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    private IHybridHost? _host;
+    private IHybridHost? _initializedHost;
+    private HybridHostState _state = HybridHostState.Default;
+    private HybridHostState? _appliedState;
+    private IJSObjectReference? _module;
+
+    /// <summary>
+    /// Gets or sets the host bridge that provides theme, safe area, back navigation and motion state.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IHybridHost Host { get; set; } = default!;
+
+    /// <summary>
+    /// Gets or sets optional content that receives the cascading <see cref="HybridHostState"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private HybridHostState State => _state;
+
+    protected override void OnParametersSet()
+    {
+        ArgumentNullException.ThrowIfNull(Host, nameof(Host));
+        if (ReferenceEquals(_host, Host))
+        {
+            return;
+        }
+
+        if (_host is not null)
+        {
+            _host.StateChanged -= HandleHostStateChanged;
+        }
+
+        _host = Host;
+        Host.StateChanged += HandleHostStateChanged;
+        _state = Host.State;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_module is null)
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", HybridBridgeFormat.ModulePath);
+        }
+
+        if (!ReferenceEquals(_initializedHost, Host))
+        {
+            await Host.InitializeAsync();
+            _initializedHost = Host;
+            _state = Host.State;
+        }
+
+        if (_module is not null && _appliedState != _state)
+        {
+            await _module.InvokeVoidAsync(
+                "applyHostState",
+                HybridBridgeFormat.ThemeToValue(_state.Theme),
+                _state.SafeArea.Top,
+                _state.SafeArea.Right,
+                _state.SafeArea.Bottom,
+                _state.SafeArea.Left,
+                _state.CanGoBack,
+                HybridBridgeFormat.MotionToValue(_state.MotionPreference));
+            _appliedState = _state;
+        }
+    }
+
+    private void HandleHostStateChanged(object? sender, HybridHostStateChangedEventArgs e)
+    {
+        _state = e.State;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Unsubscribes from the host and releases the JavaScript module reference.
+    /// </summary>
+    /// <returns>A task that completes when cleanup has finished.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        if (_host is not null)
+        {
+            _host.StateChanged -= HandleHostStateChanged;
+            _host = null;
+        }
+
+        IJSObjectReference? module = _module;
+        _module = null;
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit or WebView is already gone.
+            }
+        }
+    }
+}

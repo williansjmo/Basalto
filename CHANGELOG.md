@@ -32,10 +32,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - `src/Basalto.Core/Theming/Generated/BasaltoThemes.g.cs` y `DesignTokens.g.cs`.
   - `src/Basalto.Blazor/wwwroot/basalto.css` y `basalto.manifest.json` (copia idéntica en `Basalto.Razor`).
   - `src/Basalto.Wpf/Themes/Generated/{Light,Dark,HighContrast}.xaml`.
-- `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider`.
+- `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider` (con liberación del módulo al desmontarse).
+- `Basalto.Blazor.Hybrid` (RCL): puente opcional de host con `HybridSafeArea`, `HybridHostState`, `HybridHostStateChangedEventArgs`, `IHybridHost`, `JsInteropHybridHost` (adaptador `window.basaltoHost` con `getState`/`subscribe`/`requestBack`), `HybridHostServiceCollectionExtensions`, componente `HybridProvider` y módulo `basalto.hybrid.js` (variables `--bsl-safe-area-*`, `data-bsl-motion`, `data-bsl-can-go-back` y reducción de duración de movimiento); documentación en `docs/hybrid.md`.
 - `Basalto.Razor` (RCL): assets web compartidos.
 - `Basalto.Wpf`: diccionarios de recursos generados, `Themes/Generic.xaml` y `ThemeInfo`.
 - `tests/Basalto.Core.Tests`: 858 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco, validación, selección/navegación por teclado y formato TSV, comando asíncrono con cancelación/reentrancia, easing, animación temporizada, resortes, transiciones, modelo de gráfico, escalas lineal/tiempo/log/categoría, generador de ticks numéricos y de tiempo, LTTB, apilado de series, layout de gráficos, primitivas de escena, constructor de escena, hit-testing, resumen de accesibilidad, navegación por teclado de gráficos, gráficos donut y sparkline, variables CSS de tokens, render SVG de escenas, despacho a canvas y grabadora, medición/truncado/ajuste de texto e iconos).
+- `tests/Basalto.Blazor.Tests`: 43 pruebas bUnit/xUnit de `ThemeProvider` (mapeo de temas, actualización y alta/baja) y de `Basalto.Blazor.Hybrid` (área segura, instantáneas de estado, saneo y ciclo de vida de `JsInteropHybridHost`, render/actualización/disposición de `HybridProvider`, cascada de estado y registro DI).
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
 

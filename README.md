@@ -30,12 +30,14 @@ themes/*.json  ──►  Basalto.ThemeCompiler  ──►  C# (Core) · XAML (W
 |---|---|---|
 | [`src/Basalto.Core`](src/Basalto.Core) | `net10.0` | Temas, tokens, color WCAG, auditoría de contraste y capas de estado. En crecimiento hacia datos, virtualización y gráficos. |
 | [`src/Basalto.Blazor`](src/Basalto.Blazor) | `net10.0` (RCL) | `basalto.css` generado, `basalto.js` mínimo y `ThemeProvider`. Los 17 controles llegan en M1. |
+| [`src/Basalto.Blazor.Hybrid`](src/Basalto.Blazor.Hybrid) | `net10.0` (RCL) | Puente opcional de host: `IHybridHost`, `JsInteropHybridHost`, `HybridProvider` y `basalto.hybrid.js`. |
 | [`src/Basalto.Razor`](src/Basalto.Razor) | `net10.0` (RCL) | Mismos assets CSS/manifiesto para Razor Pages/MVC/SSR. Tag Helpers en M1. |
 | [`src/Basalto.Wpf`](src/Basalto.Wpf) | `net10.0-windows` | Diccionarios `Light`, `Dark` y `HighContrast` generados y `Generic.xaml`. Controles en M1/M2. |
 | [`tools/Basalto.ThemeCompiler`](tools/Basalto.ThemeCompiler) | `net10.0` | Compilador de temas con auditoría de contraste y modo `--verify`. |
-| [`tests/Basalto.Core.Tests`](tests/Basalto.Core.Tests) | `net10.0` | Pruebas xUnit de color, contraste, catálogo de temas y tokens. |
+| [`tests/Basalto.Core.Tests`](tests/Basalto.Core.Tests) | `net10.0` | Pruebas xUnit del núcleo y assets generados. |
+| [`tests/Basalto.Blazor.Tests`](tests/Basalto.Blazor.Tests) | `net10.0` | Pruebas bUnit y xUnit de `Basalto.Blazor` y `Basalto.Blazor.Hybrid`. |
 
-Planned (roadmap): `Basalto.Blazor.Hybrid`, `Basalto.WinForms`, `Basalto.Maui`, `Basalto.Templates`, galerías y plantillas `dotnet new`.
+Planned (roadmap): `Basalto.WinForms`, `Basalto.Maui`, `Basalto.Templates`, galerías y plantillas `dotnet new`.
 
 ## Empezar con el repositorio
 
@@ -78,7 +80,9 @@ El compilador **aborta** si algún par de contraste no cumple. Las salidas gener
 <html data-bsl-theme="dark">
 ```
 
-Sin `data-bsl-theme` (o con `"system"`) el CSS sigue `prefers-color-scheme` y `prefers-contrast: more`. El tema puede aplicarse en cualquier subárbol. En Blazor interactivo, `<BasaltoThemeProvider Theme="ThemeVariant.System" />` fija el atributo en `document.documentElement` con el módulo JS mínimo.
+Sin `data-bsl-theme` (o con `"system"`) el CSS sigue `prefers-color-scheme` y `prefers-contrast: more`. El tema puede aplicarse en cualquier subárbol. En Blazor interactivo, `<ThemeProvider Theme="ThemeVariant.System" />` fija el atributo en `document.documentElement` con el módulo JS mínimo.
+
+En Blazor Hybrid, `Basalto.Blazor.Hybrid` añade `IHybridHost` y `<HybridProvider>` para sincronizar tema, área segura, botón atrás y movimiento reducido con el host nativo. Ver [`docs/hybrid.md`](docs/hybrid.md).
 
 Todas las variables usan el prefijo `--bsl-` (por ejemplo `--bsl-color-surface-base`, `--bsl-space-4`, `--bsl-radius-md`, `--bsl-focus-ring-width`).
 

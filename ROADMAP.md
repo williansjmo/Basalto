@@ -37,7 +37,8 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] `Basalto.Core` gráficos III: `ChartLayout`/opciones, primitivas `RenderScene`/nodos, `ChartSceneBuilder`, `ChartHitTester`, `ChartAccessibilitySummary` y `ChartKeyboardNavigator`.
 - [x] `Basalto.Core` gráficos IV: `DonutSlice`/`DonutChartModel`/`DonutChartLayout`/`DonutChartSceneBuilder`/`DonutChartHitTester`/`DonutChartAccessibilitySummary` y `SparklineModel`/`SparklineLayout`/`SparklineSceneBuilder`/`SparklineAccessibilitySummary`.
 - [x] `Basalto.Core` render, texto e iconos: `CssTokenVariables`, `IBasaltoCanvas`/`SceneRenderer`/`RecordingCanvas`, `SvgSceneRenderer`, `ITextMeasurer`/`TextLayout`, `IconData`/`IconCatalog`.
-- [ ] `Basalto.Blazor.Hybrid`, `Basalto.Templates`, galerías esqueleto y pruebas bUnit/snapshots.
+- [x] `Basalto.Blazor.Hybrid` y pruebas bUnit/xUnit en `tests/Basalto.Blazor.Tests`.
+- [ ] `Basalto.Templates`, galerías esqueleto y snapshots.
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 

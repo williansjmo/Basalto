@@ -34,15 +34,20 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - name: Restore
-        run: dotnet restore tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj
+        run: |
+          dotnet restore tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj
+          dotnet restore tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj
       - name: Build core, web libraries and compiler
         run: |
           dotnet build src/Basalto.Core/Basalto.Core.csproj -c Release --no-restore -warnaserror
           dotnet build src/Basalto.Blazor/Basalto.Blazor.csproj -c Release -warnaserror
+          dotnet build src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj -c Release -warnaserror
           dotnet build src/Basalto.Razor/Basalto.Razor.csproj -c Release -warnaserror
           dotnet build tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj -c Release -warnaserror
       - name: Test core with coverage
         run: dotnet test tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj -c Release --no-restore --collect:"XPlat Code Coverage" --logger "trx;LogFileName=core-tests.trx" --results-directory artifacts/test-results
+      - name: Test Blazor and Hybrid components
+        run: dotnet test tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=blazor-tests.trx" --results-directory artifacts/test-results
       - name: Upload test results and coverage
         if: always()
         uses: actions/upload-artifact@v4
