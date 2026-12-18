@@ -168,12 +168,208 @@ internal static class CssGenerator
         builder.Append("    outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);\n");
         builder.Append("    outline-offset: var(--bsl-focus-ring-offset);\n");
         builder.Append("  }\n");
+
+        AppendButtons(builder);
         builder.Append("}\n\n");
         builder.Append("@media (forced-colors: active) {\n");
         builder.Append("  :where(.bsl-focusable):focus-visible {\n");
         builder.Append("    outline-color: Highlight;\n");
         builder.Append("  }\n");
+        AppendButtonForcedColors(builder);
         builder.Append("}\n");
+    }
+
+    private static void AppendButtons(StringBuilder builder)
+    {
+        builder.Append('\n');
+        builder.Append("  :where(.bsl-button) {\n");
+        builder.Append("    --_bsl-button-container: transparent;\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-color-on-surface-primary);\n");
+        builder.Append("    --_bsl-button-border: transparent;\n");
+        builder.Append("    position: relative;\n");
+        builder.Append("    display: inline-flex;\n");
+        builder.Append("    align-items: center;\n");
+        builder.Append("    justify-content: center;\n");
+        builder.Append("    gap: var(--bsl-space-8);\n");
+        builder.Append("    block-size: var(--bsl-button-height-md);\n");
+        builder.Append("    padding-block: 0;\n");
+        builder.Append("    padding-inline: var(--bsl-button-padding-inline-md);\n");
+        builder.Append("    isolation: isolate;\n");
+        builder.Append("    overflow: hidden;\n");
+        builder.Append("    font-family: var(--bsl-font-family-base);\n");
+        builder.Append("    font-size: var(--bsl-font-size-body);\n");
+        builder.Append("    font-weight: var(--bsl-font-weight-semibold);\n");
+        builder.Append("    line-height: var(--bsl-font-line-height-tight);\n");
+        builder.Append("    color: var(--_bsl-button-label);\n");
+        builder.Append("    text-decoration: none;\n");
+        builder.Append("    background-color: var(--_bsl-button-container);\n");
+        builder.Append("    border: 1px solid var(--_bsl-button-border);\n");
+        builder.Append("    border-radius: var(--bsl-button-radius);\n");
+        builder.Append("    cursor: pointer;\n");
+        builder.Append("    user-select: none;\n");
+        builder.Append("    -webkit-tap-highlight-color: transparent;\n");
+        builder.Append("    transition:\n");
+        builder.Append("      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),\n");
+        builder.Append("      border-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),\n");
+        builder.Append("      color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button)::after {\n");
+        builder.Append("    content: \"\";\n");
+        builder.Append("    position: absolute;\n");
+        builder.Append("    inset: 0;\n");
+        builder.Append("    z-index: -1;\n");
+        builder.Append("    background: currentColor;\n");
+        builder.Append("    opacity: 0;\n");
+        builder.Append("    pointer-events: none;\n");
+        builder.Append("    transition: opacity var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button):hover:not(:disabled):not([aria-disabled=\"true\"])::after {\n");
+        builder.Append("    opacity: var(--bsl-opacity-state-hover);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button):active:not(:disabled):not([aria-disabled=\"true\"])::after {\n");
+        builder.Append("    opacity: var(--bsl-opacity-state-pressed);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button):focus-visible {\n");
+        builder.Append("    outline: var(--bsl-button-focus-ring-width) solid var(--bsl-color-focus-ring);\n");
+        builder.Append("    outline-offset: var(--bsl-focus-ring-offset);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--primary) {\n");
+        builder.Append("    --_bsl-button-container: var(--bsl-button-primary-container);\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-button-primary-label);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--secondary) {\n");
+        builder.Append("    --_bsl-button-container: var(--bsl-color-surface-raised);\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-subtle);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--outline) {\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-strong);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--ghost) {\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-color-accent-default);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--danger) {\n");
+        builder.Append("    --_bsl-button-container: var(--bsl-color-danger-default);\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-color-danger-on-default);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--sm) {\n");
+        builder.Append("    block-size: var(--bsl-button-height-sm);\n");
+        builder.Append("    padding-inline: var(--bsl-button-padding-inline-sm);\n");
+        builder.Append("    font-size: var(--bsl-font-size-label);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button--lg) {\n");
+        builder.Append("    block-size: var(--bsl-button-height-lg);\n");
+        builder.Append("    padding-inline: var(--bsl-button-padding-inline-lg);\n");
+        builder.Append("    font-size: var(--bsl-font-size-subtitle);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-icon-button) {\n");
+        builder.Append("    inline-size: var(--bsl-button-height-md);\n");
+        builder.Append("    padding-inline: 0;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-icon-button.bsl-button--sm) {\n");
+        builder.Append("    inline-size: var(--bsl-button-height-sm);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-icon-button.bsl-button--lg) {\n");
+        builder.Append("    inline-size: var(--bsl-button-height-lg);\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button .bsl-icon) {\n");
+        builder.Append("    inline-size: 1.25em;\n");
+        builder.Append("    block-size: 1.25em;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button__content) {\n");
+        builder.Append("    display: inline-flex;\n");
+        builder.Append("    align-items: center;\n");
+        builder.Append("    min-inline-size: 0;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button__spinner) {\n");
+        builder.Append("    inline-size: 1em;\n");
+        builder.Append("    block-size: 1em;\n");
+        builder.Append("    flex: none;\n");
+        builder.Append("    border: 2px solid currentColor;\n");
+        builder.Append("    border-block-start-color: transparent;\n");
+        builder.Append("    border-radius: var(--bsl-radius-full);\n");
+        builder.Append("    animation: bsl-spin calc(var(--bsl-motion-duration-slow) * 3) linear infinite;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-toggle-button[aria-pressed=\"true\"]) {\n");
+        builder.Append("    --_bsl-button-container: var(--bsl-color-accent-default);\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-color-on-accent);\n");
+        builder.Append("    --_bsl-button-border: transparent;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button):disabled,\n");
+        builder.Append("  :where(.bsl-button)[aria-disabled=\"true\"] {\n");
+        builder.Append("    --_bsl-button-container: var(--bsl-color-surface-sunken);\n");
+        builder.Append("    --_bsl-button-label: var(--bsl-color-on-surface-disabled);\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-subtle);\n");
+        builder.Append("    cursor: not-allowed;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  :where(.bsl-button):disabled::after,\n");
+        builder.Append("  :where(.bsl-button)[aria-disabled=\"true\"]::after {\n");
+        builder.Append("    opacity: 0;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  [data-bsl-motion=\"reduced\"] :where(.bsl-button__spinner) {\n");
+        builder.Append("    animation: none;\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  @media (prefers-reduced-motion: reduce) {\n");
+        builder.Append("    :where(.bsl-button__spinner) {\n");
+        builder.Append("      animation: none;\n");
+        builder.Append("    }\n");
+        builder.Append("  }\n\n");
+
+        builder.Append("  @keyframes bsl-spin {\n");
+        builder.Append("    to {\n");
+        builder.Append("      transform: rotate(1turn);\n");
+        builder.Append("    }\n");
+        builder.Append("  }\n");
+    }
+
+    private static void AppendButtonForcedColors(StringBuilder builder)
+    {
+        builder.Append('\n');
+        builder.Append("  :where(.bsl-button) {\n");
+        builder.Append("    background-color: ButtonFace;\n");
+        builder.Append("    color: ButtonText;\n");
+        builder.Append("    border-color: ButtonText;\n");
+        builder.Append("  }\n\n");
+        builder.Append("  :where(.bsl-button)::after {\n");
+        builder.Append("    opacity: 0;\n");
+        builder.Append("  }\n\n");
+        builder.Append("  :where(.bsl-toggle-button[aria-pressed=\"true\"]) {\n");
+        builder.Append("    background-color: Highlight;\n");
+        builder.Append("    color: HighlightText;\n");
+        builder.Append("  }\n\n");
+        builder.Append("  :where(.bsl-button):disabled {\n");
+        builder.Append("    background-color: ButtonFace;\n");
+        builder.Append("    color: GrayText;\n");
+        builder.Append("    border-color: GrayText;\n");
+        builder.Append("  }\n\n");
+        builder.Append("  :where(.bsl-button):focus-visible {\n");
+        builder.Append("    outline-color: Highlight;\n");
+        builder.Append("  }\n\n");
+        builder.Append("  :where(.bsl-button__spinner) {\n");
+        builder.Append("    border-color: ButtonText;\n");
+        builder.Append("    border-block-start-color: transparent;\n");
+        builder.Append("  }\n");
     }
 
     private static string FormatPrimitive(TokenEntry entry)

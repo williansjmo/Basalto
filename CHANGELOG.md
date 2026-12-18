@@ -8,6 +8,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
+  - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
+  - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.
+    - `Button`: botón de acción con label/contenido.
+    - `IconButton`: botón solo icono con `Label` obligatorio (`aria-label`) y validación en `OnParametersSet`.
+    - `ToggleButton`: botón con estado alternable (`Value`/`ValueChanged` two-way binding, `aria-pressed`).
+  - CSS generado en `tools/Basalto.ThemeCompiler/CssGenerator.cs` → `basalto.css`: `.bsl-button`, variantes, tamaños, `.bsl-icon-button`, `.bsl-toggle-button[aria-pressed="true"]`, spinner, capas de estado (hover/pressed/focus-visible con opacidad via CSS vars), estados disabled/loading, forced-colors (High Contrast), `@keyframes bsl-spin`, `prefers-reduced-motion`.
+  - Tests bUnit: `ButtonTests` (12), `IconButtonTests` (6), `ToggleButtonTests` (5) cubren render, variantes, tamaños, iconos, estados, clicks, validación y atributos extra.
+  - Galerías actualizadas: `ButtonDemo.razor`, `IconButtonDemo.razor`, `ToggleButtonDemo.razor` en Blazor; páginas `Button.cshtml`, `IconButton.cshtml`, `ToggleButton.cshtml` en Razor Pages con demos HTML/CSS idénticas; `ControlPage.razor` renderiza demos reales según slug.
+  - Snapshot actualizado: `gallery-control-button.html` refleja la nueva ficha interactiva.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

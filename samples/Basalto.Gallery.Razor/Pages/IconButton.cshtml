@@ -1,0 +1,47 @@
+@page "/controls/icon-button"
+@model Basalto.Gallery.Razor.Pages.IconButtonModel
+@{
+    ViewData["Title"] = "IconButton - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 2</p>
+<h1>IconButton</h1>
+<p>Botón compacto con un icono vectorial y nombre accesible obligatorio.</p>
+
+<section class="gallery-demo" aria-labelledby="iconbutton-variants">
+    <h2 id="iconbutton-variants">Variantes</h2>
+    <div class="gallery-demo__row">
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--primary bsl-button--md" aria-label="Buscar">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--secondary bsl-button--md" aria-label="Agregar">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--outline bsl-button--md" aria-label="Información">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--ghost bsl-button--md" aria-label="Más opciones">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--danger bsl-button--md" aria-label="Eliminar">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="iconbutton-states">
+    <h2 id="iconbutton-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--ghost bsl-button--md" aria-label="Menú" disabled>
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--ghost bsl-button--md" aria-label="Buscando" aria-busy="true">
+            <span class="bsl-button__spinner" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="bsl-button bsl-icon-button bsl-button--ghost bsl-button--md" aria-label="Siguiente" onclick="document.getElementById('icon-click-count').textContent = 'Clics: ' + (parseInt(this.dataset.count||0)+1); this.dataset.count=parseInt(this.dataset.count||0)+1;">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <span id="icon-click-count" class="gallery-demo__status" aria-live="polite">Clics: 0</span>
+    </div>
+</section>

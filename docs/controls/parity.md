@@ -6,9 +6,9 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 
 | # | Control | Blazor Server / WASM / Hybrid | Razor SSR | WPF | WinForms | .NET MAUI |
 |---|---|---|---|---|---|---|
-| 1 | Button | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 2 | IconButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 3 | ToggleButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 1 | Button | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 2 | IconButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 3 | ToggleButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 4 | TextBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 5 | CheckBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 6 | RadioButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |

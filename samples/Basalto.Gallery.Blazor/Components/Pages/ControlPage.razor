@@ -13,10 +13,7 @@ else
     <p class="gallery-meta"><a href="/">Catálogo</a> / Control @_control.Number</p>
     <h1>@_control.Name</h1>
     <p>@_control.Summary</p>
-    <section class="gallery-placeholder" aria-labelledby="placeholder-title">
-        <h2 id="placeholder-title">Esqueleto de galería</h2>
-        <p>La página interactiva, los ejemplos y las pruebas de accesibilidad de <code>@_control.Name</code> se incorporarán en @_control.Milestone.</p>
-    </section>
+    @RenderDemo()
 }
 
 @code {
@@ -26,4 +23,41 @@ else
     public string Slug { get; set; } = string.Empty;
 
     protected override void OnParametersSet() => _control = GalleryCatalog.Find(Slug);
+
+    private RenderFragment RenderDemo() => builder =>
+    {
+        if (_control is null)
+        {
+            return;
+        }
+
+        switch (_control.Slug)
+        {
+            case "button":
+                builder.OpenComponent<ButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "icon-button":
+                builder.OpenComponent<IconButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "toggle-button":
+                builder.OpenComponent<ToggleButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            default:
+                builder.OpenElement(0, "section");
+                builder.AddAttribute(1, "class", "gallery-placeholder");
+                builder.AddAttribute(2, "aria-labelledby", "placeholder-title");
+                builder.OpenElement(3, "h2");
+                builder.AddAttribute(4, "id", "placeholder-title");
+                builder.AddContent(5, "Esqueleto de galería");
+                builder.CloseElement();
+                builder.OpenElement(6, "p");
+                builder.AddContent(7, $"La página interactiva, los ejemplos y las pruebas de accesibilidad de <code>{_control.Name}</code> se incorporarán en {_control.Milestone}.");
+                builder.CloseElement();
+                builder.CloseElement();
+                break;
+        }
+    };
 }

@@ -1,0 +1,28 @@
+@using Basalto.Core.Rendering
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="togglebutton-demo">
+        <h2 id="togglebutton-demo">Selección</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ToggleButton @bind-Value="_muted" Icon="IconCatalog.Warning">Silenciar</Basalto.Blazor.Components.ToggleButton>
+            <Basalto.Blazor.Components.ToggleButton @bind-Value="_pinned" Variant="Basalto.Core.Controls.ButtonVariant.Outline">Fijar</Basalto.Blazor.Components.ToggleButton>
+            <Basalto.Blazor.Components.ToggleButton @bind-Value="_favorite" Variant="Basalto.Core.Controls.ButtonVariant.Ghost" Icon="IconCatalog.Check">Favorito</Basalto.Blazor.Components.ToggleButton>
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Silenciar: @(_muted ? "activo" : "inactivo") · Fijar: @(_pinned ? "activo" : "inactivo") · Favorito: @(_favorite ? "activo" : "inactivo")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="togglebutton-states">
+        <h2 id="togglebutton-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ToggleButton Disabled="true">Deshabilitado</Basalto.Blazor.Components.ToggleButton>
+            <Basalto.Blazor.Components.ToggleButton Value="true" Disabled="true">Seleccionado deshabilitado</Basalto.Blazor.Components.ToggleButton>
+            <Basalto.Blazor.Components.ToggleButton Loading="true">Cargando</Basalto.Blazor.Components.ToggleButton>
+        </div>
+    </section>
+</div>
+
+@code {
+    private bool _muted;
+    private bool _pinned = true;
+    private bool _favorite;
+}

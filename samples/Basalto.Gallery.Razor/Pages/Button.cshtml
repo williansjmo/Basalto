@@ -1,0 +1,50 @@
+@page "/controls/button"
+@model Basalto.Gallery.Razor.Pages.ButtonModel
+@{
+    ViewData["Title"] = "Button - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 1</p>
+<h1>Button</h1>
+<p>Botón de acción con variantes, énfasis y estados de interacción.</p>
+
+<section class="gallery-demo" aria-labelledby="button-variants">
+    <h2 id="button-variants">Variantes</h2>
+    <div class="gallery-demo__row">
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--md">Primario</button>
+        <button type="button" class="bsl-button bsl-button--secondary bsl-button--md">Secundario</button>
+        <button type="button" class="bsl-button bsl-button--outline bsl-button--md">Contorno</button>
+        <button type="button" class="bsl-button bsl-button--ghost bsl-button--md">Fantasma</button>
+        <button type="button" class="bsl-button bsl-button--danger bsl-button--md">Peligro</button>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="button-sizes">
+    <h2 id="button-sizes">Tamaños e icono</h2>
+    <div class="gallery-demo__row">
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--sm">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="bsl-button__content">Pequeño</span>
+        </button>
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--md">
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            <span class="bsl-button__content">Mediano</span>
+        </button>
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--lg">
+            <span class="bsl-button__content">Grande</span>
+            <svg class="bsl-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="button-states">
+    <h2 id="button-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--md" disabled>Deshabilitado</button>
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--md" aria-busy="true">
+            <span class="bsl-button__spinner" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="bsl-button bsl-button--primary bsl-button--md" onclick="this.textContent='Clics: ' + (parseInt(this.dataset.count||0)+1); this.dataset.count=parseInt(this.dataset.count||0)+1;">Clics: 0</button>
+    </div>
+</section>
