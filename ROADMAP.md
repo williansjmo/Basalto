@@ -6,7 +6,7 @@ Basalto cubre siete tecnologías con cinco implementaciones de UI reales sobre u
 
 | Fase | Versión | Tecnologías | Contenido principal | Esfuerzo indicativo |
 |---|---|---|---|---|
-| **M0 — Fundaciones** (en curso) | `0.1.0-preview` | Núcleo + assets web + WPF base | `Basalto.Core` (theming/tokens/contraste, datos/paginación/ordenación y virtualización ya disponibles; estados, validación, selección/teclado, gráficos y escena en progreso), `ThemeCompiler` (C#/XAML/CSS + auditoría + `--verify`), repo, CI, gobernanza, ADR/RFC. | 8–10 |
+| **M0 — Fundaciones** (en curso) | `0.1.0-preview` | Núcleo + assets web + WPF base | `Basalto.Core` (theming/tokens/contraste, datos/paginación/ordenación y virtualización, estados, validación, selección/teclado, gráficos con layout/escena/hit-test/accesibilidad ya disponibles; render SVG/iconos en progreso), `ThemeCompiler` (C#/XAML/CSS + auditoría + `--verify`), repo, CI, gobernanza, ADR/RFC. | 8–10 |
 | **M1 — Ola web** | `0.2`–`0.4` | Blazor Server, Blazor WebAssembly, Blazor Hybrid, Razor | `Basalto.Blazor`, `Basalto.Razor`, `Basalto.Blazor.Hybrid`: 17 controles, fallbacks estáticos, módulo JS, bUnit + Playwright + axe, galerías web y plantillas. | 24–32 |
 | **M2 — WPF** | `1.0.0` | + WPF | `Basalto.Wpf`: 17 controles, peers propios, auditoría Narrator/NVDA, alto contraste y DPI, galería WPF. | 14–18 |
 | **M3 — Windows Forms** | `1.1.0` | + Windows Forms | `Basalto.WinForms`: 17 controles, `AccessibleObject`, DPI PerMonitorV2, paletas, galería. | 12–16 |
@@ -34,7 +34,8 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] `Basalto.Core` comandos y animación: `AsyncCommandState`, `MotionPreference`, `Easing`, `AnimationSpec`, `SpringSpec`, `Transition`.
 - [x] `Basalto.Core` gráficos I: `ChartPoint`, `ChartSeries`, `ChartKind`/`ChartModel`, `Scale`/`ScaleKind` (lineal, tiempo, categoría/banda, log) y `TickGenerator` (1/2/5 y tiempos).
 - [x] `Basalto.Core` gráficos II: `LttbDownsampler` y `StackAccumulator`/`StackedPoint`.
-- [ ] `Basalto.Core`: layout/escena/hit-test/accesibilidad de gráficos y render SVG/iconos.
+- [x] `Basalto.Core` gráficos III: `ChartLayout`/opciones, primitivas `RenderScene`/nodos, `ChartSceneBuilder`, `ChartHitTester`, `ChartAccessibilitySummary` y `ChartKeyboardNavigator`.
+- [ ] `Basalto.Core`: render SVG/iconos (`IBasaltoCanvas`, `SvgSceneRenderer`, `TextLayout`, `IconData`).
 - [ ] `Basalto.Blazor.Hybrid`, `Basalto.Templates`, galerías esqueleto y pruebas bUnit/snapshots.
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
