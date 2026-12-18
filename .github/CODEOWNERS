@@ -14,8 +14,11 @@
 
 /src/Basalto.Core/      @williansjmo
 /src/Basalto.Blazor/    @williansjmo
+/src/Basalto.Blazor.Hybrid/ @williansjmo
 /src/Basalto.Razor/     @williansjmo
+/src/Basalto.Templates/ @williansjmo
 /src/Basalto.Wpf/       @williansjmo
+/samples/               @williansjmo
 /themes/                @williansjmo
 /tools/                 @williansjmo
 /tests/                 @williansjmo

@@ -1,0 +1,47 @@
+body {
+  margin: 0;
+  font-family: var(--bsl-font-family-base);
+  font-size: var(--bsl-font-size-body);
+  line-height: var(--bsl-font-line-height-normal);
+  color: var(--bsl-color-on-surface-primary);
+  background: var(--bsl-color-surface-base);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  padding: var(--bsl-space-12) var(--bsl-space-24);
+  background: var(--bsl-color-surface-raised);
+  border-bottom: 1px solid var(--bsl-color-border-subtle);
+}
+
+.app-brand {
+  font-size: var(--bsl-font-size-title);
+  font-weight: var(--bsl-font-weight-bold);
+  color: var(--bsl-color-on-surface-primary);
+  text-decoration: none;
+}
+
+.app-main {
+  flex: 1;
+  width: min(100% - 3rem, 60rem);
+  margin: 0 auto;
+  padding: var(--bsl-space-32) 0;
+}
+
+a:focus-visible {
+  outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
+  outline-offset: var(--bsl-focus-ring-offset);
+}
+
+@media (forced-colors: active) {
+  a:focus-visible {
+    outline-color: Highlight;
+  }
+}

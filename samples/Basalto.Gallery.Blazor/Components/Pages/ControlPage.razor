@@ -1,0 +1,29 @@
+@page "/controls/{Slug}"
+
+<PageTitle>@(_control?.Name ?? "Control no encontrado") - Galería de Basalto</PageTitle>
+
+@if (_control is null)
+{
+    <h1>Control no encontrado</h1>
+    <p>No existe ningún control con el identificador <code>@Slug</code>.</p>
+    <p><a href="/">Volver al catálogo</a></p>
+}
+else
+{
+    <p class="gallery-meta"><a href="/">Catálogo</a> / Control @_control.Number</p>
+    <h1>@_control.Name</h1>
+    <p>@_control.Summary</p>
+    <section class="gallery-placeholder" aria-labelledby="placeholder-title">
+        <h2 id="placeholder-title">Esqueleto de galería</h2>
+        <p>La página interactiva, los ejemplos y las pruebas de accesibilidad de <code>@_control.Name</code> se incorporarán en @_control.Milestone.</p>
+    </section>
+}
+
+@code {
+    private GalleryControl? _control;
+
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    protected override void OnParametersSet() => _control = GalleryCatalog.Find(Slug);
+}

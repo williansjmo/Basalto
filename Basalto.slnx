@@ -1,14 +1,22 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Basalto.Gallery.Blazor/Basalto.Gallery.Blazor.csproj" />
+    <Project Path="samples/Basalto.Gallery.Razor/Basalto.Gallery.Razor.csproj" />
+    <Project Path="samples/Basalto.Gallery.Shared/Basalto.Gallery.Shared.csproj" />
+    <Project Path="samples/Basalto.Gallery.Wpf/Basalto.Gallery.Wpf.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Basalto.Blazor/Basalto.Blazor.csproj" />
     <Project Path="src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj" />
     <Project Path="src/Basalto.Core/Basalto.Core.csproj" />
     <Project Path="src/Basalto.Razor/Basalto.Razor.csproj" />
+    <Project Path="src/Basalto.Templates/Basalto.Templates.csproj" />
     <Project Path="src/Basalto.Wpf/Basalto.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj" />
     <Project Path="tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj" />
+    <Project Path="tests/Basalto.Templates.Tests/Basalto.Templates.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj" />

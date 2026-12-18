@@ -6,7 +6,7 @@ Basalto cubre siete tecnologías con cinco implementaciones de UI reales sobre u
 
 | Fase | Versión | Tecnologías | Contenido principal | Esfuerzo indicativo |
 |---|---|---|---|---|
-| **M0 — Fundaciones** (en curso) | `0.1.0-preview` | Núcleo + assets web + WPF base | `Basalto.Core` (theming/tokens/contraste, datos/paginación/ordenación y virtualización, estados, validación, selección/teclado, gráficos con layout/escena/hit-test/accesibilidad, render SVG, texto e iconos ya disponibles), `ThemeCompiler` (C#/XAML/CSS + auditoría + `--verify`), repo, CI, gobernanza, ADR/RFC. | 8–10 |
+| **M0 — Fundaciones** (en curso) | `0.1.0-preview` | Núcleo + assets web + WPF base | `Basalto.Core` (theming/tokens/contraste, datos/paginación/ordenación y virtualización, estados, validación, selección/teclado, gráficos con layout/escena/hit-test/accesibilidad, render SVG, texto e iconos ya disponibles), `ThemeCompiler` (C#/XAML/CSS + auditoría + `--verify`), `Basalto.Blazor.Hybrid`, `Basalto.Templates`, galerías esqueleto, repo, CI, gobernanza, ADR/RFC. | 8–10 |
 | **M1 — Ola web** | `0.2`–`0.4` | Blazor Server, Blazor WebAssembly, Blazor Hybrid, Razor | `Basalto.Blazor`, `Basalto.Razor`, `Basalto.Blazor.Hybrid`: 17 controles, fallbacks estáticos, módulo JS, bUnit + Playwright + axe, galerías web y plantillas. | 24–32 |
 | **M2 — WPF** | `1.0.0` | + WPF | `Basalto.Wpf`: 17 controles, peers propios, auditoría Narrator/NVDA, alto contraste y DPI, galería WPF. | 14–18 |
 | **M3 — Windows Forms** | `1.1.0` | + Windows Forms | `Basalto.WinForms`: 17 controles, `AccessibleObject`, DPI PerMonitorV2, paletas, galería. | 12–16 |
@@ -38,7 +38,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] `Basalto.Core` gráficos IV: `DonutSlice`/`DonutChartModel`/`DonutChartLayout`/`DonutChartSceneBuilder`/`DonutChartHitTester`/`DonutChartAccessibilitySummary` y `SparklineModel`/`SparklineLayout`/`SparklineSceneBuilder`/`SparklineAccessibilitySummary`.
 - [x] `Basalto.Core` render, texto e iconos: `CssTokenVariables`, `IBasaltoCanvas`/`SceneRenderer`/`RecordingCanvas`, `SvgSceneRenderer`, `ITextMeasurer`/`TextLayout`, `IconData`/`IconCatalog`.
 - [x] `Basalto.Blazor.Hybrid` y pruebas bUnit/xUnit en `tests/Basalto.Blazor.Tests`.
-- [ ] `Basalto.Templates`, galerías esqueleto y snapshots.
+- [x] `Basalto.Templates`, galerías esqueleto y snapshots HTML.
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 

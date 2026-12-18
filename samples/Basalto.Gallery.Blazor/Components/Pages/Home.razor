@@ -1,0 +1,19 @@
+@page "/"
+
+<PageTitle>Inicio - Galería de Basalto</PageTitle>
+
+<h1>Galería de Basalto</h1>
+<p>Catálogo compartido de los 17 controles planificados. Cada ficha muestra el resumen y el hito en el que se publicará su página interactiva.</p>
+
+<ul class="gallery-grid" aria-label="Controles">
+    @foreach (GalleryControl control in GalleryCatalog.Controls)
+    {
+        <li>
+            <a class="gallery-card" href="@($"/controls/{control.Slug}")">
+                <span class="gallery-meta">@control.Number · @control.Milestone</span>
+                <h2>@control.Name</h2>
+                <p>@control.Summary</p>
+            </a>
+        </li>
+    }
+</ul>

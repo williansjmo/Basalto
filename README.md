@@ -34,10 +34,16 @@ themes/*.json  ──►  Basalto.ThemeCompiler  ──►  C# (Core) · XAML (W
 | [`src/Basalto.Razor`](src/Basalto.Razor) | `net10.0` (RCL) | Mismos assets CSS/manifiesto para Razor Pages/MVC/SSR. Tag Helpers en M1. |
 | [`src/Basalto.Wpf`](src/Basalto.Wpf) | `net10.0-windows` | Diccionarios `Light`, `Dark` y `HighContrast` generados y `Generic.xaml`. Controles en M1/M2. |
 | [`tools/Basalto.ThemeCompiler`](tools/Basalto.ThemeCompiler) | `net10.0` | Compilador de temas con auditoría de contraste y modo `--verify`. |
+| [`src/Basalto.Templates`](src/Basalto.Templates) | `net10.0` | Paquete de plantillas `dotnet new basalto-blazor`, `basalto-razor` y `basalto-wpf`. Ver [`docs/templates.md`](docs/templates.md). |
+| [`samples/Basalto.Gallery.Shared`](samples/Basalto.Gallery.Shared) | `net10.0` | Catálogo compartido de los 17 controles. |
+| [`samples/Basalto.Gallery.Blazor`](samples/Basalto.Gallery.Blazor) | `net10.0` | Galería Blazor Web App (Server) con esqueleto del catálogo y `ThemeProvider`. |
+| [`samples/Basalto.Gallery.Razor`](samples/Basalto.Gallery.Razor) | `net10.0` | Galería Razor Pages estática con esqueleto del catálogo. |
+| [`samples/Basalto.Gallery.Wpf`](samples/Basalto.Gallery.Wpf) | `net10.0-windows` | Galería WPF con cambio de diccionarios de tema generados. |
 | [`tests/Basalto.Core.Tests`](tests/Basalto.Core.Tests) | `net10.0` | Pruebas xUnit del núcleo y assets generados. |
-| [`tests/Basalto.Blazor.Tests`](tests/Basalto.Blazor.Tests) | `net10.0` | Pruebas bUnit y xUnit de `Basalto.Blazor` y `Basalto.Blazor.Hybrid`. |
+| [`tests/Basalto.Blazor.Tests`](tests/Basalto.Blazor.Tests) | `net10.0` | Pruebas bUnit, snapshots del catálogo y xUnit de `Basalto.Blazor` y `Basalto.Blazor.Hybrid`. |
+| [`tests/Basalto.Templates.Tests`](tests/Basalto.Templates.Tests) | `net10.0` | Validación del manifiesto y los archivos de `Basalto.Templates`. |
 
-Planned (roadmap): `Basalto.WinForms`, `Basalto.Maui`, `Basalto.Templates`, galerías y plantillas `dotnet new`.
+Planned (roadmap): `Basalto.WinForms`, `Basalto.Maui` y los 17 controles de la ola web M1.
 
 ## Empezar con el repositorio
 
@@ -56,6 +62,17 @@ dotnet run --project tools/Basalto.ThemeCompiler
 # Verificar en CI que los assets generados coinciden con themes/*.json
 dotnet run --project tools/Basalto.ThemeCompiler -- --verify
 ```
+
+Para crear un proyecto nuevo con una plantilla:
+
+```bash
+dotnet new install Basalto.Templates
+dotnet new basalto-blazor -n MiApp
+dotnet new basalto-razor -n MiSitio
+dotnet new basalto-wpf -n MiEscritorio
+```
+
+Las galerías de ejemplo (esqueleto M0) están en [`samples/`](samples) y se describen en [`docs/gallery.md`](docs/gallery.md). Las plantillas se detallan en [`docs/templates.md`](docs/templates.md).
 
 ## Temas y tokens
 

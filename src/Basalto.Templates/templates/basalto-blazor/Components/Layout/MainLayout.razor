@@ -1,0 +1,44 @@
+@inherits LayoutComponentBase
+
+<ThemeProvider Theme="_theme" />
+
+<div class="app-shell">
+    <header class="app-header">
+        <a class="app-brand" href="/">Basalto</a>
+        <label class="app-theme">
+            <span>Tema</span>
+            <select value="@ThemeToValue(_theme)" @onchange="OnThemeChanged">
+                <option value="system">Sistema</option>
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+                <option value="high-contrast">Alto contraste</option>
+            </select>
+        </label>
+    </header>
+    <main class="app-main">
+        @Body
+    </main>
+</div>
+
+@code {
+    private ThemeVariant _theme = ThemeVariant.System;
+
+    private static string ThemeToValue(ThemeVariant theme) => theme switch
+    {
+        ThemeVariant.Light => "light",
+        ThemeVariant.Dark => "dark",
+        ThemeVariant.HighContrast => "high-contrast",
+        _ => "system",
+    };
+
+    private void OnThemeChanged(ChangeEventArgs args) =>
+        _theme = ParseTheme(args.Value?.ToString());
+
+    private static ThemeVariant ParseTheme(string? value) => value switch
+    {
+        "light" => ThemeVariant.Light,
+        "dark" => ThemeVariant.Dark,
+        "high-contrast" => ThemeVariant.HighContrast,
+        _ => ThemeVariant.System,
+    };
+}

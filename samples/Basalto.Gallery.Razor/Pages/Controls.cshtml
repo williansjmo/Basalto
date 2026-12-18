@@ -1,0 +1,22 @@
+@page "{slug}"
+@model ControlsModel
+@{
+    ViewData["Title"] = Model.Control?.Name ?? "Control no encontrado";
+}
+
+@if (Model.Control is null)
+{
+    <h1>Control no encontrado</h1>
+    <p>No existe ningún control con el identificador <code>@RouteData.Values["slug"]</code>.</p>
+    <p><a asp-page="/Index">Volver al catálogo</a></p>
+}
+else
+{
+    <p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control @Model.Control.Number</p>
+    <h1>@Model.Control.Name</h1>
+    <p>@Model.Control.Summary</p>
+    <section class="gallery-placeholder" aria-labelledby="placeholder-title">
+        <h2 id="placeholder-title">Esqueleto de galería</h2>
+        <p>La página interactiva, los ejemplos y las pruebas de accesibilidad de <code>@Model.Control.Name</code> se incorporarán en @Model.Control.Milestone.</p>
+    </section>
+}

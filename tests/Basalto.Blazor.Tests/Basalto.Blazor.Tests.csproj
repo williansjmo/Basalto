@@ -19,6 +19,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Basalto.Blazor\Basalto.Blazor.csproj" />
     <ProjectReference Include="..\..\src\Basalto.Blazor.Hybrid\Basalto.Blazor.Hybrid.csproj" />
+    <ProjectReference Include="..\..\samples\Basalto.Gallery.Blazor\Basalto.Gallery.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Snapshots\**\*.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

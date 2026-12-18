@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Basalto contributors",
+  "classifications": [ "Web", "Razor Pages" ],
+  "identity": "Basalto.Templates.Razor",
+  "name": "Basalto Razor Pages App",
+  "shortName": "basalto-razor",
+  "sourceName": "BasaltoRazorApp",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "basaltoVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "0.1.0-preview.1",
+      "replaces": "BASALTO_VERSION",
+      "description": "Versión de los paquetes Basalto que se referencian."
+    }
+  },
+  "primaryOutputs": [
+    { "path": "BasaltoRazorApp.csproj" }
+  ]
+}

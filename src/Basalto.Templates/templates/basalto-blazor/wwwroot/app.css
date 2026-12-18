@@ -1,0 +1,66 @@
+body {
+  margin: 0;
+  font-family: var(--bsl-font-family-base);
+  font-size: var(--bsl-font-size-body);
+  line-height: var(--bsl-font-line-height-normal);
+  color: var(--bsl-color-on-surface-primary);
+  background: var(--bsl-color-surface-base);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bsl-space-16);
+  padding: var(--bsl-space-12) var(--bsl-space-24);
+  background: var(--bsl-color-surface-raised);
+  border-bottom: 1px solid var(--bsl-color-border-subtle);
+}
+
+.app-brand {
+  font-size: var(--bsl-font-size-title);
+  font-weight: var(--bsl-font-weight-bold);
+  color: var(--bsl-color-on-surface-primary);
+  text-decoration: none;
+}
+
+.app-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bsl-space-8);
+}
+
+.app-theme select {
+  font: inherit;
+  color: var(--bsl-color-on-surface-primary);
+  background: var(--bsl-color-surface-base);
+  border: 1px solid var(--bsl-color-border-subtle);
+  border-radius: var(--bsl-radius-sm);
+  padding: var(--bsl-space-4) var(--bsl-space-8);
+}
+
+.app-main {
+  flex: 1;
+  width: min(100% - 3rem, 60rem);
+  margin: 0 auto;
+  padding: var(--bsl-space-32) 0;
+}
+
+a:focus-visible,
+select:focus-visible {
+  outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
+  outline-offset: var(--bsl-focus-ring-offset);
+}
+
+@media (forced-colors: active) {
+  a:focus-visible,
+  select:focus-visible {
+    outline-color: Highlight;
+  }
+}

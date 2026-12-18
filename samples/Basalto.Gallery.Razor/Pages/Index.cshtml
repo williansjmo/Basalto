@@ -1,0 +1,36 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<h1>Galería de Basalto</h1>
+<p>Catálogo compartido de los 17 controles planificados. Cada ficha muestra el resumen y el hito en el que se publicará su página interactiva.</p>
+
+<nav class="gallery-theme" aria-label="Tema">
+    <span>Tema</span>
+    @foreach (GalleryTheme theme in GalleryCatalog.Themes)
+    {
+        if (string.Equals(theme.Value, Model.Theme, StringComparison.Ordinal))
+        {
+            <a asp-page="/Index" asp-route-theme="@theme.Value" aria-current="true">@theme.Label</a>
+        }
+        else
+        {
+            <a asp-page="/Index" asp-route-theme="@theme.Value">@theme.Label</a>
+        }
+    }
+</nav>
+
+<ul class="gallery-grid" aria-label="Controles">
+    @foreach (GalleryControl control in GalleryCatalog.Controls)
+    {
+        <li>
+            <a class="gallery-card" asp-page="/Controls" asp-route-slug="@control.Slug" asp-route-theme="@Model.Theme">
+                <span class="gallery-meta">@control.Number · @control.Milestone</span>
+                <h2>@control.Name</h2>
+                <p>@control.Summary</p>
+            </a>
+        </li>
+    }
+</ul>
