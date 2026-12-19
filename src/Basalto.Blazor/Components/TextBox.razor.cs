@@ -112,6 +112,8 @@ public partial class TextBox : IDisposable
     private string CssInputClass => $"bsl-textbox bsl-textbox--{SizeModifier(Size)}" + (HasError ? " bsl-textbox--error" : "");
     private string? AriaInvalid => HasError ? "true" : null;
 
+    private string? AriaRequired => Required ? "true" : null;
+
     private bool HasError => !string.IsNullOrEmpty(ErrorText);
 
     private string NormalizeType(string? type) => type switch

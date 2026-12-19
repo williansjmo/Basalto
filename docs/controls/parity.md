@@ -1,6 +1,6 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M1 en curso (Slices 1–3 entregados: botones, formulario y presentación/retroalimentación en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
+> **Estado actual:** M1 en curso (Slices 1–4 entregados: botones, formulario, presentación/retroalimentación y ComboBox nativo en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
@@ -13,7 +13,7 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 | 5 | CheckBox | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 6 | RadioButton | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 7 | ToggleSwitch | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 8 | ComboBox | Planificado 1.0 (M1) | Estático: `<select>` nativo (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 8 | ComboBox | **Preview** (M1 Slice 4; `<select>` nativo) | **Preview** (M1 Slice 4, estático con `<select>` nativo) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 9 | Card | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 10 | Badge | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 11 | ProgressBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |

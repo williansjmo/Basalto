@@ -44,6 +44,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Tests bUnit nuevos: `CardTests` (5), `BadgeTests` (12), `ProgressBarTests` (13), `ProgressRingTests` (12), `InfoBarTests` (11) = 53 (más 5 casos de snapshot de galería; total Blazor 191, total solución 1053).
   - Galerías y documentación: demos Blazor (`CardDemo`, `BadgeDemo`, `ProgressBarDemo`, `ProgressRingDemo`, `InfoBarDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`Card`, `Badge`, `ProgressBar`, `ProgressRing`, `InfoBar`); snapshots de galería para los 5 controles; guías `docs/controls/{card,badge,progressbar,progressring,infobar}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
 
+- **M1 Slice 4 - ComboBox sobre `<select>` nativo:**
+  - `Basalto.Core.Controls`: enum `ComboBoxSize` (Small/Medium/Large) y registro `ComboBoxOption` (`Value`, `Label`, `Disabled`) con XML docs.
+  - `Basalto.Blazor.Components.ComboBox`: `<select>` nativo estilizado con `Options` validadas (sin nulos, valores únicos no vacíos y etiquetas no vacías), `Placeholder` deshabilitado, `Label`/`HelperText`/`ErrorText`, `Size`, `Disabled`, `Required`, `Name`/`InputId` (id único si se omite), binding `Value`/`ValueChanged`, y cambios ignorados hacia valores desconocidos/deshabilitados.
+  - Corrección ARIA: `TextBox` y `ComboBox` emiten `aria-required="true"` como cadena en lugar de atributo booleano minimizado; snapshot de TextBox actualizado.
+  - Tokens en `themes/components.json`: `combobox.*`; CSS `.bsl-combobox*` con foco, error, deshabilitado, icono de flecha decorativo, `forced-colors` y movimiento reducido; regenerados los 9 archivos de tema.
+  - Tests bUnit: `ComboBoxTests` (20) y aserción ARIA actualizada en `TextBoxTests`; total Blazor 212, total solución 1074.
+  - Galerías y documentación: `ComboBoxDemo.razor` conectado en `ControlPage.razor`, página estática `ComboBox.cshtml`, snapshot `gallery-control-combo-box.html`, guía `docs/controls/combobox.md`; `parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados. El popup ARIA personalizado con lista virtualizada queda pospuesto (candidato a 1.1/1.3+).
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

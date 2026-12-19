@@ -42,7 +42,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 
-## Progreso M1 — Ola web (Slices 1–3 completados)
+## Progreso M1 — Ola web (Slices 1–4 completados)
 
 - [x] **Button** — `Basalto.Core.Controls` enums + `Basalto.Blazor.Components.Button` (variantes, tamaños, icono, loading, disabled, type, click, merge class) + CSS + tests bUnit (12) + galerías Blazor/Razor + snapshot actualizado.
 - [x] **IconButton** — `Basalto.Blazor.Components.IconButton` (icono obligatorio, `Label`/`aria-label` obligatorio, variantes, tamaños, loading, disabled) + CSS + tests bUnit (6) + galerías Blazor/Razor.
@@ -56,7 +56,8 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **ProgressBar** — `Basalto.Blazor.Components.ProgressBar` (determinado/indeterminado, rango, `aria-valuetext`, tamaños, validación) + CSS + tests bUnit (13) + galerías Blazor/Razor + `docs/controls/progressbar.md`.
 - [x] **ProgressRing** — `Basalto.Blazor.Components.ProgressRing` (SVG en línea, determinado/indeterminado, rango, `aria-valuetext`, tamaños, validación) + CSS + tests bUnit (12) + galerías Blazor/Razor + `docs/controls/progressring.md`.
 - [x] **InfoBar** — `Basalto.Blazor.Components.InfoBar` (4 severidades, título, acción, cierre, región viva) + CSS + tests bUnit (11) + galerías Blazor/Razor + `docs/controls/infobar.md`.
-- [ ] ComboBox, DataGrid, Chart, DonutChart, Sparkline (pendientes).
+- [x] **ComboBox** — `Basalto.Blazor.Components.ComboBox` (sobre `<select>` nativo; opciones validadas, placeholder, etiqueta/ayuda/error, tamaños, `Required`/`Disabled`, binding bidireccional) + CSS + tests bUnit (20) + galerías Blazor/Razor + `docs/controls/combobox.md`; popup ARIA personalizado y lista virtualizada pospuestos a 1.1/1.3+.
+- [ ] DataGrid, Chart, DonutChart, Sparkline (pendientes).
 
 ## Criterios de salida de 1.0.0
 

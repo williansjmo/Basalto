@@ -106,8 +106,7 @@ public sealed class TextBoxTests
 
         var input = cut.Find("input");
         Assert.True(input.HasAttribute("required"));
-        // In Blazor, boolean attributes render as the attribute name when true
-        Assert.True(input.HasAttribute("aria-required"));
+        Assert.Equal("true", input.GetAttribute("aria-required"));
     }
 
     [Fact]

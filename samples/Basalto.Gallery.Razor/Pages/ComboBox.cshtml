@@ -1,0 +1,147 @@
+@page "/controls/combo-box"
+@model Basalto.Gallery.Razor.Pages.ComboBoxModel
+@{
+    ViewData["Title"] = "ComboBox - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 8</p>
+<h1>ComboBox</h1>
+<p>Selector desplegable con teclado, búsqueda y lista virtualizable.</p>
+
+<section class="gallery-demo" aria-labelledby="combobox-basic">
+    <h2 id="combobox-basic">Selección</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-plan">Plan</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-plan" name="demo-plan">
+                    <option value="" disabled selected>Selecciona un plan</option>
+                    <option value="basico">Básico</option>
+                    <option value="estandar">Estándar</option>
+                    <option value="premium">Premium</option>
+                    <option value="legacy" disabled>Heredado (no disponible)</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-region">Región</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-region">
+                    <option value="norte">Norte</option>
+                    <option value="centro" selected>Centro</option>
+                    <option value="sur">Sur</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="combobox-validation">
+    <h2 id="combobox-validation">Ayuda y validación</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-country">País</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-country" required aria-required="true" aria-describedby="demo-combo-country-helper">
+                    <option value="es">España</option>
+                    <option value="mx">México</option>
+                    <option value="ar">Argentina</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+            <span id="demo-combo-country-helper" class="bsl-combobox__helper">Puedes cambiarlo más tarde.</span>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-city">Ciudad</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md bsl-combobox--error" id="demo-combo-city" aria-invalid="true" aria-describedby="demo-combo-city-error">
+                    <option value="mad">Madrid</option>
+                    <option value="bcn">Barcelona</option>
+                    <option value="val">Valencia</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+            <span id="demo-combo-city-error" class="bsl-combobox__error" role="alert">Selecciona una ciudad.</span>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="combobox-states">
+    <h2 id="combobox-states">Tamaños y estados</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--sm">
+            <label class="bsl-combobox__label" for="demo-combo-sm">Pequeño</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--sm" id="demo-combo-sm">
+                    <option value="sm" selected>Pequeño</option>
+                    <option value="md">Mediano</option>
+                    <option value="lg">Grande</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-md">Mediano</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-md">
+                    <option value="sm">Pequeño</option>
+                    <option value="md" selected>Mediano</option>
+                    <option value="lg">Grande</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--lg">
+            <label class="bsl-combobox__label" for="demo-combo-lg">Grande</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--lg" id="demo-combo-lg">
+                    <option value="sm">Pequeño</option>
+                    <option value="md">Mediano</option>
+                    <option value="lg" selected>Grande</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+    </div>
+    <div class="gallery-demo__row">
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-disabled">Deshabilitado</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-disabled" disabled>
+                    <option value="" disabled selected>Sin selección</option>
+                    <option value="basico">Básico</option>
+                    <option value="estandar">Estándar</option>
+                    <option value="premium">Premium</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <label class="bsl-combobox__label" for="demo-combo-disabled-value">Deshabilitado con valor</label>
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-disabled-value" disabled>
+                    <option value="basico">Básico</option>
+                    <option value="estandar" selected>Estándar</option>
+                    <option value="premium">Premium</option>
+                    <option value="legacy" disabled>Heredado (no disponible)</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+        <div class="bsl-combobox-wrapper bsl-combobox-wrapper--md">
+            <div class="bsl-combobox__control">
+                <select class="bsl-combobox bsl-combobox--md" id="demo-combo-standalone" aria-label="Opción sin etiqueta">
+                    <option value="" disabled selected>Elige una opción</option>
+                    <option value="basico">Básico</option>
+                    <option value="estandar">Estándar</option>
+                    <option value="premium">Premium</option>
+                    <option value="legacy" disabled>Heredado (no disponible)</option>
+                </select>
+                <span class="bsl-combobox__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="bsl-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+        </div>
+    </div>
+</section>

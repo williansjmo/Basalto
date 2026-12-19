@@ -102,6 +102,12 @@
     <sys:Double x:Key="BasaltoTextboxPaddingInlineSm">10</sys:Double>
     <sys:Double x:Key="BasaltoTextboxPaddingInlineMd">12</sys:Double>
     <sys:Double x:Key="BasaltoTextboxPaddingInlineLg">16</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxHeightSm">32</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxHeightMd">40</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxHeightLg">48</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxPaddingInlineSm">10</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxPaddingInlineMd">12</sys:Double>
+    <sys:Double x:Key="BasaltoComboboxPaddingInlineLg">16</sys:Double>
     <sys:Double x:Key="BasaltoCheckboxSizeSm">16</sys:Double>
     <sys:Double x:Key="BasaltoCheckboxSizeMd">20</sys:Double>
     <sys:Double x:Key="BasaltoCheckboxSizeLg">24</sys:Double>

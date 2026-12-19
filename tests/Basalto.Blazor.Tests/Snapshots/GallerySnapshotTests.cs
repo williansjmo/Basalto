@@ -29,6 +29,7 @@ public sealed class GallerySnapshotTests
     [InlineData("check-box", "gallery-control-check-box.html")]
     [InlineData("radio-button", "gallery-control-radio-button.html")]
     [InlineData("toggle-switch", "gallery-control-toggle-switch.html")]
+    [InlineData("combo-box", "gallery-control-combo-box.html")]
     [InlineData("card", "gallery-control-card.html")]
     [InlineData("badge", "gallery-control-badge.html")]
     [InlineData("progress-bar", "gallery-control-progress-bar.html")]

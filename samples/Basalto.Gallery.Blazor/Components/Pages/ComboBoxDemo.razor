@@ -1,0 +1,88 @@
+@using Basalto.Core.Controls
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="combobox-basic">
+        <h2 id="combobox-basic">Selección</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ComboBox Label="Plan"
+                                                InputId="demo-combo-plan"
+                                                Placeholder="Selecciona un plan"
+                                                Options="PlanOptions"
+                                                @bind-Value="_plan" />
+            <Basalto.Blazor.Components.ComboBox Label="Región"
+                                                InputId="demo-combo-region"
+                                                Options="RegionOptions"
+                                                Value="centro" />
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Plan seleccionado: @(_plan ?? "(ninguno)")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="combobox-validation">
+        <h2 id="combobox-validation">Ayuda y validación</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ComboBox Label="País"
+                                                InputId="demo-combo-country"
+                                                HelperText="Puedes cambiarlo más tarde."
+                                                Required="true"
+                                                Options="CountryOptions" />
+            <Basalto.Blazor.Components.ComboBox Label="Ciudad"
+                                                InputId="demo-combo-city"
+                                                ErrorText="Selecciona una ciudad."
+                                                Options="CityOptions" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="combobox-states">
+        <h2 id="combobox-states">Tamaños y estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ComboBox Label="Pequeño" InputId="demo-combo-sm" Size="ComboBoxSize.Small" Options="SizeOptions" Value="sm" />
+            <Basalto.Blazor.Components.ComboBox Label="Mediano" InputId="demo-combo-md" Size="ComboBoxSize.Medium" Options="SizeOptions" Value="md" />
+            <Basalto.Blazor.Components.ComboBox Label="Grande" InputId="demo-combo-lg" Size="ComboBoxSize.Large" Options="SizeOptions" Value="lg" />
+        </div>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ComboBox Label="Deshabilitado" InputId="demo-combo-disabled" Disabled="true" Placeholder="Sin selección" Options="PlanOptions" />
+            <Basalto.Blazor.Components.ComboBox Label="Deshabilitado con valor" InputId="demo-combo-disabled-value" Disabled="true" Value="estandar" Options="PlanOptions" />
+            <Basalto.Blazor.Components.ComboBox InputId="demo-combo-standalone" aria-label="Opción sin etiqueta" Placeholder="Elige una opción" Options="PlanOptions" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private static readonly ComboBoxOption[] PlanOptions =
+    [
+        new("basico", "Básico"),
+        new("estandar", "Estándar"),
+        new("premium", "Premium"),
+        new("legacy", "Heredado (no disponible)", Disabled: true),
+    ];
+
+    private static readonly ComboBoxOption[] RegionOptions =
+    [
+        new("norte", "Norte"),
+        new("centro", "Centro"),
+        new("sur", "Sur"),
+    ];
+
+    private static readonly ComboBoxOption[] CountryOptions =
+    [
+        new("es", "España"),
+        new("mx", "México"),
+        new("ar", "Argentina"),
+    ];
+
+    private static readonly ComboBoxOption[] CityOptions =
+    [
+        new("mad", "Madrid"),
+        new("bcn", "Barcelona"),
+        new("val", "Valencia"),
+    ];
+
+    private static readonly ComboBoxOption[] SizeOptions =
+    [
+        new("sm", "Pequeño"),
+        new("md", "Mediano"),
+        new("lg", "Grande"),
+    ];
+
+    private string? _plan;
+}

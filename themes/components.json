@@ -44,6 +44,32 @@
     "errorBorder": "{color.danger.default}",
     "errorFocus": "{color.danger.default}"
   },
+  "combobox": {
+    "height": {
+      "sm": 32,
+      "md": 40,
+      "lg": 48
+    },
+    "paddingInline": {
+      "sm": 10,
+      "md": 12,
+      "lg": 16
+    },
+    "radius": "{radius.md}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "surface": "{color.surface.base}",
+    "border": "{color.border.subtle}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "label": "{color.onSurface.primary}",
+    "placeholder": "{color.onSurface.secondary}",
+    "icon": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.subtle}",
+    "disabledLabel": "{color.onSurface.disabled}",
+    "errorBorder": "{color.danger.default}",
+    "errorFocus": "{color.danger.default}"
+  },
   "checkbox": {
     "size": {
       "sm": 16,
