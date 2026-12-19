@@ -1,0 +1,48 @@
+@page "/controls/card"
+@model Basalto.Gallery.Razor.Pages.CardModel
+@{
+    ViewData["Title"] = "Card - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 9</p>
+<h1>Card</h1>
+<p>Contenedor agrupado para contenido y acciones relacionadas.</p>
+
+<section class="gallery-demo" aria-labelledby="card-complete">
+    <h2 id="card-complete">Tarjeta con título y pie</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-card">
+            <div class="bsl-card__header">
+                <span class="bsl-card__title">Resumen del proyecto</span>
+            </div>
+            <div class="bsl-card__body">
+                <p>Contenido agrupado con título, cuerpo y acciones relacionadas.</p>
+                <span class="bsl-badge bsl-badge--success bsl-badge--md">Activo</span>
+            </div>
+            <div class="bsl-card__footer">
+                <button type="button" class="bsl-button bsl-button--primary bsl-button--sm"><span class="bsl-button__content">Abrir</span></button>
+                <button type="button" class="bsl-button bsl-button--ghost bsl-button--sm"><span class="bsl-button__content">Compartir</span></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="card-variants">
+    <h2 id="card-variants">Plana y solo cuerpo</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-card bsl-card--flat">
+            <div class="bsl-card__header">
+                <span class="bsl-card__title">Tarjeta plana</span>
+            </div>
+            <div class="bsl-card__body">
+                <p>Sin elevación, con borde sutil sobre la superficie.</p>
+            </div>
+        </div>
+        <div class="bsl-card">
+            <div class="bsl-card__body">
+                <p>Contenido sin encabezado ni pie opcional.</p>
+            </div>
+        </div>
+    </div>
+</section>

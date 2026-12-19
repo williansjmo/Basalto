@@ -171,6 +171,7 @@ internal static class CssGenerator
 
         AppendButtons(builder);
         AppendFormControls(builder);
+        AppendDisplayAndFeedback(builder);
         builder.Append("}\n\n");
         builder.Append("@media (forced-colors: active) {\n");
         builder.Append("  :where(.bsl-focusable):focus-visible {\n");
@@ -178,6 +179,7 @@ internal static class CssGenerator
         builder.Append("  }\n");
         AppendButtonForcedColors(builder);
         AppendFormControlsForcedColors(builder);
+        AppendDisplayAndFeedbackForcedColors(builder);
         builder.Append("}\n");
     }
 
@@ -871,6 +873,449 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-toggle):disabled ~ .bsl-toggle__label {\n");
         builder.Append("    color: GrayText;\n");
         builder.Append("  }\n");
+    }
+
+    private static void AppendDisplayAndFeedback(StringBuilder builder)
+    {
+        builder.Append("""
+
+  /* Card */
+  :where(.bsl-card) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bsl-space-12);
+    padding: var(--bsl-card-padding);
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-color-on-surface-primary);
+    background-color: var(--bsl-card-surface);
+    border: 1px solid var(--bsl-card-border);
+    border-radius: var(--bsl-card-radius);
+    box-shadow: var(--bsl-card-elevation);
+  }
+
+  :where(.bsl-card--flat) {
+    box-shadow: none;
+  }
+
+  :where(.bsl-card__header) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+  }
+
+  :where(.bsl-card__title) {
+    font-size: var(--bsl-font-size-subtitle);
+    font-weight: var(--bsl-font-weight-semibold);
+    line-height: var(--bsl-font-line-height-tight);
+    color: var(--bsl-color-on-surface-primary);
+  }
+
+  :where(.bsl-card__body) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bsl-space-8);
+    color: var(--bsl-color-on-surface-primary);
+  }
+
+  :where(.bsl-card__footer) {
+    display: flex;
+    align-items: center;
+    gap: var(--bsl-space-8);
+    padding-block-start: var(--bsl-space-12);
+    border-block-start: 1px solid var(--bsl-card-border);
+  }
+
+  /* Badge */
+  :where(.bsl-badge) {
+    --_bsl-badge-container: var(--bsl-badge-neutral-container);
+    --_bsl-badge-content: var(--bsl-badge-neutral-content);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bsl-space-4);
+    padding-block: var(--bsl-badge-padding-block);
+    padding-inline: var(--bsl-badge-padding-inline-md);
+    font-family: var(--bsl-font-family-base);
+    font-size: var(--bsl-badge-font-size-md);
+    font-weight: var(--bsl-font-weight-semibold);
+    line-height: var(--bsl-font-line-height-tight);
+    color: var(--_bsl-badge-content);
+    background-color: var(--_bsl-badge-container);
+    border-radius: var(--bsl-badge-radius);
+    white-space: nowrap;
+  }
+
+  :where(.bsl-badge--sm) {
+    padding-inline: var(--bsl-badge-padding-inline-sm);
+    font-size: var(--bsl-badge-font-size-sm);
+  }
+
+  :where(.bsl-badge--lg) {
+    padding-inline: var(--bsl-badge-padding-inline-lg);
+    font-size: var(--bsl-badge-font-size-lg);
+  }
+
+  :where(.bsl-badge--accent) {
+    --_bsl-badge-container: var(--bsl-badge-accent-container);
+    --_bsl-badge-content: var(--bsl-badge-accent-content);
+  }
+
+  :where(.bsl-badge--success) {
+    --_bsl-badge-container: var(--bsl-badge-success-container);
+    --_bsl-badge-content: var(--bsl-badge-success-content);
+  }
+
+  :where(.bsl-badge--warning) {
+    --_bsl-badge-container: var(--bsl-badge-warning-container);
+    --_bsl-badge-content: var(--bsl-badge-warning-content);
+  }
+
+  :where(.bsl-badge--danger) {
+    --_bsl-badge-container: var(--bsl-badge-danger-container);
+    --_bsl-badge-content: var(--bsl-badge-danger-content);
+  }
+
+  :where(.bsl-badge--info) {
+    --_bsl-badge-container: var(--bsl-badge-info-container);
+    --_bsl-badge-content: var(--bsl-badge-info-content);
+  }
+
+  /* ProgressBar */
+  :where(.bsl-progressbar-wrapper) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+    inline-size: 100%;
+    font-family: var(--bsl-font-family-base);
+  }
+
+  :where(.bsl-progressbar__label) {
+    font-size: var(--bsl-font-size-label);
+    font-weight: var(--bsl-font-weight-medium);
+    color: var(--bsl-progressbar-label);
+  }
+
+  :where(.bsl-progressbar) {
+    position: relative;
+    display: block;
+    width: 100%;
+    block-size: var(--bsl-progressbar-height-md);
+    overflow: hidden;
+    background-color: var(--bsl-progressbar-track);
+    border-radius: var(--bsl-progressbar-radius);
+  }
+
+  :where(.bsl-progressbar--sm) {
+    block-size: var(--bsl-progressbar-height-sm);
+  }
+
+  :where(.bsl-progressbar--lg) {
+    block-size: var(--bsl-progressbar-height-lg);
+  }
+
+  :where(.bsl-progressbar__indicator) {
+    display: block;
+    block-size: 100%;
+    width: 0;
+    background-color: var(--bsl-progressbar-indicator);
+    border-radius: inherit;
+    transition: width var(--bsl-motion-duration-normal) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-progressbar--indeterminate .bsl-progressbar__indicator) {
+    width: 35%;
+    animation: bsl-progressbar-indeterminate calc(var(--bsl-motion-duration-emphasized) * 4) var(--bsl-motion-ease-standard) infinite;
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-progressbar__indicator) {
+    transition: none;
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-progressbar--indeterminate .bsl-progressbar__indicator) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-progressbar__indicator) {
+      transition: none;
+    }
+
+    :where(.bsl-progressbar--indeterminate .bsl-progressbar__indicator) {
+      animation: none;
+    }
+  }
+
+  @keyframes bsl-progressbar-indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(300%);
+    }
+  }
+
+  /* ProgressRing */
+  :where(.bsl-progressring) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bsl-progressring-size-md);
+    block-size: var(--bsl-progressring-size-md);
+    font-family: var(--bsl-font-family-base);
+  }
+
+  :where(.bsl-progressring--sm) {
+    inline-size: var(--bsl-progressring-size-sm);
+    block-size: var(--bsl-progressring-size-sm);
+  }
+
+  :where(.bsl-progressring--lg) {
+    inline-size: var(--bsl-progressring-size-lg);
+    block-size: var(--bsl-progressring-size-lg);
+  }
+
+  :where(.bsl-progressring__svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+  }
+
+  :where(.bsl-progressring__track) {
+    stroke: var(--bsl-progressring-track);
+    stroke-width: var(--bsl-progressring-stroke-width);
+  }
+
+  :where(.bsl-progressring__indicator) {
+    stroke: var(--bsl-progressring-indicator);
+    stroke-width: var(--bsl-progressring-stroke-width);
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--bsl-motion-duration-normal) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-progressring--indeterminate .bsl-progressring__svg) {
+    animation: bsl-progressring-spin calc(var(--bsl-motion-duration-emphasized) * 3) linear infinite;
+  }
+
+  :where(.bsl-progressring--indeterminate .bsl-progressring__indicator) {
+    stroke-dasharray: 25 100;
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-progressring__indicator) {
+    transition: none;
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-progressring--indeterminate .bsl-progressring__svg) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-progressring__indicator) {
+      transition: none;
+    }
+
+    :where(.bsl-progressring--indeterminate .bsl-progressring__svg) {
+      animation: none;
+    }
+  }
+
+  @keyframes bsl-progressring-spin {
+    from {
+      transform: rotate(-90deg);
+    }
+
+    to {
+      transform: rotate(270deg);
+    }
+  }
+
+  /* InfoBar */
+  :where(.bsl-infobar) {
+    --_bsl-infobar-container: var(--bsl-infobar-informational-container);
+    --_bsl-infobar-content: var(--bsl-infobar-informational-content);
+    --_bsl-infobar-accent: var(--bsl-infobar-informational-accent);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--bsl-infobar-gap);
+    inline-size: 100%;
+    padding: var(--bsl-infobar-padding);
+    font-family: var(--bsl-font-family-base);
+    color: var(--_bsl-infobar-content);
+    background-color: var(--_bsl-infobar-container);
+    border: 1px solid var(--_bsl-infobar-accent);
+    border-radius: var(--bsl-infobar-radius);
+  }
+
+  :where(.bsl-infobar--success) {
+    --_bsl-infobar-container: var(--bsl-infobar-success-container);
+    --_bsl-infobar-content: var(--bsl-infobar-success-content);
+    --_bsl-infobar-accent: var(--bsl-infobar-success-accent);
+  }
+
+  :where(.bsl-infobar--warning) {
+    --_bsl-infobar-container: var(--bsl-infobar-warning-container);
+    --_bsl-infobar-content: var(--bsl-infobar-warning-content);
+    --_bsl-infobar-accent: var(--bsl-infobar-warning-accent);
+  }
+
+  :where(.bsl-infobar--error) {
+    --_bsl-infobar-container: var(--bsl-infobar-error-container);
+    --_bsl-infobar-content: var(--bsl-infobar-error-content);
+    --_bsl-infobar-accent: var(--bsl-infobar-error-accent);
+  }
+
+  :where(.bsl-infobar__icon) {
+    display: inline-flex;
+    flex: none;
+    color: var(--_bsl-infobar-accent);
+  }
+
+  :where(.bsl-infobar__content) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+    min-inline-size: 0;
+  }
+
+  :where(.bsl-infobar__title) {
+    margin: 0;
+    font-size: var(--bsl-font-size-body);
+    font-weight: var(--bsl-font-weight-semibold);
+    line-height: var(--bsl-font-line-height-tight);
+  }
+
+  :where(.bsl-infobar__message) {
+    font-size: var(--bsl-font-size-body);
+    line-height: var(--bsl-font-line-height-normal);
+  }
+
+  :where(.bsl-infobar__action) {
+    flex: none;
+    padding-block: var(--bsl-space-4);
+    padding-inline: var(--bsl-space-8);
+    font: inherit;
+    font-size: var(--bsl-font-size-label);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--_bsl-infobar-content);
+    background-color: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--bsl-radius-md);
+    cursor: pointer;
+    transition: background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-infobar__action):hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  :where(.bsl-infobar__action):focus-visible,
+  :where(.bsl-infobar__dismiss):focus-visible {
+    outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
+    outline-offset: var(--bsl-focus-ring-offset);
+  }
+
+  :where(.bsl-infobar__dismiss) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 28px;
+    block-size: 28px;
+    padding: 0;
+    color: inherit;
+    background-color: transparent;
+    border: none;
+    border-radius: var(--bsl-radius-full);
+    cursor: pointer;
+    transition: background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-infobar__dismiss):hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-infobar__action, .bsl-infobar__dismiss) {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-infobar__action, .bsl-infobar__dismiss) {
+      transition: none;
+    }
+  }
+
+""");
+    }
+
+    private static void AppendDisplayAndFeedbackForcedColors(StringBuilder builder)
+    {
+        builder.Append("""
+
+  /* Card, Badge, Progress, InfoBar */
+  :where(.bsl-card) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  :where(.bsl-card__footer) {
+    border-block-start-color: CanvasText;
+  }
+
+  :where(.bsl-badge) {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  :where(.bsl-progressbar__label) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-progressbar) {
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  :where(.bsl-progressbar__indicator) {
+    background-color: Highlight;
+  }
+
+  :where(.bsl-progressring__track) {
+    stroke: CanvasText;
+  }
+
+  :where(.bsl-progressring__indicator) {
+    stroke: Highlight;
+  }
+
+  :where(.bsl-infobar) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-infobar__icon) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-infobar__action) {
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-infobar__action):hover,
+  :where(.bsl-infobar__dismiss):hover {
+    background-color: transparent;
+  }
+
+  :where(.bsl-infobar__action):focus-visible,
+  :where(.bsl-infobar__dismiss):focus-visible {
+    outline-color: Highlight;
+  }
+
+""");
     }
 
     private static string FormatPrimitive(TokenEntry entry)

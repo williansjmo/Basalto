@@ -61,6 +61,26 @@ else
                 builder.OpenComponent<ToggleSwitchDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "card":
+                builder.OpenComponent<CardDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "badge":
+                builder.OpenComponent<BadgeDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "progress-bar":
+                builder.OpenComponent<ProgressBarDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "progress-ring":
+                builder.OpenComponent<ProgressRingDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "info-bar":
+                builder.OpenComponent<InfoBarDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

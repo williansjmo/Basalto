@@ -1,0 +1,16 @@
+<div class="bsl-progressbar-wrapper">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span id="@ResolvedLabelId" class="bsl-progressbar__label">@Label</span>
+    }
+    <div @attributes="AdditionalAttributes"
+         class="@CssBarClass"
+         role="progressbar"
+         aria-valuemin="@AriaValueMin"
+         aria-valuemax="@AriaValueMax"
+         aria-valuenow="@AriaValueNow"
+         aria-valuetext="@ValueText"
+         aria-labelledby="@AriaLabelledBy">
+        <span class="bsl-progressbar__indicator" style="@IndicatorStyle"></span>
+    </div>
+</div>

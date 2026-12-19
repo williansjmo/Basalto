@@ -29,7 +29,12 @@ public sealed class GallerySnapshotTests
     [InlineData("check-box", "gallery-control-check-box.html")]
     [InlineData("radio-button", "gallery-control-radio-button.html")]
     [InlineData("toggle-switch", "gallery-control-toggle-switch.html")]
-    public void ControlPage_WithFormControlSlug_MatchesSnapshot(string slug, string snapshotFileName)
+    [InlineData("card", "gallery-control-card.html")]
+    [InlineData("badge", "gallery-control-badge.html")]
+    [InlineData("progress-bar", "gallery-control-progress-bar.html")]
+    [InlineData("progress-ring", "gallery-control-progress-ring.html")]
+    [InlineData("info-bar", "gallery-control-info-bar.html")]
+    public void ControlPage_WithDemoSlug_MatchesSnapshot(string slug, string snapshotFileName)
     {
         using var context = new BunitContext();
         var cut = context.Render<ControlPage>(parameters => parameters

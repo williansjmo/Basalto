@@ -31,6 +31,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Tests bUnit nuevos: `TextBoxTests` (18), `CheckBoxTests` (9), `RadioButtonTests` (9), `ToggleSwitchTests` (8) = 44 (total Blazor 129, total solución 991).
   - Galerías y documentación: demos Blazor (`TextBoxDemo`, `CheckBoxDemo`, `RadioButtonDemo`, `ToggleSwitchDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`); guías `docs/controls/{textbox,checkbox,radiobutton,toggleswitch}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
 
+- **M1 Slice 3 - Presentación y retroalimentación (Card, Badge, ProgressBar, ProgressRing, InfoBar):**
+  - `Basalto.Core.Controls`: enums compartidos `BadgeTone` (Neutral/Accent/Success/Warning/Danger/Info), `BadgeSize`, `ProgressBarSize`, `ProgressRingSize` e `InfoBarSeverity` con XML docs.
+  - `Basalto.Blazor.Components`: `ClassMerge` (fusión de `class` adicional) y componentes SSR-ready:
+    - `Card`: contenedor con `Title`, cuerpo, `Footer`, `Elevated` y atributos adicionales.
+    - `Badge`: etiqueta `<span>` con tonos semánticos, tamaños y atributos adicionales.
+    - `ProgressBar`: `role="progressbar"`, modo determinado (`Value`/`Min`/`Max`/`ValueText`/`Label`/`LabelId`) e indeterminado, tamaños y validación de rango.
+    - `ProgressRing`: indicador circular SVG con `role="progressbar"`, determinado/indeterminado, tamaños, `Label` (`aria-label`) y validación de rango.
+    - `InfoBar`: 4 severidades con `role="status"`/`"alert"` y `aria-live`, título, mensaje, `ActionText`/`OnAction`, `Dismissible`/`OnDismiss`/`DismissLabel`.
+  - CSS en `CssGenerator.cs`: `.bsl-card*`, `.bsl-badge*`, `.bsl-progressbar*` (animación indeterminada), `.bsl-progressring*` (spin SVG), `.bsl-infobar*`, con `forced-colors` y `prefers-reduced-motion`/`data-bsl-motion="reduced"`.
+  - Tokens en `themes/components.json`: `card.*`, `badge.*`, `progressbar.*`, `progressring.*`, `infobar.*`; regenerados CSS (Blazor y Razor), manifiesto y XAML de WPF.
+  - Tests bUnit nuevos: `CardTests` (5), `BadgeTests` (12), `ProgressBarTests` (13), `ProgressRingTests` (12), `InfoBarTests` (11) = 53 (más 5 casos de snapshot de galería; total Blazor 191, total solución 1053).
+  - Galerías y documentación: demos Blazor (`CardDemo`, `BadgeDemo`, `ProgressBarDemo`, `ProgressRingDemo`, `InfoBarDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`Card`, `Badge`, `ProgressBar`, `ProgressRing`, `InfoBar`); snapshots de galería para los 5 controles; guías `docs/controls/{card,badge,progressbar,progressring,infobar}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

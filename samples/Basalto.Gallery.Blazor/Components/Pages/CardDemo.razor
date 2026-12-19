@@ -1,0 +1,29 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="card-complete">
+        <h2 id="card-complete">Tarjeta con título y pie</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Card Title="Resumen del proyecto">
+                <ChildContent>
+                    <p>Contenido agrupado con título, cuerpo y acciones relacionadas.</p>
+                    <Basalto.Blazor.Components.Badge Tone="Basalto.Core.Controls.BadgeTone.Success">Activo</Basalto.Blazor.Components.Badge>
+                </ChildContent>
+                <Footer>
+                    <Basalto.Blazor.Components.Button Size="Basalto.Core.Controls.ButtonSize.Small">Abrir</Basalto.Blazor.Components.Button>
+                    <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Ghost" Size="Basalto.Core.Controls.ButtonSize.Small">Compartir</Basalto.Blazor.Components.Button>
+                </Footer>
+            </Basalto.Blazor.Components.Card>
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="card-variants">
+        <h2 id="card-variants">Plana y solo cuerpo</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Card Title="Tarjeta plana" Elevated="false">
+                <p>Sin elevación, con borde sutil sobre la superficie.</p>
+            </Basalto.Blazor.Components.Card>
+            <Basalto.Blazor.Components.Card>
+                <p>Contenido sin encabezado ni pie opcional.</p>
+            </Basalto.Blazor.Components.Card>
+        </div>
+    </section>
+</div>

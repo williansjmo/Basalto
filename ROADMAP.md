@@ -42,7 +42,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 
-## Progreso M1 — Ola web (Slices 1–2 completados)
+## Progreso M1 — Ola web (Slices 1–3 completados)
 
 - [x] **Button** — `Basalto.Core.Controls` enums + `Basalto.Blazor.Components.Button` (variantes, tamaños, icono, loading, disabled, type, click, merge class) + CSS + tests bUnit (12) + galerías Blazor/Razor + snapshot actualizado.
 - [x] **IconButton** — `Basalto.Blazor.Components.IconButton` (icono obligatorio, `Label`/`aria-label` obligatorio, variantes, tamaños, loading, disabled) + CSS + tests bUnit (6) + galerías Blazor/Razor.
@@ -51,7 +51,12 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **CheckBox** — `Basalto.Blazor.Components.CheckBox` (marcado, indeterminado `mixed`, tamaños, disabled) + CSS + tests bUnit (9) + galerías Blazor/Razor + `docs/controls/checkbox.md`.
 - [x] **RadioButton** — `Basalto.Blazor.Components.RadioButton` (`Name` obligatorio, selección, tamaños, disabled) + CSS + tests bUnit (9) + galerías Blazor/Razor + `docs/controls/radiobutton.md`.
 - [x] **ToggleSwitch** — `Basalto.Blazor.Components.ToggleSwitch` (`role="switch"`, `aria-checked`, tamaños, disabled) + CSS + tests bUnit (8) + galerías Blazor/Razor + `docs/controls/toggleswitch.md`.
-- [ ] ComboBox, Card, Badge, ProgressBar, ProgressRing, InfoBar, DataGrid, Chart, DonutChart, Sparkline (pendientes).
+- [x] **Card** — `Basalto.Blazor.Components.Card` (título, cuerpo, pie, elevación plana, atributos extra) + CSS + tests bUnit (5) + galerías Blazor/Razor + `docs/controls/card.md`.
+- [x] **Badge** — `Basalto.Blazor.Components.Badge` (6 tonos semánticos, 3 tamaños, atributos extra) + CSS + tests bUnit (12) + galerías Blazor/Razor + `docs/controls/badge.md`.
+- [x] **ProgressBar** — `Basalto.Blazor.Components.ProgressBar` (determinado/indeterminado, rango, `aria-valuetext`, tamaños, validación) + CSS + tests bUnit (13) + galerías Blazor/Razor + `docs/controls/progressbar.md`.
+- [x] **ProgressRing** — `Basalto.Blazor.Components.ProgressRing` (SVG en línea, determinado/indeterminado, rango, `aria-valuetext`, tamaños, validación) + CSS + tests bUnit (12) + galerías Blazor/Razor + `docs/controls/progressring.md`.
+- [x] **InfoBar** — `Basalto.Blazor.Components.InfoBar` (4 severidades, título, acción, cierre, región viva) + CSS + tests bUnit (11) + galerías Blazor/Razor + `docs/controls/infobar.md`.
+- [ ] ComboBox, DataGrid, Chart, DonutChart, Sparkline (pendientes).
 
 ## Criterios de salida de 1.0.0
 

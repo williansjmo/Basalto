@@ -111,6 +111,70 @@
     "border": "{color.border.subtle}",
     "elevation": "{elevation.1}"
   },
+  "badge": {
+    "radius": "{radius.full}",
+    "paddingBlock": 2,
+    "paddingInline": {
+      "sm": 6,
+      "md": 8,
+      "lg": 10
+    },
+    "fontSize": {
+      "sm": "{font.size.caption}",
+      "md": "{font.size.label}",
+      "lg": "{font.size.body}"
+    },
+    "neutralContainer": "{color.surface.sunken}",
+    "neutralContent": "{color.onSurface.secondary}",
+    "accentContainer": "{color.accent.default}",
+    "accentContent": "{color.onAccent}",
+    "successContainer": "{color.success.container}",
+    "successContent": "{color.success.onContainer}",
+    "warningContainer": "{color.warning.container}",
+    "warningContent": "{color.warning.onContainer}",
+    "dangerContainer": "{color.danger.container}",
+    "dangerContent": "{color.danger.onContainer}",
+    "infoContainer": "{color.info.container}",
+    "infoContent": "{color.info.onContainer}"
+  },
+  "progressbar": {
+    "height": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    },
+    "radius": "{radius.full}",
+    "track": "{color.surface.sunken}",
+    "indicator": "{color.accent.default}",
+    "label": "{color.onSurface.primary}"
+  },
+  "progressring": {
+    "size": {
+      "sm": 32,
+      "md": 48,
+      "lg": 64
+    },
+    "strokeWidth": "2.5",
+    "track": "{color.border.subtle}",
+    "indicator": "{color.accent.default}"
+  },
+  "infobar": {
+    "radius": "{radius.md}",
+    "padding": "{space.12}",
+    "gap": "{space.12}",
+    "informationalContainer": "{color.info.container}",
+    "informationalContent": "{color.info.onContainer}",
+    "informationalAccent": "{color.info.default}",
+    "successContainer": "{color.success.container}",
+    "successContent": "{color.success.onContainer}",
+    "successAccent": "{color.success.default}",
+    "warningContainer": "{color.warning.container}",
+    "warningContent": "{color.warning.onContainer}",
+    "warningAccent": "{color.warning.default}",
+    "errorContainer": "{color.danger.container}",
+    "errorContent": "{color.danger.onContainer}",
+    "errorAccent": "{color.danger.default}"
+  },
   "grid": {
     "rowHeight": 36,
     "headerHeight": 40,

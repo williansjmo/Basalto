@@ -117,6 +117,16 @@
     <sys:Double x:Key="BasaltoToggleswitchThumbSizeSm">12</sys:Double>
     <sys:Double x:Key="BasaltoToggleswitchThumbSizeMd">16</sys:Double>
     <sys:Double x:Key="BasaltoToggleswitchThumbSizeLg">20</sys:Double>
+    <sys:Double x:Key="BasaltoBadgePaddingBlock">2</sys:Double>
+    <sys:Double x:Key="BasaltoBadgePaddingInlineSm">6</sys:Double>
+    <sys:Double x:Key="BasaltoBadgePaddingInlineMd">8</sys:Double>
+    <sys:Double x:Key="BasaltoBadgePaddingInlineLg">10</sys:Double>
+    <sys:Double x:Key="BasaltoProgressbarHeightSm">4</sys:Double>
+    <sys:Double x:Key="BasaltoProgressbarHeightMd">8</sys:Double>
+    <sys:Double x:Key="BasaltoProgressbarHeightLg">12</sys:Double>
+    <sys:Double x:Key="BasaltoProgressringSizeSm">32</sys:Double>
+    <sys:Double x:Key="BasaltoProgressringSizeMd">48</sys:Double>
+    <sys:Double x:Key="BasaltoProgressringSizeLg">64</sys:Double>
     <sys:Double x:Key="BasaltoGridRowHeight">36</sys:Double>
     <sys:Double x:Key="BasaltoGridHeaderHeight">40</sys:Double>
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>

@@ -1,6 +1,6 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M1 en curso (Slices 1–2 entregados: controles de botón y formulario en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
+> **Estado actual:** M1 en curso (Slices 1–3 entregados: botones, formulario y presentación/retroalimentación en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
@@ -14,11 +14,11 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 | 6 | RadioButton | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 7 | ToggleSwitch | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 8 | ComboBox | Planificado 1.0 (M1) | Estático: `<select>` nativo (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 9 | Card | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 10 | Badge | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 11 | ProgressBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 12 | ProgressRing | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 13 | InfoBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 9 | Card | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 10 | Badge | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 11 | ProgressBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 12 | ProgressRing | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 13 | InfoBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 14 | DataGrid (binding, paginación, ordenación) | Planificado 1.0 (M1) | Estático: paginación/ordenación GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 15 | Chart cartesiano | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 16 | DonutChart | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
