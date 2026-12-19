@@ -650,4 +650,166 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- TextBox -->
+    <Style TargetType="{x:Type controls:TextBox}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding">
+            <Setter.Value>
+                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineMd}" Right="{StaticResource BasaltoTextboxPaddingInlineMd}" Top="0" Bottom="0" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TextBox}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Label -->
+                            <TextBlock x:Name="PART_Label"
+                                       Grid.Row="0"
+                                       Text="{TemplateBinding Label}"
+                                       FontSize="{StaticResource BasaltoFontSizeLabel}"
+                                       Foreground="{StaticResource BasaltoBrushOnSurfacePrimary}"
+                                       Margin="0,0,0,4"
+                                       Visibility="Collapsed" />
+
+                            <!-- Input -->
+                            <TextBox x:Name="PART_TextBox"
+                                                             Grid.Row="1"
+                                                             Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                             Background="Transparent"
+                                                             BorderThickness="0"
+                                                             Foreground="{TemplateBinding Foreground}"
+                                                             FontSize="{StaticResource BasaltoFontSizeBody}"
+                                                             Padding="{TemplateBinding Padding}"
+                                                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                             IsReadOnly="{TemplateBinding IsReadOnly}"
+                                                             MaxLength="{TemplateBinding MaxLength}"
+                                                             CaretBrush="{TemplateBinding Foreground}" />
+
+                            <!-- Helper / Error Text -->
+                            <TextBlock x:Name="PART_HelperText"
+                                       Grid.Row="2"
+                                       Text="{TemplateBinding HelperText}"
+                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
+                                       Foreground="{StaticResource BasaltoBrushOnSurfaceSecondary}"
+                                       Margin="0,4,0,0"
+                                       Visibility="Collapsed" />
+
+                            <TextBlock x:Name="PART_ErrorText"
+                                       Grid.Row="2"
+                                       Text="{TemplateBinding ErrorText}"
+                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
+                                       Foreground="{StaticResource BasaltoBrushDangerDefault}"
+                                       Margin="0,4,0,0"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="HelperText" Value="{x:Null}">
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HelperText" Value="">
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HelperText">
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="ErrorText" Value="{x:Null}">
+                            <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ErrorText" Value="">
+                            <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ErrorText">
+                            <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                        </Trigger>
+
+                        <!-- Error State -->
+                        <Trigger Property="HasError" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="2" />
+                        </Trigger>
+
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+                            <Setter TargetName="PART_TextBox" Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightSm}" />
+                            <Setter Property="Padding">
+            <Setter.Value>
+                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineSm}" Right="{StaticResource BasaltoTextboxPaddingInlineSm}" Top="0" Bottom="0" />
+            </Setter.Value>
+        </Setter>
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightLg}" />
+                            <Setter Property="Padding">
+            <Setter.Value>
+                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineLg}" Right="{StaticResource BasaltoTextboxPaddingInlineLg}" Top="0" Bottom="0" />
+            </Setter.Value>
+        </Setter>
+                        </Trigger>
+
+                        <!-- Required -->
+                        <Trigger Property="Required" Value="True">
+                            <Setter TargetName="PART_Label" Property="Text">
+                                <Setter.Value>
+                                    <MultiBinding StringFormat="{}{0} *">
+                                        <Binding Path="Label" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
