@@ -1,6 +1,6 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M1 en curso (Slices 1–4 entregados: botones, formulario, presentación/retroalimentación y ComboBox nativo en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
+> **Estado actual:** M1 en curso (Slices 1–5 entregados: botones, formulario, presentación/retroalimentación, ComboBox nativo y DataGrid con BasaltoPagination en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
@@ -19,11 +19,11 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 | 11 | ProgressBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 12 | ProgressRing | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 13 | InfoBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 14 | DataGrid (binding, paginación, ordenación) | Planificado 1.0 (M1) | Estático: paginación/ordenación GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 14 | DataGrid (binding, paginación, ordenación) | **Preview** (M1 Slice 5; virtualización en hosts interactivos) | **Preview** (M1 Slice 5, estático con enlaces GET y `GridQueryString`) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 15 | Chart cartesiano | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 16 | DonutChart | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 17 | Sparkline | Planificado 1.0 (M1) | Estático: SVG (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| — | BasaltoPagination (pública, incluida con DataGrid) | Planificado 1.0 (M1) | Estático: enlaces GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| — | BasaltoPagination (pública, incluida con DataGrid) | **Preview** (M1 Slice 5) | **Preview** (M1 Slice 5, enlaces GET) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 
 ## Definición de "soportado"
 

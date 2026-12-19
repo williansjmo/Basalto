@@ -1,0 +1,252 @@
+@page "/controls/data-grid"
+@model Basalto.Gallery.Razor.Pages.DataGridModel
+@{
+    ViewData["Title"] = "DataGrid - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 14</p>
+<h1>DataGrid</h1>
+<p>Tabla de datos de solo lectura con paginación, ordenación y virtualización.</p>
+
+<section class="gallery-demo" aria-labelledby="datagrid-ssr">
+    <h2 id="datagrid-ssr">Pedidos paginados y ordenables (SSR con GET)</h2>
+    @if (Model.InvalidQuery)
+    {
+        <div class="bsl-infobar bsl-infobar--warning" role="status" aria-live="polite">
+            <div class="bsl-infobar__content">
+                <div class="bsl-infobar__message">Los parámetros de la URL no eran válidos; se muestra la primera página sin ordenar.</div>
+            </div>
+        </div>
+    }
+    <div class="bsl-datagrid" id="demo-grid-orders">
+        <div class="bsl-datagrid__viewport">
+            <table class="bsl-datagrid__table"
+                   role="grid"
+                   aria-label="Pedidos de ejemplo"
+                   aria-rowcount="@(Model.TotalCount + 1)"
+                   aria-colcount="4">
+                <thead>
+                    <tr role="row">
+                        <th scope="col" role="columnheader" class="bsl-datagrid__header" aria-sort="@Model.AriaSort("id")">
+                            <a class="bsl-datagrid__sort" href="@Model.SortUrl("id")">
+                                <span class="bsl-datagrid__sort-label">Pedido</span>
+                                <span class="bsl-datagrid__sort-icon" aria-hidden="true">@(Model.SortIcon("id"))</span>
+                            </a>
+                        </th>
+                        <th scope="col" role="columnheader" class="bsl-datagrid__header" aria-sort="@Model.AriaSort("customer")">
+                            <a class="bsl-datagrid__sort" href="@Model.SortUrl("customer")">
+                                <span class="bsl-datagrid__sort-label">Cliente</span>
+                                <span class="bsl-datagrid__sort-icon" aria-hidden="true">@(Model.SortIcon("customer"))</span>
+                            </a>
+                        </th>
+                        <th scope="col" role="columnheader" class="bsl-datagrid__header" aria-sort="@Model.AriaSort("region")">
+                            <a class="bsl-datagrid__sort" href="@Model.SortUrl("region")">
+                                <span class="bsl-datagrid__sort-label">Región</span>
+                                <span class="bsl-datagrid__sort-icon" aria-hidden="true">@(Model.SortIcon("region"))</span>
+                            </a>
+                        </th>
+                        <th scope="col" role="columnheader" class="bsl-datagrid__header bsl-datagrid__header--end" aria-sort="@Model.AriaSort("amount")">
+                            <a class="bsl-datagrid__sort" href="@Model.SortUrl("amount")">
+                                <span class="bsl-datagrid__sort-label">Importe</span>
+                                <span class="bsl-datagrid__sort-icon" aria-hidden="true">@(Model.SortIcon("amount"))</span>
+                            </a>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int rowIndex = 0; rowIndex < Model.Rows.Count; rowIndex++)
+                    {
+                        DataGridModel.OrderRow order = Model.Rows[rowIndex];
+                        <tr role="row" class="bsl-datagrid__row" aria-selected="false">
+                            <td role="gridcell" class="bsl-datagrid__cell" tabindex="@(rowIndex == 0 ? "0" : "-1")">@order.Id</td>
+                            <td role="gridcell" class="bsl-datagrid__cell" tabindex="-1">@order.Customer</td>
+                            <td role="gridcell" class="bsl-datagrid__cell" tabindex="-1">@order.Region</td>
+                            <td role="gridcell" class="bsl-datagrid__cell bsl-datagrid__cell--end" tabindex="-1">@($"{order.Amount:N0} €")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="bsl-pagination">
+            <p class="bsl-pagination__summary" aria-live="polite" aria-atomic="true">@Model.SummaryText</p>
+            <nav class="bsl-pagination__controls" aria-label="Paginación">
+                <label class="bsl-pagination__size">
+                    <span class="bsl-pagination__size-label">Filas por página</span>
+                    <select class="bsl-pagination__select" onchange="location.href=this.value">
+                        @foreach (int size in new[] { 5, 10, 25 })
+                        {
+                            <option value="@Model.PageSizeUrl(size)" selected="@(size == Model.Pagination.PageSize)">@size</option>
+                        }
+                    </select>
+                </label>
+                <ul class="bsl-pagination__pages">
+                    <li class="bsl-pagination__item">
+                        @if (Model.Pagination.CanGoPrevious)
+                        {
+                            <a class="bsl-pagination__nav" aria-label="Primera página" href="@Model.PageUrl(0)">
+                                <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, true))</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="bsl-pagination__nav" aria-label="Primera página" aria-disabled="true">
+                                <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, true))</span>
+                            </span>
+                        }
+                    </li>
+                    <li class="bsl-pagination__item">
+                        @if (Model.Pagination.CanGoPrevious)
+                        {
+                            <a class="bsl-pagination__nav" aria-label="Página anterior" rel="prev" href="@Model.PageUrl(Model.Pagination.PageIndex - 1)">
+                                <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, true))</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="bsl-pagination__nav" aria-label="Página anterior" aria-disabled="true">
+                                <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, true))</span>
+                            </span>
+                        }
+                    </li>
+                    @foreach (int? entry in Model.Pagination.VisiblePages)
+                    {
+                        <li class="bsl-pagination__item">
+                            @if (entry is int pageIndex)
+                            {
+                                if (pageIndex == Model.Pagination.PageIndex)
+                                {
+                                    <span class="bsl-pagination__page bsl-pagination__page--current" aria-current="page" aria-label="@($"Página {pageIndex + 1}")">@(pageIndex + 1)</span>
+                                }
+                                else
+                                {
+                                    <a class="bsl-pagination__page" aria-label="@($"Página {pageIndex + 1}")" href="@Model.PageUrl(pageIndex)">@(pageIndex + 1)</a>
+                                }
+                            }
+                            else
+                            {
+                                <span class="bsl-pagination__ellipsis" aria-hidden="true">…</span>
+                            }
+                        </li>
+                    }
+                    <li class="bsl-pagination__item">
+                        @if (Model.Pagination.CanGoNext)
+                        {
+                            <a class="bsl-pagination__nav" aria-label="Página siguiente" rel="next" href="@Model.PageUrl(Model.Pagination.PageIndex + 1)">
+                                <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, false))</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="bsl-pagination__nav" aria-label="Página siguiente" aria-disabled="true">
+                                <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, false))</span>
+                            </span>
+                        }
+                    </li>
+                    <li class="bsl-pagination__item">
+                        @if (Model.Pagination.CanGoNext)
+                        {
+                            <a class="bsl-pagination__nav" aria-label="Última página" href="@Model.PageUrl(Model.Pagination.LastPageIndex ?? 0)">
+                                <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, false))</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="bsl-pagination__nav" aria-label="Última página" aria-disabled="true">
+                                <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, false))</span>
+                            </span>
+                        }
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="paginacion-independiente">
+    <h2 id="paginacion-independiente">Paginación independiente</h2>
+    <p>El componente <code>BasaltoPagination</code> puede usarse suelto con estado propio.</p>
+    <div class="bsl-pagination">
+        <p class="bsl-pagination__summary" aria-live="polite" aria-atomic="true">Mostrando @Model.StandalonePagination.FirstItemNumber–@Model.StandalonePagination.LastItemNumber de @Model.StandalonePagination.TotalCount</p>
+        <nav class="bsl-pagination__controls" aria-label="Paginación independiente">
+            <ul class="bsl-pagination__pages">
+                <li class="bsl-pagination__item">
+                    @if (Model.StandalonePagination.CanGoPrevious)
+                    {
+                        <a class="bsl-pagination__nav" aria-label="Primera página" href="@Model.StandaloneUrl(0)">
+                            <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, true))</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="bsl-pagination__nav" aria-label="Primera página" aria-disabled="true">
+                            <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, true))</span>
+                        </span>
+                    }
+                </li>
+                <li class="bsl-pagination__item">
+                    @if (Model.StandalonePagination.CanGoPrevious)
+                    {
+                        <a class="bsl-pagination__nav" aria-label="Página anterior" href="@Model.StandaloneUrl(Model.StandalonePagination.PageIndex - 1)">
+                            <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, true))</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="bsl-pagination__nav" aria-label="Página anterior" aria-disabled="true">
+                            <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, true))</span>
+                        </span>
+                    }
+                </li>
+                @foreach (int? entry in Model.StandalonePagination.VisiblePages)
+                {
+                    <li class="bsl-pagination__item">
+                        @if (entry is int pageIndex)
+                        {
+                            if (pageIndex == Model.StandalonePagination.PageIndex)
+                            {
+                                <span class="bsl-pagination__page bsl-pagination__page--current" aria-current="page" aria-label="@($"Página {pageIndex + 1}")">@(pageIndex + 1)</span>
+                            }
+                            else
+                            {
+                                <a class="bsl-pagination__page" aria-label="@($"Página {pageIndex + 1}")" href="@Model.StandaloneUrl(pageIndex)">@(pageIndex + 1)</a>
+                            }
+                        }
+                        else
+                        {
+                            <span class="bsl-pagination__ellipsis" aria-hidden="true">…</span>
+                        }
+                    </li>
+                }
+                <li class="bsl-pagination__item">
+                    @if (Model.StandalonePagination.CanGoNext)
+                    {
+                        <a class="bsl-pagination__nav" aria-label="Página siguiente" href="@Model.StandaloneUrl(Model.StandalonePagination.PageIndex + 1)">
+                            <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, false))</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="bsl-pagination__nav" aria-label="Página siguiente" aria-disabled="true">
+                            <span class="bsl-pagination__nav-icon" aria-hidden="true">@(Model.NavIcon(false, false))</span>
+                        </span>
+                    }
+                </li>
+                <li class="bsl-pagination__item">
+                    @if (Model.StandalonePagination.CanGoNext)
+                    {
+                        <a class="bsl-pagination__nav" aria-label="Última página" href="@Model.StandaloneUrl(Model.StandalonePagination.LastPageIndex ?? 0)">
+                            <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, false))</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="bsl-pagination__nav" aria-label="Última página" aria-disabled="true">
+                            <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@(Model.NavIcon(true, false))</span>
+                        </span>
+                    }
+                </li>
+            </ul>
+        </nav>
+    </div>
+</section>

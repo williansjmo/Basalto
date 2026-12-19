@@ -52,6 +52,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Tests bUnit: `ComboBoxTests` (20) y aserción ARIA actualizada en `TextBoxTests`; total Blazor 212, total solución 1074.
   - Galerías y documentación: `ComboBoxDemo.razor` conectado en `ControlPage.razor`, página estática `ComboBox.cshtml`, snapshot `gallery-control-combo-box.html`, guía `docs/controls/combobox.md`; `parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados. El popup ARIA personalizado con lista virtualizada queda pospuesto (candidato a 1.1/1.3+).
 
+- **M1 Slice 5 - DataGrid y BasaltoPagination:**
+  - `Basalto.Core.Data`: `GridDataEngine<TItem>` admite `maxVisiblePages` configurable en el constructor (validado) y `SetSortAsync`/`ToggleSortAsync` aceptan `resetPage` (predeterminado `true`) para conservar la página y ajustarla si el total se reduce.
+  - `Basalto.Blazor.Components`: `DataGrid<TItem>` de solo lectura con `ItemsSource` en memoria (`CollectionDataProvider`, incluye `ObservableCollection` en vivo) o `DataProvider` remoto (`GridDataEngine`: cancelación, respuestas obsoletas descartadas, estados Loading/Empty/Error y reintento, `RefreshAsync`); paginación cliente/remota; ordenación simple/multicolumna con `Sorting`/`Sorted`, `SortComparer` y `ResetPageOnSort`; selección de fila o celda (`SelectionMode`/`GridSelectionUnit`), `SelectionChanged`; navegación completa por teclado (`GridKeyboardNavigator`); copia TSV con `ClipboardFormatter` (`OnCopy`); virtualización fija y variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `Overscan`, `OnViewportMetrics`); textos Loading/Empty/Error/Retry localizables.
+  - `BasaltoPagination`: componente público reutilizable (primera/anterior/siguiente/última, números con elipsis, selector de tamaño de página, resumen "Mostrando X-Y de Z"), usado como pie del grid y documentado para uso independiente.
+  - `basalto.js`: helpers `attachViewport`, `detachViewport`, `scrollViewportTo` y `focusCell` para medir el viewport virtual y enfocar celdas fuera de ventana.
+  - Tokens en `themes/components.json`: `grid.*` y `pagination.*`; CSS `.bsl-datagrid*` y `.bsl-pagination*` con `forced-colors` y movimiento reducido; regenerados CSS de Blazor/Razor, manifiesto, C# y XAML de WPF.
+  - Tests: `DataGridTests` (38) y `PaginationTests` (9) en bUnit; 4 casos nuevos en `GridDataEngineTests` (constructor y `resetPage`); total Blazor 260, total solución 1126.
+  - Galerías y documentación: `DataGridDemo.razor` conectado en `ControlPage.razor`, página Razor SSR `DataGrid.cshtml` con `GridQueryString` y `BasaltoPagination` independiente, snapshot `gallery-control-data-grid.html`, guía `docs/controls/datagrid.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

@@ -1,7 +1,11 @@
+using System.Text.RegularExpressions;
+
 namespace Basalto.Blazor.Tests.Snapshots;
 
 internal static class SnapshotAssert
 {
+    private static readonly Regex ElementReferencePattern = new("blazor:elementReference=\"[^\"]*\"", RegexOptions.Compiled);
+
     internal static void Matches(string snapshotFileName, string actualMarkup)
     {
         string path = Path.Combine(AppContext.BaseDirectory, "Snapshots", snapshotFileName);
@@ -12,7 +16,8 @@ internal static class SnapshotAssert
         Assert.Equal(expected, actual);
     }
 
-    private static string Normalize(string markup) => markup
+    private static string Normalize(string markup) => ElementReferencePattern
+        .Replace(markup, "blazor:elementReference=\"\"")
         .Replace("\r\n", "\n", StringComparison.Ordinal)
         .Replace('\r', '\n')
         .Trim();

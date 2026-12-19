@@ -42,7 +42,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 
-## Progreso M1 — Ola web (Slices 1–4 completados)
+## Progreso M1 — Ola web (Slices 1–5 completados)
 
 - [x] **Button** — `Basalto.Core.Controls` enums + `Basalto.Blazor.Components.Button` (variantes, tamaños, icono, loading, disabled, type, click, merge class) + CSS + tests bUnit (12) + galerías Blazor/Razor + snapshot actualizado.
 - [x] **IconButton** — `Basalto.Blazor.Components.IconButton` (icono obligatorio, `Label`/`aria-label` obligatorio, variantes, tamaños, loading, disabled) + CSS + tests bUnit (6) + galerías Blazor/Razor.
@@ -57,7 +57,8 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **ProgressRing** — `Basalto.Blazor.Components.ProgressRing` (SVG en línea, determinado/indeterminado, rango, `aria-valuetext`, tamaños, validación) + CSS + tests bUnit (12) + galerías Blazor/Razor + `docs/controls/progressring.md`.
 - [x] **InfoBar** — `Basalto.Blazor.Components.InfoBar` (4 severidades, título, acción, cierre, región viva) + CSS + tests bUnit (11) + galerías Blazor/Razor + `docs/controls/infobar.md`.
 - [x] **ComboBox** — `Basalto.Blazor.Components.ComboBox` (sobre `<select>` nativo; opciones validadas, placeholder, etiqueta/ayuda/error, tamaños, `Required`/`Disabled`, binding bidireccional) + CSS + tests bUnit (20) + galerías Blazor/Razor + `docs/controls/combobox.md`; popup ARIA personalizado y lista virtualizada pospuestos a 1.1/1.3+.
-- [ ] DataGrid, Chart, DonutChart, Sparkline (pendientes).
+- [x] **DataGrid y BasaltoPagination** — `DataGrid<TItem>` de solo lectura con binding en memoria y remoto (`GridDataEngine`), paginación cliente/remota, ordenación simple/multicolumna con `resetPage` configurable, selección de fila/celda, teclado, copia TSV, virtualización fija/variable y estados Loading/Empty/Error/retry, más `BasaltoPagination` pública + CSS/tokens + tests bUnit/core + galerías Blazor/Razor (SSR con `GridQueryString`) + `docs/controls/datagrid.md`.
+- [ ] Chart, DonutChart, Sparkline (pendientes).
 
 ## Criterios de salida de 1.0.0
 

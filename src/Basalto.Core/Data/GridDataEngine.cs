@@ -27,13 +27,17 @@ public sealed class GridDataEngine<TItem>
     /// </summary>
     /// <param name="provider">Source of pages.</param>
     /// <param name="pageSize">Initial number of rows per page. Must be greater than zero.</param>
+    /// <param name="maxVisiblePages">Maximum number of entries in <see cref="PaginationState.VisiblePages"/>. Must be at least <see cref="PaginationState.MinimumMaxVisiblePages"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="provider"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pageSize"/> is not positive.</exception>
-    public GridDataEngine(IGridDataProvider<TItem> provider, int pageSize = PaginationState.DefaultPageSize)
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pageSize"/> is not positive or <paramref name="maxVisiblePages"/> is below the minimum.</exception>
+    public GridDataEngine(
+        IGridDataProvider<TItem> provider,
+        int pageSize = PaginationState.DefaultPageSize,
+        int maxVisiblePages = PaginationState.DefaultMaxVisiblePages)
     {
         ArgumentNullException.ThrowIfNull(provider);
         _provider = provider;
-        _pagination = new PaginationState(pageSize: pageSize);
+        _pagination = new PaginationState(pageSize: pageSize, maxVisiblePages: maxVisiblePages);
     }
 
     /// <summary>
@@ -146,14 +150,19 @@ public sealed class GridDataEngine<TItem>
         StartLoadAsync(cancellationToken, () => _pagination = _pagination.WithPageSize(pageSize));
 
     /// <summary>
-    /// Replaces the sort descriptors (resetting to page 0) and loads the first page of the new order.
+    /// Replaces the sort descriptors and loads the first page (or keeps the current page when
+    /// <paramref name="resetPage"/> is <see langword="false"/>).
     /// </summary>
     /// <param name="sortDescriptors">Ordered descriptors, primary first. Duplicate keys are rejected.</param>
     /// <param name="cancellationToken">Token that cancels this caller's wait.</param>
+    /// <param name="resetPage"><see langword="true"/> to reset to page 0; <see langword="false"/> to preserve the current page (clamped if needed).</param>
     /// <returns>A task that completes when the request finishes or is superseded.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="sortDescriptors"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when a descriptor is null or two descriptors share the same key.</exception>
-    public Task SetSortAsync(IReadOnlyList<SortDescriptor> sortDescriptors, CancellationToken cancellationToken = default)
+    public Task SetSortAsync(
+        IReadOnlyList<SortDescriptor> sortDescriptors,
+        CancellationToken cancellationToken = default,
+        bool resetPage = true)
     {
         ArgumentNullException.ThrowIfNull(sortDescriptors);
         SortDescriptor[] snapshot = sortDescriptors.ToArray();
@@ -163,7 +172,10 @@ public sealed class GridDataEngine<TItem>
         return StartLoadAsync(cancellationToken, () =>
         {
             _sortDescriptors = readOnlySnapshot;
-            _pagination = _pagination.GoToPage(0);
+            if (resetPage)
+            {
+                _pagination = _pagination.GoToPage(0);
+            }
         });
     }
 
@@ -174,7 +186,7 @@ public sealed class GridDataEngine<TItem>
         SetSortAsync([], cancellationToken);
 
     /// <summary>
-    /// Cycles the sort state of a column and loads the first page.
+    /// Cycles the sort state of a column and loads the affected page.
     /// </summary>
     /// <param name="key">Column key.</param>
     /// <param name="multiColumn">
@@ -182,12 +194,17 @@ public sealed class GridDataEngine<TItem>
     /// <see langword="true"/> to add, cycle or remove <paramref name="key"/> in a multi-column sort list.
     /// </param>
     /// <param name="cancellationToken">Token that cancels this caller's wait.</param>
+    /// <param name="resetPage"><see langword="true"/> to reset to page 0; <see langword="false"/> to preserve the current page (clamped if needed).</param>
     /// <returns>A task that completes when the request finishes or is superseded.</returns>
     /// <exception cref="ArgumentException">Thrown when <paramref name="key"/> is null, empty or whitespace.</exception>
-    public Task ToggleSortAsync(string key, bool multiColumn = false, CancellationToken cancellationToken = default)
+    public Task ToggleSortAsync(
+        string key,
+        bool multiColumn = false,
+        CancellationToken cancellationToken = default,
+        bool resetPage = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        return StartLoadAsync(cancellationToken, () => ApplyToggleSort(key, multiColumn));
+        return StartLoadAsync(cancellationToken, () => ApplyToggleSort(key, multiColumn, resetPage));
     }
 
     private static void ValidateSortDescriptors(IReadOnlyList<SortDescriptor> descriptors)
@@ -207,7 +224,7 @@ public sealed class GridDataEngine<TItem>
         }
     }
 
-    private void ApplyToggleSort(string key, bool multiColumn)
+    private void ApplyToggleSort(string key, bool multiColumn, bool resetPage)
     {
         if (!multiColumn)
         {
@@ -252,7 +269,10 @@ public sealed class GridDataEngine<TItem>
             _sortDescriptors = Array.AsReadOnly(updated.ToArray());
         }
 
-        _pagination = _pagination.GoToPage(0);
+        if (resetPage)
+        {
+            _pagination = _pagination.GoToPage(0);
+        }
     }
 
     private GridDataRequest BuildRequestLocked() => new()

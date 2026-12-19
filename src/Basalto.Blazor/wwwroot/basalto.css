@@ -374,7 +374,38 @@
     --bsl-grid-row-height: 2.25rem;
     --bsl-grid-header-height: 2.5rem;
     --bsl-grid-cell-padding-inline: 0.75rem;
+    --bsl-grid-radius: var(--bsl-radius-md);
+    --bsl-grid-surface: var(--bsl-color-surface-raised);
+    --bsl-grid-header-surface: var(--bsl-color-surface-sunken);
+    --bsl-grid-header-text: var(--bsl-color-on-surface-primary);
+    --bsl-grid-text: var(--bsl-color-on-surface-primary);
+    --bsl-grid-muted-text: var(--bsl-color-on-surface-secondary);
     --bsl-grid-border: var(--bsl-color-border-subtle);
+    --bsl-grid-row-hover: var(--bsl-color-surface-sunken);
+    --bsl-grid-row-selected: var(--bsl-color-accent-default);
+    --bsl-grid-row-selected-text: var(--bsl-color-on-accent);
+    --bsl-grid-focus-ring: var(--bsl-color-focus-ring);
+    --bsl-grid-focus-ring-width: var(--bsl-focus-ring-width);
+    --bsl-grid-error-text: var(--bsl-color-danger-default);
+    --bsl-grid-error-surface: var(--bsl-color-danger-container);
+    --bsl-grid-viewport-max-height: 22rem;
+    --bsl-pagination-gap: var(--bsl-space-4);
+    --bsl-pagination-padding-block: var(--bsl-space-8);
+    --bsl-pagination-padding-inline: var(--bsl-space-12);
+    --bsl-pagination-radius: var(--bsl-radius-md);
+    --bsl-pagination-button-radius: var(--bsl-radius-md);
+    --bsl-pagination-button-size: 2rem;
+    --bsl-pagination-surface: var(--bsl-color-surface-raised);
+    --bsl-pagination-text: var(--bsl-color-on-surface-primary);
+    --bsl-pagination-muted-text: var(--bsl-color-on-surface-secondary);
+    --bsl-pagination-border: var(--bsl-color-border-subtle);
+    --bsl-pagination-button-hover-surface: var(--bsl-color-surface-sunken);
+    --bsl-pagination-current-surface: var(--bsl-color-accent-default);
+    --bsl-pagination-current-text: var(--bsl-color-on-accent);
+    --bsl-pagination-disabled-text: var(--bsl-color-on-surface-disabled);
+    --bsl-pagination-focus-ring: var(--bsl-color-focus-ring);
+    --bsl-pagination-focus-ring-width: var(--bsl-focus-ring-width);
+    --bsl-pagination-select-radius: var(--bsl-radius-sm);
     --bsl-chart-series-1: var(--bsl-color-data-series-1);
     --bsl-chart-series-2: var(--bsl-color-data-series-2);
     --bsl-chart-series-3: var(--bsl-color-data-series-3);
@@ -1868,6 +1899,362 @@
       transition: none;
     }
   }
+
+  /* DataGrid */
+  :where(.bsl-datagrid) {
+    --_bsl-datagrid-row-height: var(--bsl-grid-row-height);
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-grid-text);
+    background-color: var(--bsl-grid-surface);
+    border: 1px solid var(--bsl-grid-border);
+    border-radius: var(--bsl-grid-radius);
+    overflow: hidden;
+  }
+
+  :where(.bsl-datagrid__viewport) {
+    position: relative;
+    inline-size: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where(.bsl-datagrid__viewport--virtual) {
+    max-block-size: var(--bsl-grid-viewport-max-height);
+  }
+
+  :where(.bsl-datagrid__table) {
+    inline-size: 100%;
+    font-size: var(--bsl-font-size-body);
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  :where(.bsl-datagrid__header) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    block-size: var(--bsl-grid-header-height);
+    padding: 0 var(--bsl-grid-cell-padding-inline);
+    font-size: var(--bsl-font-size-label);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-grid-header-text);
+    text-align: start;
+    white-space: nowrap;
+    background-color: var(--bsl-grid-header-surface);
+    border-block-end: 1px solid var(--bsl-grid-border);
+  }
+
+  :where(.bsl-datagrid__header--center) {
+    text-align: center;
+  }
+
+  :where(.bsl-datagrid__header--end) {
+    text-align: end;
+  }
+
+  :where(.bsl-datagrid__sort) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bsl-space-4);
+    max-inline-size: 100%;
+    min-block-size: 24px;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    border-radius: var(--bsl-radius-sm);
+    cursor: pointer;
+  }
+
+  :where(.bsl-datagrid__header--end .bsl-datagrid__sort) {
+    justify-content: flex-end;
+  }
+
+  :where(.bsl-datagrid__sort):hover {
+    color: var(--bsl-color-accent-default);
+  }
+
+  :where(.bsl-datagrid__sort):focus-visible {
+    outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(.bsl-datagrid__sort-icon) {
+    display: inline-flex;
+    flex: none;
+    color: var(--bsl-grid-muted-text);
+  }
+
+  :where(.bsl-datagrid__row) {
+    block-size: var(--_bsl-datagrid-row-height);
+  }
+
+  :where(.bsl-datagrid__row:hover) {
+    background-color: var(--bsl-grid-row-hover);
+  }
+
+  :where(.bsl-datagrid__row--selected),
+  :where(.bsl-datagrid__row--selected:hover) {
+    color: var(--bsl-grid-row-selected-text);
+    background-color: var(--bsl-grid-row-selected);
+  }
+
+  :where(.bsl-datagrid__cell) {
+    block-size: var(--_bsl-datagrid-row-height);
+    max-inline-size: 28rem;
+    padding: 0 var(--bsl-grid-cell-padding-inline);
+    overflow: hidden;
+    color: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--bsl-grid-border);
+  }
+
+  :where(.bsl-datagrid__row:last-child .bsl-datagrid__cell) {
+    border-block-end: 0;
+  }
+
+  :where(.bsl-datagrid__cell--center) {
+    text-align: center;
+  }
+
+  :where(.bsl-datagrid__table--variable .bsl-datagrid__row),
+  :where(.bsl-datagrid__table--variable .bsl-datagrid__cell) {
+    block-size: auto;
+  }
+
+  :where(.bsl-datagrid__cell--end) {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  :where(.bsl-datagrid__cell--selected) {
+    color: var(--bsl-grid-row-selected-text);
+    background-color: var(--bsl-grid-row-selected);
+  }
+
+  :where(.bsl-datagrid__cell:focus-visible) {
+    outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
+    outline-offset: -2px;
+  }
+
+  :where(.bsl-datagrid__message) {
+    padding: var(--bsl-space-24) var(--bsl-grid-cell-padding-inline);
+    color: var(--bsl-grid-muted-text);
+    text-align: center;
+  }
+
+  :where(.bsl-datagrid__spacer td) {
+    padding: 0;
+    border: 0;
+  }
+
+  :where(.bsl-datagrid__row--selected .bsl-datagrid__cell) {
+    border-block-end-color: transparent;
+  }
+
+  :where(.bsl-datagrid__status) {
+    padding: var(--bsl-space-8) var(--bsl-grid-cell-padding-inline);
+    font-size: var(--bsl-font-size-label);
+    color: var(--bsl-grid-muted-text);
+    background-color: var(--bsl-grid-header-surface);
+    border-block-start: 1px solid var(--bsl-grid-border);
+  }
+
+  :where(.bsl-datagrid__error) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--bsl-space-8) var(--bsl-space-12);
+    padding: var(--bsl-space-8) var(--bsl-space-12);
+    font-size: var(--bsl-font-size-label);
+    color: var(--bsl-grid-error-text);
+    background-color: var(--bsl-grid-error-surface);
+    border-block-start: 1px solid var(--bsl-grid-border);
+  }
+
+  :where(.bsl-datagrid__retry) {
+    flex: none;
+    min-block-size: 28px;
+    padding: 0 var(--bsl-space-12);
+    font: inherit;
+    font-weight: var(--bsl-font-weight-semibold);
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--bsl-radius-sm);
+    cursor: pointer;
+  }
+
+  :where(.bsl-datagrid__retry):hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  :where(.bsl-datagrid__retry):focus-visible {
+    outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(.bsl-datagrid .bsl-pagination) {
+    background-color: transparent;
+    border: 0;
+    border-block-start: 1px solid var(--bsl-grid-border);
+    border-radius: 0;
+  }
+
+  /* Pagination */
+  :where(.bsl-pagination) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--bsl-pagination-gap) var(--bsl-space-12);
+    inline-size: 100%;
+    padding-block: var(--bsl-pagination-padding-block);
+    padding-inline: var(--bsl-pagination-padding-inline);
+    font-family: var(--bsl-font-family-base);
+    font-size: var(--bsl-font-size-label);
+    color: var(--bsl-pagination-text);
+    background-color: var(--bsl-pagination-surface);
+    border: 1px solid var(--bsl-pagination-border);
+    border-radius: var(--bsl-pagination-radius);
+  }
+
+  :where(.bsl-pagination__summary) {
+    margin: 0;
+    color: var(--bsl-pagination-muted-text);
+  }
+
+  :where(.bsl-pagination__controls) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bsl-pagination-gap) var(--bsl-space-12);
+    margin-inline-start: auto;
+  }
+
+  :where(.bsl-pagination__size) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bsl-space-8);
+    color: var(--bsl-pagination-muted-text);
+  }
+
+  :where(.bsl-pagination__size-label) {
+    white-space: nowrap;
+  }
+
+  :where(.bsl-pagination__select) {
+    block-size: var(--bsl-pagination-button-size);
+    padding-block: 0;
+    padding-inline: var(--bsl-space-8);
+    font: inherit;
+    color: var(--bsl-pagination-text);
+    background-color: var(--bsl-pagination-surface);
+    border: 1px solid var(--bsl-pagination-border);
+    border-radius: var(--bsl-pagination-select-radius);
+    cursor: pointer;
+  }
+
+  :where(.bsl-pagination__select):focus-visible {
+    outline: var(--bsl-pagination-focus-ring-width) solid var(--bsl-pagination-focus-ring);
+    outline-offset: 1px;
+  }
+
+  :where(.bsl-pagination__select):disabled {
+    color: var(--bsl-pagination-disabled-text);
+    cursor: not-allowed;
+  }
+
+  :where(.bsl-pagination__pages) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bsl-pagination-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(.bsl-pagination__item) {
+    display: inline-flex;
+  }
+
+  :where(.bsl-pagination__page),
+  :where(.bsl-pagination__nav) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--bsl-pagination-button-size);
+    block-size: var(--bsl-pagination-button-size);
+    padding-inline: var(--bsl-space-8);
+    font: inherit;
+    font-weight: var(--bsl-font-weight-medium);
+    color: var(--bsl-pagination-text);
+    text-decoration: none;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--bsl-pagination-button-radius);
+    cursor: pointer;
+  }
+
+  :where(.bsl-pagination__nav) {
+    padding-inline: 0;
+  }
+
+  :where(.bsl-pagination__page:not(.bsl-pagination__page--current)):hover,
+  :where(.bsl-pagination__nav):hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--bsl-pagination-button-hover-surface);
+  }
+
+  :where(.bsl-pagination__page):focus-visible,
+  :where(.bsl-pagination__nav):focus-visible {
+    outline: var(--bsl-pagination-focus-ring-width) solid var(--bsl-pagination-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(.bsl-pagination__page--current) {
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-pagination-current-text);
+    cursor: default;
+    background-color: var(--bsl-pagination-current-surface);
+    border-color: var(--bsl-pagination-current-surface);
+  }
+
+  :where(.bsl-pagination__nav):disabled,
+  :where(.bsl-pagination__nav[aria-disabled="true"]) {
+    color: var(--bsl-pagination-disabled-text);
+    cursor: not-allowed;
+  }
+
+  :where(.bsl-pagination__ellipsis) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--bsl-pagination-button-size);
+    block-size: var(--bsl-pagination-button-size);
+    color: var(--bsl-pagination-muted-text);
+  }
+
+  :where(.bsl-pagination__nav-icon) {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  :where(.bsl-pagination__nav-icon--double > :last-child) {
+    margin-inline-start: -10px;
+  }
 }
 
 @media (forced-colors: active) {
@@ -2100,5 +2487,106 @@
   :where(.bsl-infobar__action):focus-visible,
   :where(.bsl-infobar__dismiss):focus-visible {
     outline-color: Highlight;
+  }
+
+  /* DataGrid and Pagination */
+  :where(.bsl-datagrid) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__header) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__header, .bsl-datagrid__cell) {
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__row:hover) {
+    background-color: Canvas;
+  }
+
+  :where(.bsl-datagrid__row--selected),
+  :where(.bsl-datagrid__row--selected:hover),
+  :where(.bsl-datagrid__cell--selected) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  :where(.bsl-datagrid__sort),
+  :where(.bsl-datagrid__sort-icon),
+  :where(.bsl-datagrid__message),
+  :where(.bsl-datagrid__status) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__status, .bsl-datagrid__error) {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__error) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-datagrid__retry) {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  :where(.bsl-datagrid__sort):focus-visible,
+  :where(.bsl-datagrid__cell):focus-visible,
+  :where(.bsl-datagrid__retry):focus-visible {
+    outline-color: Highlight;
+  }
+
+  :where(.bsl-pagination) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-pagination__summary, .bsl-pagination__size, .bsl-pagination__ellipsis) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-pagination__page:not(.bsl-pagination__page--current)),
+  :where(.bsl-pagination__nav:not(:disabled):not([aria-disabled="true"])) {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  :where(.bsl-pagination__page--current) {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  :where(.bsl-pagination__nav):disabled,
+  :where(.bsl-pagination__nav[aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  :where(.bsl-pagination__select) {
+    background-color: Field;
+    color: FieldText;
+    border-color: FieldText;
+  }
+
+  :where(.bsl-pagination__page):focus-visible,
+  :where(.bsl-pagination__nav):focus-visible,
+  :where(.bsl-pagination__select):focus-visible {
+    outline-color: Highlight;
+  }
+
+  :where(.bsl-datagrid__sort-icon) {
+    color: CanvasText;
   }
 }

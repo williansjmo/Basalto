@@ -136,4 +136,5 @@
     <sys:Double x:Key="BasaltoGridRowHeight">36</sys:Double>
     <sys:Double x:Key="BasaltoGridHeaderHeight">40</sys:Double>
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>
+    <sys:Double x:Key="BasaltoPaginationButtonSize">32</sys:Double>
 </ResourceDictionary>
