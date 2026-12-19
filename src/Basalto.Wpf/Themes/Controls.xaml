@@ -1377,4 +1377,402 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Card -->
+    <Style TargetType="{x:Type controls:Card}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Card}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusLg}"
+                            SnapsToDevicePixels="True">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Title -->
+                            <TextBlock x:Name="PART_Title"
+                                       Grid.Row="0"
+                                       Text="{TemplateBinding Title}"
+                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Margin="0,0,0,12"
+                                       Visibility="Collapsed" />
+
+                            <!-- Body -->
+                            <ContentPresenter x:Name="PART_Body"
+                                              Grid.Row="1"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                            <!-- Footer -->
+                            <ContentPresenter x:Name="PART_Footer"
+                                              Grid.Row="2"
+                                              Content="{TemplateBinding Footer}"
+                                              Margin="0,12,0,0"
+                                              Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="Footer" Value="{x:Null}">
+                            <Setter TargetName="PART_Footer" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer">
+                            <Setter TargetName="PART_Footer" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Elevated State -->
+                        <Trigger Property="IsElevated" Value="True">
+                            <Setter TargetName="Border" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="16"
+                                                      ShadowDepth="4"
+                                                      Opacity="0.12"
+                                                      Color="#000000" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Badge -->
+    <Style TargetType="{x:Type controls:Badge}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceSecondary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeCaption}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Badge}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <TextBlock x:Name="PART_Text"
+                                   Text="{TemplateBinding Content}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   FontWeight="{TemplateBinding FontWeight}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- Tone: Neutral -->
+                        <Trigger Property="Tone" Value="Neutral">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceSecondary}" />
+                        </Trigger>
+
+                        <!-- Tone: Accent -->
+                        <Trigger Property="Tone" Value="Accent">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnAccent}" />
+                        </Trigger>
+
+                        <!-- Tone: Success -->
+                        <Trigger Property="Tone" Value="Success">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSuccessContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushSuccessOnContainer}" />
+                        </Trigger>
+
+                        <!-- Tone: Warning -->
+                        <Trigger Property="Tone" Value="Warning">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushWarningContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushWarningOnContainer}" />
+                        </Trigger>
+
+                        <!-- Tone: Danger -->
+                        <Trigger Property="Tone" Value="Danger">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnContainer}" />
+                        </Trigger>
+
+                        <!-- Tone: Info -->
+                        <Trigger Property="Tone" Value="Info">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Padding" Value="6,1" />
+                            <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeCaption}" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Padding" Value="10,3" />
+                            <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeBody}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ProgressBar -->
+    <Style TargetType="{x:Type controls:ProgressBar}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ProgressBar}">
+                    <Border x:Name="PART_Track"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            SnapsToDevicePixels="True">
+                        <Grid x:Name="PART_Grid">
+                            <Border x:Name="PART_Indicator"
+                                    Background="{TemplateBinding Foreground}"
+                                    CornerRadius="{StaticResource BasaltoRadiusFull}"
+                                    HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightSm}" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightLg}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ProgressRing -->
+    <Style TargetType="{x:Type controls:ProgressRing}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeMd}" />
+        <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ProgressRing}">
+                    <Grid>
+                        <Ellipse x:Name="PART_Background"
+                                 Stroke="{TemplateBinding Background}"
+                                 StrokeThickness="4"
+                                 Fill="Transparent" />
+                        <Ellipse x:Name="PART_Arc"
+                                 Stroke="{TemplateBinding Foreground}"
+                                 StrokeThickness="4"
+                                 Fill="Transparent"
+                                 StrokeDashArray="1 1"
+                                 StrokeStartLineCap="Round"
+                                 StrokeEndLineCap="Round"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="ArcRotation" Angle="0" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Indeterminate Mode -->
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="ArcRotation"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:1.5" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeSm}" />
+                            <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeSm}" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeLg}" />
+                            <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeLg}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- InfoBar -->
+    <Style TargetType="{x:Type controls:InfoBar}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:InfoBar}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Icon -->
+                            <ContentPresenter x:Name="PART_Icon"
+                                              Grid.Column="0"
+                                              VerticalAlignment="Top"
+                                              Margin="0,2,8,0" />
+
+                            <!-- Content -->
+                            <StackPanel Grid.Column="1">
+                                <TextBlock x:Name="PART_Title"
+                                           Text="{TemplateBinding Title}"
+                                           FontSize="{StaticResource BasaltoFontSizeBody}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           Margin="0,0,0,4"
+                                           Visibility="Collapsed" />
+                                <ContentPresenter x:Name="PART_Message"
+                                                  Content="{TemplateBinding Message}" />
+                            </StackPanel>
+
+                            <!-- Action Button -->
+                            <Button x:Name="PART_Action"
+                                    Grid.Column="2"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    FontSize="{StaticResource BasaltoFontSizeBody}"
+                                    Padding="8,4"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Visibility="Collapsed" />
+
+                            <!-- Dismiss Button -->
+                            <Button x:Name="PART_Dismiss"
+                                    Grid.Column="3"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Padding="4"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Visibility="Collapsed">
+                                <Path Data="M 0 0 L 8 8 M 8 0 L 0 8"
+                                      Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="2"
+                                      StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Severity: Informational -->
+                        <Trigger Property="Severity" Value="Informational">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+                        </Trigger>
+
+                        <!-- Severity: Success -->
+                        <Trigger Property="Severity" Value="Success">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSuccessContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushSuccessOnContainer}" />
+                        </Trigger>
+
+                        <!-- Severity: Warning -->
+                        <Trigger Property="Severity" Value="Warning">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushWarningContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushWarningOnContainer}" />
+                        </Trigger>
+
+                        <!-- Severity: Error -->
+                        <Trigger Property="Severity" Value="Error">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnContainer}" />
+                        </Trigger>
+
+                        <!-- Dismissible -->
+                        <Trigger Property="IsDismissible" Value="True">
+                            <Setter TargetName="PART_Dismiss" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Open State -->
+                        <Trigger Property="IsOpen" Value="False">
+                            <Setter TargetName="Border" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
