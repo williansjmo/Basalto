@@ -19,6 +19,91 @@
       "label": "{color.onAccent}"
     }
   },
+  "textbox": {
+    "height": {
+      "sm": 32,
+      "md": 40,
+      "lg": 48
+    },
+    "paddingInline": {
+      "sm": 10,
+      "md": 12,
+      "lg": 16
+    },
+    "radius": "{radius.md}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "surface": "{color.surface.base}",
+    "border": "{color.border.subtle}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "label": "{color.onSurface.primary}",
+    "placeholder": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.subtle}",
+    "disabledLabel": "{color.onSurface.disabled}",
+    "errorBorder": "{color.danger.default}",
+    "errorFocus": "{color.danger.default}"
+  },
+  "checkbox": {
+    "size": {
+      "sm": 16,
+      "md": 20,
+      "lg": 24
+    },
+    "radius": "{radius.sm}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "border": "{color.border.strong}",
+    "borderHover": "{color.accent.default}",
+    "borderFocus": "{color.focus.ring}",
+    "checkmark": "{color.onAccent}",
+    "disabledBorder": "{color.border.subtle}",
+    "disabledCheckmark": "{color.onSurface.disabled}",
+    "indeterminateBorder": "{color.accent.default}",
+    "indeterminateCheckmark": "{color.onAccent}"
+  },
+  "radiobutton": {
+    "size": {
+      "sm": 16,
+      "md": 20,
+      "lg": 24
+    },
+    "radius": "{radius.full}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "border": "{color.border.strong}",
+    "borderHover": "{color.accent.default}",
+    "borderFocus": "{color.focus.ring}",
+    "dot": "{color.onAccent}",
+    "disabledBorder": "{color.border.subtle}",
+    "disabledDot": "{color.onSurface.disabled}"
+  },
+  "toggleswitch": {
+    "trackWidth": {
+      "sm": 28,
+      "md": 36,
+      "lg": 44
+    },
+    "trackHeight": {
+      "sm": 16,
+      "md": 20,
+      "lg": 24
+    },
+    "thumbSize": {
+      "sm": 12,
+      "md": 16,
+      "lg": 20
+    },
+    "radius": "{radius.full}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "trackOff": "{color.border.strong}",
+    "trackOn": "{color.accent.default}",
+    "trackOffHover": "{color.border.subtle}",
+    "trackOnHover": "{color.accent.hover}",
+    "trackDisabled": "{color.border.subtle}",
+    "thumb": "{color.surface.raised}",
+    "thumbDisabled": "{color.surface.sunken}",
+    "label": "{color.onSurface.primary}",
+    "disabledLabel": "{color.onSurface.disabled}"
+  },
   "card": {
     "radius": "{radius.lg}",
     "padding": "{space.16}",
