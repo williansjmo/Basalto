@@ -1,0 +1,27 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.ChartDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Gráfico de líneas" />
+        <controls:Chart x:Name="LineChart"
+                        Kind="Line"
+                        Title="Ventas mensuales"
+                        Margin="0,12,0,0"
+                        Height="260" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Gráfico de columnas"
+                   Margin="0,24,0,0" />
+        <controls:Chart x:Name="ColumnChart"
+                        Kind="Column"
+                        Title="Ingresos por trimestre"
+                        Margin="0,12,0,0"
+                        Height="260" />
+    </StackPanel>
+</UserControl>

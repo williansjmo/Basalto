@@ -1,0 +1,52 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.CardDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Tarjeta básica" />
+        <controls:Card Title="Bienvenido" Margin="0,12,0,0" MaxWidth="420" HorizontalAlignment="Left">
+            <TextBlock Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                       Text="Este es el contenido de la tarjeta. Puedes colocar cualquier elemento aquí."
+                       TextWrapping="Wrap" />
+        </controls:Card>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Tarjeta elevada con pie"
+                   Margin="0,24,0,0" />
+        <controls:Card Title="Configuración"
+                       IsElevated="true"
+                       Margin="0,12,0,0"
+                       MaxWidth="420"
+                       HorizontalAlignment="Left">
+            <controls:Card.Content>
+                <StackPanel>
+                    <TextBlock Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                               Text="Gestiona las preferencias de tu cuenta."
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card.Content>
+            <controls:Card.Footer>
+                <StackPanel Orientation="Horizontal">
+                    <controls:Button Content="Guardar" Margin="0,0,8,0" />
+                    <controls:Button Content="Cancelar" Variant="Ghost" />
+                </StackPanel>
+            </controls:Card.Footer>
+        </controls:Card>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Sin título"
+                   Margin="0,24,0,0" />
+        <controls:Card Margin="0,12,0,0" MaxWidth="420" HorizontalAlignment="Left">
+            <TextBlock Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                       Text="Tarjeta sin título, solo contenido."
+                       TextWrapping="Wrap" />
+        </controls:Card>
+    </StackPanel>
+</UserControl>

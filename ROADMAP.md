@@ -58,7 +58,20 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **InfoBar** — `Basalto.Blazor.Components.InfoBar` (4 severidades, título, acción, cierre, región viva) + CSS + tests bUnit (11) + galerías Blazor/Razor + `docs/controls/infobar.md`.
 - [x] **ComboBox** — `Basalto.Blazor.Components.ComboBox` (sobre `<select>` nativo; opciones validadas, placeholder, etiqueta/ayuda/error, tamaños, `Required`/`Disabled`, binding bidireccional) + CSS + tests bUnit (20) + galerías Blazor/Razor + `docs/controls/combobox.md`; popup ARIA personalizado y lista virtualizada pospuestos a 1.1/1.3+.
 - [x] **DataGrid y BasaltoPagination** — `DataGrid<TItem>` de solo lectura con binding en memoria y remoto (`GridDataEngine`), paginación cliente/remota, ordenación simple/multicolumna con `resetPage` configurable, selección de fila/celda, teclado, copia TSV, virtualización fija/variable y estados Loading/Empty/Error/retry, más `BasaltoPagination` pública + CSS/tokens + tests bUnit/core + galerías Blazor/Razor (SSR con `GridQueryString`) + `docs/controls/datagrid.md`.
-- [x] **Chart, DonutChart, Sparkline** — Gráficos cartesianos (líneas, áreas, columnas, barras), anillo y mini-gráfico con modelos inmutables, layout automático, ejes lineales/log/temporales/categóricos, apilado, leyenda, accesibilidad (title/desc/tabla), CSS/tokens + tests core + galerías Blazor/Razor (SVG estático) + `docs/controls/{chart,donut-chart,sparkline}.md`.
+- [x] **Chart, DonutChart, Sparkline** - Gráficos cartesianos (líneas, áreas, columnas, barras), anillo y mini-gráfico con modelos inmutables, layout automático, ejes lineales/log/temporales/categóricos, apilado, leyenda, accesibilidad (title/desc/tabla), CSS/tokens + tests core + galerías Blazor/Razor (SVG estático) + `docs/controls/{chart,donut-chart,sparkline}.md`.
+
+## Progreso M2 - WPF (17 controles + galería completados)
+
+- [x] **Button, IconButton, ToggleButton** - `Basalto.Wpf.Controls` con variantes, tamaños, icono (`Geometry`), loading, disabled + `ControlTemplate` con tokens Basalto + galería WPF.
+- [x] **TextBox** - etiqueta, placeholder, ayuda, error, tamaños, requerido, solo lectura + galería WPF.
+- [x] **CheckBox, RadioButton, ToggleSwitch** - estados (marcado/indeterminado, grupo exclusivo, on/off), tamaños, disabled + galería WPF.
+- [x] **ComboBox** - sobre `System.Windows.Controls.ComboBox`, etiqueta/ayuda/error/placeholder, tamaños, requerido + galería WPF.
+- [x] **Card, Badge** - contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños + galería WPF.
+- [x] **ProgressBar, ProgressRing** - determinado/indeterminado, tamaños + galería WPF.
+- [x] **InfoBar** - 4 severidades, título/mensaje, descartable, evento `Dismissed` + galería WPF.
+- [x] **DataGrid** - solo lectura, paginación (`PageSize`/`CurrentPage`/`TotalCount`), ordenación, selección + galería WPF con datos de ejemplo.
+- [x] **Chart, DonutChart, Sparkline** - gráficos cartesianos, anillo y mini-gráfico con `ControlTemplate` + galería WPF con datos de ejemplo.
+- [x] **Galería WPF** - `Basalto.Gallery.Wpf` con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
 
 ## Criterios de salida de 1.0.0
 

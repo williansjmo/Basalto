@@ -1,0 +1,55 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.ButtonDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Variantes" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:Button Content="Primary" Margin="0,0,8,0" />
+            <controls:Button Content="Secondary" Variant="Secondary" Margin="0,0,8,0" />
+            <controls:Button Content="Outline" Variant="Outline" Margin="0,0,8,0" />
+            <controls:Button Content="Ghost" Variant="Ghost" Margin="0,0,8,0" />
+            <controls:Button Content="Danger" Variant="Danger" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Tamaños"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:Button Content="Pequeño" Size="Small" Margin="0,0,8,0" />
+            <controls:Button Content="Mediano" Size="Medium" Margin="0,0,8,0" />
+            <controls:Button Content="Grande" Size="Large" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con icono"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:Button Content="Buscar"
+                             Icon="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20"
+                             IconPlacement="Start"
+                             Margin="0,0,8,0" />
+            <controls:Button Content="Siguiente"
+                             Icon="M9 6l6 6-6 6"
+                             IconPlacement="End"
+                             Variant="Outline" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Estados"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:Button Content="Cargando" IsLoading="true" Margin="0,0,8,0" />
+            <controls:Button Content="Deshabilitado" IsEnabled="false" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

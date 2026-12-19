@@ -1,0 +1,26 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.DonutChartDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Distribución de mercado" />
+        <controls:DonutChart x:Name="MarketChart"
+                             Title="Cuota de mercado 2024"
+                             Margin="0,12,0,0"
+                             Height="300" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Anillo con separación"
+                   Margin="0,24,0,0" />
+        <controls:DonutChart x:Name="GapChart"
+                             Title="Porciones separadas"
+                             GapDegrees="4"
+                             Margin="0,12,0,0"
+                             Height="300" />
+    </StackPanel>
+</UserControl>

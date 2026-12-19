@@ -1,0 +1,37 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.InfoBarDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+        <controls:InfoBar Severity="Informational"
+                          Title="Información"
+                          Message="Hay una nueva versión disponible."
+                          Margin="0,0,0,12" />
+
+        <controls:InfoBar Severity="Success"
+                          Title="Éxito"
+                          Message="Los cambios se guardaron correctamente."
+                          Margin="0,0,0,12" />
+
+        <controls:InfoBar Severity="Warning"
+                          Title="Advertencia"
+                          Message="Tu sesión caducará en 5 minutos."
+                          Margin="0,0,0,12" />
+
+        <controls:InfoBar Severity="Error"
+                          Title="Error"
+                          Message="No se pudo conectar con el servidor."
+                          Margin="0,0,0,12" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Descartable"
+                   Margin="0,12,0,0" />
+        <controls:InfoBar Severity="Informational"
+                          Message="Este mensaje se puede cerrar."
+                          IsDismissible="true"
+                          Dismissed="InfoBar_Dismissed"
+                          Margin="0,12,0,0" />
+    </StackPanel>
+</UserControl>

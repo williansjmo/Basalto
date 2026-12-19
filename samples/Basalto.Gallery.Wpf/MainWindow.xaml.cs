@@ -1,5 +1,6 @@
 using System.Windows;
 using Basalto.Gallery.Shared;
+using Basalto.Gallery.Wpf.Demos;
 
 namespace Basalto.Gallery.Wpf;
 
@@ -48,9 +49,32 @@ public partial class MainWindow : Window
         }
 
         SelectedName.Text = control.Name;
-        SelectedMeta.Text = $"Control {control.Number} · Planificado para {control.Milestone}";
+        SelectedMeta.Text = $"Control {control.Number} · {control.Milestone}";
         SelectedSummary.Text = control.Summary;
+        DemoHost.Content = CreateDemo(control.Slug);
     }
+
+    private static object CreateDemo(string slug) => slug switch
+    {
+        "button" => new ButtonDemo(),
+        "icon-button" => new IconButtonDemo(),
+        "toggle-button" => new ToggleButtonDemo(),
+        "text-box" => new TextBoxDemo(),
+        "check-box" => new CheckBoxDemo(),
+        "radio-button" => new RadioButtonDemo(),
+        "toggle-switch" => new ToggleSwitchDemo(),
+        "combo-box" => new ComboBoxDemo(),
+        "card" => new CardDemo(),
+        "badge" => new BadgeDemo(),
+        "progress-bar" => new ProgressBarDemo(),
+        "progress-ring" => new ProgressRingDemo(),
+        "info-bar" => new InfoBarDemo(),
+        "data-grid" => new DataGridDemo(),
+        "chart" => new ChartDemo(),
+        "donut-chart" => new DonutChartDemo(),
+        "sparkline" => new SparklineDemo(),
+        _ => new PlaceholderDemo(),
+    };
 
     private sealed record ThemeOption(string Label, string Source);
 }

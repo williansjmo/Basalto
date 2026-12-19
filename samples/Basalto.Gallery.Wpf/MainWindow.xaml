@@ -60,23 +60,8 @@
                            Margin="0,16,0,0"
                            Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
                            TextWrapping="Wrap" />
-                <Border Margin="0,24,0,0"
-                        Padding="20"
-                        Background="{DynamicResource BasaltoBrushSurfaceSunken}"
-                        BorderBrush="{DynamicResource BasaltoBrushBorderSubtle}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                    <StackPanel>
-                        <TextBlock FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
-                                   Text="Esqueleto de galería" />
-                        <TextBlock Margin="0,8,0,0"
-                                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
-                                   Text="La página interactiva, los ejemplos y las pruebas de accesibilidad de cada control se incorporarán en la ola M1."
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                <ContentControl x:Name="DemoHost"
+                                Margin="0,24,0,0" />
             </StackPanel>
         </ScrollViewer>
     </Grid>
