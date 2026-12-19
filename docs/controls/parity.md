@@ -1,6 +1,6 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M0 (fundaciones). Ningún control está todavía implementado en ninguna tecnología; la matriz muestra la planificación por hito. Este archivo se mantendrá sincronizado con el manifiesto de controles y las pruebas, y será verificado en CI por `Basalto.ParityTool` cuando esté disponible.
+> **Estado actual:** M1 en curso (Slices 1–2 entregados: controles de botón y formulario en Blazor y Razor SSR). La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
@@ -9,10 +9,10 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 | 1 | Button | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 2 | IconButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 3 | ToggleButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 4 | TextBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 5 | CheckBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 6 | RadioButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 7 | ToggleSwitch | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 4 | TextBox | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 5 | CheckBox | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 6 | RadioButton | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 7 | ToggleSwitch | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 8 | ComboBox | Planificado 1.0 (M1) | Estático: `<select>` nativo (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 9 | Card | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
 | 10 | Badge | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |

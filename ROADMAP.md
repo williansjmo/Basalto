@@ -42,12 +42,16 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
 
-## Progreso M1 — Ola web (Slice 1 completado)
+## Progreso M1 — Ola web (Slices 1–2 completados)
 
 - [x] **Button** — `Basalto.Core.Controls` enums + `Basalto.Blazor.Components.Button` (variantes, tamaños, icono, loading, disabled, type, click, merge class) + CSS + tests bUnit (12) + galerías Blazor/Razor + snapshot actualizado.
 - [x] **IconButton** — `Basalto.Blazor.Components.IconButton` (icono obligatorio, `Label`/`aria-label` obligatorio, variantes, tamaños, loading, disabled) + CSS + tests bUnit (6) + galerías Blazor/Razor.
 - [x] **ToggleButton** — `Basalto.Blazor.Components.ToggleButton` (`Value`/`ValueChanged` two-way, `aria-pressed`, variantes, tamaños, icono, loading, disabled) + CSS + tests bUnit (5) + galerías Blazor/Razor.
-- [ ] TextBox, CheckBox, RadioButton, ToggleSwitch, ComboBox, Card, Badge, ProgressBar, ProgressRing, InfoBar, DataGrid, Chart, DonutChart, Sparkline (pendientes).
+- [x] **TextBox** — `Basalto.Blazor.Components.TextBox` (7 tipos, etiqueta/ayuda/error, `aria-describedby`/`aria-invalid`, tamaños, requisitos nativos) + CSS + tests bUnit (18) + galerías Blazor/Razor + `docs/controls/textbox.md`.
+- [x] **CheckBox** — `Basalto.Blazor.Components.CheckBox` (marcado, indeterminado `mixed`, tamaños, disabled) + CSS + tests bUnit (9) + galerías Blazor/Razor + `docs/controls/checkbox.md`.
+- [x] **RadioButton** — `Basalto.Blazor.Components.RadioButton` (`Name` obligatorio, selección, tamaños, disabled) + CSS + tests bUnit (9) + galerías Blazor/Razor + `docs/controls/radiobutton.md`.
+- [x] **ToggleSwitch** — `Basalto.Blazor.Components.ToggleSwitch` (`role="switch"`, `aria-checked`, tamaños, disabled) + CSS + tests bUnit (8) + galerías Blazor/Razor + `docs/controls/toggleswitch.md`.
+- [ ] ComboBox, Card, Badge, ProgressBar, ProgressRing, InfoBar, DataGrid, Chart, DonutChart, Sparkline (pendientes).
 
 ## Criterios de salida de 1.0.0
 

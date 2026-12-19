@@ -24,6 +24,20 @@ public sealed class GallerySnapshotTests
         SnapshotAssert.Matches("gallery-control-button.html", cut.Markup);
     }
 
+    [Theory]
+    [InlineData("text-box", "gallery-control-text-box.html")]
+    [InlineData("check-box", "gallery-control-check-box.html")]
+    [InlineData("radio-button", "gallery-control-radio-button.html")]
+    [InlineData("toggle-switch", "gallery-control-toggle-switch.html")]
+    public void ControlPage_WithFormControlSlug_MatchesSnapshot(string slug, string snapshotFileName)
+    {
+        using var context = new BunitContext();
+        var cut = context.Render<ControlPage>(parameters => parameters
+            .Add(component => component.Slug, slug));
+
+        SnapshotAssert.Matches(snapshotFileName, cut.Markup);
+    }
+
     [Fact]
     public void ControlPage_WithUnknownSlug_MatchesSnapshot()
     {

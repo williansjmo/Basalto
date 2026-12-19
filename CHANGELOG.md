@@ -19,6 +19,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Galerías actualizadas: `ButtonDemo.razor`, `IconButtonDemo.razor`, `ToggleButtonDemo.razor` en Blazor; páginas `Button.cshtml`, `IconButton.cshtml`, `ToggleButton.cshtml` en Razor Pages con demos HTML/CSS idénticas; `ControlPage.razor` renderiza demos reales según slug.
   - Snapshot actualizado: `gallery-control-button.html` refleja la nueva ficha interactiva.
 
+- **M1 Slice 2 - Controles de formulario (TextBox, CheckBox, RadioButton, ToggleSwitch):**
+  - `Basalto.Core.Controls`: enums compartidos `TextBoxSize`, `CheckBoxSize`, `RadioButtonSize`, `ToggleSwitchSize` con XML docs.
+  - `Basalto.Blazor.Components`: componentes nativos SSR-ready con binding bidireccional y estados accesibles:
+    - `TextBox`: tipos `text`/`password`/`email`/`search`/`tel`/`url`/`number`, etiqueta, placeholder, ayuda, error (`aria-invalid` + `role="alert"`), disabled/readonly/required, tamaños, `maxlength`/`minlength`/`pattern`/`inputmode`/`autocomplete`, id automático y `aria-describedby`.
+    - `CheckBox`: marcado, indeterminado (`aria-checked="mixed"`), etiqueta opcional, tamaños, disabled.
+    - `RadioButton`: `Name` obligatorio (`[EditorRequired]`), selección, etiqueta opcional, tamaños, disabled.
+    - `ToggleSwitch`: `role="switch"`, `aria-checked`, etiqueta opcional, tamaños, disabled.
+  - CSS en `tools/Basalto.ThemeCompiler/CssGenerator.cs` → `basalto.css`: `.bsl-textbox*`, `.bsl-checkbox*`, `.bsl-radio*`, `.bsl-toggle*` con capas de estado, tamaños, `forced-colors` y `prefers-reduced-motion`.
+  - Tokens en `themes/components.json`: `textbox.*`, `checkbox.*`, `radiobutton.*`, `toggleswitch.*`; regenerados `basalto.css` (Blazor y Razor), manifiesto y XAML de WPF.
+  - Tests bUnit nuevos: `TextBoxTests` (18), `CheckBoxTests` (9), `RadioButtonTests` (9), `ToggleSwitchTests` (8) = 44 (total Blazor 129, total solución 991).
+  - Galerías y documentación: demos Blazor (`TextBoxDemo`, `CheckBoxDemo`, `RadioButtonDemo`, `ToggleSwitchDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`); guías `docs/controls/{textbox,checkbox,radiobutton,toggleswitch}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

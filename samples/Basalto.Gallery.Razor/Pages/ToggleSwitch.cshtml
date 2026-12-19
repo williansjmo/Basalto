@@ -1,0 +1,72 @@
+@page "/controls/toggle-switch"
+@model Basalto.Gallery.Razor.Pages.ToggleSwitchModel
+@{
+    ViewData["Title"] = "ToggleSwitch - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 7</p>
+<h1>ToggleSwitch</h1>
+<p>Interruptor booleano para activar o desactivar ajustes.</p>
+
+<section class="gallery-demo" aria-labelledby="toggleswitch-settings">
+    <h2 id="toggleswitch-settings">Ajustes</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="true" checked />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Notificaciones</span>
+        </label>
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="false" />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Guardado automático</span>
+        </label>
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="false" />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Sincronizar</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="toggleswitch-sizes">
+    <h2 id="toggleswitch-sizes">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--sm">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--sm" role="switch" aria-checked="true" checked />
+            <span class="bsl-toggle__track bsl-toggle__track--sm" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Pequeño</span>
+        </label>
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="true" checked />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Mediano</span>
+        </label>
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--lg">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--lg" role="switch" aria-checked="true" checked />
+            <span class="bsl-toggle__track bsl-toggle__track--lg" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Grande</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="toggleswitch-states">
+    <h2 id="toggleswitch-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="false" disabled />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Deshabilitado</span>
+        </label>
+        <label class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="true" checked disabled />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+            <span class="bsl-toggle__label">Activado deshabilitado</span>
+        </label>
+        <div class="bsl-toggle-wrapper bsl-toggle-wrapper--md">
+            <input type="checkbox" class="bsl-toggle bsl-toggle--md" role="switch" aria-checked="false" aria-label="Modo compacto" />
+            <span class="bsl-toggle__track bsl-toggle__track--md" aria-hidden="true"><span class="bsl-toggle__thumb"></span></span>
+        </div>
+    </div>
+</section>

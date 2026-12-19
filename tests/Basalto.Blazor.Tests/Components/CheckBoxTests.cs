@@ -58,10 +58,10 @@ public sealed class CheckBoxTests
     }
 
     [Theory]
-    [InlineData(CheckBoxSize.Small, "bsl-checkbox-wrapper--sm")]
-    [InlineData(CheckBoxSize.Medium, "bsl-checkbox-wrapper--md")]
-    [InlineData(CheckBoxSize.Large, "bsl-checkbox-wrapper--lg")]
-    public void Render_Size_AppliesCorrectClasses(CheckBoxSize size, string expectedWrapperClass)
+    [InlineData(CheckBoxSize.Small, "bsl-checkbox-wrapper--sm", "bsl-checkbox__box--sm")]
+    [InlineData(CheckBoxSize.Medium, "bsl-checkbox-wrapper--md", "bsl-checkbox__box--md")]
+    [InlineData(CheckBoxSize.Large, "bsl-checkbox-wrapper--lg", "bsl-checkbox__box--lg")]
+    public void Render_Size_AppliesCorrectClasses(CheckBoxSize size, string expectedWrapperClass, string expectedBoxClass)
     {
         using var context = new BunitContext();
 
@@ -70,6 +70,7 @@ public sealed class CheckBoxTests
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<bool>(this, _ => { })));
 
         Assert.Contains(expectedWrapperClass, cut.Find(".bsl-checkbox-wrapper").GetAttribute("class"));
+        Assert.Contains(expectedBoxClass, cut.Find(".bsl-checkbox__box").GetAttribute("class"));
     }
 
     [Fact]

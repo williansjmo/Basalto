@@ -1,0 +1,35 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="toggleswitch-settings">
+        <h2 id="toggleswitch-settings">Ajustes</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-notifications" @bind-Value="_notifications" Label="Notificaciones" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-autosave" @bind-Value="_autosave" Label="Guardado automático" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-sync" @bind-Value="_sync" Label="Sincronizar" />
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Notificaciones: @(_notifications ? "activado" : "desactivado") · Guardado: @(_autosave ? "activado" : "desactivado")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="toggleswitch-sizes">
+        <h2 id="toggleswitch-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-sm" Size="ToggleSwitchSize.Small" Value="true" Label="Pequeño" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-md" Size="ToggleSwitchSize.Medium" Value="true" Label="Mediano" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-lg" Size="ToggleSwitchSize.Large" Value="true" Label="Grande" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="toggleswitch-states">
+        <h2 id="toggleswitch-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-disabled" Disabled="true" Label="Deshabilitado" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-disabled-on" Value="true" Disabled="true" Label="Activado deshabilitado" />
+            <Basalto.Blazor.Components.ToggleSwitch InputId="demo-switch-standalone" aria-label="Modo compacto" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private bool _notifications = true;
+    private bool _autosave;
+    private bool _sync;
+}

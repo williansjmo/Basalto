@@ -47,7 +47,7 @@ public partial class ToggleSwitch
 
     private string CssWrapperClass => $"bsl-toggle-wrapper bsl-toggle-wrapper--{SizeModifier(Size)}";
     private string CssInputClass => $"bsl-toggle bsl-toggle--{SizeModifier(Size)}";
-    private string CssTrackClass => "bsl-toggle__track";
+    private string CssTrackClass => $"bsl-toggle__track bsl-toggle__track--{SizeModifier(Size)}";
     private string CssThumbClass => "bsl-toggle__thumb";
     private string CssLabelClass => "bsl-toggle__label";
 

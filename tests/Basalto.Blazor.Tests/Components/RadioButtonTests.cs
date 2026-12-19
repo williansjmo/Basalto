@@ -44,10 +44,10 @@ public sealed class RadioButtonTests
     }
 
     [Theory]
-    [InlineData(RadioButtonSize.Small, "bsl-radio-wrapper--sm")]
-    [InlineData(RadioButtonSize.Medium, "bsl-radio-wrapper--md")]
-    [InlineData(RadioButtonSize.Large, "bsl-radio-wrapper--lg")]
-    public void Render_Size_AppliesCorrectClasses(RadioButtonSize size, string expectedWrapperClass)
+    [InlineData(RadioButtonSize.Small, "bsl-radio-wrapper--sm", "bsl-radio__circle--sm")]
+    [InlineData(RadioButtonSize.Medium, "bsl-radio-wrapper--md", "bsl-radio__circle--md")]
+    [InlineData(RadioButtonSize.Large, "bsl-radio-wrapper--lg", "bsl-radio__circle--lg")]
+    public void Render_Size_AppliesCorrectClasses(RadioButtonSize size, string expectedWrapperClass, string expectedCircleClass)
     {
         using var context = new BunitContext();
 
@@ -57,6 +57,7 @@ public sealed class RadioButtonTests
             .Add(x => x.Name, "opcion"));
 
         Assert.Contains(expectedWrapperClass, cut.Find(".bsl-radio-wrapper").GetAttribute("class"));
+        Assert.Contains(expectedCircleClass, cut.Find(".bsl-radio__circle").GetAttribute("class"));
     }
 
     [Fact]

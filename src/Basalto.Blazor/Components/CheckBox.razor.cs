@@ -51,6 +51,7 @@ public partial class CheckBox
 
     private string CssWrapperClass => $"bsl-checkbox-wrapper bsl-checkbox-wrapper--{SizeModifier(Size)}";
     private string CssInputClass => $"bsl-checkbox bsl-checkbox--{SizeModifier(Size)}" + (Indeterminate ? " bsl-checkbox--indeterminate" : "");
+    private string CssBoxClass => $"bsl-checkbox__box bsl-checkbox__box--{SizeModifier(Size)}";
     private string CssLabelClass => "bsl-checkbox__label";
 
     private static string SizeModifier(CheckBoxSize size) => size switch

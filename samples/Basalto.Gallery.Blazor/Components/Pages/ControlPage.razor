@@ -45,6 +45,22 @@ else
                 builder.OpenComponent<ToggleButtonDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "text-box":
+                builder.OpenComponent<TextBoxDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "check-box":
+                builder.OpenComponent<CheckBoxDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "radio-button":
+                builder.OpenComponent<RadioButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "toggle-switch":
+                builder.OpenComponent<ToggleSwitchDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

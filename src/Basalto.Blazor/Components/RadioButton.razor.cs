@@ -49,6 +49,7 @@ public partial class RadioButton
 
     private string CssWrapperClass => $"bsl-radio-wrapper bsl-radio-wrapper--{SizeModifier(Size)}";
     private string CssInputClass => $"bsl-radio bsl-radio--{SizeModifier(Size)}";
+    private string CssCircleClass => $"bsl-radio__circle bsl-radio__circle--{SizeModifier(Size)}";
     private string CssLabelClass => "bsl-radio__label";
 
     private static string SizeModifier(RadioButtonSize size) => size switch

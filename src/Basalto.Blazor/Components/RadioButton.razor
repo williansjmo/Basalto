@@ -9,7 +9,7 @@
                checked="@Value"
                disabled="@Disabled"
                @onchange="HandleChangeAsync" />
-        <span class="bsl-radio__circle" aria-hidden="true">
+        <span class="@CssCircleClass" aria-hidden="true">
             @if (Value)
             {
                 <span class="bsl-radio__dot"></span>
@@ -29,7 +29,7 @@ else
                checked="@Value"
                disabled="@Disabled"
                @onchange="HandleChangeAsync" />
-        <span class="bsl-radio__circle" aria-hidden="true">
+        <span class="@CssCircleClass" aria-hidden="true">
             @if (Value)
             {
                 <span class="bsl-radio__dot"></span>

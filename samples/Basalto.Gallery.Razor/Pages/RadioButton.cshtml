@@ -1,0 +1,72 @@
+@page "/controls/radio-button"
+@model Basalto.Gallery.Razor.Pages.RadioButtonModel
+@{
+    ViewData["Title"] = "RadioButton - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 6</p>
+<h1>RadioButton</h1>
+<p>Opción excluyente dentro de un grupo con navegación por flechas.</p>
+
+<section class="gallery-demo" aria-labelledby="radiobutton-group">
+    <h2 id="radiobutton-group">Grupo</h2>
+    <div class="gallery-demo__row" role="radiogroup" aria-labelledby="radiobutton-group">
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="plan" />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"></span>
+            <span class="bsl-radio__label">Básico</span>
+        </label>
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="plan" checked />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"><span class="bsl-radio__dot"></span></span>
+            <span class="bsl-radio__label">Estándar</span>
+        </label>
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="plan" />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"></span>
+            <span class="bsl-radio__label">Premium</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="radiobutton-sizes">
+    <h2 id="radiobutton-sizes">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--sm">
+            <input type="radio" class="bsl-radio bsl-radio--sm" name="size-demo-sm" checked />
+            <span class="bsl-radio__circle bsl-radio__circle--sm" aria-hidden="true"><span class="bsl-radio__dot"></span></span>
+            <span class="bsl-radio__label">Pequeño</span>
+        </label>
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="size-demo-md" checked />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"><span class="bsl-radio__dot"></span></span>
+            <span class="bsl-radio__label">Mediano</span>
+        </label>
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--lg">
+            <input type="radio" class="bsl-radio bsl-radio--lg" name="size-demo-lg" checked />
+            <span class="bsl-radio__circle bsl-radio__circle--lg" aria-hidden="true"><span class="bsl-radio__dot"></span></span>
+            <span class="bsl-radio__label">Grande</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="radiobutton-states">
+    <h2 id="radiobutton-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="disabled-demo" disabled />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"></span>
+            <span class="bsl-radio__label">Deshabilitado</span>
+        </label>
+        <label class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="disabled-demo" checked disabled />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"><span class="bsl-radio__dot"></span></span>
+            <span class="bsl-radio__label">Seleccionado deshabilitado</span>
+        </label>
+        <div class="bsl-radio-wrapper bsl-radio-wrapper--md">
+            <input type="radio" class="bsl-radio bsl-radio--md" name="aria-demo" aria-label="Opción sin etiqueta" />
+            <span class="bsl-radio__circle bsl-radio__circle--md" aria-hidden="true"></span>
+        </div>
+    </div>
+</section>

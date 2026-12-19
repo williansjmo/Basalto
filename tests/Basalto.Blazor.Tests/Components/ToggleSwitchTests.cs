@@ -42,10 +42,10 @@ public sealed class ToggleSwitchTests
     }
 
     [Theory]
-    [InlineData(ToggleSwitchSize.Small, "bsl-toggle-wrapper--sm")]
-    [InlineData(ToggleSwitchSize.Medium, "bsl-toggle-wrapper--md")]
-    [InlineData(ToggleSwitchSize.Large, "bsl-toggle-wrapper--lg")]
-    public void Render_Size_AppliesCorrectClasses(ToggleSwitchSize size, string expectedWrapperClass)
+    [InlineData(ToggleSwitchSize.Small, "bsl-toggle-wrapper--sm", "bsl-toggle__track--sm")]
+    [InlineData(ToggleSwitchSize.Medium, "bsl-toggle-wrapper--md", "bsl-toggle__track--md")]
+    [InlineData(ToggleSwitchSize.Large, "bsl-toggle-wrapper--lg", "bsl-toggle__track--lg")]
+    public void Render_Size_AppliesCorrectClasses(ToggleSwitchSize size, string expectedWrapperClass, string expectedTrackClass)
     {
         using var context = new BunitContext();
 
@@ -54,6 +54,7 @@ public sealed class ToggleSwitchTests
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<bool>(this, _ => { })));
 
         Assert.Contains(expectedWrapperClass, cut.Find(".bsl-toggle-wrapper").GetAttribute("class"));
+        Assert.Contains(expectedTrackClass, cut.Find(".bsl-toggle__track").GetAttribute("class"));
     }
 
     [Fact]

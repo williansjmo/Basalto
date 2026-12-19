@@ -1,0 +1,98 @@
+@page "/controls/text-box"
+@model Basalto.Gallery.Razor.Pages.TextBoxModel
+@{
+    ViewData["Title"] = "TextBox - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 4</p>
+<h1>TextBox</h1>
+<p>Campo de texto con etiqueta, ayuda, validación y estados de error.</p>
+
+<section class="gallery-demo" aria-labelledby="textbox-basic">
+    <h2 id="textbox-basic">Básico y tamaños</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-nombre">Nombre</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md" id="demo-nombre" placeholder="Escribe tu nombre" />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-correo">Correo</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="email" class="bsl-textbox bsl-textbox--md" id="demo-correo" placeholder="nombre@ejemplo.com" />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-password">Contraseña</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="password" class="bsl-textbox bsl-textbox--md" id="demo-password" placeholder="••••••••" />
+            </div>
+        </div>
+    </div>
+    <div class="gallery-demo__row">
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--sm">
+            <label class="bsl-textbox__label" for="demo-sm">Pequeño</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--sm" id="demo-sm" placeholder="32 px" />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-md">Mediano</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md" id="demo-md" placeholder="40 px" />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--lg">
+            <label class="bsl-textbox__label" for="demo-lg">Grande</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--lg" id="demo-lg" placeholder="48 px" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="textbox-validation">
+    <h2 id="textbox-validation">Ayuda y validación</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-usuario">Usuario</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md" id="demo-usuario" required aria-required="true" maxlength="20" aria-describedby="demo-usuario-helper" />
+            </div>
+            <span id="demo-usuario-helper" class="bsl-textbox__helper">Solo letras y números.</span>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-email-error">Correo</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md bsl-textbox--error" id="demo-email-error" value="correo-invalido" aria-invalid="true" aria-describedby="demo-email-error-text" />
+            </div>
+            <span id="demo-email-error-text" class="bsl-textbox__error" role="alert">Introduce un correo válido.</span>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="textbox-states">
+    <h2 id="textbox-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-disabled">Deshabilitado</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md" id="demo-disabled" value="No editable" disabled />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-readonly">Solo lectura</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="text" class="bsl-textbox bsl-textbox--md" id="demo-readonly" value="Valor fijo" readonly />
+            </div>
+        </div>
+        <div class="bsl-textbox-wrapper bsl-textbox-wrapper--md">
+            <label class="bsl-textbox__label" for="demo-number">Número</label>
+            <div class="bsl-textbox__input-wrapper">
+                <input type="number" class="bsl-textbox bsl-textbox--md" id="demo-number" inputmode="numeric" placeholder="0" />
+            </div>
+        </div>
+    </div>
+</section>

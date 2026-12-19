@@ -1,0 +1,40 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="textbox-basic">
+        <h2 id="textbox-basic">Básico y tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-name" Label="Nombre" Placeholder="Escribe tu nombre" @bind-Value="_name" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-email" Label="Correo" Type="email" Placeholder="nombre@ejemplo.com" @bind-Value="_email" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-password" Label="Contraseña" Type="password" Placeholder="••••••••" @bind-Value="_password" />
+        </div>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-sm" Label="Pequeño" Size="TextBoxSize.Small" Placeholder="32 px" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-md" Label="Mediano" Size="TextBoxSize.Medium" Placeholder="40 px" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-lg" Label="Grande" Size="TextBoxSize.Large" Placeholder="48 px" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="textbox-validation">
+        <h2 id="textbox-validation">Ayuda y validación</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-user" Label="Usuario" HelperText="Solo letras y números." Required="true" MaxLength="20" @bind-Value="_user" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-error" Label="Correo" ErrorText="Introduce un correo válido." Value="correo-invalido" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="textbox-states">
+        <h2 id="textbox-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-disabled" Label="Deshabilitado" Value="No editable" Disabled="true" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-readonly" Label="Solo lectura" Value="Valor fijo" ReadOnly="true" />
+            <Basalto.Blazor.Components.TextBox InputId="demo-textbox-number" Label="Número" Type="number" InputMode="numeric" Placeholder="0" />
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Nombre: @(_name ?? "(vacío)") · Correo: @(_email ?? "(vacío)")</p>
+    </section>
+</div>
+
+@code {
+    private string? _name;
+    private string? _email;
+    private string? _password;
+    private string? _user;
+}

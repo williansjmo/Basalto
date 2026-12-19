@@ -1,0 +1,34 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="checkbox-basic">
+        <h2 id="checkbox-basic">Selección</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-accept" @bind-Value="_accept" Label="Aceptar términos" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-newsletter" @bind-Value="_newsletter" Label="Recibir novedades" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-partial" Value="true" Indeterminate="true" Label="Selección parcial" />
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Términos: @(_accept ? "aceptado" : "pendiente") · Novedades: @(_newsletter ? "sí" : "no")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="checkbox-sizes">
+        <h2 id="checkbox-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-sm" Size="CheckBoxSize.Small" Value="true" Label="Pequeño" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-md" Size="CheckBoxSize.Medium" Value="true" Label="Mediano" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-lg" Size="CheckBoxSize.Large" Value="true" Label="Grande" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="checkbox-states">
+        <h2 id="checkbox-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-disabled" Disabled="true" Label="Deshabilitado" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-disabled-checked" Disabled="true" Value="true" Label="Marcado deshabilitado" />
+            <Basalto.Blazor.Components.CheckBox InputId="demo-checkbox-standalone" Value="true" aria-label="Seleccionar fila" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private bool _accept;
+    private bool _newsletter;
+}
