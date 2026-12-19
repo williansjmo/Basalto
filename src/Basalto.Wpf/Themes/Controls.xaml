@@ -1820,4 +1820,170 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Chart -->
+    <Style TargetType="{x:Type controls:Chart}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="MinWidth" Value="300" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Chart}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            Padding="16"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Title -->
+                            <TextBlock x:Name="PART_Title"
+                                       Grid.Row="0"
+                                       Text="{TemplateBinding Title}"
+                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Margin="0,0,0,16"
+                                       Visibility="Collapsed" />
+
+                            <!-- Plot Area -->
+                            <Canvas x:Name="PART_PlotArea"
+                                    Grid.Row="1"
+                                    Background="Transparent" />
+
+                            <!-- Legend -->
+                            <ItemsControl x:Name="PART_Legend"
+                                          Grid.Row="2"
+                                          Margin="0,16,0,0" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- DonutChart -->
+    <Style TargetType="{x:Type controls:DonutChart}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="MinWidth" Value="200" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:DonutChart}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            Padding="16"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Title -->
+                            <TextBlock x:Name="PART_Title"
+                                       Grid.Row="0"
+                                       Text="{TemplateBinding Title}"
+                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Margin="0,0,0,16"
+                                       Visibility="Collapsed" />
+
+                            <!-- Plot Area -->
+                            <Canvas x:Name="PART_PlotArea"
+                                    Grid.Row="1"
+                                    Background="Transparent" />
+
+                            <!-- Legend -->
+                            <ItemsControl x:Name="PART_Legend"
+                                          Grid.Row="2"
+                                          Margin="0,16,0,0" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sparkline -->
+    <Style TargetType="{x:Type controls:Sparkline}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinWidth" Value="100" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Sparkline}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <Canvas x:Name="PART_PlotArea"
+                                Background="Transparent" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
