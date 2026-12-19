@@ -84,7 +84,8 @@ internal static class XamlGenerator
         foreach (var entry in source.Primitives)
         {
             if (!entry.Path.StartsWith("opacity.state.", StringComparison.Ordinal) &&
-                !entry.Path.StartsWith("focus.", StringComparison.Ordinal))
+                !entry.Path.StartsWith("focus.", StringComparison.Ordinal) &&
+                !entry.Path.StartsWith("radius.", StringComparison.Ordinal))
             {
                 continue;
             }

@@ -82,6 +82,12 @@
     <Color x:Key="BasaltoColorDataSeries8">#FFFF6B6B</Color>
     <SolidColorBrush x:Key="BasaltoBrushDataSeries8" Color="{StaticResource BasaltoColorDataSeries8}" />
 
+    <sys:Double x:Key="BasaltoRadiusNone">0</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusSm">4</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusMd">8</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusLg">12</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusXl">16</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusFull">999</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStateHover">0.08</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStateFocus">0.1</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStatePressed">0.12</sys:Double>
