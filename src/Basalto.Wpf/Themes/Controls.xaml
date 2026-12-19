@@ -3,7 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Basalto.Wpf.Controls"
     xmlns:primitives="clr-namespace:Basalto.Wpf.Controls.Primitives"
-    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:wpfControls="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
+    xmlns:wpfPrimitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
 
     <!-- Spinner -->
     <Style TargetType="{x:Type primitives:Spinner}">
@@ -806,6 +808,349 @@
                                     </MultiBinding>
                                 </Setter.Value>
                             </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- CheckBox -->
+    <Style TargetType="{x:Type controls:CheckBox}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:CheckBox}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusSm}"
+                            Width="{TemplateBinding Height}"
+                            Height="{TemplateBinding Height}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- CheckBox -->
+                            <wpfControls:CheckBox x:Name="PART_CheckBox"
+                                                              Grid.Column="0"
+                                                              IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                              IsThreeState="True"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalAlignment="Center"
+                                                              Focusable="False"
+                                                              Margin="0" />
+
+                            <!-- Label -->
+                            <TextBlock x:Name="PART_Label"
+                                       Grid.Column="1"
+                                       Text="{TemplateBinding Label}"
+                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Indeterminate State -->
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="PART_CheckBox" Property="IsChecked" Value="{x:Null}" />
+                        </Trigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                        </Trigger>
+
+                        <!-- Checked -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                        </Trigger>
+
+                        <!-- Hover -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                        </MultiTrigger>
+
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeSm}" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeLg}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- RadioButton -->
+    <Style TargetType="{x:Type controls:RadioButton}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:RadioButton}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            Width="{TemplateBinding Height}"
+                            Height="{TemplateBinding Height}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- RadioButton -->
+                            <wpfControls:RadioButton x:Name="PART_RadioButton"
+                                                                 Grid.Column="0"
+                                                                 IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                                 GroupName="{TemplateBinding GroupName}"
+                                                                 VerticalAlignment="Center"
+                                                                 HorizontalAlignment="Center"
+                                                                 Focusable="False"
+                                                                 Margin="0" />
+
+                            <!-- Label -->
+                            <TextBlock x:Name="PART_Label"
+                                       Grid.Column="1"
+                                       Text="{TemplateBinding Label}"
+                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                        </Trigger>
+
+                        <!-- Checked -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                        </Trigger>
+
+                        <!-- Hover -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                        </MultiTrigger>
+
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeSm}" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeLg}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ToggleSwitch -->
+    <Style TargetType="{x:Type controls:ToggleSwitch}">
+        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightMd}" />
+        <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ToggleSwitch}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Track -->
+                            <Border x:Name="Track"
+                                    Grid.Column="0"
+                                    Background="{StaticResource BasaltoBrushTrackOff}"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    CornerRadius="{StaticResource BasaltoRadiusFull}"
+                                    Width="{TemplateBinding Width}"
+                                    Height="{TemplateBinding Height}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                                <Grid>
+                                    <!-- Thumb -->
+                                    <Ellipse x:Name="Thumb"
+                                             Fill="{StaticResource BasaltoBrushThumb}"
+                                             Width="{StaticResource BasaltoToggleswitchThumbSizeMd}"
+                                             Height="{StaticResource BasaltoToggleswitchThumbSizeMd}"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center"
+                                             Margin="2,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Label -->
+                            <TextBlock x:Name="PART_Label"
+                                       Grid.Column="1"
+                                       Text="{TemplateBinding Label}"
+                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Checked / On State -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource BasaltoBrushTrackOn}" />
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+                        </Trigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                        </Trigger>
+
+                        <!-- Hover -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Track" Property="Background">
+                                <Setter.Value>
+                                    <SolidColorBrush Color="{StaticResource BasaltoColorAccentHover}" Opacity="0.5" />
+                                </Setter.Value>
+                            </Setter>
+                        </MultiTrigger>
+
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource BasaltoBrushTrackDisabled}" />
+                            <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource BasaltoBrushThumbDisabled}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+
+                        <!-- Size: Small -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthSm}" />
+                            <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightSm}" />
+                            <Setter TargetName="Thumb" Property="Width" Value="{StaticResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter TargetName="Thumb" Property="Height" Value="{StaticResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="1,0,0,0" />
+                        </Trigger>
+
+                        <!-- Size: Large -->
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthLg}" />
+                            <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightLg}" />
+                            <Setter TargetName="Thumb" Property="Width" Value="{StaticResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter TargetName="Thumb" Property="Height" Value="{StaticResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="2,0,0,0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
