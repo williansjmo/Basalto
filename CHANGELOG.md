@@ -61,6 +61,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Tests: `DataGridTests` (38) y `PaginationTests` (9) en bUnit; 4 casos nuevos en `GridDataEngineTests` (constructor y `resetPage`); total Blazor 260, total solución 1126.
   - Galerías y documentación: `DataGridDemo.razor` conectado en `ControlPage.razor`, página Razor SSR `DataGrid.cshtml` con `GridQueryString` y `BasaltoPagination` independiente, snapshot `gallery-control-data-grid.html`, guía `docs/controls/datagrid.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
 
+- **M1 Slice 6 - Chart, DonutChart, Sparkline:**
+  - `Basalto.Core.Charts`: modelos inmutables `ChartModel`/`DonutChartModel`/`SparklineModel` con validación; layout automático `ChartLayout`/`DonutChartLayout`/`SparklineLayout` (ejes lineales/log/temporales/categóricos, apilado, leyenda, ticks); builders de escena `ChartSceneBuilder`/`DonutChartSceneBuilder`/`SparklineSceneBuilder`; resúmenes de accesibilidad `ChartAccessibilitySummary`/`DonutChartAccessibilitySummary`/`SparklineAccessibilitySummary` (title/desc + tabla de datos).
+  - `Basalto.Blazor.Components`: `Chart` (líneas, áreas, columnas, barras; `ChartKind`, `ChartLayoutOptions`, ejes categóricos/lineales/log/time, apilado), `DonutChart` (anillo con `InnerRadiusRatio`, `GapDegrees`, `StartAngleDegrees`, leyenda), `Sparkline` (línea, área, columnas; `SparklineKind`, `SparklineLayoutOptions`); todos renderizan SVG determinista via `SvgSceneRenderer` con `MarkupString`, colores por token `var(--bsl-chart.series.N)`, `title`/`desc` ARIA, `prefers-reduced-motion` y `forced-colors`.
+  - Tokens en `themes/components.json`: `chart.*`, `donutChart.*`, `sparkline.*`; CSS `.bsl-chart*`, `.bsl-donutchart*`, `.bsl-sparkline*`; regenerados CSS Blazor/Razor, manifiesto, C# y XAML WPF.
+  - Tests: core chart layout/accessibility/hit-testing/keyboard (existentes); galerías Blazor interactiva + Razor SSR estática; docs `docs/controls/{chart,donut-chart,sparkline}.md`; `parity.md`, `ROADMAP.md`, `docs/gallery.md` actualizados.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

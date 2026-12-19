@@ -414,6 +414,31 @@
     --bsl-chart-series-6: var(--bsl-color-data-series-6);
     --bsl-chart-series-7: var(--bsl-color-data-series-7);
     --bsl-chart-series-8: var(--bsl-color-data-series-8);
+    --bsl-chart-grid: var(--bsl-color-border-subtle);
+    --bsl-chart-axis: var(--bsl-color-border-strong);
+    --bsl-chart-tick-label: var(--bsl-color-on-surface-secondary);
+    --bsl-chart-text: var(--bsl-color-on-surface-primary);
+    --bsl-chart-area-fill-opacity: 0.01125rem;
+    --bsl-chart-stroke-width: 0.125rem;
+    --bsl-chart-point-radius: 0.15625rem;
+    --bsl-chart-legend-swatch-size: 0.625rem;
+    --bsl-chart-legend-swatch-radius: 0.125rem;
+    --bsl-chart-title-font-size: var(--bsl-font-size-subtitle);
+    --bsl-chart-label-font-size: var(--bsl-font-size-label);
+    --bsl-donut-chart-inner-radius-ratio: 0.0375rem;
+    --bsl-donut-chart-gap-degrees: 0;
+    --bsl-donut-chart-start-angle-degrees: -5.625rem;
+    --bsl-donut-chart-degrees-per-arc-segment: 0.3515625rem;
+    --bsl-donut-chart-legend-swatch-size: 0.625rem;
+    --bsl-donut-chart-legend-swatch-radius: 0.125rem;
+    --bsl-donut-chart-title-font-size: var(--bsl-font-size-subtitle);
+    --bsl-donut-chart-label-font-size: var(--bsl-font-size-label);
+    --bsl-donut-chart-text: var(--bsl-color-on-surface-primary);
+    --bsl-sparkline-stroke-width: 0.125rem;
+    --bsl-sparkline-bar-gap-ratio: 0.0125rem;
+    --bsl-sparkline-area-fill-opacity: 0.0125rem;
+    --bsl-sparkline-series: var(--bsl-color-data-series-1);
+    --bsl-sparkline-margins: 0.125rem;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -2255,6 +2280,68 @@
   :where(.bsl-pagination__nav-icon--double > :last-child) {
     margin-inline-start: -10px;
   }
+
+  /* Chart */
+  :where(.bsl-chart) {
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-chart-text);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-chart__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where(.bsl-chart__svg) text {
+    font-family: inherit;
+  }
+
+  /* DonutChart */
+  :where(.bsl-donutchart) {
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-donutchart-text);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-donutchart__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where(.bsl-donutchart__svg) text {
+    font-family: inherit;
+  }
+
+  /* Sparkline */
+  :where(.bsl-sparkline) {
+    font-family: var(--bsl-font-family-base);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-sparkline__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-chart, .bsl-donutchart, .bsl-sparkline) {
+      animation: none;
+      transition: none;
+    }
+  }
 }
 
 @media (forced-colors: active) {
@@ -2588,5 +2675,45 @@
 
   :where(.bsl-datagrid__sort-icon) {
     color: CanvasText;
+  }
+
+  /* Charts */
+  :where(.bsl-chart),
+  :where(.bsl-donutchart),
+  :where(.bsl-sparkline) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-chart__svg),
+  :where(.bsl-donutchart__svg),
+  :where(.bsl-sparkline__svg) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-chart__svg) text,
+  :where(.bsl-donutchart__svg) text,
+  :where(.bsl-sparkline__svg) text {
+    fill: CanvasText;
+  }
+
+  :where(.bsl-chart__svg) line,
+  :where(.bsl-donutchart__svg) line,
+  :where(.bsl-sparkline__svg) line,
+  :where(.bsl-chart__svg) polyline,
+  :where(.bsl-donutchart__svg) polyline,
+  :where(.bsl-sparkline__svg) polyline,
+  :where(.bsl-chart__svg) polygon,
+  :where(.bsl-donutchart__svg) polygon,
+  :where(.bsl-sparkline__svg) polygon,
+  :where(.bsl-chart__svg) rect,
+  :where(.bsl-donutchart__svg) rect,
+  :where(.bsl-sparkline__svg) rect,
+  :where(.bsl-chart__svg) circle,
+  :where(.bsl-donutchart__svg) circle,
+  :where(.bsl-sparkline__svg) circle {
+    stroke: CanvasText;
+    fill: CanvasText;
   }
 }

@@ -250,6 +250,35 @@
       "6": "{color.data.series.6}",
       "7": "{color.data.series.7}",
       "8": "{color.data.series.8}"
-    }
+    },
+    "grid": "{color.border.subtle}",
+    "axis": "{color.border.strong}",
+    "tickLabel": "{color.onSurface.secondary}",
+    "text": "{color.onSurface.primary}",
+    "areaFillOpacity": 0.18,
+    "strokeWidth": 2,
+    "pointRadius": 2.5,
+    "legendSwatchSize": 10,
+    "legendSwatchRadius": 2,
+    "titleFontSize": "{font.size.subtitle}",
+    "labelFontSize": "{font.size.label}"
+  },
+  "donutChart": {
+    "innerRadiusRatio": 0.6,
+    "gapDegrees": 0,
+    "startAngleDegrees": -90,
+    "degreesPerArcSegment": 5.625,
+    "legendSwatchSize": 10,
+    "legendSwatchRadius": 2,
+    "titleFontSize": "{font.size.subtitle}",
+    "labelFontSize": "{font.size.label}",
+    "text": "{color.onSurface.primary}"
+  },
+  "sparkline": {
+    "strokeWidth": 2,
+    "barGapRatio": 0.2,
+    "areaFillOpacity": 0.2,
+    "series": "{color.data.series.1}",
+    "margins": 2
   }
 }

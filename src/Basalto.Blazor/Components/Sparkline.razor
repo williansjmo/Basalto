@@ -1,0 +1,65 @@
+@using Basalto.Core.Charts
+@using Basalto.Core.Rendering
+@using Basalto.Core.Theming
+@namespace Basalto.Blazor.Components
+
+<div @attributes="AdditionalAttributes" class="@CssClass" style="@Style" role="img" aria-label="@AriaLabel" aria-describedby="@DescriptionId">
+    @((MarkupString)SvgMarkup)
+</div>
+
+@code {
+    private const string DefaultIdPrefix = "bsl-sparkline";
+
+    [Parameter]
+    public SparklineModel? Model { get; set; }
+
+    [Parameter]
+    public SparklineLayoutOptions? Options { get; set; }
+
+    [Parameter]
+    public double Width { get; set; } = 160;
+
+    [Parameter]
+    public double Height { get; set; } = 40;
+
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string SvgMarkup { get; set; } = string.Empty;
+
+    private string DescriptionId => $"{EffectiveId}-desc";
+
+    private string EffectiveId => Id ?? DefaultIdPrefix;
+
+    private string CssClass => ClassMerge.Merge("bsl-sparkline", AdditionalAttributes);
+
+    private string Style => FormattableString.Invariant($"width: {Width}px; height: {Height}px; display: block;");
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (Width <= 0 || Height <= 0)
+        {
+            SvgMarkup = string.Empty;
+            return;
+        }
+
+        if (Model is null || Model.IsEmpty)
+        {
+            SvgMarkup = string.Empty;
+            return;
+        }
+
+        SparklineLayout layout = SparklineLayout.Create(Model, Width, Height, Options);
+        RenderScene scene = SparklineSceneBuilder.Build(layout);
+        SvgMarkup = SvgSceneRenderer.Render(scene, EffectiveId);
+    }
+}

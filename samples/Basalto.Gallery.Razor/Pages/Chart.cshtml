@@ -1,0 +1,80 @@
+@page "/controls/chart"
+@model Basalto.Gallery.Razor.Pages.ChartPageModel
+@{
+    ViewData["Title"] = "Chart - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 15</p>
+<h1>Chart</h1>
+<p>Gráfico cartesiano de líneas, áreas, columnas y barras.</p>
+
+<section class="gallery-demo" aria-labelledby="chart-line">
+    <h2 id="chart-line">Gráfico de líneas</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Ventas mensuales 2024">
+            @Html.Raw(Model.LineSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Líneas suaves con escala lineal y categorías en el eje X.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-area">
+    <h2 id="chart-area">Gráfico de áreas</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Tráfico web diario">
+            @Html.Raw(Model.AreaSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Áreas rellenas con opacidad semitransparente.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-column">
+    <h2 id="chart-column">Gráfico de columnas</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Ventas por producto">
+            @Html.Raw(Model.ColumnSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Columnas verticales agrupadas por categoría.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-bar">
+    <h2 id="chart-bar">Gráfico de barras</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 350px;" role="img" aria-label="Presupuesto por departamento">
+            @Html.Raw(Model.BarSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Barras horizontales para etiquetas largas.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-stacked">
+    <h2 id="chart-stacked">Apilado</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Ingresos apilados por trimestre">
+            @Html.Raw(Model.StackedSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Series apiladas (solo área, columnas y barras).</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-log">
+    <h2 id="chart-log">Eje logarítmico</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Crecimiento exponencial">
+            @Html.Raw(Model.LogSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Eje Y logarítmico para datos con gran rango dinámico.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="chart-time">
+    <h2 id="chart-time">Eje temporal</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-chart" style="width: 600px; height: 300px;" role="img" aria-label="Serie temporal diaria">
+            @Html.Raw(Model.TimeSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Eje X tipo tiempo con ticks de fecha.</p>
+</section>

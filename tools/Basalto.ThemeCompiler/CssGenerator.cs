@@ -173,6 +173,7 @@ internal static class CssGenerator
         AppendFormControls(builder);
         AppendDisplayAndFeedback(builder);
         AppendDataGridAndPagination(builder);
+        AppendCharts(builder);
         builder.Append("}\n\n");
         builder.Append("@media (forced-colors: active) {\n");
         builder.Append("  :where(.bsl-focusable):focus-visible {\n");
@@ -182,6 +183,7 @@ internal static class CssGenerator
         AppendFormControlsForcedColors(builder);
         AppendDisplayAndFeedbackForcedColors(builder);
         AppendDataGridForcedColors(builder);
+        AppendChartsForcedColors(builder);
         builder.Append("}\n");
     }
 
@@ -1904,6 +1906,122 @@ internal static class CssGenerator
 
   :where(.bsl-datagrid__sort-icon) {
     color: CanvasText;
+  }
+
+""");
+    }
+
+    private static void AppendCharts(StringBuilder builder)
+    {
+        builder.Append("""
+
+  /* Chart */
+  :where(.bsl-chart) {
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-chart-text);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-chart__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where(.bsl-chart__svg) text {
+    font-family: inherit;
+  }
+
+  /* DonutChart */
+  :where(.bsl-donutchart) {
+    font-family: var(--bsl-font-family-base);
+    color: var(--bsl-donutchart-text);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-donutchart__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where(.bsl-donutchart__svg) text {
+    font-family: inherit;
+  }
+
+  /* Sparkline */
+  :where(.bsl-sparkline) {
+    font-family: var(--bsl-font-family-base);
+    background-color: var(--bsl-color-surface-base);
+    border: 1px solid var(--bsl-color-border-subtle);
+    border-radius: var(--bsl-radius-md);
+    overflow: hidden;
+  }
+
+  :where(.bsl-sparkline__svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-chart, .bsl-donutchart, .bsl-sparkline) {
+      animation: none;
+      transition: none;
+    }
+  }
+
+""");
+    }
+
+    private static void AppendChartsForcedColors(StringBuilder builder)
+    {
+        builder.Append("""
+
+  /* Charts */
+  :where(.bsl-chart),
+  :where(.bsl-donutchart),
+  :where(.bsl-sparkline) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-chart__svg),
+  :where(.bsl-donutchart__svg),
+  :where(.bsl-sparkline__svg) {
+    color: CanvasText;
+  }
+
+  :where(.bsl-chart__svg) text,
+  :where(.bsl-donutchart__svg) text,
+  :where(.bsl-sparkline__svg) text {
+    fill: CanvasText;
+  }
+
+  :where(.bsl-chart__svg) line,
+  :where(.bsl-donutchart__svg) line,
+  :where(.bsl-sparkline__svg) line,
+  :where(.bsl-chart__svg) polyline,
+  :where(.bsl-donutchart__svg) polyline,
+  :where(.bsl-sparkline__svg) polyline,
+  :where(.bsl-chart__svg) polygon,
+  :where(.bsl-donutchart__svg) polygon,
+  :where(.bsl-sparkline__svg) polygon,
+  :where(.bsl-chart__svg) rect,
+  :where(.bsl-donutchart__svg) rect,
+  :where(.bsl-sparkline__svg) rect,
+  :where(.bsl-chart__svg) circle,
+  :where(.bsl-donutchart__svg) circle,
+  :where(.bsl-sparkline__svg) circle {
+    stroke: CanvasText;
+    fill: CanvasText;
   }
 
 """);

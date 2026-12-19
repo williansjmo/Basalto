@@ -137,4 +137,19 @@
     <sys:Double x:Key="BasaltoGridHeaderHeight">40</sys:Double>
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>
     <sys:Double x:Key="BasaltoPaginationButtonSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
+    <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
+    <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>
+    <sys:Double x:Key="BasaltoChartLegendSwatchSize">10</sys:Double>
+    <sys:Double x:Key="BasaltoChartLegendSwatchRadius">2</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartInnerRadiusRatio">0.6</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartGapDegrees">0</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartStartAngleDegrees">-90</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartDegreesPerArcSegment">5.625</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartLegendSwatchSize">10</sys:Double>
+    <sys:Double x:Key="BasaltoDonutChartLegendSwatchRadius">2</sys:Double>
+    <sys:Double x:Key="BasaltoSparklineStrokeWidth">2</sys:Double>
+    <sys:Double x:Key="BasaltoSparklineBarGapRatio">0.2</sys:Double>
+    <sys:Double x:Key="BasaltoSparklineAreaFillOpacity">0.2</sys:Double>
+    <sys:Double x:Key="BasaltoSparklineMargins">2</sys:Double>
 </ResourceDictionary>
