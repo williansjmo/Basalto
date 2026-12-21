@@ -1,0 +1,165 @@
+# Basalto para .NET MAUI
+
+`Basalto.Maui` lleva los 17 controles de Basalto a **.NET MAUI** sobre `Basalto.Core`, con propiedades enlazables (`BindableProperty`), temas semánticos y gráficos dibujados con `Microsoft.Maui.Graphics` (`GraphicsView` + `ICanvas`).
+
+- **Estado:** Preview (M4). Los 17 controles compilan para `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst` y `net10.0-windows10.0.19041.0`.
+- **Versiones mínimas de plataforma:** Android 24, iOS 15, Mac Catalyst 15 y Windows 10 17763 (`10.0.17763.0`).
+- **Paquete:** `Basalto.Maui` (depende de `Basalto.Core` y `Microsoft.Maui.Controls`).
+- **Galería:** [`samples/Basalto.Gallery.Maui`](../samples/Basalto.Gallery.Maui).
+
+> **Alcance honesto:** M4 entrega los 17 controles y su integración con temas, pero **no** sustituye la auditoría en dispositivos reales (TalkBack/VoiceOver/Narrator) ni la paridad completa del DataGrid web. Las limitaciones se detallan en [Limitaciones y accesibilidad](#limitaciones-y-accesibilidad).
+
+## Requisitos y compilación
+
+```bash
+# Cargas de trabajo necesarias (Windows/macOS)
+dotnet workload install maui
+
+# Biblioteca (los cuatro TFMs)
+dotnet build src/Basalto.Maui/Basalto.Maui.csproj -c Release -warnaserror
+
+# Galería en Windows
+dotnet build samples/Basalto.Gallery.Maui -t:Run -f net10.0-windows10.0.19041.0
+```
+
+Los diccionarios XAML de MAUI se generan desde `themes/*.json` con `Basalto.ThemeCompiler`:
+
+```
+src/Basalto.Maui/Resources/Styles/Generated/Light.xaml
+src/Basalto.Maui/Resources/Styles/Generated/Dark.xaml
+src/Basalto.Maui/Resources/Styles/Generated/HighContrast.xaml
+```
+
+`dotnet run --project tools/Basalto.ThemeCompiler -- --verify` comprueba que esos archivos coinciden con los tokens. Las clases de code-behind generadas son `partial` con `InitializeComponent()` y se registran como diccionarios de recursos estándar de MAUI.
+
+## Inicio rápido
+
+Referencia el proyecto o paquete `Basalto.Maui` y usa las propiedades en C# (la galería construye toda la UI en C# para evitar XAML de aplicación):
+
+```csharp
+using Basalto.Core.Controls;
+using Basalto.Maui;
+using Basalto.Maui.Controls;
+
+var page = new ContentPage
+{
+    Content = new VerticalStackLayout
+    {
+        Padding = 24,
+        Spacing = 12,
+        Children =
+        {
+            new Button { Text = "Guardar", Variant = ButtonVariant.Primary },
+            new TextBox { Label = "Correo", Placeholder = "tu@ejemplo.com", Required = true },
+            new ToggleSwitch { Label = "Notificaciones", IsChecked = true },
+            new InfoBar
+            {
+                Severity = InfoBarSeverity.Success,
+                Title = "Guardado",
+                Message = "Los cambios se aplicaron.",
+            },
+        },
+    },
+};
+
+// Tema activo (por defecto ThemeCatalog.Light)
+BasaltoTheme.Current = ThemeCatalog.Dark;
+```
+
+`ThemeHelper` (interno) engancha cada control a `BasaltoTheme.ThemeChanged` mientras está cargado en el árbol visual: al cambiar `BasaltoTheme.Current` se reaplican colores y se invalidan los gráficos. Los controles también leen `ThemeColors.*` (`MauiColor`) y `BasaltoTheme.ResolveToken("color.accent.default")`.
+
+Los diccionarios XAML generados exponen claves como `BasaltoColorSurfaceBase`, `BasaltoColorAccentDefault`, `BasaltoRadiusMd` o `BasaltoGridRowHeight` por si prefieres consumir tokens desde XAML:
+
+```csharp
+Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dark());
+```
+
+## Controles
+
+| Control | Notas en MAUI |
+|---|---|
+| `Button`, `IconButton`, `ToggleButton` | Variantes Primary/Secondary/Outline/Ghost/Danger, tamaños, icono `ImageSource`, `IsLoading`/`IsEnabled`, `ToggleButton` con `IsChecked`. |
+| `TextBox` | `Label`, `Placeholder`, `HelperText`, `ErrorText`, `HasError`, `Required`, `IsReadOnly`, `MaxLength`, `Size`. |
+| `CheckBox`, `RadioButton`, `ToggleSwitch` | Basados en controles nativos de MAUI con estados marcado/indeterminado, grupo y on/off. |
+| `ComboBox` | Envuelve `Picker` nativo con etiqueta, placeholder, ayuda, error, tamaños y `SelectedIndex`/`SelectedItem` enlazables. |
+| `Card`, `Badge` | Contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños. |
+| `ProgressBar`, `ProgressRing` | Determinado/indeterminado; `ProgressRing` dibuja el arco con `ICanvas` y anima con `IDispatcherTimer`. |
+| `InfoBar` | 4 severidades, título, mensaje, cierre con `IsOpen` y botón descartable. |
+| `Chart`, `DonutChart`, `Sparkline` | `GraphicsView` + `IDrawable`; delegan en los modelos, layouts, escenas y resúmenes de accesibilidad de `Basalto.Core` a través de `MauiSceneRenderer`. |
+| `DataGrid` | Tabla de solo lectura construida con etiquetas nativas; paginación cliente o remota, ordenación, selección de fila y estados de carga/vacío/error. Ver abajo. |
+
+## DataGrid en MAUI
+
+`DataGrid` ofrece dos modos mutuamente excluyentes:
+
+### 1. En memoria (`ItemsSource`)
+
+```csharp
+var grid = new DataGrid
+{
+    ItemsSource = orders,          // IEnumerable; columnas inferidas de las propiedades públicas
+    PageSize = 10,
+    SelectionMode = Basalto.Core.Selection.SelectionMode.Multiple,
+    AriaLabel = "Pedidos",
+};
+grid.Sorted += (_, e) => { /* e.ColumnHeader, e.Direction */ };
+grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems */ };
+```
+
+- Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor.
+- Un toque en el encabezado cicla ascendente → descendente → sin ordenar (`SortCycle`) y vuelve a la página 0; `Sorted` expone la columna y la dirección activas.
+- Selección de fila: `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged`, `SelectedIndices`, `SelectedItems`, `ClearSelection()`. Pasar de página, ordenar o recargar limpia la selección.
+- Ordenación estable por valor tipado cuando ambos valores comparten tipo `IComparable`; si no, por texto sin distinguir mayúsculas.
+
+### 2. Proveedor paginado (`SetDataProvider<TItem>`)
+
+```csharp
+public sealed class OrdersProvider : IGridDataProvider<OrderRow>
+{
+    public ValueTask<GridDataResult<OrderRow>> GetPageAsync(GridDataRequest request, CancellationToken ct = default)
+    {
+        // request.PageIndex, request.PageSize, request.SortDescriptors (clave = nombre de propiedad)
+        // ...
+    }
+}
+
+var grid = new DataGrid { AriaLabel = "Pedidos" };
+grid.SetDataProvider(new OrdersProvider(), pageSize: 25);
+```
+
+- `GridDataEngine<TItem>` orquesta las peticiones: cancela las sustituidas, descarta respuestas obsoletas y expone estados `Idle`/`Loading`/`Ready`/`Empty`/`Error`.
+- Los encabezados ordenan enviando `SortDescriptors` al proveedor (una columna; los descriptores usan el nombre de la propiedad como clave).
+- `PageSize` y `CurrentPage` reflejan el estado del motor; cambiarlos dispara `SetPageSizeAsync`/`SetPageAsync`.
+- Mientras carga con filas visibles se mantienen las filas anteriores y se muestra `LoadingText`; un error conserva las filas previas, muestra `ErrorText` y un botón `RetryText` que llama a `RetryAsync()`. Sin filas se muestra `LoadingText`, `EmptyText` o `ErrorText` según el estado.
+- `RefreshAsync()` y `RetryAsync()` son públicos. `ClearDataProvider()` vuelve al modo `ItemsSource`.
+
+### Diferencias respecto al DataGrid web
+
+Estas funciones del contrato v1 **no** están implementadas aún en MAUI y están planificadas para el endurecimiento de M4/M5:
+
+- Navegación por teclado tipo rejilla (`GridKeyboardNavigator`), foco móvil y anuncios de cambio de estado con `SemanticScreenReader`.
+- Copia TSV al portapapeles (`ClipboardFormatter`).
+- Virtualización de filas (fijas o variables) y reciclaje de celdas; el grid pagina en lugar de virtualizar.
+- Selección por celda (`GridSelectionUnit.Cell`) y selección multicolumna con `Mayús+clic` (en táctil no aplica; en escritorio está pendiente).
+- Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
+- Selector de tamaño de página y componente público independiente `BasaltoPagination`; el paginador integrado usa anterior/siguiente y el resumen "Mostrando X–Y de Z".
+- Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor).
+
+## Limitaciones y accesibilidad
+
+- **Superficie semántica:** los controles usan `SemanticProperties` (`Description`/`Hint`) en botones, campos, filas y gráficos. Cada gráfico expone un resumen textual construido con `ChartAccessibilitySummary`/`DonutChartAccessibilitySummary`/`SparklineAccessibilitySummary` (título, descripción y filas de la tabla de datos) como descripción del `GraphicsView`.
+- **Canvas:** `GraphicsView` no expone nodos accesibles por punto, sector o celda. Un lector de pantalla no puede recorrer series ni puntos individuales; el resumen textual es la alternativa, y el consumidor debe ofrecer una tabla de datos alternativa si el gráfico es contenido esencial. Lo mismo aplica al `ProgressRing`.
+- **DataGrid:** las filas son etiquetas nativas con pistas semánticas, pero no existe aún navegación por teclado ni anuncio de resultados; el resumen de estado se actualiza en `SemanticProperties.Hint` del grid. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada.
+- **Alto contraste:** `ThemeCatalog.HighContrast` está disponible vía `BasaltoTheme` y los diccionarios generados; no se ha auditado todavía en dispositivos con TalkBack/VoiceOver/Narrator ni con `forced-colors` del sistema.
+- **Motion:** las animaciones indeterminadas usan `IDispatcherTimer` y no consultan aún la preferencia de movimiento reducido (`MotionPreference`); pendiente de conectar con las preferencias del host.
+- **Pruebas:** `Basalto.Maui` compila en CI con `-warnaserror` y los diccionarios XAML generados tienen pruebas en `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`. No hay todavía pruebas de host MAUI ni de dispositivos; la galería es la verificación manual de referencia.
+
+## Galería
+
+`samples/Basalto.Gallery.Maui` es una app MAUI con navegación lateral por los 17 controles, selector de tema (`Claro`/`Oscuro`/`Alto contraste`) y demos construidos en C#. En Windows:
+
+```bash
+dotnet build samples/Basalto.Gallery.Maui -t:Run -f net10.0-windows10.0.19041.0
+```
+
+Los iconos y el splash de la galería son SVG originales (formas geométricas propias) incluidos en `Resources/`; no se usan assets de plantillas de terceros.

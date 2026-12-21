@@ -92,6 +92,11 @@ internal static class Program
             outputs[path] = content;
         }
 
+        foreach (var (path, content) in MauiXamlGenerator.Generate(source))
+        {
+            outputs[path] = content;
+        }
+
         return outputs;
     }
 

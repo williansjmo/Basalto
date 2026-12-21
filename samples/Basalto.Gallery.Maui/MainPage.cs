@@ -1,0 +1,646 @@
+using Basalto.Core.Charts;
+using Basalto.Core.Controls;
+using Basalto.Core.Theming;
+using Basalto.Gallery.Shared;
+using Basalto.Maui;
+using Basalto.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Layouts;
+using BButton = Basalto.Maui.Controls.Button;
+using BCheckBox = Basalto.Maui.Controls.CheckBox;
+using BProgressBar = Basalto.Maui.Controls.ProgressBar;
+using BRadioButton = Basalto.Maui.Controls.RadioButton;
+using MauiButton = Microsoft.Maui.Controls.Button;
+using MauiColor = Microsoft.Maui.Graphics.Color;
+
+namespace Basalto.Gallery.Maui;
+
+public sealed class MainPage : ContentPage
+{
+    private readonly Grid _root = new();
+    private readonly Border _sidebar;
+    private readonly Label _brandLabel;
+    private readonly Label _subtitleLabel;
+    private readonly Label _themeLabel;
+    private readonly Label _titleLabel;
+    private readonly Label _metaLabel;
+    private readonly Label _summaryLabel;
+    private readonly Picker _themePicker;
+    private readonly VerticalStackLayout _navStack;
+    private readonly ScrollView _contentScroll;
+    private readonly ContentView _demoHost;
+    private readonly Dictionary<string, MauiButton> _navButtons = new(StringComparer.Ordinal);
+    private GalleryControl _selected = GalleryCatalog.Controls[0];
+
+    public MainPage()
+    {
+        Title = "Galería de Basalto";
+
+        _brandLabel = new Label
+        {
+            Text = "Basalto",
+            FontSize = 24,
+            FontAttributes = FontAttributes.Bold,
+        };
+        _subtitleLabel = new Label
+        {
+            Text = "Galería de controles .NET MAUI",
+            FontSize = 13,
+        };
+        _themeLabel = new Label
+        {
+            Text = "Tema",
+            FontSize = 12,
+        };
+        _themePicker = new Picker
+        {
+            FontSize = 14,
+        };
+        _navStack = new VerticalStackLayout
+        {
+            Spacing = 4,
+        };
+
+        var sidebarContent = new Grid
+        {
+            RowDefinitions =
+            {
+                new RowDefinition(GridLength.Auto),
+                new RowDefinition(GridLength.Star),
+                new RowDefinition(GridLength.Auto),
+            },
+            RowSpacing = 12,
+        };
+        sidebarContent.Add(Column(4, _brandLabel, _subtitleLabel), 0, 0);
+        sidebarContent.Add(new ScrollView { Content = _navStack }, 0, 1);
+        sidebarContent.Add(Column(4, _themeLabel, _themePicker), 0, 2);
+
+        _sidebar = new Border
+        {
+            Padding = new Thickness(16),
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 0 },
+            Content = sidebarContent,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Fill,
+        };
+
+        _titleLabel = new Label
+        {
+            FontSize = 26,
+            FontAttributes = FontAttributes.Bold,
+        };
+        _metaLabel = new Label
+        {
+            FontSize = 13,
+        };
+        _summaryLabel = new Label
+        {
+            FontSize = 15,
+            LineBreakMode = LineBreakMode.WordWrap,
+        };
+        _demoHost = new ContentView
+        {
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Start,
+        };
+
+        _contentScroll = new ScrollView
+        {
+            Content = Column(16,
+                _titleLabel,
+                _metaLabel,
+                _summaryLabel,
+                _demoHost),
+            Padding = new Thickness(32, 24),
+        };
+
+        _root.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(260)));
+        _root.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        _root.Add(_sidebar, 0, 0);
+        _root.Add(_contentScroll, 1, 0);
+        Content = _root;
+
+        BuildNavigation();
+        _themePicker.ItemsSource = GalleryCatalog.Themes.Select(theme => theme.Label).ToList();
+        _themePicker.SelectedIndex = 0;
+        _themePicker.SelectedIndexChanged += OnThemePickerChanged;
+
+        ApplyTheme();
+        SelectControl(GalleryCatalog.Controls[0]);
+    }
+
+    private static MauiColor Token(string token) => BasaltoTheme.ResolveToken(token);
+
+    private static Label Text(string value, double fontSize = 14, bool bold = false) => new()
+    {
+        Text = value,
+        FontSize = fontSize,
+        FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
+        TextColor = Token("color.onSurface.primary"),
+    };
+
+    private static Label Caption(string value) => new()
+    {
+        Text = value,
+        FontSize = 12,
+        TextColor = Token("color.onSurface.secondary"),
+    };
+
+    private static VerticalStackLayout Column(double spacing, params View[] children)
+    {
+        var stack = new VerticalStackLayout { Spacing = spacing };
+        foreach (View child in children)
+        {
+            stack.Children.Add(child);
+        }
+
+        return stack;
+    }
+
+    private static FlexLayout Wrap(double spacing, params View[] children)
+    {
+        var layout = new FlexLayout
+        {
+            Direction = FlexDirection.Row,
+            Wrap = FlexWrap.Wrap,
+            AlignItems = FlexAlignItems.Center,
+            JustifyContent = FlexJustify.Start,
+        };
+
+        foreach (View child in children)
+        {
+            child.Margin = new Thickness(0, 0, spacing, spacing);
+            layout.Children.Add(child);
+        }
+
+        return layout;
+    }
+
+    private void BuildNavigation()
+    {
+        foreach (GalleryControl control in GalleryCatalog.Controls)
+        {
+            GalleryControl captured = control;
+            var button = new MauiButton
+            {
+                Text = control.Name,
+                FontSize = 14,
+                CornerRadius = 6,
+                Padding = new Thickness(10, 6),
+                MinimumHeightRequest = 0,
+                HorizontalOptions = LayoutOptions.Fill,
+            };
+            button.Clicked += (_, _) => SelectControl(captured);
+            _navButtons[control.Slug] = button;
+            _navStack.Children.Add(button);
+        }
+    }
+
+    private void ApplyTheme()
+    {
+        MauiColor surfaceBase = Token("color.surface.base");
+        BackgroundColor = surfaceBase;
+        _root.BackgroundColor = surfaceBase;
+        _sidebar.BackgroundColor = Token("color.surface.raised");
+        _sidebar.Stroke = new SolidColorBrush(Token("color.border.subtle"));
+        _contentScroll.BackgroundColor = surfaceBase;
+
+        _brandLabel.TextColor = Token("color.onSurface.primary");
+        _subtitleLabel.TextColor = Token("color.onSurface.secondary");
+        _themeLabel.TextColor = Token("color.onSurface.secondary");
+        _themePicker.TextColor = Token("color.onSurface.primary");
+        _themePicker.TitleColor = Token("color.onSurface.secondary");
+        _themePicker.BackgroundColor = surfaceBase;
+        _titleLabel.TextColor = Token("color.onSurface.primary");
+        _metaLabel.TextColor = Token("color.onSurface.secondary");
+        _summaryLabel.TextColor = Token("color.onSurface.primary");
+
+        UpdateNavigationColors();
+    }
+
+    private void UpdateNavigationColors()
+    {
+        foreach (GalleryControl control in GalleryCatalog.Controls)
+        {
+            if (!_navButtons.TryGetValue(control.Slug, out MauiButton? button))
+            {
+                continue;
+            }
+
+            bool selected = string.Equals(control.Slug, _selected.Slug, StringComparison.Ordinal);
+            button.BackgroundColor = selected ? Token("color.surface.sunken") : Colors.Transparent;
+            button.TextColor = selected
+                ? Token("color.onSurface.primary")
+                : Token("color.onSurface.secondary");
+            button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
+            button.BorderColor = selected ? Token("color.border.subtle") : Colors.Transparent;
+            button.BorderWidth = selected ? 1 : 0;
+        }
+    }
+
+    private void OnThemePickerChanged(object? sender, EventArgs e)
+    {
+        if (_themePicker.SelectedIndex < 0 || _themePicker.SelectedIndex >= GalleryCatalog.Themes.Count)
+        {
+            return;
+        }
+
+        string value = GalleryCatalog.Themes[_themePicker.SelectedIndex].Value;
+        Theme theme = value switch
+        {
+            "dark" => ThemeCatalog.Dark,
+            "high-contrast" => ThemeCatalog.HighContrast,
+            "light" => ThemeCatalog.Light,
+            _ => Application.Current?.RequestedTheme == AppTheme.Dark
+                ? ThemeCatalog.Dark
+                : ThemeCatalog.Light,
+        };
+
+        BasaltoTheme.Current = theme;
+        ApplyTheme();
+        ShowDemo(_selected);
+    }
+
+    private void SelectControl(GalleryControl control)
+    {
+        _selected = control;
+        _titleLabel.Text = control.Name;
+        _metaLabel.Text = $"Control {control.Number} · {control.Milestone}";
+        _summaryLabel.Text = control.Summary;
+        UpdateNavigationColors();
+        ShowDemo(control);
+    }
+
+    private void ShowDemo(GalleryControl control)
+    {
+        _demoHost.Content = control.Slug switch
+        {
+            "button" => CreateButtonDemo(),
+            "icon-button" => CreateIconButtonDemo(),
+            "toggle-button" => CreateToggleButtonDemo(),
+            "text-box" => CreateTextBoxDemo(),
+            "check-box" => CreateCheckBoxDemo(),
+            "radio-button" => CreateRadioButtonDemo(),
+            "toggle-switch" => CreateToggleSwitchDemo(),
+            "combo-box" => CreateComboBoxDemo(),
+            "card" => CreateCardDemo(),
+            "badge" => CreateBadgeDemo(),
+            "progress-bar" => CreateProgressBarDemo(),
+            "progress-ring" => CreateProgressRingDemo(),
+            "info-bar" => CreateInfoBarDemo(),
+            "data-grid" => CreateDataGridDemo(),
+            "chart" => CreateChartDemo(),
+            "donut-chart" => CreateDonutChartDemo(),
+            "sparkline" => CreateSparklineDemo(),
+            _ => Text("Demo no disponible todavía."),
+        };
+    }
+
+    private View CreateButtonDemo() => Column(16,
+        Wrap(12,
+            new BButton { Text = "Primary", Variant = ButtonVariant.Primary },
+            new BButton { Text = "Secondary", Variant = ButtonVariant.Secondary },
+            new BButton { Text = "Outline", Variant = ButtonVariant.Outline },
+            new BButton { Text = "Ghost", Variant = ButtonVariant.Ghost },
+            new BButton { Text = "Danger", Variant = ButtonVariant.Danger },
+            new BButton { Text = "Loading", IsLoading = true },
+            new BButton { Text = "Disabled", IsEnabled = false }),
+        Wrap(12,
+            new BButton
+            {
+                Text = "Con icono",
+                Icon = new FontImageSource
+                {
+                    Glyph = "✓",
+                    Size = 16,
+                    Color = Token("color.onAccent"),
+                },
+            },
+            new BButton { Text = "Pequeño", Size = ButtonSize.Small },
+            new BButton { Text = "Grande", Size = ButtonSize.Large }));
+
+    private View CreateIconButtonDemo() => Wrap(12,
+        new IconButton
+        {
+            Label = "Cerrar",
+            Variant = ButtonVariant.Ghost,
+            Icon = new FontImageSource
+            {
+                Glyph = "✕",
+                Size = 18,
+                Color = Token("color.onSurface.primary"),
+            },
+        },
+        new IconButton
+        {
+            Label = "Menú",
+            Variant = ButtonVariant.Outline,
+            Icon = new FontImageSource
+            {
+                Glyph = "☰",
+                Size = 18,
+                Color = Token("color.onSurface.primary"),
+            },
+        },
+        new IconButton
+        {
+            Label = "Buscar",
+            Variant = ButtonVariant.Secondary,
+            Icon = new FontImageSource
+            {
+                Glyph = "⌕",
+                Size = 18,
+                Color = Token("color.onSurface.primary"),
+            },
+        });
+
+    private View CreateToggleButtonDemo() => Wrap(12,
+        new ToggleButton { Text = "Negrita" },
+        new ToggleButton { Text = "Cursiva", IsChecked = true },
+        new ToggleButton { Text = "Subrayado", IsChecked = true, IsEnabled = false });
+
+    private View CreateTextBoxDemo() => Column(14,
+        new TextBox
+        {
+            Label = "Nombre",
+            Placeholder = "Tu nombre",
+            HelperText = "Como aparece en tu documento.",
+            WidthRequest = 360,
+        },
+        new TextBox
+        {
+            Label = "Correo",
+            Text = "correo",
+            ErrorText = "Introduce un correo válido.",
+            HasError = true,
+            WidthRequest = 360,
+        },
+        new TextBox
+        {
+            Label = "Solo lectura",
+            Text = "Valor fijo",
+            IsReadOnly = true,
+            WidthRequest = 360,
+        },
+        new TextBox
+        {
+            Label = "Requerido",
+            Required = true,
+            Size = TextBoxSize.Small,
+            WidthRequest = 360,
+        });
+
+    private View CreateCheckBoxDemo() => Column(10,
+        new BCheckBox { Label = "No marcado" },
+        new BCheckBox { Label = "Marcado", IsChecked = true },
+        new BCheckBox { Label = "Indeterminado", IsChecked = null },
+        new BCheckBox { Label = "Deshabilitado", IsEnabled = false });
+
+    private View CreateRadioButtonDemo() => Column(10,
+        new BRadioButton { Label = "Opción A", GroupName = "plan", IsChecked = true },
+        new BRadioButton { Label = "Opción B", GroupName = "plan" },
+        new BRadioButton { Label = "Opción C", GroupName = "plan" },
+        new BRadioButton { Label = "Deshabilitado", GroupName = "plan", IsEnabled = false });
+
+    private View CreateToggleSwitchDemo() => Column(10,
+        new ToggleSwitch { Label = "Notificaciones desactivadas" },
+        new ToggleSwitch { Label = "Notificaciones activadas", IsChecked = true },
+        new ToggleSwitch { Label = "Deshabilitado", Size = ToggleSwitchSize.Large, IsEnabled = false });
+
+    private View CreateComboBoxDemo() => Column(14,
+        new ComboBox
+        {
+            Label = "Plan",
+            Placeholder = "Selecciona un plan",
+            ItemsSource = new List<string> { "Básico", "Estándar", "Premium" },
+            SelectedIndex = 1,
+            WidthRequest = 360,
+        },
+        new ComboBox
+        {
+            Label = "Región",
+            Placeholder = "Selecciona una región",
+            ItemsSource = new List<string> { "Norte", "Centro", "Sur" },
+            HelperText = "Puedes cambiarlo más tarde.",
+            WidthRequest = 360,
+        },
+        new ComboBox
+        {
+            Label = "Campo con error",
+            ItemsSource = new List<string> { "Opción 1", "Opción 2" },
+            ErrorText = "Selecciona una opción.",
+            HasError = true,
+            WidthRequest = 360,
+        });
+
+    private View CreateCardDemo() => Column(16,
+        new Card
+        {
+            Title = "Bienvenido",
+            Footer = "Actualizado hoy",
+            WidthRequest = 460,
+            Body = new Label
+            {
+                Text = "Este es el contenido de la tarjeta.",
+                FontSize = 14,
+                TextColor = Token("color.onSurface.secondary"),
+            },
+        },
+        new Card
+        {
+            Title = "Configuración",
+            Footer = "Cuenta",
+            IsElevated = true,
+            WidthRequest = 460,
+            Body = new Label
+            {
+                Text = "Gestiona las preferencias de tu cuenta.",
+                FontSize = 14,
+                TextColor = Token("color.onSurface.secondary"),
+            },
+        });
+
+    private View CreateBadgeDemo() => Column(12,
+        Wrap(8,
+            new Badge { Text = "Neutral", Tone = BadgeTone.Neutral },
+            new Badge { Text = "Accent", Tone = BadgeTone.Accent },
+            new Badge { Text = "Success", Tone = BadgeTone.Success },
+            new Badge { Text = "Warning", Tone = BadgeTone.Warning },
+            new Badge { Text = "Danger", Tone = BadgeTone.Danger },
+            new Badge { Text = "Info", Tone = BadgeTone.Info }),
+        Wrap(8,
+            new Badge { Text = "Pequeño", Size = BadgeSize.Small },
+            new Badge { Text = "Mediano", Size = BadgeSize.Medium },
+            new Badge { Text = "Grande", Size = BadgeSize.Large }));
+
+    private View CreateProgressBarDemo() => Column(14,
+        Caption("Determinado"),
+        new BProgressBar { Value = 25, WidthRequest = 320 },
+        new BProgressBar { Value = 60, WidthRequest = 320 },
+        new BProgressBar { Value = 100, WidthRequest = 320 },
+        Caption("Indeterminado"),
+        new BProgressBar { IsIndeterminate = true, Size = ProgressBarSize.Large, WidthRequest = 320 });
+
+    private View CreateProgressRingDemo() => Wrap(20,
+        new ProgressRing { Value = 35, Size = ProgressRingSize.Small },
+        new ProgressRing { Value = 65 },
+        new ProgressRing { Value = 100, Size = ProgressRingSize.Large },
+        new ProgressRing { IsIndeterminate = true });
+
+    private View CreateInfoBarDemo() => Column(10,
+        new InfoBar
+        {
+            Severity = InfoBarSeverity.Informational,
+            Title = "Información",
+            Message = "Hay una nueva versión disponible.",
+            WidthRequest = 520,
+        },
+        new InfoBar
+        {
+            Severity = InfoBarSeverity.Success,
+            Title = "Éxito",
+            Message = "Los cambios se guardaron correctamente.",
+            WidthRequest = 520,
+        },
+        new InfoBar
+        {
+            Severity = InfoBarSeverity.Warning,
+            Title = "Advertencia",
+            Message = "Tu sesión caducará en 5 minutos.",
+            WidthRequest = 520,
+        },
+        new InfoBar
+        {
+            Severity = InfoBarSeverity.Error,
+            Title = "Error",
+            Message = "No se pudo conectar con el servidor.",
+            WidthRequest = 520,
+        },
+        new InfoBar
+        {
+            Severity = InfoBarSeverity.Informational,
+            Message = "Este mensaje se puede cerrar.",
+            IsDismissible = true,
+            WidthRequest = 520,
+        });
+
+    private View CreateDataGridDemo()
+    {
+        IReadOnlyList<OrderRow> orders =
+        [
+            new("PED-1001", "Ana Torres", "Norte", 1250.50m),
+            new("PED-1002", "Luis Méndez", "Centro", 890.00m),
+            new("PED-1003", "Sofía Ramírez", "Sur", 2340.75m),
+            new("PED-1004", "Carlos Ibáñez", "Norte", 450.25m),
+            new("PED-1005", "Marta Soler", "Centro", 1780.00m),
+            new("PED-1006", "Diego Vargas", "Sur", 620.00m),
+        ];
+
+        return new DataGrid
+        {
+            ItemsSource = orders,
+            PageSize = 3,
+            AriaLabel = "Pedidos de ejemplo",
+            WidthRequest = 620,
+            HorizontalOptions = LayoutOptions.Start,
+        };
+    }
+
+    private View CreateChartDemo() => Column(20,
+        new Chart
+        {
+            Title = "Ventas mensuales",
+            Kind = ChartKind.Line,
+            WidthRequest = 560,
+            HeightRequest = 280,
+            HorizontalOptions = LayoutOptions.Start,
+            Series =
+            [
+                new ChartSeries("2024",
+                [
+                    new ChartPoint(1, 65),
+                    new ChartPoint(2, 59),
+                    new ChartPoint(3, 80),
+                    new ChartPoint(4, 81),
+                    new ChartPoint(5, 56),
+                    new ChartPoint(6, 72),
+                ]),
+                new ChartSeries("2023",
+                [
+                    new ChartPoint(1, 28),
+                    new ChartPoint(2, 48),
+                    new ChartPoint(3, 40),
+                    new ChartPoint(4, 19),
+                    new ChartPoint(5, 86),
+                    new ChartPoint(6, 27),
+                ]),
+            ],
+        },
+        new Chart
+        {
+            Title = "Ingresos por trimestre",
+            Kind = ChartKind.Column,
+            WidthRequest = 560,
+            HeightRequest = 260,
+            HorizontalOptions = LayoutOptions.Start,
+            Series =
+            [
+                new ChartSeries("Ingresos",
+                [
+                    new ChartPoint(1, 120),
+                    new ChartPoint(2, 190),
+                    new ChartPoint(3, 300),
+                    new ChartPoint(4, 250),
+                ]),
+            ],
+        });
+
+    private View CreateDonutChartDemo() => Wrap(20,
+        new DonutChart
+        {
+            Title = "Cuota de mercado 2024",
+            Slices =
+            [
+                new DonutSlice("Producto A", 45),
+                new DonutSlice("Producto B", 25),
+                new DonutSlice("Producto C", 18),
+                new DonutSlice("Otros", 12),
+            ],
+        },
+        new DonutChart
+        {
+            Title = "Canales",
+            InnerRadiusRatio = 0.5,
+            GapDegrees = 4,
+            Slices =
+            [
+                new DonutSlice("Web", 40),
+                new DonutSlice("Móvil", 35),
+                new DonutSlice("Tienda", 25),
+            ],
+        });
+
+    private View CreateSparklineDemo() => Column(20,
+        Caption("Línea"),
+        new Sparkline
+        {
+            Kind = SparklineKind.Line,
+            Values = [4, 7, 3, 9, 6, 8, 5, 10, 7, 4, 6, 8],
+        },
+        Caption("Área"),
+        new Sparkline
+        {
+            Kind = SparklineKind.Area,
+            Values = [4, 7, 3, 9, 6, 8, 5, 10, 7, 4, 6, 8],
+        },
+        Caption("Columnas"),
+        new Sparkline
+        {
+            Kind = SparklineKind.Column,
+            Values = [4, 7, 3, 9, 6, 8, 5, 10, 7, 4, 6, 8],
+        });
+
+    private sealed record OrderRow(string Id, string Customer, string Region, decimal Amount);
+}

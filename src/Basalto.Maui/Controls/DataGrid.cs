@@ -1,0 +1,1134 @@
+using System.Collections;
+using System.Globalization;
+using System.Reflection;
+using Basalto.Core.Data;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Dispatching;
+using CoreSelectionMode = Basalto.Core.Selection.SelectionMode;
+
+namespace Basalto.Maui.Controls;
+
+/// <summary>
+/// A read-only data grid with in-memory or paged remote data (<see cref="IGridDataProvider{TItem}"/>),
+/// pagination, single-column sorting, row selection and Loading/Empty/Error states with retry.
+/// </summary>
+public class DataGrid : ContentView
+{
+    /// <summary>Identifies the <see cref="ItemsSource"/> bindable property.</summary>
+    public static readonly BindableProperty ItemsSourceProperty = BindableProperty.Create(
+        nameof(ItemsSource),
+        typeof(IEnumerable),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnItemsSourceChanged);
+
+    /// <summary>Identifies the <see cref="PageSize"/> bindable property.</summary>
+    public static readonly BindableProperty PageSizeProperty = BindableProperty.Create(
+        nameof(PageSize),
+        typeof(int),
+        typeof(DataGrid),
+        25,
+        propertyChanged: OnPaginationChanged);
+
+    /// <summary>Identifies the <see cref="CurrentPage"/> bindable property.</summary>
+    public static readonly BindableProperty CurrentPageProperty = BindableProperty.Create(
+        nameof(CurrentPage),
+        typeof(int),
+        typeof(DataGrid),
+        0,
+        BindingMode.TwoWay,
+        propertyChanged: OnPaginationChanged);
+
+    /// <summary>Identifies the <see cref="TotalCount"/> bindable property.</summary>
+    public static readonly BindableProperty TotalCountProperty = BindableProperty.Create(
+        nameof(TotalCount),
+        typeof(int?),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnPaginationChanged);
+
+    /// <summary>Identifies the <see cref="SelectionMode"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionModeProperty = BindableProperty.Create(
+        nameof(SelectionMode),
+        typeof(CoreSelectionMode),
+        typeof(DataGrid),
+        CoreSelectionMode.Single,
+        propertyChanged: OnSelectionModeChanged);
+
+    /// <summary>Identifies the <see cref="EmptyText"/> bindable property.</summary>
+    public static readonly BindableProperty EmptyTextProperty = BindableProperty.Create(
+        nameof(EmptyText),
+        typeof(string),
+        typeof(DataGrid),
+        "Sin datos",
+        propertyChanged: OnTextPropertyChanged);
+
+    /// <summary>Identifies the <see cref="LoadingText"/> bindable property.</summary>
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText),
+        typeof(string),
+        typeof(DataGrid),
+        "Cargando\u2026",
+        propertyChanged: OnTextPropertyChanged);
+
+    /// <summary>Identifies the <see cref="ErrorText"/> bindable property.</summary>
+    public static readonly BindableProperty ErrorTextProperty = BindableProperty.Create(
+        nameof(ErrorText),
+        typeof(string),
+        typeof(DataGrid),
+        "No se pudieron cargar los datos.",
+        propertyChanged: OnTextPropertyChanged);
+
+    /// <summary>Identifies the <see cref="RetryText"/> bindable property.</summary>
+    public static readonly BindableProperty RetryTextProperty = BindableProperty.Create(
+        nameof(RetryText),
+        typeof(string),
+        typeof(DataGrid),
+        "Reintentar",
+        propertyChanged: OnTextPropertyChanged);
+
+    /// <summary>Identifies the <see cref="AriaLabel"/> bindable property.</summary>
+    public static readonly BindableProperty AriaLabelProperty = BindableProperty.Create(
+        nameof(AriaLabel),
+        typeof(string),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnAriaLabelChanged);
+
+    private readonly Border _border = new()
+    {
+        StrokeShape = new RoundRectangle { CornerRadius = 8 },
+        StrokeThickness = 1,
+    };
+
+    private readonly VerticalStackLayout _layout = new() { Spacing = 0 };
+    private readonly VerticalStackLayout _rowsHost = new() { Spacing = 0 };
+    private readonly HorizontalStackLayout _footer = new() { Spacing = 8, Padding = new Thickness(12, 8) };
+    private readonly Button _previousButton = new()
+    {
+        Variant = Core.Controls.ButtonVariant.Outline,
+        Size = Core.Controls.ButtonSize.Small,
+        Text = "Anterior",
+    };
+
+    private readonly Button _nextButton = new()
+    {
+        Variant = Core.Controls.ButtonVariant.Outline,
+        Size = Core.Controls.ButtonSize.Small,
+        Text = "Siguiente",
+    };
+
+    private readonly Label _statusLabel = new() { FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
+    private readonly List<object?> _items = [];
+    private readonly List<object?> _pageItems = [];
+    private readonly List<ColumnDefinitionModel> _columns = [];
+    private readonly HashSet<int> _selectedIndices = [];
+    private IGridBackend? _backend;
+    private string _selectionContext = string.Empty;
+    private int _dataVersion;
+    private int _sortColumnIndex = -1;
+    private bool _sortDescending;
+    private bool _refreshing;
+    private bool _updatingPagination;
+
+    /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
+    public DataGrid()
+    {
+        _previousButton.Clicked += OnPreviousClicked;
+        _nextButton.Clicked += OnNextClicked;
+
+        _footer.Children.Add(_previousButton);
+        _footer.Children.Add(_nextButton);
+        _footer.Children.Add(_statusLabel);
+        _layout.Children.Add(_rowsHost);
+        _layout.Children.Add(_footer);
+        _border.Content = _layout;
+        Content = _border;
+        ThemeHelper.Attach(this, ApplyTheme);
+    }
+
+    /// <summary>Raised after a header click changes the active sort column or direction.</summary>
+    public event EventHandler<DataGridSortedEventArgs>? Sorted;
+
+    /// <summary>Raised when the selected rows change, including when selection is cleared by paging, sorting or reloading.</summary>
+    public event EventHandler<DataGridSelectionChangedEventArgs>? SelectionChanged;
+
+    /// <summary>Gets or sets the in-memory grid items. Columns are inferred from the first item's public properties.</summary>
+    public IEnumerable? ItemsSource
+    {
+        get => (IEnumerable?)GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
+
+    /// <summary>Gets or sets the number of rows shown per page. In data-provider mode it mirrors the provider page size.</summary>
+    public int PageSize
+    {
+        get => (int)GetValue(PageSizeProperty);
+        set => SetValue(PageSizeProperty, value);
+    }
+
+    /// <summary>Gets or sets the zero-based current page. In data-provider mode it mirrors the provider page index.</summary>
+    public int CurrentPage
+    {
+        get => (int)GetValue(CurrentPageProperty);
+        set => SetValue(CurrentPageProperty, value);
+    }
+
+    /// <summary>Gets or sets the optional total item count for client-side paging of <see cref="ItemsSource"/>.</summary>
+    public int? TotalCount
+    {
+        get => (int?)GetValue(TotalCountProperty);
+        set => SetValue(TotalCountProperty, value);
+    }
+
+    /// <summary>Gets or sets the row selection mode (None, Single or Multiple).</summary>
+    public CoreSelectionMode SelectionMode
+    {
+        get => (CoreSelectionMode)GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
+
+    /// <summary>Gets or sets the message shown when there are no rows.</summary>
+    public string EmptyText
+    {
+        get => (string)GetValue(EmptyTextProperty);
+        set => SetValue(EmptyTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the message shown while a provider request is loading without rows.</summary>
+    public string LoadingText
+    {
+        get => (string)GetValue(LoadingTextProperty);
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the message shown when a provider request fails.</summary>
+    public string ErrorText
+    {
+        get => (string)GetValue(ErrorTextProperty);
+        set => SetValue(ErrorTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the label of the retry button shown when a provider request fails.</summary>
+    public string RetryText
+    {
+        get => (string)GetValue(RetryTextProperty);
+        set => SetValue(RetryTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the accessible label for the grid.</summary>
+    public string? AriaLabel
+    {
+        get => (string?)GetValue(AriaLabelProperty);
+        set => SetValue(AriaLabelProperty, value);
+    }
+
+    /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order.</summary>
+    public IReadOnlyList<int> SelectedIndices => [.. _selectedIndices.Order()];
+
+    /// <summary>Gets the selected row items on the current page in row order.</summary>
+    public IReadOnlyList<object?> SelectedItems =>
+        [.. _selectedIndices.Order().Where(index => index >= 0 && index < _pageItems.Count).Select(index => _pageItems[index])];
+
+    /// <summary>
+    /// Switches the grid to data-provider mode using <see cref="IGridDataProvider{TItem}"/>. Pagination, sorting and
+    /// Loading/Empty/Error states are orchestrated by <see cref="GridDataEngine{TItem}"/>, which cancels superseded
+    /// requests and discards stale responses.
+    /// </summary>
+    /// <typeparam name="TItem">Row item type exposed by the provider.</typeparam>
+    /// <param name="provider">Paged data provider.</param>
+    /// <param name="pageSize">Initial number of rows per page.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="provider"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pageSize"/> is not positive.</exception>
+    public void SetDataProvider<TItem>(IGridDataProvider<TItem> provider, int pageSize = PaginationState.DefaultPageSize)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+
+        DetachBackend();
+        _items.Clear();
+        _selectedIndices.Clear();
+        _sortColumnIndex = -1;
+        _sortDescending = false;
+        InferColumnsFromType(typeof(TItem));
+
+        var backend = new GridBackend<TItem>(provider, pageSize);
+        backend.Changed += OnBackendChanged;
+        _backend = backend;
+
+        _updatingPagination = true;
+        try
+        {
+            PageSize = pageSize;
+            CurrentPage = 0;
+        }
+        finally
+        {
+            _updatingPagination = false;
+        }
+
+        Refresh();
+        _ = LoadBackendAsync(backend.RefreshAsync);
+    }
+
+    /// <summary>Leaves data-provider mode and clears provider rows and state, returning to <see cref="ItemsSource"/> mode.</summary>
+    public void ClearDataProvider()
+    {
+        if (_backend is null)
+        {
+            return;
+        }
+
+        DetachBackend();
+        _items.Clear();
+        _pageItems.Clear();
+        _columns.Clear();
+        _selectedIndices.Clear();
+        _sortColumnIndex = -1;
+        _sortDescending = false;
+        _dataVersion++;
+        Refresh();
+        OnSelectionChanged();
+    }
+
+    /// <summary>Reloads the current page from the active data provider, if any.</summary>
+    /// <returns>A task that completes when the reload finishes or is superseded.</returns>
+    public Task RefreshAsync() => _backend is { } backend ? LoadBackendAsync(backend.RefreshAsync) : Task.CompletedTask;
+
+    /// <summary>Retries the last failed data-provider request, if any.</summary>
+    /// <returns>A task that completes when the retry finishes or is superseded.</returns>
+    public Task RetryAsync() => _backend is { } backend ? LoadBackendAsync(backend.RetryAsync) : Task.CompletedTask;
+
+    /// <summary>Clears the current row selection.</summary>
+    public void ClearSelection()
+    {
+        if (_selectedIndices.Count == 0)
+        {
+            return;
+        }
+
+        _selectedIndices.Clear();
+        Refresh();
+        OnSelectionChanged();
+    }
+
+    private void DetachBackend()
+    {
+        if (_backend is null)
+        {
+            return;
+        }
+
+        _backend.Changed -= OnBackendChanged;
+        _backend.Dispose();
+        _backend = null;
+    }
+
+    private async Task LoadBackendAsync(Func<Task> operation)
+    {
+        try
+        {
+            await operation();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded or caller-cancelled requests are expected and leave the grid in its latest state.
+        }
+        catch (Exception)
+        {
+            // The engine stores provider failures in its Error state; unexpected failures still refresh the view.
+        }
+    }
+
+    private void OnBackendChanged(object? sender, EventArgs e)
+    {
+        IDispatcher? dispatcher = Dispatcher;
+        if (dispatcher is not null && dispatcher.IsDispatchRequired)
+        {
+            dispatcher.Dispatch(ApplyBackendState);
+        }
+        else
+        {
+            ApplyBackendState();
+        }
+    }
+
+    private void ApplyBackendState()
+    {
+        IGridBackend? backend = _backend;
+        if (backend is null || !ReferenceEquals(backend, _backend))
+        {
+            return;
+        }
+
+        _dataVersion++;
+        _updatingPagination = true;
+        try
+        {
+            PaginationState pagination = backend.Pagination;
+            if (PageSize != pagination.PageSize)
+            {
+                PageSize = pagination.PageSize;
+            }
+
+            if (CurrentPage != pagination.PageIndex)
+            {
+                CurrentPage = pagination.PageIndex;
+            }
+        }
+        finally
+        {
+            _updatingPagination = false;
+        }
+
+        IReadOnlyList<SortDescriptor> descriptors = backend.SortDescriptors;
+        _sortColumnIndex = -1;
+        _sortDescending = false;
+        if (descriptors.Count > 0)
+        {
+            SortDescriptor primary = descriptors[0];
+            for (int i = 0; i < _columns.Count; i++)
+            {
+                if (string.Equals(_columns[i].Key, primary.Key, StringComparison.Ordinal))
+                {
+                    _sortColumnIndex = i;
+                    _sortDescending = primary.Direction == SortDirection.Descending;
+                    break;
+                }
+            }
+        }
+
+        Refresh();
+    }
+
+    private void ApplyTheme()
+    {
+        _border.BackgroundColor = ThemeColors.SurfaceRaised;
+        _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
+        _footer.BackgroundColor = ThemeColors.SurfaceSunken;
+        _statusLabel.TextColor = ThemeColors.OnSurfaceSecondary;
+        SemanticProperties.SetDescription(this, string.IsNullOrEmpty(AriaLabel) ? "Data grid" : AriaLabel);
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (_refreshing)
+        {
+            return;
+        }
+
+        _refreshing = true;
+        try
+        {
+            IGridBackend? backend = _backend;
+            int page;
+            int pageSize;
+            int? totalCount;
+            bool canPrevious;
+            bool canNext;
+            bool showFooter;
+            string status;
+            bool loading = false;
+            bool error = false;
+            int? pageCount;
+
+            if (backend is not null)
+            {
+                PaginationState pagination = backend.Pagination;
+                page = pagination.PageIndex;
+                pageSize = Math.Max(1, pagination.PageSize);
+                totalCount = pagination.TotalCount;
+                _pageItems.Clear();
+                _pageItems.AddRange(backend.Items);
+                loading = backend.Status == GridLoadStatus.Loading;
+                error = backend.Status == GridLoadStatus.Error;
+                canPrevious = page > 0;
+                canNext = pagination.PageCount is int knownPages
+                    ? page < knownPages - 1
+                    : _pageItems.Count == pageSize;
+                pageCount = pagination.PageCount;
+                showFooter = canPrevious || canNext || pageCount > 1;
+                status = BuildStatus(page, pageSize, _pageItems.Count, totalCount);
+            }
+            else
+            {
+                pageSize = Math.Max(1, PageSize);
+                int total = Math.Max(0, TotalCount ?? _items.Count);
+                bool remotePage = TotalCount is not null;
+                pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+                page = Math.Clamp(CurrentPage, 0, pageCount.Value - 1);
+                if (page != CurrentPage)
+                {
+                    CurrentPage = page;
+                }
+
+                IEnumerable<object?> ordered = _items;
+                if (!remotePage && _sortColumnIndex >= 0 && _sortColumnIndex < _columns.Count)
+                {
+                    Func<object?, object?>? sortSelector = _columns[_sortColumnIndex].SortValue;
+                    if (sortSelector is not null)
+                    {
+                        var comparer = new SortValueComparer(sortSelector, _sortDescending);
+                        ordered = _items.OrderBy(static item => item, comparer);
+                    }
+                }
+
+                _pageItems.Clear();
+                if (remotePage)
+                {
+                    _pageItems.AddRange(_items);
+                }
+                else
+                {
+                    _pageItems.AddRange(ordered.Skip(page * pageSize).Take(pageSize));
+                }
+
+                totalCount = total;
+                canPrevious = page > 0;
+                canNext = page < pageCount.Value - 1;
+                showFooter = pageCount > 1 || total > pageSize;
+                status = total == 0
+                    ? EmptyText
+                    : BuildStatus(page, pageSize, _pageItems.Count, total);
+            }
+
+            string context = string.Create(
+                CultureInfo.InvariantCulture,
+                $"{_dataVersion}|{page}|{pageSize}|{_sortColumnIndex}|{_sortDescending}|{ItemsSource?.GetHashCode()}");
+            if (!string.Equals(context, _selectionContext, StringComparison.Ordinal))
+            {
+                _selectionContext = context;
+                if (_selectedIndices.Count > 0)
+                {
+                    _selectedIndices.Clear();
+                    OnSelectionChanged();
+                }
+            }
+
+            _rowsHost.Children.Clear();
+            if (_columns.Count > 0)
+            {
+                _rowsHost.Children.Add(BuildHeader());
+            }
+
+            if (_pageItems.Count == 0)
+            {
+                if (loading)
+                {
+                    _rowsHost.Children.Add(BuildMessageRow(LoadingText, showRetry: false));
+                }
+                else if (error)
+                {
+                    _rowsHost.Children.Add(BuildMessageRow(ErrorText, showRetry: true));
+                }
+                else
+                {
+                    _rowsHost.Children.Add(BuildMessageRow(EmptyText, showRetry: false));
+                }
+            }
+            else
+            {
+                for (int index = 0; index < _pageItems.Count; index++)
+                {
+                    _rowsHost.Children.Add(BuildRow(_pageItems[index], index));
+                }
+
+                if (error)
+                {
+                    _rowsHost.Children.Add(BuildMessageRow(ErrorText, showRetry: true));
+                }
+                else if (loading)
+                {
+                    _rowsHost.Children.Add(BuildMessageRow(LoadingText, showRetry: false));
+                }
+            }
+
+            _footer.IsVisible = showFooter;
+            _statusLabel.Text = status;
+            _previousButton.Opacity = canPrevious ? 1 : 0.4;
+            _nextButton.Opacity = canNext ? 1 : 0.4;
+            _previousButton.IsEnabled = canPrevious;
+            _nextButton.IsEnabled = canNext;
+
+            SemanticProperties.SetHint(
+                this,
+                loading ? LoadingText
+                    : error ? ErrorText
+                    : _pageItems.Count == 0 ? EmptyText
+                    : string.Empty);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private static string BuildStatus(int page, int pageSize, int visibleCount, int? totalCount)
+    {
+        int start = totalCount == 0 || visibleCount == 0 ? 0 : (page * pageSize) + 1;
+        int end = start == 0 ? 0 : start + visibleCount - 1;
+        return totalCount is int total
+            ? $"Mostrando {start.ToString(CultureInfo.InvariantCulture)}\u2013{end.ToString(CultureInfo.InvariantCulture)} de {total.ToString(CultureInfo.InvariantCulture)}"
+            : $"Mostrando {start.ToString(CultureInfo.InvariantCulture)}\u2013{end.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private View BuildMessageRow(string text, bool showRetry)
+    {
+        var row = new HorizontalStackLayout
+        {
+            Spacing = 12,
+            Padding = new Thickness(12, 16),
+            VerticalOptions = LayoutOptions.Center,
+        };
+        row.Children.Add(new Label
+        {
+            Text = text,
+            FontSize = 13,
+            TextColor = ThemeColors.OnSurfaceSecondary,
+            VerticalTextAlignment = TextAlignment.Center,
+        });
+
+        if (showRetry)
+        {
+            var retry = new Button
+            {
+                Variant = Core.Controls.ButtonVariant.Outline,
+                Size = Core.Controls.ButtonSize.Small,
+                Text = RetryText,
+            };
+            retry.Clicked += OnRetryClicked;
+            row.Children.Add(retry);
+        }
+
+        return row;
+    }
+
+    private VerticalStackLayout BuildHeader()
+    {
+        var grid = new Grid
+        {
+            ColumnSpacing = 12,
+            Padding = new Thickness(12, 8),
+            BackgroundColor = ThemeColors.SurfaceSunken,
+        };
+
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            ColumnDefinitionModel column = _columns[i];
+            string suffix = i != _sortColumnIndex ? string.Empty : _sortDescending ? " \u25BC" : " \u25B2";
+            var label = new Label
+            {
+                Text = column.Header + suffix,
+                FontAttributes = FontAttributes.Bold,
+                FontSize = 13,
+                TextColor = ThemeColors.OnSurfacePrimary,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                BackgroundColor = Colors.Transparent,
+            };
+
+            int columnIndex = i;
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => _ = HandleHeaderTappedAsync(columnIndex);
+            label.GestureRecognizers.Add(tap);
+            SemanticProperties.SetHint(label, "Ordenar");
+            SemanticProperties.SetDescription(
+                label,
+                i != _sortColumnIndex
+                    ? column.Header
+                    : _sortDescending
+                        ? $"{column.Header}, orden descendente"
+                        : $"{column.Header}, orden ascendente");
+            grid.Add(label, i, 0);
+        }
+
+        var host = new VerticalStackLayout { Spacing = 0 };
+        host.Children.Add(grid);
+        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
+        return host;
+    }
+
+    private VerticalStackLayout BuildRow(object? item, int pageIndex)
+    {
+        bool selected = _selectedIndices.Contains(pageIndex);
+        var grid = new Grid
+        {
+            ColumnSpacing = 12,
+            Padding = new Thickness(12, 8),
+            BackgroundColor = selected ? ThemeColors.SurfaceSunken : ThemeColors.SurfaceRaised,
+        };
+
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            var label = new Label
+            {
+                Text = _columns[i].Value(item),
+                FontSize = 13,
+                TextColor = ThemeColors.OnSurfacePrimary,
+                LineBreakMode = LineBreakMode.TailTruncation,
+            };
+            grid.Add(label, i, 0);
+        }
+
+        if (SelectionMode != CoreSelectionMode.None)
+        {
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => OnRowTapped(pageIndex);
+            grid.GestureRecognizers.Add(tap);
+            SemanticProperties.SetHint(grid, selected ? "Fila seleccionada" : "Toca para seleccionar");
+        }
+
+        var host = new VerticalStackLayout { Spacing = 0 };
+        host.Children.Add(grid);
+        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
+        return host;
+    }
+
+    private async Task HandleHeaderTappedAsync(int columnIndex)
+    {
+        if (columnIndex < 0 || columnIndex >= _columns.Count)
+        {
+            return;
+        }
+
+        if (_backend is { } backend)
+        {
+            string key = _columns[columnIndex].Key;
+            await LoadBackendAsync(() => backend.ToggleSortAsync(key));
+            IReadOnlyList<SortDescriptor> descriptors = backend.SortDescriptors;
+            SortDescriptor? primary = descriptors.Count > 0 && string.Equals(descriptors[0].Key, key, StringComparison.Ordinal)
+                ? descriptors[0]
+                : null;
+            Sorted?.Invoke(this, new DataGridSortedEventArgs(
+                primary is null ? -1 : columnIndex,
+                primary is null ? string.Empty : _columns[columnIndex].Header,
+                primary?.Direction));
+            return;
+        }
+
+        if (_sortColumnIndex == columnIndex)
+        {
+            SortDirection? next = SortCycle.Next(_sortDescending ? SortDirection.Descending : SortDirection.Ascending);
+            if (next is null)
+            {
+                _sortColumnIndex = -1;
+                _sortDescending = false;
+            }
+            else
+            {
+                _sortDescending = next == SortDirection.Descending;
+            }
+        }
+        else
+        {
+            _sortColumnIndex = columnIndex;
+            _sortDescending = false;
+        }
+
+        if (CurrentPage != 0)
+        {
+            CurrentPage = 0;
+        }
+
+        Refresh();
+        Sorted?.Invoke(this, new DataGridSortedEventArgs(
+            _sortColumnIndex,
+            _sortColumnIndex >= 0 && _sortColumnIndex < _columns.Count ? _columns[_sortColumnIndex].Header : string.Empty,
+            _sortColumnIndex < 0 ? null : _sortDescending ? SortDirection.Descending : SortDirection.Ascending));
+    }
+
+    private void OnRowTapped(int pageIndex)
+    {
+        if (SelectionMode == CoreSelectionMode.None)
+        {
+            return;
+        }
+
+        bool changed;
+        if (SelectionMode == CoreSelectionMode.Single)
+        {
+            if (_selectedIndices.Count == 1 && _selectedIndices.Contains(pageIndex))
+            {
+                return;
+            }
+
+            _selectedIndices.Clear();
+            _selectedIndices.Add(pageIndex);
+            changed = true;
+        }
+        else
+        {
+            changed = _selectedIndices.Contains(pageIndex)
+                ? _selectedIndices.Remove(pageIndex)
+                : _selectedIndices.Add(pageIndex);
+        }
+
+        if (!changed)
+        {
+            return;
+        }
+
+        // Keep the selection context stable so Refresh preserves the tapped selection.
+        Refresh();
+        OnSelectionChanged();
+    }
+
+    private void OnSelectionChanged()
+    {
+        SelectionChanged?.Invoke(this, new DataGridSelectionChangedEventArgs(SelectedIndices, SelectedItems));
+    }
+
+    private void InferColumns()
+    {
+        _columns.Clear();
+        object? sample = _items.FirstOrDefault(static item => item is not null);
+        if (sample is null)
+        {
+            return;
+        }
+
+        Type type = sample.GetType();
+        if (sample is string or ValueType)
+        {
+            _columns.Add(new ColumnDefinitionModel("Value", "Valor", static item => FormatValue(item), static item => item));
+            return;
+        }
+
+        PropertyInfo[] properties = type
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(static property => property.CanRead && property.GetIndexParameters().Length == 0)
+            .ToArray();
+
+        if (properties.Length == 0)
+        {
+            _columns.Add(new ColumnDefinitionModel(
+                "Value",
+                "Valor",
+                static item => FormatValue(item),
+                static item => item is string or ValueType ? item : FormatValue(item)));
+            return;
+        }
+
+        AddPropertyColumns(properties);
+    }
+
+    private void InferColumnsFromType(Type type)
+    {
+        _columns.Clear();
+        if (type == typeof(string) || type.IsValueType)
+        {
+            _columns.Add(new ColumnDefinitionModel("Value", "Valor", static item => FormatValue(item), static item => item));
+            return;
+        }
+
+        PropertyInfo[] properties = type
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(static property => property.CanRead && property.GetIndexParameters().Length == 0)
+            .ToArray();
+
+        if (properties.Length == 0)
+        {
+            _columns.Add(new ColumnDefinitionModel(
+                "Value",
+                "Valor",
+                static item => FormatValue(item),
+                static item => item is string or ValueType ? item : FormatValue(item)));
+            return;
+        }
+
+        AddPropertyColumns(properties);
+    }
+
+    private void AddPropertyColumns(PropertyInfo[] properties)
+    {
+        foreach (PropertyInfo property in properties)
+        {
+            PropertyInfo captured = property;
+            _columns.Add(new ColumnDefinitionModel(
+                captured.Name,
+                captured.Name,
+                item => FormatValue(captured.GetValue(item)),
+                item => captured.GetValue(item)));
+        }
+    }
+
+    private static string FormatValue(object? value)
+    {
+        if (value is null)
+        {
+            return string.Empty;
+        }
+
+        if (value is IFormattable formattable)
+        {
+            return formattable.ToString(null, CultureInfo.InvariantCulture) ?? string.Empty;
+        }
+
+        return value.ToString() ?? string.Empty;
+    }
+
+    private void OnPreviousClicked(object? sender, EventArgs e)
+    {
+        if (_backend is { } backend)
+        {
+            if (backend.Pagination.PageIndex > 0)
+            {
+                _ = LoadBackendAsync(() => backend.SetPageAsync(backend.Pagination.PageIndex - 1));
+            }
+
+            return;
+        }
+
+        if (CurrentPage > 0)
+        {
+            CurrentPage--;
+        }
+    }
+
+    private void OnNextClicked(object? sender, EventArgs e)
+    {
+        if (_backend is { } backend)
+        {
+            _ = LoadBackendAsync(() => backend.SetPageAsync(backend.Pagination.PageIndex + 1));
+            return;
+        }
+
+        CurrentPage++;
+    }
+
+    private void OnRetryClicked(object? sender, EventArgs e)
+    {
+        _ = RetryAsync();
+    }
+
+    private static void OnItemsSourceChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        if (newValue is not null)
+        {
+            grid.DetachBackend();
+        }
+
+        grid._items.Clear();
+        if (newValue is IEnumerable source)
+        {
+            foreach (object? item in source)
+            {
+                grid._items.Add(item);
+            }
+        }
+
+        grid._dataVersion++;
+        grid._sortColumnIndex = -1;
+        grid._sortDescending = false;
+        grid.InferColumns();
+        grid.Refresh();
+    }
+
+    private static void OnPaginationChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        if (grid._backend is { } backend && !grid._updatingPagination)
+        {
+            int pageSize = Math.Max(1, grid.PageSize);
+            if (pageSize != backend.Pagination.PageSize)
+            {
+                _ = grid.LoadBackendAsync(() => backend.SetPageSizeAsync(pageSize));
+                return;
+            }
+
+            int page = Math.Max(0, grid.CurrentPage);
+            if (page != backend.Pagination.PageIndex)
+            {
+                _ = grid.LoadBackendAsync(() => backend.SetPageAsync(page));
+                return;
+            }
+        }
+
+        grid.Refresh();
+    }
+
+    private static void OnSelectionModeChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        if (grid._selectedIndices.Count > 0)
+        {
+            grid._selectedIndices.Clear();
+            grid.Refresh();
+            grid.OnSelectionChanged();
+        }
+        else
+        {
+            grid.Refresh();
+        }
+    }
+
+    private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        ((DataGrid)bindable).Refresh();
+    }
+
+    private static void OnAriaLabelChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        string? label = newValue as string;
+        SemanticProperties.SetDescription(grid, string.IsNullOrEmpty(label) ? "Data grid" : label);
+    }
+
+    private sealed record ColumnDefinitionModel(
+        string Key,
+        string Header,
+        Func<object?, string> Value,
+        Func<object?, object?>? SortValue);
+
+    private sealed class SortValueComparer(Func<object?, object?> selector, bool descending) : IComparer<object?>
+    {
+        public int Compare(object? x, object? y)
+        {
+            int result = CompareValues(selector(x), selector(y));
+            return descending ? -result : result;
+        }
+
+        private static int CompareValues(object? left, object? right)
+        {
+            if (ReferenceEquals(left, right))
+            {
+                return 0;
+            }
+
+            if (left is null)
+            {
+                return -1;
+            }
+
+            if (right is null)
+            {
+                return 1;
+            }
+
+            if (left is IComparable comparable && left.GetType() == right.GetType())
+            {
+                return comparable.CompareTo(right);
+            }
+
+            return StringComparer.OrdinalIgnoreCase.Compare(FormatValue(left), FormatValue(right));
+        }
+    }
+}
+
+/// <summary>
+/// Event data raised after the <see cref="DataGrid"/> sort state changes.
+/// </summary>
+public sealed class DataGridSortedEventArgs : EventArgs
+{
+    /// <summary>Initializes a new instance of the <see cref="DataGridSortedEventArgs"/> class.</summary>
+    /// <param name="columnIndex">Zero-based sorted column index, or <c>-1</c> when sorting was cleared.</param>
+    /// <param name="columnHeader">Header of the sorted column, or an empty string when sorting was cleared.</param>
+    /// <param name="direction">Active sort direction, or <see langword="null"/> when sorting was cleared.</param>
+    public DataGridSortedEventArgs(int columnIndex, string columnHeader, SortDirection? direction)
+    {
+        ColumnIndex = columnIndex;
+        ColumnHeader = columnHeader;
+        Direction = direction;
+    }
+
+    /// <summary>Gets the zero-based sorted column index, or <c>-1</c> when sorting was cleared.</summary>
+    public int ColumnIndex { get; }
+
+    /// <summary>Gets the header of the sorted column, or an empty string when sorting was cleared.</summary>
+    public string ColumnHeader { get; }
+
+    /// <summary>Gets the active sort direction, or <see langword="null"/> when sorting was cleared.</summary>
+    public SortDirection? Direction { get; }
+}
+
+/// <summary>
+/// Event data raised when the <see cref="DataGrid"/> row selection changes.
+/// </summary>
+public sealed class DataGridSelectionChangedEventArgs : EventArgs
+{
+    /// <summary>Initializes a new instance of the <see cref="DataGridSelectionChangedEventArgs"/> class.</summary>
+    /// <param name="selectedIndices">Zero-based selected row indices on the current page.</param>
+    /// <param name="selectedItems">Selected row items on the current page.</param>
+    public DataGridSelectionChangedEventArgs(IReadOnlyList<int> selectedIndices, IReadOnlyList<object?> selectedItems)
+    {
+        SelectedIndices = selectedIndices;
+        SelectedItems = selectedItems;
+    }
+
+    /// <summary>Gets the zero-based selected row indices on the current page.</summary>
+    public IReadOnlyList<int> SelectedIndices { get; }
+
+    /// <summary>Gets the selected row items on the current page.</summary>
+    public IReadOnlyList<object?> SelectedItems { get; }
+}
+
+internal interface IGridBackend : IDisposable
+{
+    event EventHandler? Changed;
+
+    GridLoadStatus Status { get; }
+
+    IReadOnlyList<object?> Items { get; }
+
+    PaginationState Pagination { get; }
+
+    IReadOnlyList<SortDescriptor> SortDescriptors { get; }
+
+    Task RefreshAsync();
+
+    Task RetryAsync();
+
+    Task SetPageAsync(int pageIndex);
+
+    Task SetPageSizeAsync(int pageSize);
+
+    Task ToggleSortAsync(string key);
+}
+
+internal sealed class GridBackend<TItem> : IGridBackend
+{
+    private readonly GridDataEngine<TItem> _engine;
+    private IReadOnlyList<object?> _items = [];
+
+    public GridBackend(IGridDataProvider<TItem> provider, int pageSize)
+    {
+        _engine = new GridDataEngine<TItem>(provider, pageSize);
+        _engine.StateChanged += OnStateChanged;
+    }
+
+    public event EventHandler? Changed;
+
+    public GridLoadStatus Status => _engine.Status;
+
+    public IReadOnlyList<object?> Items => _items;
+
+    public PaginationState Pagination => _engine.Pagination;
+
+    public IReadOnlyList<SortDescriptor> SortDescriptors => _engine.SortDescriptors;
+
+    public Task RefreshAsync() => _engine.RefreshAsync();
+
+    public Task RetryAsync() => _engine.RetryAsync();
+
+    public Task SetPageAsync(int pageIndex) => _engine.SetPageAsync(pageIndex);
+
+    public Task SetPageSizeAsync(int pageSize) => _engine.SetPageSizeAsync(pageSize);
+
+    public Task ToggleSortAsync(string key) => _engine.ToggleSortAsync(key, multiColumn: false, resetPage: true);
+
+    public void Dispose()
+    {
+        _engine.StateChanged -= OnStateChanged;
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        TItem[] rows = [.. _engine.Items];
+        _items = Array.ConvertAll(rows, static item => (object?)item);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+}

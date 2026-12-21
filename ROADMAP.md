@@ -40,7 +40,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] `Basalto.Blazor.Hybrid` y pruebas bUnit/xUnit en `tests/Basalto.Blazor.Tests`.
 - [x] `Basalto.Templates`, galerías esqueleto y snapshots HTML.
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
-- [ ] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) cuando el núcleo esté estable.
+- [x] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) entregados en Preview sobre el núcleo estable.
 
 ## Progreso M1 — Ola web (Slices 1–6 completados)
 
@@ -86,6 +86,19 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **DataGrid** - sobre `DataGridView` de solo lectura, paginación (`PageSize`/`CurrentPage`/`TotalCount`), estilos Basalto.
 - [x] **Chart, DonutChart, Sparkline** - gráficos cartesianos (línea/área/columna/barra con ejes y grid), anillo con leyenda, mini-gráfico; painting GDI+ con tokens Basalto.
 - [x] **Galería WinForms** - `Basalto.Gallery.WinForms` con demos interactivos para los 17 controles, selector de tema y catálogo compartido.
+
+## Progreso M4 - .NET MAUI (Preview: 17 controles + galería)
+
+- [x] **`Basalto.Maui`** - proyecto empaquetable multi-TFM (`net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0`) con `BasaltoTheme`, `ThemeColors`, `ThemeHelper` y `Basalto.Core` como única dependencia administrada.
+- [x] **Temas generados para MAUI** - `MauiXamlGenerator` en `Basalto.ThemeCompiler` emite `Resources/Styles/Generated/{Light,Dark,HighContrast}.xaml` con paletas `BasaltoColor*` y tokens numéricos compartidos (`BasaltoRadius*`, `BasaltoButtonHeight*`, `BasaltoGridRowHeight`, `BasaltoChartStrokeWidth`, etc.) y code-behind `partial` con `InitializeComponent()`; cubierto por `--verify` y `MauiAssetsTests`.
+- [x] **Render de gráficos** - `MauiSceneRenderer` sobre `Microsoft.Maui.Graphics` (`ICanvas`) dibuja las escenas de `Basalto.Core` con los tokens activos.
+- [x] **Button, IconButton, ToggleButton, TextBox, CheckBox, RadioButton, ToggleSwitch, ComboBox** - controles de formulario con `BindableProperty`, variantes, tamaños, iconos (`ImageSource`), estados de error/ayuda/requerido/solo lectura, loading y selección two-way.
+- [x] **Card, Badge, ProgressBar, ProgressRing, InfoBar** - presentación y retroalimentación con tokens; anillo dibujado en canvas y animación indeterminada por `IDispatcherTimer`.
+- [x] **DataGrid** - modo `ItemsSource` y modo `SetDataProvider<TItem>(IGridDataProvider<TItem>)` respaldado por `GridDataEngine<TItem>` (cancelación, respuestas obsoletas descartadas, estados Loading/Empty/Error con reintento y `RefreshAsync`/`RetryAsync`), paginación cliente/remota, ordenación por clic de encabezado (asc → desc → sin orden), selección de fila (`SelectionMode`, `SelectionChanged`) y textos localizables (`LoadingText`/`EmptyText`/`ErrorText`/`RetryText`). Limitaciones documentadas: sin teclado, virtualización, TSV ni `BasaltoPagination` independiente.
+- [x] **Chart, DonutChart, Sparkline** - `GraphicsView` + `IDrawable` con `ChartLayout`/`DonutChartLayout`/`SparklineLayout`, leyendas, título y resumen de accesibilidad de `Basalto.Core` como descripción semántica.
+- [x] **Galería MAUI** - `samples/Basalto.Gallery.Maui` con navegación por los 17 controles, demos en C#, selector de tema y catálogo compartido; andamiaje de plataformas Android/iOS/MacCatalyst/Windows e iconos/splash SVG originales.
+- [x] **CI y documentación** - carga de trabajo `maui` en el job de Windows, `docs/maui.md` con uso y limitaciones honestas de accesibilidad/rendimiento, `docs/controls/parity.md`, `docs/gallery.md`, `CHANGELOG.md` y `ROADMAP.md` actualizados.
+- [ ] **Pendiente de endurecimiento M4** - pruebas de host/dispositivo y lector de pantalla (TalkBack/VoiceOver/Narrator), auditoría de alto contraste y movimiento reducido en dispositivo, y cierre de brechas del DataGrid MAUI (teclado, virtualización, TSV, selección por celda).
 
 ## Criterios de salida de 1.0.0
 

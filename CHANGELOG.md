@@ -96,6 +96,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - `Basalto.Gallery.WinForms`: galería con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
   - Documentación: `ROADMAP.md` (progreso M3), `docs/gallery.md` (galería WinForms) actualizados.
 
+- **M4 - Ola .NET MAUI (Preview: 17 controles + galería):**
+  - `Basalto.Maui`: biblioteca empaquetable `net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0` (Android 24, iOS/Mac Catalyst 15, Windows 10 17763) con `BasaltoTheme` (`Current`, `ThemeChanged`, `UseLight`/`UseDark`/`UseHighContrast`, `ResolveColor`/`ResolveToken`), `ThemeColors` y `ThemeHelper` (suscripción por `Loaded`/`Unloaded` al cambio de tema).
+  - `Basalto.Maui.Rendering`: `MauiSceneRenderer` dibuja escenas de `Basalto.Core` sobre `Microsoft.Maui.Graphics` (`ICanvas`).
+  - `Basalto.Maui.Controls`: 17 controles con `BindableProperty` y tokens: `Button`, `IconButton`, `ToggleButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `ComboBox` (sobre `Picker` nativo), `Card`, `Badge`, `ProgressBar`, `ProgressRing`, `InfoBar`, `DataGrid`, `Chart`, `DonutChart` y `Sparkline`. Los gráficos usan `GraphicsView` + `IDrawable` y los layouts/escenas/resúmenes de accesibilidad de `Basalto.Core`.
+  - `DataGrid` MAUI: modo `ItemsSource` (paginación cliente, ordenación por clic asc → desc → sin orden, `Sorted`, selección de fila con `SelectionMode`/`SelectionChanged`) y modo `SetDataProvider<TItem>(IGridDataProvider<TItem>)` respaldado por `GridDataEngine<TItem>` (cancelación y descarte de respuestas obsoletas, estados Loading/Empty/Error con reintento, `RefreshAsync`/`RetryAsync`, paginación y ordenación remotas, `LoadingText`/`EmptyText`/`ErrorText`/`RetryText`). Limitaciones documentadas: sin teclado de rejilla, virtualización, copia TSV, selección por celda ni `BasaltoPagination` independiente.
+  - Temas MAUI generados: `MauiXamlGenerator` en `tools/Basalto.ThemeCompiler` emite `src/Basalto.Maui/Resources/Styles/Generated/{Light,Dark,HighContrast}.xaml` (paletas `BasaltoColor*` y tokens numéricos) y code-behind `partial` con `InitializeComponent()`; `ThemeCompiler --verify` los valida.
+  - `samples/Basalto.Gallery.Maui`: galería MAUI con navegación por los 17 controles, demos en C#, selector de tema (Claro/Oscuro/Alto contraste), andamiaje de plataformas Android/iOS/Mac Catalyst/Windows e iconos/splash SVG originales.
+  - `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`: 3 pruebas de los diccionarios XAML generados (clase, paleta, tokens numéricos y code-behind).
+  - Documentación y CI: `docs/maui.md` (uso, controles, DataGrid y limitaciones de accesibilidad), `docs/gallery.md`, `docs/controls/parity.md`, `ROADMAP.md`, `CHANGELOG.md` y `README.md` actualizados; job de Windows instala la carga de trabajo `maui` antes de compilar la solución.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):

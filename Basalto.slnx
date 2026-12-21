@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/samples/">
     <Project Path="samples/Basalto.Gallery.Blazor/Basalto.Gallery.Blazor.csproj" />
+    <Project Path="samples/Basalto.Gallery.Maui/Basalto.Gallery.Maui.csproj" />
     <Project Path="samples/Basalto.Gallery.Razor/Basalto.Gallery.Razor.csproj" />
     <Project Path="samples/Basalto.Gallery.Shared/Basalto.Gallery.Shared.csproj" />
     <Project Path="samples/Basalto.Gallery.WinForms/Basalto.Gallery.WinForms.csproj" />
@@ -10,6 +11,7 @@
     <Project Path="src/Basalto.Blazor/Basalto.Blazor.csproj" />
     <Project Path="src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj" />
     <Project Path="src/Basalto.Core/Basalto.Core.csproj" />
+    <Project Path="src/Basalto.Maui/Basalto.Maui.csproj" />
     <Project Path="src/Basalto.Razor/Basalto.Razor.csproj" />
     <Project Path="src/Basalto.Templates/Basalto.Templates.csproj" />
     <Project Path="src/Basalto.WinForms/Basalto.WinForms.csproj" />

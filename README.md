@@ -18,36 +18,40 @@ Suite de controles de interfaz **gratuita, abierta (0BSD) y mantenida por la com
 ## Arquitectura en una vista
 
 ```
-themes/*.json  ──►  Basalto.ThemeCompiler  ──►  C# (Core) · XAML (WPF) · CSS + JSON (Blazor/Razor)
+themes/*.json  ──►  Basalto.ThemeCompiler  ──►  C# (Core) · XAML (WPF/MAUI) · CSS + JSON (Blazor/Razor)
                                                         │
                      ┌──────────────────────────────────┴─────────────────────────────┐
                      ▼                                                                ▼
-            Basalto.Core (net10.0, sin dependencias)          Basalto.Blazor · Basalto.Razor · Basalto.Wpf …
+            Basalto.Core (net10.0, sin dependencias)          Basalto.Blazor · Basalto.Razor · Basalto.Wpf · WinForms · Maui
             Theming · Datos · Virtualización · Gráficos · Escena · SVG     (implementaciones de UI)
 ```
 
 | Proyecto | TFM | Estado en este repositorio |
 |---|---|---|
-| [`src/Basalto.Core`](src/Basalto.Core) | `net10.0` | Temas, tokens, color WCAG, auditoría de contraste y capas de estado. En crecimiento hacia datos, virtualización y gráficos. |
-| [`src/Basalto.Blazor`](src/Basalto.Blazor) | `net10.0` (RCL) | `basalto.css` generado, `basalto.js` mínimo y `ThemeProvider`. Los 17 controles llegan en M1. |
+| [`src/Basalto.Core`](src/Basalto.Core) | `net10.0` | Temas, tokens, color WCAG, auditoría de contraste, datos/paginación/ordenación, virtualización, selección/teclado, comandos, animación y gráficos. |
+| [`src/Basalto.Blazor`](src/Basalto.Blazor) | `net10.0` (RCL) | `basalto.css` generado, `basalto.js` mínimo, `ThemeProvider` y los 17 controles. |
 | [`src/Basalto.Blazor.Hybrid`](src/Basalto.Blazor.Hybrid) | `net10.0` (RCL) | Puente opcional de host: `IHybridHost`, `JsInteropHybridHost`, `HybridProvider` y `basalto.hybrid.js`. |
-| [`src/Basalto.Razor`](src/Basalto.Razor) | `net10.0` (RCL) | Mismos assets CSS/manifiesto para Razor Pages/MVC/SSR. Tag Helpers en M1. |
-| [`src/Basalto.Wpf`](src/Basalto.Wpf) | `net10.0-windows` | Diccionarios `Light`, `Dark` y `HighContrast` generados y `Generic.xaml`. Controles en M1/M2. |
-| [`tools/Basalto.ThemeCompiler`](tools/Basalto.ThemeCompiler) | `net10.0` | Compilador de temas con auditoría de contraste y modo `--verify`. |
+| [`src/Basalto.Razor`](src/Basalto.Razor) | `net10.0` (RCL) | Assets CSS/manifiesto para Razor Pages/MVC/SSR con los 17 controles estáticos. |
+| [`src/Basalto.Wpf`](src/Basalto.Wpf) | `net10.0-windows` | Diccionarios `Light`, `Dark` y `HighContrast` generados y los 17 controles WPF. |
+| [`src/Basalto.WinForms`](src/Basalto.WinForms) | `net10.0-windows` | Los 17 controles WinForms con painting GDI+ y temas Light/Dark/HighContrast. |
+| [`src/Basalto.Maui`](src/Basalto.Maui) | `net10.0-android;ios;maccatalyst;windows` | Los 17 controles .NET MAUI, `BasaltoTheme`, `MauiSceneRenderer` y diccionarios XAML generados. Ver [`docs/maui.md`](docs/maui.md). |
+| [`tools/Basalto.ThemeCompiler`](tools/Basalto.ThemeCompiler) | `net10.0` | Compilador de temas con auditoría de contraste y modo `--verify` (C#, CSS, XAML WPF y XAML MAUI). |
 | [`src/Basalto.Templates`](src/Basalto.Templates) | `net10.0` | Paquete de plantillas `dotnet new basalto-blazor`, `basalto-razor` y `basalto-wpf`. Ver [`docs/templates.md`](docs/templates.md). |
 | [`samples/Basalto.Gallery.Shared`](samples/Basalto.Gallery.Shared) | `net10.0` | Catálogo compartido de los 17 controles. |
-| [`samples/Basalto.Gallery.Blazor`](samples/Basalto.Gallery.Blazor) | `net10.0` | Galería Blazor Web App (Server) con esqueleto del catálogo y `ThemeProvider`. |
-| [`samples/Basalto.Gallery.Razor`](samples/Basalto.Gallery.Razor) | `net10.0` | Galería Razor Pages estática con esqueleto del catálogo. |
-| [`samples/Basalto.Gallery.Wpf`](samples/Basalto.Gallery.Wpf) | `net10.0-windows` | Galería WPF con cambio de diccionarios de tema generados. |
-| [`tests/Basalto.Core.Tests`](tests/Basalto.Core.Tests) | `net10.0` | Pruebas xUnit del núcleo y assets generados. |
+| [`samples/Basalto.Gallery.Blazor`](samples/Basalto.Gallery.Blazor) | `net10.0` | Galería Blazor Web App (Server) con demos interactivos y `ThemeProvider`. |
+| [`samples/Basalto.Gallery.Razor`](samples/Basalto.Gallery.Razor) | `net10.0` | Galería Razor Pages estática con demos y tema por query string. |
+| [`samples/Basalto.Gallery.Wpf`](samples/Basalto.Gallery.Wpf) | `net10.0-windows` | Galería WPF con demos interactivos y cambio de diccionarios de tema generados. |
+| [`samples/Basalto.Gallery.WinForms`](samples/Basalto.Gallery.WinForms) | `net10.0-windows` | Galería WinForms con demos interactivos y selector de tema. |
+| [`samples/Basalto.Gallery.Maui`](samples/Basalto.Gallery.Maui) | `net10.0` MAUI | Galería .NET MAUI con demos en C# y selector de tema. |
+| [`tests/Basalto.Core.Tests`](tests/Basalto.Core.Tests) | `net10.0` | Pruebas xUnit del núcleo y assets generados (incluidos los diccionarios MAUI). |
 | [`tests/Basalto.Blazor.Tests`](tests/Basalto.Blazor.Tests) | `net10.0` | Pruebas bUnit, snapshots del catálogo y xUnit de `Basalto.Blazor` y `Basalto.Blazor.Hybrid`. |
 | [`tests/Basalto.Templates.Tests`](tests/Basalto.Templates.Tests) | `net10.0` | Validación del manifiesto y los archivos de `Basalto.Templates`. |
 
-Planned (roadmap): `Basalto.WinForms`, `Basalto.Maui` y los 17 controles de la ola web M1.
+Las siete tecnologías (Blazor Server/WASM/Hybrid, Razor SSR, WPF, Windows Forms y .NET MAUI) están cubiertas en Preview por los 17 controles. Las limitaciones de MAUI se documentan en [`docs/maui.md`](docs/maui.md).
 
 ## Empezar con el repositorio
 
-Requisitos: [.NET SDK 10.0](https://dotnet.microsoft.com/) (LTS). No se necesita Node.js.
+Requiere la carga de trabajo `maui` para compilar `Basalto.Maui` y la galería .NET MAUI (`dotnet workload install maui`). Requisitos: [.NET SDK 10.0](https://dotnet.microsoft.com/) (LTS). No se necesita Node.js.
 
 ```bash
 # Compilar toda la solución
@@ -72,7 +76,7 @@ dotnet new basalto-razor -n MiSitio
 dotnet new basalto-wpf -n MiEscritorio
 ```
 
-Las galerías de ejemplo (esqueleto M0) están en [`samples/`](samples) y se describen en [`docs/gallery.md`](docs/gallery.md). Las plantillas se detallan en [`docs/templates.md`](docs/templates.md).
+Las galerías de ejemplo están en [`samples/`](samples) y se describen en [`docs/gallery.md`](docs/gallery.md). Las plantillas se detallan en [`docs/templates.md`](docs/templates.md). La guía de .NET MAUI está en [`docs/maui.md`](docs/maui.md).
 
 ## Temas y tokens
 
