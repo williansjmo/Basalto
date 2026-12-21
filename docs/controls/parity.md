@@ -4,6 +4,10 @@
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
+## Consistencia de estados disabled
+
+Los estados disabled (`IsEnabled = false`) son consistentes en las cuatro tecnologías interactivas (WPF, WinForms, .NET MAUI, Blazor): fondo atenuado (`SurfaceSunken`), texto desaturado (`OnSurfaceDisabled`), borde transparente y cursor de flecha. El cursor de mano (`Hand`) solo se aplica cuando el control está habilitado.
+
 | # | Control | Blazor Server / WASM / Hybrid | Razor SSR | WPF | WinForms | .NET MAUI |
 |---|---|---|---|---|---|---|
 | 1 | Button | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
