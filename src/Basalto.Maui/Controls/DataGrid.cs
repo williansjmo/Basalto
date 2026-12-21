@@ -2,12 +2,15 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using Basalto.Core.Data;
+using Basalto.Core.Layout;
 using Basalto.Core.Selection;
 using Microsoft.Maui.Accessibility;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Dispatching;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Layouts;
 using CoreSelectionMode = Basalto.Core.Selection.SelectionMode;
 
 namespace Basalto.Maui.Controls;
@@ -146,6 +149,38 @@ public class DataGrid : ContentView
         null,
         propertyChanged: OnColumnsChanged);
 
+    /// <summary>Identifies the <see cref="Virtualize"/> bindable property.</summary>
+    public static readonly BindableProperty VirtualizeProperty = BindableProperty.Create(
+        nameof(Virtualize),
+        typeof(bool),
+        typeof(DataGrid),
+        false,
+        propertyChanged: OnVirtualizeChanged);
+
+    /// <summary>Identifies the <see cref="RowHeight"/> bindable property.</summary>
+    public static readonly BindableProperty RowHeightProperty = BindableProperty.Create(
+        nameof(RowHeight),
+        typeof(double),
+        typeof(DataGrid),
+        40d,
+        propertyChanged: OnRowHeightChanged);
+
+    /// <summary>Identifies the <see cref="MaxVisibleRows"/> bindable property.</summary>
+    public static readonly BindableProperty MaxVisibleRowsProperty = BindableProperty.Create(
+        nameof(MaxVisibleRows),
+        typeof(int),
+        typeof(DataGrid),
+        10,
+        propertyChanged: OnMaxVisibleRowsChanged);
+
+    /// <summary>Identifies the <see cref="Overscan"/> bindable property.</summary>
+    public static readonly BindableProperty OverscanProperty = BindableProperty.Create(
+        nameof(Overscan),
+        typeof(int),
+        typeof(DataGrid),
+        2,
+        propertyChanged: OnOverscanChanged);
+
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 8 },
@@ -167,6 +202,8 @@ public class DataGrid : ContentView
     };
     private readonly List<object?> _items = [];
     private readonly List<object?> _pageItems = [];
+    private readonly ScrollView _virtualScrollView = new() { Orientation = ScrollOrientation.Vertical };
+    private readonly AbsoluteLayout _virtualCanvas = new();
     private readonly List<ColumnDefinitionModel> _columns = [];
     private readonly HashSet<int> _selectedIndices = [];
     private readonly HashSet<GridCell> _selectedCells = [];
@@ -180,6 +217,11 @@ public class DataGrid : ContentView
     private bool _sortDescending;
     private bool _refreshing;
     private bool _updatingPagination;
+    private double _virtualScrollY;
+    private double _virtualViewportHeight;
+    private int _virtualStart;
+    private int _virtualEnd;
+    private bool _restoringVirtualScroll;
 
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
     public DataGrid()
@@ -187,6 +229,8 @@ public class DataGrid : ContentView
         _pagination.PageChanged += OnPaginationPageChanged;
         _pagination.PageSizeChanged += OnPaginationPageSizeChanged;
         _copyButton.Clicked += OnCopyClicked;
+        _virtualScrollView.Content = _virtualCanvas;
+        _virtualScrollView.Scrolled += OnVirtualScrolled;
         Loaded += (_, _) => _loaded = true;
         Unloaded += (_, _) => _loaded = false;
 
@@ -320,6 +364,41 @@ public class DataGrid : ContentView
     {
         get => (IReadOnlyList<DataGridColumn>?)GetValue(ColumnsProperty);
         set => SetValue(ColumnsProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether the current page rows are rendered through an opt-in fixed-height virtual window using
+    /// <see cref="VirtualWindow"/> (visible rows plus <see cref="Overscan"/>) inside a bounded <see cref="ScrollView"/>
+    /// of at most <see cref="MaxVisibleRows"/> rows. Defaults to <see langword="false"/>.
+    /// </summary>
+    public bool Virtualize
+    {
+        get => (bool)GetValue(VirtualizeProperty);
+        set => SetValue(VirtualizeProperty, value);
+    }
+
+    /// <summary>Gets or sets the fixed row height in device-independent units used when <see cref="Virtualize"/> is enabled. Defaults to 40.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is not a finite positive number.</exception>
+    public double RowHeight
+    {
+        get => (double)GetValue(RowHeightProperty);
+        set => SetValue(RowHeightProperty, value);
+    }
+
+    /// <summary>Gets or sets the maximum number of rows visible in the virtualized viewport before inner scrolling. Defaults to 10.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is not positive.</exception>
+    public int MaxVisibleRows
+    {
+        get => (int)GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
+    }
+
+    /// <summary>Gets or sets the number of extra rows rendered before and after the visible window when <see cref="Virtualize"/> is enabled. Defaults to 2.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is negative.</exception>
+    public int Overscan
+    {
+        get => (int)GetValue(OverscanProperty);
+        set => SetValue(OverscanProperty, value);
     }
 
     /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Cell"/>.</summary>
@@ -663,6 +742,9 @@ public class DataGrid : ContentView
             if (!string.Equals(context, _selectionContext, StringComparison.Ordinal))
             {
                 _selectionContext = context;
+                _virtualScrollY = 0;
+                _virtualStart = 0;
+                _virtualEnd = 0;
                 if (_selectedIndices.Count > 0 || _selectedCells.Count > 0)
                 {
                     _selectedIndices.Clear();
@@ -677,6 +759,11 @@ public class DataGrid : ContentView
                 : _selectedIndices.Count > 0;
 
             _rowsHost.Children.Clear();
+            if (!Virtualize || _pageItems.Count == 0)
+            {
+                _virtualCanvas.Children.Clear();
+            }
+
             if (_columns.Count > 0)
             {
                 _rowsHost.Children.Add(BuildHeader());
@@ -699,9 +786,16 @@ public class DataGrid : ContentView
             }
             else
             {
-                for (int index = 0; index < _pageItems.Count; index++)
+                if (Virtualize)
                 {
-                    _rowsHost.Children.Add(BuildRow(_pageItems[index], index));
+                    ShowVirtualRows();
+                }
+                else
+                {
+                    for (int index = 0; index < _pageItems.Count; index++)
+                    {
+                        _rowsHost.Children.Add(BuildRow(_pageItems[index], index));
+                    }
                 }
 
                 if (error)
@@ -825,7 +919,137 @@ public class DataGrid : ContentView
         return host;
     }
 
+    private void ShowVirtualRows()
+    {
+        double rowHeight = RowHeight;
+        double totalHeight = _pageItems.Count * rowHeight;
+        double viewportHeight = Math.Min(_pageItems.Count, MaxVisibleRows) * rowHeight;
+        _virtualViewportHeight = viewportHeight;
+        _virtualScrollView.HeightRequest = viewportHeight;
+        _virtualCanvas.HeightRequest = totalHeight;
+
+        double maxScroll = Math.Max(0, totalHeight - viewportHeight);
+        _virtualScrollY = Math.Clamp(_virtualScrollY, 0, maxScroll);
+
+        double target = _virtualScrollY;
+        IDispatcher? dispatcher = Dispatcher;
+        _restoringVirtualScroll = dispatcher is not null;
+        _rowsHost.Children.Add(_virtualScrollView);
+        UpdateVirtualRows(force: true);
+
+        if (dispatcher is not null)
+        {
+            dispatcher.Dispatch(() =>
+            {
+                if (!Virtualize || _pageItems.Count == 0 || Math.Abs(_virtualScrollY - target) > 0.01)
+                {
+                    _restoringVirtualScroll = false;
+                    return;
+                }
+
+                _ = RestoreVirtualScrollAsync(target);
+            });
+        }
+    }
+
+    private async Task RestoreVirtualScrollAsync(double target)
+    {
+        try
+        {
+            await _virtualScrollView.ScrollToAsync(0, target, false);
+        }
+        catch (Exception)
+        {
+            // Restoring the scroll offset is best effort and must never break row rendering.
+        }
+        finally
+        {
+            _restoringVirtualScroll = false;
+        }
+    }
+
+    private void UpdateVirtualRows(bool force)
+    {
+        if (!Virtualize || _pageItems.Count == 0)
+        {
+            _virtualCanvas.Children.Clear();
+            _virtualStart = 0;
+            _virtualEnd = 0;
+            return;
+        }
+
+        double rowHeight = RowHeight;
+        VirtualWindow window = VirtualWindow.ForFixedRowHeight(
+            _pageItems.Count,
+            rowHeight,
+            _virtualScrollY,
+            _virtualViewportHeight,
+            Overscan);
+        if (!force && window.StartIndex == _virtualStart && window.EndIndex == _virtualEnd)
+        {
+            return;
+        }
+
+        _virtualStart = window.StartIndex;
+        _virtualEnd = window.EndIndex;
+        _virtualCanvas.Children.Clear();
+        for (int index = window.StartIndex; index < window.EndIndex; index++)
+        {
+            View row = BuildVirtualRow(_pageItems[index], index);
+            double top = window.StartOffset + ((index - window.StartIndex) * rowHeight);
+            AbsoluteLayout.SetLayoutBounds(row, new Rect(0, top, 1, rowHeight));
+            AbsoluteLayout.SetLayoutFlags(row, AbsoluteLayoutFlags.WidthProportional);
+            _virtualCanvas.Children.Add(row);
+        }
+    }
+
+    private void OnVirtualScrolled(object? sender, ScrolledEventArgs e)
+    {
+        if (_restoringVirtualScroll || !Virtualize || _pageItems.Count == 0)
+        {
+            return;
+        }
+
+        double totalHeight = _pageItems.Count * RowHeight;
+        double maxScroll = Math.Max(0, totalHeight - _virtualViewportHeight);
+        double offset = Math.Clamp(e.ScrollY, 0, maxScroll);
+        if (Math.Abs(offset - _virtualScrollY) < 0.01)
+        {
+            return;
+        }
+
+        _virtualScrollY = offset;
+        UpdateVirtualRows(force: false);
+    }
+
+    private View BuildVirtualRow(object? item, int pageIndex)
+    {
+        Grid grid = BuildRowGrid(item, pageIndex);
+        grid.VerticalOptions = LayoutOptions.Fill;
+        var root = new Grid
+        {
+            HeightRequest = RowHeight,
+            RowDefinitions =
+            {
+                new RowDefinition(GridLength.Star),
+                new RowDefinition(new GridLength(1)),
+            },
+        };
+        root.Add(grid, 0, 0);
+        root.Add(new BoxView { Color = ThemeColors.BorderSubtle }, 0, 1);
+        return root;
+    }
+
     private VerticalStackLayout BuildRow(object? item, int pageIndex)
+    {
+        Grid grid = BuildRowGrid(item, pageIndex);
+        var host = new VerticalStackLayout { Spacing = 0 };
+        host.Children.Add(grid);
+        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
+        return host;
+    }
+
+    private Grid BuildRowGrid(object? item, int pageIndex)
     {
         bool rowSelected = SelectionUnit == GridSelectionUnit.Row && _selectedIndices.Contains(pageIndex);
         var grid = new Grid
@@ -871,10 +1095,7 @@ public class DataGrid : ContentView
             SemanticProperties.SetHint(grid, rowSelected ? "Fila seleccionada" : "Toca para seleccionar");
         }
 
-        var host = new VerticalStackLayout { Spacing = 0 };
-        host.Children.Add(grid);
-        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
-        return host;
+        return grid;
     }
 
     private async Task HandleHeaderTappedAsync(int columnIndex)
@@ -1372,6 +1593,54 @@ public class DataGrid : ContentView
         {
             grid.OnSelectionChanged();
         }
+    }
+
+    private static void OnVirtualizeChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        grid._virtualScrollY = 0;
+        grid._virtualStart = 0;
+        grid._virtualEnd = 0;
+        grid._restoringVirtualScroll = false;
+        grid.Refresh();
+    }
+
+    private static void OnRowHeightChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        double value = (double)newValue;
+        if (!double.IsFinite(value) || value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(RowHeight), value, "Row height must be a finite positive number.");
+        }
+
+        var grid = (DataGrid)bindable;
+        grid._virtualScrollY = 0;
+        grid.Refresh();
+    }
+
+    private static void OnMaxVisibleRowsChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        int value = (int)newValue;
+        if (value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MaxVisibleRows), value, "At least one visible row is required.");
+        }
+
+        var grid = (DataGrid)bindable;
+        grid._virtualScrollY = 0;
+        grid.Refresh();
+    }
+
+    private static void OnOverscanChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        int value = (int)newValue;
+        if (value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(Overscan), value, "Overscan cannot be negative.");
+        }
+
+        var grid = (DataGrid)bindable;
+        grid.Refresh();
     }
 
     private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)

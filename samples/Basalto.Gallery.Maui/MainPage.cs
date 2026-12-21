@@ -539,42 +539,76 @@ public sealed class MainPage : ContentPage
             new("PED-1006", "Diego Vargas", "Sur", 620.00m),
         ];
 
-        return new DataGrid
+        DataGridColumn[] columns =
+        [
+            new DataGridColumn
+            {
+                Key = nameof(OrderRow.Id),
+                Header = "Pedido",
+                TextSelector = item => ((OrderRow)item!).Id,
+            },
+            new DataGridColumn
+            {
+                Key = nameof(OrderRow.Customer),
+                Header = "Cliente",
+                TextSelector = item => ((OrderRow)item!).Customer,
+            },
+            new DataGridColumn
+            {
+                Key = nameof(OrderRow.Region),
+                Header = "Región",
+                TextSelector = item => ((OrderRow)item!).Region,
+            },
+            new DataGridColumn
+            {
+                Key = nameof(OrderRow.Amount),
+                Header = "Importe",
+                TextSelector = item => ((OrderRow)item!).Amount.ToString("N2", CultureInfo.InvariantCulture),
+                SortKeySelector = item => ((OrderRow)item!).Amount,
+            },
+        ];
+
+        string[] customers = ["Ana Torres", "Luis Méndez", "Sofía Ramírez", "Carlos Ibáñez", "Marta Soler", "Diego Vargas"];
+        string[] regions = ["Norte", "Centro", "Sur"];
+        var manyOrders = new List<OrderRow>(120);
+        for (int i = 0; i < 120; i++)
+        {
+            manyOrders.Add(new OrderRow(
+                $"PED-{2000 + i}",
+                customers[i % customers.Length],
+                regions[i % regions.Length],
+                (i + 1) * 37.50m));
+        }
+
+        var paged = new DataGrid
         {
             ItemsSource = orders,
-            Columns =
-            [
-                new DataGridColumn
-                {
-                    Key = nameof(OrderRow.Id),
-                    Header = "Pedido",
-                    TextSelector = item => ((OrderRow)item!).Id,
-                },
-                new DataGridColumn
-                {
-                    Key = nameof(OrderRow.Customer),
-                    Header = "Cliente",
-                    TextSelector = item => ((OrderRow)item!).Customer,
-                },
-                new DataGridColumn
-                {
-                    Key = nameof(OrderRow.Region),
-                    Header = "Región",
-                    TextSelector = item => ((OrderRow)item!).Region,
-                },
-                new DataGridColumn
-                {
-                    Key = nameof(OrderRow.Amount),
-                    Header = "Importe",
-                    TextSelector = item => ((OrderRow)item!).Amount.ToString("N2", CultureInfo.InvariantCulture),
-                    SortKeySelector = item => ((OrderRow)item!).Amount,
-                },
-            ],
+            Columns = columns,
             PageSize = 3,
             AriaLabel = "Pedidos de ejemplo",
             WidthRequest = 620,
             HorizontalOptions = LayoutOptions.Start,
         };
+
+        var virtualized = new DataGrid
+        {
+            ItemsSource = manyOrders,
+            Columns = columns,
+            PageSize = 100,
+            Virtualize = true,
+            RowHeight = 40,
+            MaxVisibleRows = 5,
+            Overscan = 2,
+            AriaLabel = "Pedidos con virtualización fija",
+            WidthRequest = 620,
+            HorizontalOptions = LayoutOptions.Start,
+        };
+
+        return Column(
+            20,
+            paged,
+            Caption("Virtualización fija (100 filas por página, ventana de 5 + 2 de sobremuestreo)"),
+            virtualized);
     }
 
     private View CreateChartDemo() => Column(20,
