@@ -56,6 +56,7 @@ public class DonutChart : GraphicsView, IDrawable
         Drawable = this;
         WidthRequest = 300;
         HeightRequest = 300;
+        SizeChanged += (_, _) => RefreshGeometry();
         ThemeHelper.Attach(this, ApplyTheme);
     }
 
@@ -116,6 +117,12 @@ public class DonutChart : GraphicsView, IDrawable
     private void ApplyTheme()
     {
         BackgroundColor = ThemeColors.SurfaceBase;
+        UpdateSemantics();
+        Invalidate();
+    }
+
+    private void RefreshGeometry()
+    {
         UpdateSemantics();
         Invalidate();
     }

@@ -64,7 +64,10 @@ public class InfoBar : ContentView
         Variant = ButtonVariant.Ghost,
         Size = ButtonSize.Small,
         Text = "\u2715",
+        VerticalOptions = LayoutOptions.Center,
+        HorizontalOptions = LayoutOptions.End,
     };
+    private readonly Grid _grid;
 
     /// <summary>Initializes a new instance of the <see cref="InfoBar"/> class.</summary>
     public InfoBar()
@@ -76,7 +79,7 @@ public class InfoBar : ContentView
         textLayout.Children.Add(_titleLabel);
         textLayout.Children.Add(_messageLabel);
 
-        var grid = new Grid
+        _grid = new Grid
         {
             ColumnDefinitions =
             {
@@ -85,10 +88,10 @@ public class InfoBar : ContentView
             },
             ColumnSpacing = 8,
         };
-        grid.Add(textLayout, 0, 0);
-        grid.Add(_dismissButton, 1, 0);
+        _grid.Add(textLayout, 0, 0);
+        _grid.Add(_dismissButton, 1, 0);
 
-        _border.Content = grid;
+        _border.Content = _grid;
         Content = _border;
         ThemeHelper.Attach(this, ApplyTheme);
     }
@@ -152,6 +155,7 @@ public class InfoBar : ContentView
         _messageLabel.TextColor = foreground;
         _dismissButton.TextColor = foreground;
         _dismissButton.IsVisible = IsDismissible;
+        _grid.ColumnSpacing = IsDismissible ? 8 : 0;
         IsVisible = IsOpen;
 
         string description = string.Join(". ", new[] { Title, Message }.Where(static value => !string.IsNullOrEmpty(value)));

@@ -111,7 +111,13 @@ public class CheckBox : ContentView
         };
 
         _checkBox.Color = ThemeColors.AccentDefault;
-        _indeterminateMark.TextColor = ThemeColors.OnSurfacePrimary;
+        _indeterminateMark.FontSize = Size switch
+        {
+            CheckBoxSize.Small => 12,
+            CheckBoxSize.Large => 20,
+            _ => 16,
+        };
+        _indeterminateMark.TextColor = ThemeColors.AccentDefault;
         _indeterminateMark.IsVisible = IsChecked is null;
         _label.Text = Label;
         _label.FontSize = fontSize;

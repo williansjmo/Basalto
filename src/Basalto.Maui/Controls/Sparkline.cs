@@ -48,6 +48,7 @@ public class Sparkline : GraphicsView, IDrawable
         Drawable = this;
         WidthRequest = 200;
         HeightRequest = 48;
+        SizeChanged += (_, _) => RefreshGeometry();
         ThemeHelper.Attach(this, ApplyTheme);
     }
 
@@ -101,6 +102,12 @@ public class Sparkline : GraphicsView, IDrawable
     private void ApplyTheme()
     {
         BackgroundColor = ThemeColors.SurfaceBase;
+        UpdateSemantics();
+        Invalidate();
+    }
+
+    private void RefreshGeometry()
+    {
         UpdateSemantics();
         Invalidate();
     }

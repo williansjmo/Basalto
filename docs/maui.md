@@ -168,7 +168,7 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - Virtualización de filas (fijas o variables) y reciclaje de celdas; el grid pagina en lugar de virtualizar.
 - Selección multicolumna de rango o alterna (`Mayús+clic`/`Ctrl+clic`) en escritorio; en táctil no aplica.
 - Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
-- Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor).
+- Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor). En publicaciones con trimming agresivo (`PublishTrimmed=true`), la reflexión puede eliminar propiedades y dejar columnas incompletas; no hay aún API de columnas explícitas en MAUI.
 
 ## Limitaciones y accesibilidad
 

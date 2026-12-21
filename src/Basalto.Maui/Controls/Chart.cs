@@ -48,6 +48,7 @@ public class Chart : GraphicsView, IDrawable
         Drawable = this;
         WidthRequest = 400;
         HeightRequest = 260;
+        SizeChanged += (_, _) => RefreshGeometry();
         ThemeHelper.Attach(this, ApplyTheme);
     }
 
@@ -101,6 +102,12 @@ public class Chart : GraphicsView, IDrawable
     private void ApplyTheme()
     {
         BackgroundColor = ThemeColors.SurfaceBase;
+        UpdateSemantics();
+        Invalidate();
+    }
+
+    private void RefreshGeometry()
+    {
         UpdateSemantics();
         Invalidate();
     }
