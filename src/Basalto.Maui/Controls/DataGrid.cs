@@ -138,6 +138,14 @@ public class DataGrid : ContentView
         null,
         propertyChanged: OnPaginationConfigChanged);
 
+    /// <summary>Identifies the <see cref="Columns"/> bindable property.</summary>
+    public static readonly BindableProperty ColumnsProperty = BindableProperty.Create(
+        nameof(Columns),
+        typeof(IReadOnlyList<DataGridColumn>),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnColumnsChanged);
+
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 8 },
@@ -163,6 +171,7 @@ public class DataGrid : ContentView
     private readonly HashSet<int> _selectedIndices = [];
     private readonly HashSet<GridCell> _selectedCells = [];
     private IGridBackend? _backend;
+    private Type? _providerItemType;
     private string _selectionContext = string.Empty;
     private string _lastAnnouncement = string.Empty;
     private bool _loaded;
@@ -301,6 +310,18 @@ public class DataGrid : ContentView
         set => SetValue(PageSizeOptionsProperty, value);
     }
 
+    /// <summary>
+    /// Gets or sets explicit columns in display order. When <see langword="null"/> or empty, columns are inferred by
+    /// reflecting the public readable properties of the first item or of the provider item type.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">Thrown when the list contains a null column.</exception>
+    /// <exception cref="ArgumentException">Thrown when a column has an empty key or header, a null text selector or a duplicate key.</exception>
+    public IReadOnlyList<DataGridColumn>? Columns
+    {
+        get => (IReadOnlyList<DataGridColumn>?)GetValue(ColumnsProperty);
+        set => SetValue(ColumnsProperty, value);
+    }
+
     /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Cell"/>.</summary>
     public IReadOnlyList<int> SelectedIndices => [.. _selectedIndices.Order()];
 
@@ -333,7 +354,8 @@ public class DataGrid : ContentView
         _selectedCells.Clear();
         _sortColumnIndex = -1;
         _sortDescending = false;
-        InferColumnsFromType(typeof(TItem));
+        _providerItemType = typeof(TItem);
+        RebuildColumns();
 
         var backend = new GridBackend<TItem>(provider, pageSize);
         backend.Changed += OnBackendChanged;
@@ -365,12 +387,13 @@ public class DataGrid : ContentView
         DetachBackend();
         _items.Clear();
         _pageItems.Clear();
-        _columns.Clear();
+        _providerItemType = null;
         _selectedIndices.Clear();
         _selectedCells.Clear();
         _sortColumnIndex = -1;
         _sortDescending = false;
         _dataVersion++;
+        RebuildColumns();
         Refresh();
         OnSelectionChanged();
     }
@@ -608,7 +631,8 @@ public class DataGrid : ContentView
                 }
 
                 IEnumerable<object?> ordered = _items;
-                if (!remotePage && _sortColumnIndex >= 0 && _sortColumnIndex < _columns.Count)
+                if (!remotePage && _sortColumnIndex >= 0 && _sortColumnIndex < _columns.Count
+                    && _columns[_sortColumnIndex].Sortable)
                 {
                     Func<object?, object?>? sortSelector = _columns[_sortColumnIndex].SortValue;
                     if (sortSelector is not null)
@@ -773,17 +797,25 @@ public class DataGrid : ContentView
             };
 
             int columnIndex = i;
-            var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) => _ = HandleHeaderTappedAsync(columnIndex);
-            label.GestureRecognizers.Add(tap);
-            SemanticProperties.SetHint(label, "Ordenar");
-            SemanticProperties.SetDescription(
-                label,
-                i != _sortColumnIndex
-                    ? column.Header
-                    : _sortDescending
-                        ? $"{column.Header}, orden descendente"
-                        : $"{column.Header}, orden ascendente");
+            if (column.Sortable)
+            {
+                var tap = new TapGestureRecognizer();
+                tap.Tapped += (_, _) => _ = HandleHeaderTappedAsync(columnIndex);
+                label.GestureRecognizers.Add(tap);
+                SemanticProperties.SetHint(label, "Ordenar");
+                SemanticProperties.SetDescription(
+                    label,
+                    i != _sortColumnIndex
+                        ? column.Header
+                        : _sortDescending
+                            ? $"{column.Header}, orden descendente"
+                            : $"{column.Header}, orden ascendente");
+            }
+            else
+            {
+                SemanticProperties.SetDescription(label, column.Header);
+            }
+
             grid.Add(label, i, 0);
         }
 
@@ -847,7 +879,7 @@ public class DataGrid : ContentView
 
     private async Task HandleHeaderTappedAsync(int columnIndex)
     {
-        if (columnIndex < 0 || columnIndex >= _columns.Count)
+        if (columnIndex < 0 || columnIndex >= _columns.Count || !_columns[columnIndex].Sortable)
         {
             return;
         }
@@ -992,6 +1024,69 @@ public class DataGrid : ContentView
         {
             // Screen-reader announcements are best effort and must never break the grid.
         }
+    }
+
+    private void RebuildColumns()
+    {
+        if (Columns is { Count: > 0 } configured)
+        {
+            BuildExplicitColumns(configured);
+            return;
+        }
+
+        if (_providerItemType is not null)
+        {
+            InferColumnsFromType(_providerItemType);
+            return;
+        }
+
+        InferColumns();
+    }
+
+    private void BuildExplicitColumns(IReadOnlyList<DataGridColumn> configured)
+    {
+        var built = new List<ColumnDefinitionModel>(configured.Count);
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (DataGridColumn column in configured)
+        {
+            if (column is null)
+            {
+                throw new ArgumentNullException(nameof(Columns), "Columns cannot contain null entries.");
+            }
+
+            if (string.IsNullOrWhiteSpace(column.Key))
+            {
+                throw new ArgumentException("Column keys must be non-empty.", nameof(Columns));
+            }
+
+            if (!keys.Add(column.Key))
+            {
+                throw new ArgumentException($"Duplicate column key '{column.Key}'.", nameof(Columns));
+            }
+
+            if (string.IsNullOrWhiteSpace(column.Header))
+            {
+                throw new ArgumentException("Column headers must be non-empty.", nameof(Columns));
+            }
+
+            if (column.TextSelector is null)
+            {
+                throw new ArgumentException("Column text selectors are required.", nameof(Columns));
+            }
+
+            DataGridColumn captured = column;
+            Func<object?, string?> textSelector = captured.TextSelector;
+            Func<object?, object?> sortSelector = captured.SortKeySelector ?? (item => textSelector(item));
+            built.Add(new ColumnDefinitionModel(
+                captured.Key,
+                captured.Header,
+                item => textSelector(item) ?? string.Empty,
+                sortSelector,
+                captured.Sortable));
+        }
+
+        _columns.Clear();
+        _columns.AddRange(built);
     }
 
     private void InferColumns()
@@ -1179,7 +1274,8 @@ public class DataGrid : ContentView
         grid._dataVersion++;
         grid._sortColumnIndex = -1;
         grid._sortDescending = false;
-        grid.InferColumns();
+        grid._providerItemType = null;
+        grid.RebuildColumns();
         grid.Refresh();
     }
 
@@ -1261,6 +1357,23 @@ public class DataGrid : ContentView
         ((DataGrid)bindable).Refresh();
     }
 
+    private static void OnColumnsChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        grid._dataVersion++;
+        grid._sortColumnIndex = -1;
+        grid._sortDescending = false;
+        grid.RebuildColumns();
+        bool hadSelection = grid._selectedIndices.Count > 0 || grid._selectedCells.Count > 0;
+        grid._selectedIndices.Clear();
+        grid._selectedCells.Clear();
+        grid.Refresh();
+        if (hadSelection)
+        {
+            grid.OnSelectionChanged();
+        }
+    }
+
     private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
         ((DataGrid)bindable).Refresh();
@@ -1277,7 +1390,8 @@ public class DataGrid : ContentView
         string Key,
         string Header,
         Func<object?, string> Value,
-        Func<object?, object?>? SortValue);
+        Func<object?, object?>? SortValue,
+        bool Sortable = true);
 
     private sealed class SortValueComparer(Func<object?, object?> selector, bool descending) : IComparer<object?>
     {

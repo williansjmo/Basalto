@@ -110,6 +110,7 @@ grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems, e.Se
 ```
 
 - Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor. El pie usa `BasaltoPagination` (`MaxVisiblePages`, `PageSizeOptions`; las páginas visibles incluyen elipsis y `Mostrando X–Y de Z`).
+- Columnas explícitas con `Columns` (`IReadOnlyList<DataGridColumn>`): cada `DataGridColumn` define `Key` (única, no vacía; clave del `SortDescriptor` en modo proveedor), `Header` (no vacío), `TextSelector` obligatorio, `SortKeySelector` opcional (si falta, ordena por el texto) y `Sortable` (por defecto `true`; las columnas no ordenables no muestran gesto ni indicador). Si `Columns` es `null` o está vacío, se infieren por reflexión las propiedades públicas legibles del primer elemento o del tipo `TItem`; usar columnas explícitas evita esa dependencia de reflexión bajo trimming. Cambiar `Columns` reinicia la ordenación y limpia la selección.
 - Un toque en el encabezado cicla ascendente → descendente → sin ordenar (`SortCycle`) y vuelve a la página 0; `Sorted` expone la columna y la dirección activas.
 - Selección de fila (`SelectionUnit = GridSelectionUnit.Row`, por defecto) o de celda (`GridSelectionUnit.Cell`): `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged` (`SelectedIndices`/`SelectedItems` o `SelectedCells`), `ClearSelection()`. Pasar de página, ordenar, recargar o cambiar de unidad o modo limpia la selección. En táctil no existe selección de rango con `Mayús+clic`.
 - Copia TSV: `BuildTsv()` genera el texto de la selección actual con `ClipboardFormatter` (filas completas en modo fila; solo las celdas seleccionadas agrupadas por fila en modo celda) y `CopySelectionAsync()` lo envía al portapapeles del sistema. El pie muestra un botón `CopyText` (`Copiar`) cuando hay selección y anuncia `CopiedText` al lector de pantalla.
@@ -168,7 +169,7 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - Virtualización de filas (fijas o variables) y reciclaje de celdas; el grid pagina en lugar de virtualizar.
 - Selección multicolumna de rango o alterna (`Mayús+clic`/`Ctrl+clic`) en escritorio; en táctil no aplica.
 - Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
-- Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor). En publicaciones con trimming agresivo (`PublishTrimmed=true`), la reflexión puede eliminar propiedades y dejar columnas incompletas; no hay aún API de columnas explícitas en MAUI.
+- Sin `Columns` explícitas, la inferencia usa reflexión sobre las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor). En publicaciones con trimming agresivo (`PublishTrimmed=true`) la reflexión puede eliminar propiedades y dejar columnas incompletas; en ese caso define `Columns` con `DataGridColumn`.
 
 ## Limitaciones y accesibilidad
 

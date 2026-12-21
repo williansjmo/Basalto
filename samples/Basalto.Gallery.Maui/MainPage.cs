@@ -1,3 +1,4 @@
+using System.Globalization;
 using Basalto.Core.Charts;
 using Basalto.Core.Controls;
 using Basalto.Core.Theming;
@@ -541,6 +542,34 @@ public sealed class MainPage : ContentPage
         return new DataGrid
         {
             ItemsSource = orders,
+            Columns =
+            [
+                new DataGridColumn
+                {
+                    Key = nameof(OrderRow.Id),
+                    Header = "Pedido",
+                    TextSelector = item => ((OrderRow)item!).Id,
+                },
+                new DataGridColumn
+                {
+                    Key = nameof(OrderRow.Customer),
+                    Header = "Cliente",
+                    TextSelector = item => ((OrderRow)item!).Customer,
+                },
+                new DataGridColumn
+                {
+                    Key = nameof(OrderRow.Region),
+                    Header = "Región",
+                    TextSelector = item => ((OrderRow)item!).Region,
+                },
+                new DataGridColumn
+                {
+                    Key = nameof(OrderRow.Amount),
+                    Header = "Importe",
+                    TextSelector = item => ((OrderRow)item!).Amount.ToString("N2", CultureInfo.InvariantCulture),
+                    SortKeySelector = item => ((OrderRow)item!).Amount,
+                },
+            ],
             PageSize = 3,
             AriaLabel = "Pedidos de ejemplo",
             WidthRequest = 620,
