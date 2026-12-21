@@ -91,6 +91,18 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 | `DataGrid` | Tabla de solo lectura construida con etiquetas nativas; paginación cliente o remota, ordenación, selección de fila o celda, copia TSV, virtualización fija opcional y estados de carga/vacío/error con anuncios al lector de pantalla. Ver abajo. |
 | `BasaltoPagination` | Paginador reutilizable con primera/anterior/siguiente/última, páginas visibles con elipsis, selector de tamaño de página, resumen y etiquetas semánticas; es el pie de `DataGrid` y puede usarse suelto. |
 
+### Temas personalizados
+
+`BasaltoTheme.Current` acepta cualquier `ThemeCatalog` de `Basalto.Core`. Los tres temas integrados (Claro, Oscuro, Alto contraste) se empaquetan como diccionarios XAML generados en `Resources/Styles/Generated/{Light,Dark,HighContrast}.xaml`.
+
+Para crear un tema personalizado:
+
+1. Construye un `ThemeCatalog` con tus propias paletas y tokens numéricos en `Basalto.Core`.
+2. Asígnalo a `BasaltoTheme.Current` y llama a `ApplyTheme()` en el grid o en los controles que lo soporten.
+3. Los diccionarios generados se validan con `ThemeCompiler --verify`; cualquier tema nuevo debe pasar esa verificación antes de incluirse en el paquete.
+
+Los temas personalizados no dependen de reflexión y funcionan correctamente con trimming agresivo.
+
 ## DataGrid en MAUI
 
 `DataGrid` ofrece dos modos mutuamente excluyentes:
@@ -181,6 +193,7 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - **Alto contraste:** `ThemeCatalog.HighContrast` está disponible vía `BasaltoTheme` y los diccionarios generados; no se ha auditado todavía en dispositivos con TalkBack/VoiceOver/Narrator ni con `forced-colors` del sistema.
 - **Motion:** `MotionPreferences.IsReducedMotionEnabled` y `Current` consultan la preferencia del host: escala de animación en Android, `UIAccessibility.IsReduceMotionEnabled` en iOS/Mac Catalyst y `UISettings.AnimationsEnabled` (invertido) en Windows. Con movimiento reducido, los `ProgressBar` y `ProgressRing` indeterminados dibujan un indicador estático y no inician `IDispatcherTimer`; si la preferencia cambia a reducido durante la animación, el timer se detiene en el siguiente tick. La reanudación automática al volver a movimiento completo mientras el control sigue cargado no está implementada: hay que recargarlo o cambiar `IsIndeterminate`.
 - **Pruebas:** `Basalto.Maui` compila y se empaqueta en CI con `-warnaserror` (el job de Windows verifica que el `.nupkg` incluya `lib/` para los cuatro frameworks), y los diccionarios XAML generados tienen pruebas en `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`. No hay todavía pruebas de host MAUI ni de dispositivos; la galería es la verificación manual de referencia.
+- **Derecha a izquierda (RTL):** no implementado. Las publicaciones en idiomas RTL (árabe, hebreo) deben envolver el grid en un contenedor con `FlowDirection = FlowDirection.RightToLeft` si el host lo soporta; el grid mismo no ajusta automáticamente el orden de columnas ni la alineación de texto. Planificado para M5.
 
 ## Galería
 

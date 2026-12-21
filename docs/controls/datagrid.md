@@ -13,6 +13,19 @@ Tabla de datos de **solo lectura** con binding en memoria o remoto, paginación,
 
 > **Alcance v1:** sin edición, filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección.
 
+## Controles avanzados planificados para v2
+
+Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v2 se añaden los servicios de negocio y controles avanzados, detallados en `docs/roadmap-v2.md`:
+
+| Grupo | Controles / servicios | RFC |
+|-------|----------------------|-----|
+| **DataGrid avanzado** | Edición en celda (RFC 0001 borrador), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico | RFC 0001 (editable); los demás pendientes |
+| **Nuevos controles** | Tabs, TreeView, DatePicker, TimePicker, ColorPicker, Slider, Rating, FileInput/Upload, Dialog, Notification/Toast, Tooltip, Skeleton | Pendientes |
+| **Gráficos avanzados** | Apilados, 100% apilados, combinados, radar, caja (box-plot), OHLC, waterfall, heatmap, treemap | Pendientes |
+| **Utilidades** | QRCode, Barcode, SignaturePad, HtmlEditor (básico) | Pendientes |
+
+Todos requieren RFC aprobado y periodo mínimo de 7 días de comentarios antes de implementar (ver `CONTRIBUTING.md`).
+
 ## DataGrid: parámetros
 
 | Parámetro | Tipo | Predeterminado | Descripción |
