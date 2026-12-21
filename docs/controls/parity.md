@@ -23,7 +23,7 @@ Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin inter
 | 15 | Chart (líneas, áreas, columnas, barras) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
 | 16 | DonutChart (anillo con leyenda) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
 | 17 | Sparkline (mini gráfico) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
-| - | BasaltoPagination (pública, incluida con DataGrid) | **Preview** (M1 Slice 5) | **Preview** (M1 Slice 5, enlaces GET) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | Incluida en el pie de DataGrid (M4, MAUI) |
+| - | BasaltoPagination (pública, incluida con DataGrid) | **Preview** (M1 Slice 5) | **Preview** (M1 Slice 5, enlaces GET) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
 
 ## Definición de "soportado"
 

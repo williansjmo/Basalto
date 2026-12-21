@@ -89,6 +89,7 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 | `InfoBar` | 4 severidades, título, mensaje, cierre con `IsOpen` y botón descartable. |
 | `Chart`, `DonutChart`, `Sparkline` | `GraphicsView` + `IDrawable`; delegan en los modelos, layouts, escenas y resúmenes de accesibilidad de `Basalto.Core` a través de `MauiSceneRenderer`. |
 | `DataGrid` | Tabla de solo lectura construida con etiquetas nativas; paginación cliente o remota, ordenación, selección de fila y estados de carga/vacío/error. Ver abajo. |
+| `BasaltoPagination` | Paginador reutilizable con primera/anterior/siguiente/última, páginas visibles con elipsis, selector de tamaño de página, resumen y etiquetas semánticas; es el pie de `DataGrid` y puede usarse suelto. |
 
 ## DataGrid en MAUI
 
@@ -108,7 +109,7 @@ grid.Sorted += (_, e) => { /* e.ColumnHeader, e.Direction */ };
 grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems */ };
 ```
 
-- Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor.
+- Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor. El pie usa `BasaltoPagination` (`MaxVisiblePages`, `PageSizeOptions`; las páginas visibles incluyen elipsis y `Mostrando X–Y de Z`).
 - Un toque en el encabezado cicla ascendente → descendente → sin ordenar (`SortCycle`) y vuelve a la página 0; `Sorted` expone la columna y la dirección activas.
 - Selección de fila: `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged`, `SelectedIndices`, `SelectedItems`, `ClearSelection()`. Pasar de página, ordenar o recargar limpia la selección.
 - Ordenación estable por valor tipado cuando ambos valores comparten tipo `IComparable`; si no, por texto sin distinguir mayúsculas.
@@ -131,9 +132,31 @@ grid.SetDataProvider(new OrdersProvider(), pageSize: 25);
 
 - `GridDataEngine<TItem>` orquesta las peticiones: cancela las sustituidas, descarta respuestas obsoletas y expone estados `Idle`/`Loading`/`Ready`/`Empty`/`Error`.
 - Los encabezados ordenan enviando `SortDescriptors` al proveedor (una columna; los descriptores usan el nombre de la propiedad como clave).
-- `PageSize` y `CurrentPage` reflejan el estado del motor; cambiarlos dispara `SetPageSizeAsync`/`SetPageAsync`.
+- `PageSize` y `CurrentPage` reflejan el estado del motor; cambiarlos dispara `SetPageSizeAsync`/`SetPageAsync`. El pie sincroniza `BasaltoPagination` con la paginación del motor; con `TotalCount` desconocido se habilita siguiente mientras la página venga llena.
 - Mientras carga con filas visibles se mantienen las filas anteriores y se muestra `LoadingText`; un error conserva las filas previas, muestra `ErrorText` y un botón `RetryText` que llama a `RetryAsync()`. Sin filas se muestra `LoadingText`, `EmptyText` o `ErrorText` según el estado.
 - `RefreshAsync()` y `RetryAsync()` son públicos. `ClearDataProvider()` vuelve al modo `ItemsSource`.
+
+### `BasaltoPagination` independiente
+
+```csharp
+var pagination = new BasaltoPagination
+{
+    PageIndex = 0,
+    PageSize = 25,
+    TotalCount = 240,
+    MaxVisiblePages = 7,
+    PageSizeOptions = [10, 25, 50, 100],
+    NavigationLabel = "Paginación de pedidos",
+};
+
+pagination.PageChanged += (_, e) => Load(e.PageIndex);
+pagination.PageSizeChanged += (_, e) => Reload(e.PageSize, pageIndex: e.PageIndex);
+```
+
+- `PageIndex`, `PageSize` y `TotalCount` son propiedades enlazables (two-way el índice y el tamaño).
+- `HasNextPage` permite indicar explícitamente si existe página siguiente cuando `TotalCount` es desconocido.
+- `ShowPageSizeSelector` y `ShowSummary` controlan las partes visibles; `NavigationLabel`/`PageSizeLabel` personalizan las etiquetas semánticas y visibles.
+- Los valores fuera de rango lanzan `ArgumentOutOfRangeException` (índice negativo, tamaño no positivo, total negativo, `MaxVisiblePages` menor que 5, opciones de tamaño no positivas).
 
 ### Diferencias respecto al DataGrid web
 
@@ -144,14 +167,13 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - Virtualización de filas (fijas o variables) y reciclaje de celdas; el grid pagina en lugar de virtualizar.
 - Selección por celda (`GridSelectionUnit.Cell`) y selección multicolumna con `Mayús+clic` (en táctil no aplica; en escritorio está pendiente).
 - Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
-- Selector de tamaño de página y componente público independiente `BasaltoPagination`; el paginador integrado usa anterior/siguiente y el resumen "Mostrando X–Y de Z".
 - Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor).
 
 ## Limitaciones y accesibilidad
 
 - **Superficie semántica:** los controles usan `SemanticProperties` (`Description`/`Hint`) en botones, campos, filas y gráficos. Cada gráfico expone un resumen textual construido con `ChartAccessibilitySummary`/`DonutChartAccessibilitySummary`/`SparklineAccessibilitySummary` (título, descripción y filas de la tabla de datos) como descripción del `GraphicsView`.
 - **Canvas:** `GraphicsView` no expone nodos accesibles por punto, sector o celda. Un lector de pantalla no puede recorrer series ni puntos individuales; el resumen textual es la alternativa, y el consumidor debe ofrecer una tabla de datos alternativa si el gráfico es contenido esencial. Lo mismo aplica al `ProgressRing`.
-- **DataGrid:** las filas son etiquetas nativas con pistas semánticas, pero no existe aún navegación por teclado ni anuncio de resultados; el resumen de estado se actualiza en `SemanticProperties.Hint` del grid. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada.
+- **DataGrid:** las filas son etiquetas nativas con pistas semánticas, pero no existe aún navegación por teclado ni anuncio de resultados; el resumen de estado se actualiza en `SemanticProperties.Hint` del grid. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada. Los controles de `BasaltoPagination` sí son botones nativos con descripciones (incluida la página actual); el selector de tamaño usa un `Picker` nativo.
 - **Alto contraste:** `ThemeCatalog.HighContrast` está disponible vía `BasaltoTheme` y los diccionarios generados; no se ha auditado todavía en dispositivos con TalkBack/VoiceOver/Narrator ni con `forced-colors` del sistema.
 - **Motion:** `MotionPreferences.IsReducedMotionEnabled` y `Current` consultan la preferencia del host: escala de animación en Android, `UIAccessibility.IsReduceMotionEnabled` en iOS/Mac Catalyst y `UISettings.AnimationsEnabled` (invertido) en Windows. Con movimiento reducido, los `ProgressBar` y `ProgressRing` indeterminados dibujan un indicador estático y no inician `IDispatcherTimer`; si la preferencia cambia a reducido durante la animación, el timer se detiene en el siguiente tick. La reanudación automática al volver a movimiento completo mientras el control sigue cargado no está implementada: hay que recargarlo o cambiar `IsIndeterminate`.
 - **Pruebas:** `Basalto.Maui` compila en CI con `-warnaserror` y los diccionarios XAML generados tienen pruebas en `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`. No hay todavía pruebas de host MAUI ni de dispositivos; la galería es la verificación manual de referencia.

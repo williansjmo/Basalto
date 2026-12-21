@@ -96,6 +96,22 @@ public class DataGrid : ContentView
         null,
         propertyChanged: OnAriaLabelChanged);
 
+    /// <summary>Identifies the <see cref="MaxVisiblePages"/> bindable property.</summary>
+    public static readonly BindableProperty MaxVisiblePagesProperty = BindableProperty.Create(
+        nameof(MaxVisiblePages),
+        typeof(int),
+        typeof(DataGrid),
+        PaginationState.DefaultMaxVisiblePages,
+        propertyChanged: OnPaginationConfigChanged);
+
+    /// <summary>Identifies the <see cref="PageSizeOptions"/> bindable property.</summary>
+    public static readonly BindableProperty PageSizeOptionsProperty = BindableProperty.Create(
+        nameof(PageSizeOptions),
+        typeof(IReadOnlyList<int>),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnPaginationConfigChanged);
+
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 8 },
@@ -104,22 +120,8 @@ public class DataGrid : ContentView
 
     private readonly VerticalStackLayout _layout = new() { Spacing = 0 };
     private readonly VerticalStackLayout _rowsHost = new() { Spacing = 0 };
-    private readonly HorizontalStackLayout _footer = new() { Spacing = 8, Padding = new Thickness(12, 8) };
-    private readonly Button _previousButton = new()
-    {
-        Variant = Core.Controls.ButtonVariant.Outline,
-        Size = Core.Controls.ButtonSize.Small,
-        Text = "Anterior",
-    };
-
-    private readonly Button _nextButton = new()
-    {
-        Variant = Core.Controls.ButtonVariant.Outline,
-        Size = Core.Controls.ButtonSize.Small,
-        Text = "Siguiente",
-    };
-
-    private readonly Label _statusLabel = new() { FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
+    private readonly VerticalStackLayout _footer = new() { Padding = new Thickness(12, 8) };
+    private readonly BasaltoPagination _pagination = new();
     private readonly List<object?> _items = [];
     private readonly List<object?> _pageItems = [];
     private readonly List<ColumnDefinitionModel> _columns = [];
@@ -135,12 +137,10 @@ public class DataGrid : ContentView
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
     public DataGrid()
     {
-        _previousButton.Clicked += OnPreviousClicked;
-        _nextButton.Clicked += OnNextClicked;
+        _pagination.PageChanged += OnPaginationPageChanged;
+        _pagination.PageSizeChanged += OnPaginationPageSizeChanged;
 
-        _footer.Children.Add(_previousButton);
-        _footer.Children.Add(_nextButton);
-        _footer.Children.Add(_statusLabel);
+        _footer.Children.Add(_pagination);
         _layout.Children.Add(_rowsHost);
         _layout.Children.Add(_footer);
         _border.Content = _layout;
@@ -222,6 +222,20 @@ public class DataGrid : ContentView
     {
         get => (string?)GetValue(AriaLabelProperty);
         set => SetValue(AriaLabelProperty, value);
+    }
+
+    /// <summary>Gets or sets the maximum number of visible page entries (pages plus ellipsis markers) in the footer. Defaults to 7; minimum is 5.</summary>
+    public int MaxVisiblePages
+    {
+        get => (int)GetValue(MaxVisiblePagesProperty);
+        set => SetValue(MaxVisiblePagesProperty, value);
+    }
+
+    /// <summary>Gets or sets the page sizes offered by the footer selector. Defaults to 10, 25, 50 and 100. The current page size is always included.</summary>
+    public IReadOnlyList<int>? PageSizeOptions
+    {
+        get => (IReadOnlyList<int>?)GetValue(PageSizeOptionsProperty);
+        set => SetValue(PageSizeOptionsProperty, value);
     }
 
     /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order.</summary>
@@ -407,7 +421,6 @@ public class DataGrid : ContentView
         _border.BackgroundColor = ThemeColors.SurfaceRaised;
         _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
         _footer.BackgroundColor = ThemeColors.SurfaceSunken;
-        _statusLabel.TextColor = ThemeColors.OnSurfaceSecondary;
         SemanticProperties.SetDescription(this, string.IsNullOrEmpty(AriaLabel) ? "Data grid" : AriaLabel);
         Refresh();
     }
@@ -426,13 +439,11 @@ public class DataGrid : ContentView
             int page;
             int pageSize;
             int? totalCount;
-            bool canPrevious;
-            bool canNext;
             bool showFooter;
-            string status;
             bool loading = false;
             bool error = false;
-            int? pageCount;
+            PaginationState footerState;
+            bool? hasNextPage = null;
 
             if (backend is not null)
             {
@@ -444,21 +455,26 @@ public class DataGrid : ContentView
                 _pageItems.AddRange(backend.Items);
                 loading = backend.Status == GridLoadStatus.Loading;
                 error = backend.Status == GridLoadStatus.Error;
-                canPrevious = page > 0;
-                canNext = pagination.PageCount is int knownPages
+                bool canNext = pagination.PageCount is int knownPages
                     ? page < knownPages - 1
                     : _pageItems.Count == pageSize;
-                pageCount = pagination.PageCount;
-                showFooter = canPrevious || canNext || pageCount > 1;
-                status = BuildStatus(page, pageSize, _pageItems.Count, totalCount);
+                if (pagination.PageCount is null)
+                {
+                    hasNextPage = canNext;
+                }
+
+                showFooter = totalCount is int knownTotal
+                    ? knownTotal > 0
+                    : _pageItems.Count > 0 || page > 0 || canNext;
+                footerState = new PaginationState(page, pageSize, totalCount, MaxVisiblePages);
             }
             else
             {
                 pageSize = Math.Max(1, PageSize);
                 int total = Math.Max(0, TotalCount ?? _items.Count);
                 bool remotePage = TotalCount is not null;
-                pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
-                page = Math.Clamp(CurrentPage, 0, pageCount.Value - 1);
+                int pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+                page = Math.Clamp(CurrentPage, 0, pageCount - 1);
                 if (page != CurrentPage)
                 {
                     CurrentPage = page;
@@ -486,12 +502,8 @@ public class DataGrid : ContentView
                 }
 
                 totalCount = total;
-                canPrevious = page > 0;
-                canNext = page < pageCount.Value - 1;
-                showFooter = pageCount > 1 || total > pageSize;
-                status = total == 0
-                    ? EmptyText
-                    : BuildStatus(page, pageSize, _pageItems.Count, total);
+                showFooter = total > 0;
+                footerState = new PaginationState(page, pageSize, total, MaxVisiblePages);
             }
 
             string context = string.Create(
@@ -546,11 +558,7 @@ public class DataGrid : ContentView
             }
 
             _footer.IsVisible = showFooter;
-            _statusLabel.Text = status;
-            _previousButton.Opacity = canPrevious ? 1 : 0.4;
-            _nextButton.Opacity = canNext ? 1 : 0.4;
-            _previousButton.IsEnabled = canPrevious;
-            _nextButton.IsEnabled = canNext;
+            _pagination.ApplyConfiguration(footerState, hasNextPage, PageSizeOptions);
 
             SemanticProperties.SetHint(
                 this,
@@ -563,15 +571,6 @@ public class DataGrid : ContentView
         {
             _refreshing = false;
         }
-    }
-
-    private static string BuildStatus(int page, int pageSize, int visibleCount, int? totalCount)
-    {
-        int start = totalCount == 0 || visibleCount == 0 ? 0 : (page * pageSize) + 1;
-        int end = start == 0 ? 0 : start + visibleCount - 1;
-        return totalCount is int total
-            ? $"Mostrando {start.ToString(CultureInfo.InvariantCulture)}\u2013{end.ToString(CultureInfo.InvariantCulture)} de {total.ToString(CultureInfo.InvariantCulture)}"
-            : $"Mostrando {start.ToString(CultureInfo.InvariantCulture)}\u2013{end.ToString(CultureInfo.InvariantCulture)}";
     }
 
     private View BuildMessageRow(string text, bool showRetry)
@@ -870,33 +869,58 @@ public class DataGrid : ContentView
         return value.ToString() ?? string.Empty;
     }
 
-    private void OnPreviousClicked(object? sender, EventArgs e)
+    private void OnPaginationPageChanged(object? sender, PaginationChangedEventArgs e)
     {
+        if (_updatingPagination)
+        {
+            return;
+        }
+
         if (_backend is { } backend)
         {
-            if (backend.Pagination.PageIndex > 0)
+            if (e.PageIndex != backend.Pagination.PageIndex)
             {
-                _ = LoadBackendAsync(() => backend.SetPageAsync(backend.Pagination.PageIndex - 1));
+                _ = LoadBackendAsync(() => backend.SetPageAsync(e.PageIndex));
             }
 
             return;
         }
 
-        if (CurrentPage > 0)
+        if (CurrentPage != e.PageIndex)
         {
-            CurrentPage--;
+            CurrentPage = e.PageIndex;
         }
     }
 
-    private void OnNextClicked(object? sender, EventArgs e)
+    private void OnPaginationPageSizeChanged(object? sender, PaginationChangedEventArgs e)
     {
-        if (_backend is { } backend)
+        if (_updatingPagination)
         {
-            _ = LoadBackendAsync(() => backend.SetPageAsync(backend.Pagination.PageIndex + 1));
             return;
         }
 
-        CurrentPage++;
+        if (_backend is { } backend)
+        {
+            if (e.PageSize != backend.Pagination.PageSize)
+            {
+                _ = LoadBackendAsync(() => backend.SetPageSizeAsync(e.PageSize));
+            }
+
+            return;
+        }
+
+        _updatingPagination = true;
+        try
+        {
+            PageSize = e.PageSize;
+            CurrentPage = e.PageIndex;
+        }
+        finally
+        {
+            _updatingPagination = false;
+        }
+
+        Refresh();
     }
 
     private void OnRetryClicked(object? sender, EventArgs e)
@@ -931,7 +955,12 @@ public class DataGrid : ContentView
     private static void OnPaginationChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var grid = (DataGrid)bindable;
-        if (grid._backend is { } backend && !grid._updatingPagination)
+        if (grid._updatingPagination)
+        {
+            return;
+        }
+
+        if (grid._backend is { } backend)
         {
             int pageSize = Math.Max(1, grid.PageSize);
             if (pageSize != backend.Pagination.PageSize)
@@ -949,6 +978,19 @@ public class DataGrid : ContentView
         }
 
         grid.Refresh();
+    }
+
+    private static void OnPaginationConfigChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (newValue is int value && value < PaginationState.MinimumMaxVisiblePages)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(MaxVisiblePages),
+                value,
+                $"At least {PaginationState.MinimumMaxVisiblePages} visible page entries are required.");
+        }
+
+        ((DataGrid)bindable).Refresh();
     }
 
     private static void OnSelectionModeChanged(BindableObject bindable, object oldValue, object newValue)
