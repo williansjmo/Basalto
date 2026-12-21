@@ -1,0 +1,51 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.ComboBoxDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <UserControl.Resources>
+        <x:Array x:Key="PlanOptions" Type="{x:Type sys:String}">
+            <sys:String>Básico</sys:String>
+            <sys:String>Estándar</sys:String>
+            <sys:String>Premium</sys:String>
+        </x:Array>
+    </UserControl.Resources>
+    <StackPanel MaxWidth="420" HorizontalAlignment="Left">
+        <controls:ComboBox Label="Plan"
+                           Placeholder="Selecciona un plan"
+                           ItemsSource="{Binding Source={StaticResource PlanOptions}}"
+                           Margin="0,0,0,16" />
+
+        <controls:ComboBox Label="Región"
+                           HelperText="Puedes cambiarlo más tarde."
+                           ItemsSource="{Binding Source={StaticResource PlanOptions}}"
+                           SelectedIndex="1"
+                           Margin="0,0,0,16" />
+
+        <controls:ComboBox Label="Campo con error"
+                           ErrorText="Selecciona una opción."
+                           ItemsSource="{Binding Source={StaticResource PlanOptions}}"
+                           Margin="0,0,0,16" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Tamaños"
+                   Margin="0,8,0,0" />
+        <StackPanel Margin="0,12,0,0">
+            <controls:ComboBox Placeholder="Pequeño" Size="Small" ItemsSource="{Binding Source={StaticResource PlanOptions}}" Margin="0,0,0,8" />
+            <controls:ComboBox Placeholder="Mediano" Size="Medium" ItemsSource="{Binding Source={StaticResource PlanOptions}}" Margin="0,0,0,8" />
+            <controls:ComboBox Placeholder="Grande" Size="Large" ItemsSource="{Binding Source={StaticResource PlanOptions}}" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Requerido y deshabilitado"
+                   Margin="0,24,0,0" />
+        <StackPanel Margin="0,12,0,0">
+            <controls:ComboBox Label="Campo requerido" Required="true" ItemsSource="{Binding Source={StaticResource PlanOptions}}" Margin="0,0,0,8" />
+            <controls:ComboBox Label="Deshabilitado" IsEnabled="false" ItemsSource="{Binding Source={StaticResource PlanOptions}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,144 @@
+@using System.Globalization
+@using Basalto.Core.Data
+@using Basalto.Core.Selection
+@using Basalto.Blazor.Components
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="datagrid-basic">
+        <h2 id="datagrid-basic">Pedidos paginados y ordenables</h2>
+        <DataGrid ItemsSource="Orders"
+                  Columns="OrderColumns"
+                  PageSize="10"
+                  PageSizeOptions="PageSizes"
+                  SelectionMode="SelectionMode.Multiple"
+                  AriaLabel="Pedidos de ejemplo"
+                  id="demo-grid-orders"
+                  SelectionChanged="HandleSelectionChanged"
+                  Sorted="HandleSorted"
+                  PageChanged="HandlePageChanged" />
+        <p class="gallery-demo__status" aria-live="polite">@_selectionStatus</p>
+        <p class="gallery-demo__status" aria-live="polite">Orden: @_sortStatus · @_pageStatus</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datagrid-cells">
+        <h2 id="datagrid-cells">Selección de celdas y copia TSV</h2>
+        <DataGrid ItemsSource="RecentOrders"
+                  Columns="OrderColumns"
+                  PageSize="5"
+                  PageSizeOptions="PageSizes"
+                  SelectionMode="SelectionMode.Multiple"
+                  SelectionUnit="GridSelectionUnit.Cell"
+                  AriaLabel="Pedidos recientes con selección de celdas"
+                  id="demo-grid-cells"
+                  OnCopy="HandleCopy" />
+        <p class="gallery-demo__status">Pulsa Ctrl+C sobre una celda con celdas seleccionadas.</p>
+        <pre class="gallery-demo__output" aria-live="polite">@_copied</pre>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datagrid-pagination">
+        <h2 id="datagrid-pagination">Paginación independiente</h2>
+        <BasaltoPagination PageIndex="_standalonePage"
+                           PageSize="_standalonePageSize"
+                           TotalCount="64"
+                           PageSizeOptions="PageSizes"
+                           PageChanged="HandleStandalonePageChanged"
+                           PageSizeChanged="HandleStandalonePageSizeChanged" />
+    </section>
+</div>
+
+@code {
+    private static readonly string[] Customers =
+    [
+        "Ana Torres",
+        "Luis Méndez",
+        "Sofía Ramírez",
+        "Carlos Ibáñez",
+        "Marta Soler",
+    ];
+
+    private static readonly string[] Regions = ["Norte", "Centro", "Sur"];
+
+    private static readonly IReadOnlyList<int> PageSizes = [5, 10, 25];
+
+    private static readonly IReadOnlyList<OrderRow> Orders = Enumerable.Range(1, 34)
+        .Select(index => new OrderRow(
+            $"PED-{1000 + index}",
+            Customers[(index - 1) % Customers.Length],
+            Regions[(index - 1) % Regions.Length],
+            ((index * 137) % 900) + 100))
+        .ToArray();
+
+    private static readonly IReadOnlyList<OrderRow> RecentOrders = Orders.Take(8).ToArray();
+
+    private static readonly IReadOnlyList<GridColumn<OrderRow>> OrderColumns =
+    [
+        new GridColumn<OrderRow>
+        {
+            Key = "id",
+            Header = "Pedido",
+            TextSelector = order => order.Id,
+            SortKeySelector = order => order.Id,
+        },
+        new GridColumn<OrderRow>
+        {
+            Key = "customer",
+            Header = "Cliente",
+            TextSelector = order => order.Customer,
+            SortKeySelector = order => order.Customer,
+        },
+        new GridColumn<OrderRow>
+        {
+            Key = "region",
+            Header = "Región",
+            TextSelector = order => order.Region,
+            SortKeySelector = order => order.Region,
+        },
+        new GridColumn<OrderRow>
+        {
+            Key = "amount",
+            Header = "Importe",
+            TextSelector = order => FormattableString.Invariant($"{order.Amount:N0} €"),
+            SortKeySelector = order => order.Amount,
+            Alignment = GridColumnAlignment.End,
+        },
+    ];
+
+    private string _selectionStatus = "Selección: ninguna fila.";
+    private string _sortStatus = "Sin ordenar";
+    private string _pageStatus = "Página 1 (10 por página, 34 filas)";
+    private string _copied = string.Empty;
+    private int _standalonePage;
+    private int _standalonePageSize = 10;
+
+    private void HandleSelectionChanged(GridSelectionChange change)
+    {
+        _selectionStatus = change.RowIndices.Count == 0
+            ? "Selección: ninguna fila."
+            : $"Selección: filas {string.Join(", ", change.RowIndices.Select(index => index + 1))} de la página.";
+    }
+
+    private void HandleSorted(IReadOnlyList<SortDescriptor> descriptors)
+    {
+        _sortStatus = descriptors.Count == 0
+            ? "Sin ordenar"
+            : string.Join(", ", descriptors.Select(descriptor =>
+                $"{descriptor.Key} ({(descriptor.Direction == SortDirection.Ascending ? "asc" : "desc")})"));
+    }
+
+    private void HandlePageChanged(GridPageChange change)
+    {
+        _pageStatus = $"Página {change.PageIndex + 1} ({change.PageSize} por página, {change.TotalCount} filas)";
+    }
+
+    private void HandleCopy(string tsv) => _copied = tsv;
+
+    private void HandleStandalonePageChanged(int pageIndex) => _standalonePage = pageIndex;
+
+    private void HandleStandalonePageSizeChanged(int pageSize)
+    {
+        _standalonePageSize = pageSize;
+        _standalonePage = 0;
+    }
+
+    private sealed record OrderRow(string Id, string Customer, string Region, int Amount);
+}

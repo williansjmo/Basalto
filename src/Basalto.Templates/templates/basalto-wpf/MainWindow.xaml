@@ -1,0 +1,18 @@
+<Window x:Class="BasaltoWpfApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Basalto"
+        Height="360"
+        Width="560"
+        Background="{DynamicResource BasaltoBrushSurfaceBase}">
+    <StackPanel Margin="24">
+        <TextBlock FontSize="24"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Basalto" />
+        <TextBlock Margin="0,8,0,0"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   TextWrapping="Wrap"
+                   Text="Proyecto creado con la plantilla basalto-wpf. Los diccionarios de tema generados están disponibles como recursos dinámicos." />
+    </StackPanel>
+</Window>

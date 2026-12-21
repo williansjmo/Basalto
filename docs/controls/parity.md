@@ -1,29 +1,29 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M0 (fundaciones). Ningún control está todavía implementado en ninguna tecnología; la matriz muestra la planificación por hito. Este archivo se mantendrá sincronizado con el manifiesto de controles y las pruebas, y será verificado en CI por `Basalto.ParityTool` cuando esté disponible.
+> **Estado actual:** M1-M4 entregados en preview: 17 controles en web (Blazor/Razor), WPF, WinForms y .NET MAUI. La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible. Las limitaciones de MAUI (accesibilidad de canvas, teclado y reciclaje de celdas en DataGrid) se detallan en `docs/maui.md`.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 
 | # | Control | Blazor Server / WASM / Hybrid | Razor SSR | WPF | WinForms | .NET MAUI |
 |---|---|---|---|---|---|---|
-| 1 | Button | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 2 | IconButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 3 | ToggleButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 4 | TextBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 5 | CheckBox | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 6 | RadioButton | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 7 | ToggleSwitch | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 8 | ComboBox | Planificado 1.0 (M1) | Estático: `<select>` nativo (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 9 | Card | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 10 | Badge | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 11 | ProgressBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 12 | ProgressRing | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 13 | InfoBar | Planificado 1.0 (M1) | Planificado 1.0 (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 14 | DataGrid (binding, paginación, ordenación) | Planificado 1.0 (M1) | Estático: paginación/ordenación GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 15 | Chart cartesiano | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 16 | DonutChart | Planificado 1.0 (M1) | Estático: SVG + tabla (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| 17 | Sparkline | Planificado 1.0 (M1) | Estático: SVG (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
-| — | BasaltoPagination (pública, incluida con DataGrid) | Planificado 1.0 (M1) | Estático: enlaces GET (M1) | Planificado 1.0 (M2) | Planificado 1.1 (M3) | Planificado 1.2 (M4) |
+| 1 | Button | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 2 | IconButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 3 | ToggleButton | **Preview** (M1 Slice 1) | **Preview** (M1 Slice 1) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 4 | TextBox | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 5 | CheckBox | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 6 | RadioButton | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 7 | ToggleSwitch | **Preview** (M1 Slice 2) | **Preview** (M1 Slice 2, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 8 | ComboBox | **Preview** (M1 Slice 4; `<select>` nativo) | **Preview** (M1 Slice 4, estático con `<select>` nativo) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 9 | Card | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 10 | Badge | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 11 | ProgressBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 12 | ProgressRing | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 13 | InfoBar | **Preview** (M1 Slice 3) | **Preview** (M1 Slice 3, estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 14 | DataGrid (binding, paginación, ordenación) | **Preview** (M1 Slice 5; virtualización en hosts interactivos) | **Preview** (M1 Slice 5, estático con enlaces GET y `GridQueryString`) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI; ver limitaciones en `docs/maui.md`) |
+| 15 | Chart (líneas, áreas, columnas, barras) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 16 | DonutChart (anillo con leyenda) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| 17 | Sparkline (mini gráfico) | **Preview** (M1 Slice 6) | **Preview** (M1 Slice 6, SVG estático) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
+| - | BasaltoPagination (pública, incluida con DataGrid) | **Preview** (M1 Slice 5) | **Preview** (M1 Slice 5, enlaces GET) | **Preview** (M2, WPF) | **Preview** (M3, WinForms) | **Preview** (M4, MAUI) |
 
 ## Definición de "soportado"
 

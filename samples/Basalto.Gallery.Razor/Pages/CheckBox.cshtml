@@ -1,0 +1,84 @@
+@page "/controls/check-box"
+@model Basalto.Gallery.Razor.Pages.CheckBoxModel
+@{
+    ViewData["Title"] = "CheckBox - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 5</p>
+<h1>CheckBox</h1>
+<p>Casilla de selección booleana con estado indeterminado opcional.</p>
+
+<section class="gallery-demo" aria-labelledby="checkbox-basic">
+    <h2 id="checkbox-basic">Selección</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" aria-checked="false" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true"></span>
+            <span class="bsl-checkbox__label">Aceptar términos</span>
+        </label>
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" aria-checked="false" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true"></span>
+            <span class="bsl-checkbox__label">Recibir novedades</span>
+        </label>
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md bsl-checkbox--indeterminate" checked aria-checked="mixed" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true">
+                <svg class="bsl-checkbox__indeterminate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+            </span>
+            <span class="bsl-checkbox__label">Selección parcial</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="checkbox-sizes">
+    <h2 id="checkbox-sizes">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--sm">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--sm" checked aria-checked="true" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--sm" aria-hidden="true">
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="bsl-checkbox__label">Pequeño</span>
+        </label>
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" checked aria-checked="true" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true">
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="bsl-checkbox__label">Mediano</span>
+        </label>
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--lg">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--lg" checked aria-checked="true" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--lg" aria-hidden="true">
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="bsl-checkbox__label">Grande</span>
+        </label>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="checkbox-states">
+    <h2 id="checkbox-states">Estados</h2>
+    <div class="gallery-demo__row">
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" aria-checked="false" disabled />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true"></span>
+            <span class="bsl-checkbox__label">Deshabilitado</span>
+        </label>
+        <label class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" checked aria-checked="true" disabled />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true">
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="bsl-checkbox__label">Marcado deshabilitado</span>
+        </label>
+        <div class="bsl-checkbox-wrapper bsl-checkbox-wrapper--md">
+            <input type="checkbox" class="bsl-checkbox bsl-checkbox--md" checked aria-checked="true" aria-label="Seleccionar fila" />
+            <span class="bsl-checkbox__box bsl-checkbox__box--md" aria-hidden="true">
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,26 @@
+@using Basalto.Core.Controls
+@using Basalto.Core.Rendering
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="@Role" aria-live="@AriaLive">
+    <span class="bsl-infobar__icon" aria-hidden="true">@((MarkupString)SeverityIcon.ToSvg(18))</span>
+    <div class="bsl-infobar__content">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <p class="bsl-infobar__title">@Title</p>
+        }
+        @if (ChildContent is not null)
+        {
+            <div class="bsl-infobar__message">@ChildContent</div>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(ActionText))
+    {
+        <button type="button" class="bsl-infobar__action" @onclick="HandleActionAsync">@ActionText</button>
+    }
+    @if (Dismissible)
+    {
+        <button type="button" class="bsl-infobar__dismiss" aria-label="@DismissLabel" @onclick="HandleDismissAsync">
+            @((MarkupString)IconCatalog.Close.ToSvg(16))
+        </button>
+    }
+</div>

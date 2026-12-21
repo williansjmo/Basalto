@@ -1,0 +1,33 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="radiobutton-group">
+        <h2 id="radiobutton-group">Grupo</h2>
+        <div class="gallery-demo__row" role="radiogroup" aria-labelledby="radiobutton-group">
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-basico" Name="plan" Label="Básico" Value="@(_plan == "basico")" ValueChanged="@(v => { if (v) { _plan = "basico"; } })" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-estandar" Name="plan" Label="Estándar" Value="@(_plan == "estandar")" ValueChanged="@(v => { if (v) { _plan = "estandar"; } })" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-premium" Name="plan" Label="Premium" Value="@(_plan == "premium")" ValueChanged="@(v => { if (v) { _plan = "premium"; } })" />
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Plan seleccionado: @_plan</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="radiobutton-sizes">
+        <h2 id="radiobutton-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-sm" Name="size-demo-sm" Label="Pequeño" Size="RadioButtonSize.Small" Value="true" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-md" Name="size-demo-md" Label="Mediano" Size="RadioButtonSize.Medium" Value="true" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-lg" Name="size-demo-lg" Label="Grande" Size="RadioButtonSize.Large" Value="true" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="radiobutton-states">
+        <h2 id="radiobutton-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-disabled" Name="disabled-demo" Label="Deshabilitado" Disabled="true" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-disabled-checked" Name="disabled-demo" Label="Seleccionado deshabilitado" Value="true" Disabled="true" />
+            <Basalto.Blazor.Components.RadioButton InputId="demo-radio-standalone" Name="aria-demo" aria-label="Opción sin etiqueta" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private string _plan = "estandar";
+}

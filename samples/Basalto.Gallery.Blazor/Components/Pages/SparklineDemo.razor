@@ -1,0 +1,142 @@
+@using Basalto.Core.Charts
+@using Basalto.Blazor.Components
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="sparkline-line">
+        <h2 id="sparkline-line">Sparkline de líneas</h2>
+        <div class="gallery-demo__row">
+            <div class="sparkline-card">
+                <h3>CPU % (línea)</h3>
+                <Sparkline Model="CpuModel"
+                           Options="LineOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Uso de CPU última hora"
+                           Id="demo-sparkline-cpu" />
+            </div>
+            <div class="sparkline-card">
+                <h3>Memoria MB (línea)</h3>
+                <Sparkline Model="MemoryModel"
+                           Options="LineOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Memoria última hora"
+                           Id="demo-sparkline-mem" />
+            </div>
+        </div>
+        <p class="gallery-demo__caption">Líneas finas para tendencias compactas.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="sparkline-area">
+        <h2 id="sparkline-area">Sparkline de áreas</h2>
+        <div class="gallery-demo__row">
+            <div class="sparkline-card">
+                <h3>Tráfico (área)</h3>
+                <Sparkline Model="TrafficModel"
+                           Options="AreaOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Tráfico de red"
+                           Id="demo-sparkline-traffic" />
+            </div>
+            <div class="sparkline-card">
+                <h3>Descargas (área)</h3>
+                <Sparkline Model="DownloadsModel"
+                           Options="AreaOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Descargas diarias"
+                           Id="demo-sparkline-downloads" />
+            </div>
+        </div>
+        <p class="gallery-demo__caption">Área rellena bajo la línea con opacidad.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="sparkline-column">
+        <h2 id="sparkline-column">Sparkline de columnas</h2>
+        <div class="gallery-demo__row">
+            <div class="sparkline-card">
+                <h3>Ventas diarias (columnas)</h3>
+                <Sparkline Model="SalesModel"
+                           Options="ColumnOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Ventas últimos 14 días"
+                           Id="demo-sparkline-sales" />
+            </div>
+            <div class="sparkline-card">
+                <h3>Errores (columnas)</h3>
+                <Sparkline Model="ErrorsModel"
+                           Options="ColumnOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="Errores por hora"
+                           Id="demo-sparkline-errors" />
+            </div>
+        </div>
+        <p class="gallery-demo__caption">Columnas discretas para valores individuales.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="sparkline-sizes">
+        <h2 id="sparkline-sizes">Tamaños y grosores</h2>
+        <div class="gallery-demo__row">
+            <div class="sparkline-card">
+                <h3>Línea gruesa (3px)</h3>
+                <Sparkline Model="CpuModel"
+                           Options="ThickLineOptions"
+                           Width="200"
+                           Height="50"
+                           AriaLabel="CPU línea gruesa"
+                           Id="demo-sparkline-thick" />
+            </div>
+            <div class="sparkline-card">
+                <h3>Área alta (80px)</h3>
+                <Sparkline Model="TrafficModel"
+                           Options="AreaOptions"
+                           Width="200"
+                           Height="80"
+                           AriaLabel="Tráfico área alta"
+                           Id="demo-sparkline-tall" />
+            </div>
+        </div>
+        <p class="gallery-demo__caption">Ancho de trazo y altura personalizables.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="sparkline-single">
+        <h2 id="sparkline-single">Valor único (punto)</h2>
+        <div class="gallery-demo__row">
+            <div class="sparkline-card">
+                <h3>Estado actual</h3>
+                <Sparkline Model="SingleModel"
+                           Options="LineOptions"
+                           Width="100"
+                           Height="50"
+                           AriaLabel="Valor actual 42"
+                           Id="demo-sparkline-single" />
+            </div>
+        </div>
+        <p class="gallery-demo__caption">Un solo valor se dibuja como punto circular.</p>
+    </section>
+</div>
+
+@code {
+    private static readonly double[] CpuValues = [12.5, 15.2, 18.1, 22.3, 25.7, 28.9, 30.1, 28.5, 24.3, 20.1, 18.7, 15.8, 14.2, 13.5];
+    private static readonly double[] MemoryValues = [1024, 1156, 1289, 1456, 1589, 1723, 1845, 1789, 1623, 1478, 1356, 1234, 1156, 1089];
+    private static readonly double[] TrafficValues = [45, 52, 38, 61, 73, 89, 95, 87, 72, 58, 44, 39, 41, 48];
+    private static readonly double[] DownloadsValues = [120, 145, 132, 167, 189, 201, 223, 210, 187, 156, 134, 128, 119, 125];
+    private static readonly double[] SalesValues = [8, 12, 15, 9, 11, 14, 18, 16, 13, 10, 7, 9, 12, 14];
+    private static readonly double[] ErrorsValues = [0, 1, 0, 2, 0, 0, 3, 1, 0, 0, 2, 0, 1, 0];
+
+    private SparklineModel CpuModel => new(CpuValues);
+    private SparklineModel MemoryModel => new(MemoryValues);
+    private SparklineModel TrafficModel => new(TrafficValues);
+    private SparklineModel DownloadsModel => new(DownloadsValues);
+    private SparklineModel SalesModel => new(SalesValues);
+    private SparklineModel ErrorsModel => new(ErrorsValues);
+    private SparklineModel SingleModel => new([42]);
+
+    private SparklineLayoutOptions LineOptions => new(SparklineKind.Line, strokeWidth: 2);
+    private SparklineLayoutOptions AreaOptions => new(SparklineKind.Area, strokeWidth: 2);
+    private SparklineLayoutOptions ColumnOptions => new(SparklineKind.Column, strokeWidth: 0, barGapRatio: 0.2);
+    private SparklineLayoutOptions ThickLineOptions => new(SparklineKind.Line, strokeWidth: 3);
+}

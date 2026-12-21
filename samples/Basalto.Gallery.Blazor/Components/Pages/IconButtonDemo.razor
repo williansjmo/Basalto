@@ -1,0 +1,33 @@
+@using Basalto.Core.Rendering
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="iconbutton-variants">
+        <h2 id="iconbutton-variants">Variantes</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Search" Label="Buscar" Variant="Basalto.Core.Controls.ButtonVariant.Primary" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Plus" Label="Agregar" Variant="Basalto.Core.Controls.ButtonVariant.Secondary" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Info" Label="Información" Variant="Basalto.Core.Controls.ButtonVariant.Outline" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.MoreHorizontal" Label="Más opciones" Variant="Basalto.Core.Controls.ButtonVariant.Ghost" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Close" Label="Eliminar" Variant="Basalto.Core.Controls.ButtonVariant.Danger" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="iconbutton-states">
+        <h2 id="iconbutton-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Menu" Label="Menú" Disabled="true" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.Search" Label="Buscando" Loading="true" />
+            <Basalto.Blazor.Components.IconButton Icon="IconCatalog.ChevronRight" Label="Siguiente" OnClick="IncrementCount" />
+            <span class="gallery-demo__status" aria-live="polite">Clics: @_count</span>
+        </div>
+    </section>
+</div>
+
+@code {
+    private int _count;
+
+    private void IncrementCount()
+    {
+        _count++;
+    }
+}

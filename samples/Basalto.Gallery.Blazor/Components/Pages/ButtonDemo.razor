@@ -1,0 +1,41 @@
+@using Basalto.Core.Rendering
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="button-variants">
+        <h2 id="button-variants">Variantes</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Primary">Primario</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Secondary">Secundario</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Outline">Contorno</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Ghost">Fantasma</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Variant="Basalto.Core.Controls.ButtonVariant.Danger">Peligro</Basalto.Blazor.Components.Button>
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="button-sizes">
+        <h2 id="button-sizes">Tamaños e icono</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Button Size="Basalto.Core.Controls.ButtonSize.Small" Icon="IconCatalog.Plus">Pequeño</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Size="Basalto.Core.Controls.ButtonSize.Medium" Icon="IconCatalog.Check">Mediano</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Size="Basalto.Core.Controls.ButtonSize.Large" Icon="IconCatalog.ChevronRight" IconPlacement="Basalto.Core.Controls.ButtonIconPlacement.End">Grande</Basalto.Blazor.Components.Button>
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="button-states">
+        <h2 id="button-states">Estados</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Button Disabled="true">Deshabilitado</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button Loading="true">Cargando</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button OnClick="IncrementCount">Clics: @_count</Basalto.Blazor.Components.Button>
+        </div>
+    </section>
+</div>
+
+@code {
+    private int _count;
+
+    private void IncrementCount()
+    {
+        _count++;
+    }
+}

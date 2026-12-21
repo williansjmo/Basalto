@@ -1,0 +1,49 @@
+@inherits LayoutComponentBase
+
+<ThemeProvider Theme="Theme" />
+
+<div class="gallery-shell">
+    <aside class="gallery-sidebar">
+        <a class="gallery-brand" href="/">Basalto</a>
+        <p class="gallery-meta">Galería de controles</p>
+        <nav class="gallery-nav" aria-label="Navegación de la galería">
+            <NavLink href="/" Match="NavLinkMatch.All">Inicio</NavLink>
+            @foreach (GalleryControl control in GalleryCatalog.Controls)
+            {
+                <NavLink href="@($"/controls/{control.Slug}")">@control.Name</NavLink>
+            }
+        </nav>
+    </aside>
+    <div class="gallery-content">
+        <header class="gallery-header">
+            <p>Esqueleto M0: los 17 controles llegarán en la ola web M1.</p>
+            <label class="gallery-theme">
+                <span>Tema</span>
+                <select value="@_themeValue" @onchange="OnThemeChanged">
+                    @foreach (GalleryTheme theme in GalleryCatalog.Themes)
+                    {
+                        <option value="@theme.Value">@theme.Label</option>
+                    }
+                </select>
+            </label>
+        </header>
+        <main id="main-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    private string _themeValue = "system";
+
+    private ThemeVariant Theme => _themeValue switch
+    {
+        "light" => ThemeVariant.Light,
+        "dark" => ThemeVariant.Dark,
+        "high-contrast" => ThemeVariant.HighContrast,
+        _ => ThemeVariant.System,
+    };
+
+    private void OnThemeChanged(ChangeEventArgs args) =>
+        _themeValue = GalleryCatalog.NormalizeTheme(args.Value?.ToString());
+}

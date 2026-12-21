@@ -1,0 +1,119 @@
+@page "/controls/{Slug}"
+
+<PageTitle>@(_control?.Name ?? "Control no encontrado") - Galería de Basalto</PageTitle>
+
+@if (_control is null)
+{
+    <h1>Control no encontrado</h1>
+    <p>No existe ningún control con el identificador <code>@Slug</code>.</p>
+    <p><a href="/">Volver al catálogo</a></p>
+}
+else
+{
+    <p class="gallery-meta"><a href="/">Catálogo</a> / Control @_control.Number</p>
+    <h1>@_control.Name</h1>
+    <p>@_control.Summary</p>
+    @RenderDemo()
+}
+
+@code {
+    private GalleryControl? _control;
+
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    protected override void OnParametersSet() => _control = GalleryCatalog.Find(Slug);
+
+    private RenderFragment RenderDemo() => builder =>
+    {
+        if (_control is null)
+        {
+            return;
+        }
+
+        switch (_control.Slug)
+        {
+            case "button":
+                builder.OpenComponent<ButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "icon-button":
+                builder.OpenComponent<IconButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "toggle-button":
+                builder.OpenComponent<ToggleButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "text-box":
+                builder.OpenComponent<TextBoxDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "check-box":
+                builder.OpenComponent<CheckBoxDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "radio-button":
+                builder.OpenComponent<RadioButtonDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "toggle-switch":
+                builder.OpenComponent<ToggleSwitchDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "combo-box":
+                builder.OpenComponent<ComboBoxDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "data-grid":
+                builder.OpenComponent<DataGridDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "chart":
+                builder.OpenComponent<ChartDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "donut-chart":
+                builder.OpenComponent<DonutChartDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "sparkline":
+                builder.OpenComponent<SparklineDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "card":
+                builder.OpenComponent<CardDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "badge":
+                builder.OpenComponent<BadgeDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "progress-bar":
+                builder.OpenComponent<ProgressBarDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "progress-ring":
+                builder.OpenComponent<ProgressRingDemo>(0);
+                builder.CloseComponent();
+                break;
+            case "info-bar":
+                builder.OpenComponent<InfoBarDemo>(0);
+                builder.CloseComponent();
+                break;
+            default:
+                builder.OpenElement(0, "section");
+                builder.AddAttribute(1, "class", "gallery-placeholder");
+                builder.AddAttribute(2, "aria-labelledby", "placeholder-title");
+                builder.OpenElement(3, "h2");
+                builder.AddAttribute(4, "id", "placeholder-title");
+                builder.AddContent(5, "Esqueleto de galería");
+                builder.CloseElement();
+                builder.OpenElement(6, "p");
+                builder.AddContent(7, $"La página interactiva, los ejemplos y las pruebas de accesibilidad de <code>{_control.Name}</code> se incorporarán en {_control.Milestone}.");
+                builder.CloseElement();
+                builder.CloseElement();
+                break;
+        }
+    };
+}

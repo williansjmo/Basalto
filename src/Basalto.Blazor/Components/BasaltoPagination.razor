@@ -1,0 +1,86 @@
+@using Basalto.Core.Data
+@using Basalto.Core.Rendering
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (ShowSummary && _state.TotalCount.HasValue)
+    {
+        <p class="bsl-pagination__summary" aria-live="polite" aria-atomic="true">@SummaryText</p>
+    }
+    <nav class="bsl-pagination__controls" aria-label="@NavigationLabel">
+        @if (ShowPageSizeSelector)
+        {
+            <label class="bsl-pagination__size">
+                <span class="bsl-pagination__size-label">@PageSizeLabel</span>
+                <select class="bsl-pagination__select" @onchange="HandlePageSizeChangeAsync">
+                    @foreach (int size in _pageSizeOptions)
+                    {
+                        <option value="@size" selected="@(size == _state.PageSize)">@size</option>
+                    }
+                </select>
+            </label>
+        }
+        <ul class="bsl-pagination__pages">
+            <li class="bsl-pagination__item">
+                <button type="button"
+                        class="bsl-pagination__nav"
+                        aria-label="Primera página"
+                        disabled="@(!_state.CanGoPrevious)"
+                        @onclick="GoToFirstAsync">
+                    <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@((MarkupString)IconCatalog.ChevronLeft.ToSvg(16))@((MarkupString)IconCatalog.ChevronLeft.ToSvg(16))</span>
+                </button>
+            </li>
+            <li class="bsl-pagination__item">
+                <button type="button"
+                        class="bsl-pagination__nav"
+                        aria-label="Página anterior"
+                        disabled="@(!_state.CanGoPrevious)"
+                        @onclick="GoToPreviousAsync">
+                    <span class="bsl-pagination__nav-icon" aria-hidden="true">@((MarkupString)IconCatalog.ChevronLeft.ToSvg(16))</span>
+                </button>
+            </li>
+            @foreach (int? entry in _state.VisiblePages)
+            {
+                if (entry is int pageIndex)
+                {
+                    <li class="bsl-pagination__item">
+                        @if (pageIndex == _state.PageIndex)
+                        {
+                            <span class="bsl-pagination__page bsl-pagination__page--current" aria-current="page" aria-label="@($"Página {pageIndex + 1}")">@(pageIndex + 1)</span>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="bsl-pagination__page"
+                                    aria-label="@($"Página {pageIndex + 1}")"
+                                    @onclick="() => GoToPageAsync(pageIndex)">@(pageIndex + 1)</button>
+                        }
+                    </li>
+                }
+                else
+                {
+                    <li class="bsl-pagination__item" aria-hidden="true">
+                        <span class="bsl-pagination__ellipsis">…</span>
+                    </li>
+                }
+            }
+            <li class="bsl-pagination__item">
+                <button type="button"
+                        class="bsl-pagination__nav"
+                        aria-label="Página siguiente"
+                        disabled="@(!_state.CanGoNext)"
+                        @onclick="GoToNextAsync">
+                    <span class="bsl-pagination__nav-icon" aria-hidden="true">@((MarkupString)IconCatalog.ChevronRight.ToSvg(16))</span>
+                </button>
+            </li>
+            <li class="bsl-pagination__item">
+                <button type="button"
+                        class="bsl-pagination__nav"
+                        aria-label="Última página"
+                        disabled="@(!_state.CanGoNext)"
+                        @onclick="GoToLastAsync">
+                    <span class="bsl-pagination__nav-icon bsl-pagination__nav-icon--double" aria-hidden="true">@((MarkupString)IconCatalog.ChevronRight.ToSvg(16))@((MarkupString)IconCatalog.ChevronRight.ToSvg(16))</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+</div>

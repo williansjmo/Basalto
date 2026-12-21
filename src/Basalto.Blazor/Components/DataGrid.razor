@@ -1,0 +1,123 @@
+@using Basalto.Core.Data
+@using Basalto.Core.Layout
+@using Basalto.Core.Rendering
+@using Basalto.Core.Selection
+@typeparam TItem
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="@ViewportClass" @ref="_viewportElement">
+        <table class="@TableClass"
+               style="@TableStyle"
+               role="grid"
+               aria-label="@AriaLabel"
+               aria-rowcount="@RowCountAttribute"
+               aria-colcount="@_columns.Count"
+               aria-multiselectable="@AriaMultiSelectable"
+               aria-busy="@AriaBusy">
+            <thead>
+                <tr role="row">
+                    @for (int colIndex = 0; colIndex < _columns.Count; colIndex++)
+                    {
+                        GridColumn<TItem> column = _columns[colIndex];
+                        string columnKey = column.Key;
+                        <th scope="col"
+                            role="columnheader"
+                            class="@HeaderClass(column)"
+                            aria-sort="@AriaSort(columnKey)">
+                            @if (column.Sortable)
+                            {
+                                <button type="button"
+                                        class="bsl-datagrid__sort"
+                                        @onclick="args => HandleSortAsync(columnKey, args)">
+                                    <span class="bsl-datagrid__sort-label">@column.Header</span>
+                                    <span class="bsl-datagrid__sort-icon" aria-hidden="true">@SortIcon(columnKey)</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="bsl-datagrid__header-label">@column.Header</span>
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (ShowMessageRow)
+                {
+                    <tr role="row">
+                        <td class="bsl-datagrid__message" role="gridcell" colspan="@ColumnSpan" aria-live="polite">@MessageText</td>
+                    </tr>
+                }
+                else if (HasVisibleRows)
+                {
+                    @if (HasTopSpacer)
+                    {
+                        <tr class="bsl-datagrid__spacer" aria-hidden="true">
+                            <td colspan="@ColumnSpan" style="@SpacerStyle(_topSpacerHeight)"></td>
+                        </tr>
+                    }
+                    @for (int rowIndex = _firstRenderedRow; rowIndex < _endRenderedRow; rowIndex++)
+                    {
+                        int capturedRow = rowIndex;
+                        TItem item = _items[rowIndex];
+                        bool rowSelected = IsRowSelected(capturedRow);
+                        <tr role="row"
+                            class="@RowClass(capturedRow, rowSelected)"
+                            style="@RowStyle(capturedRow)"
+                            data-row="@capturedRow"
+                            aria-selected="@RowAriaSelected(rowSelected)">
+                            @for (int colIndex = 0; colIndex < _columns.Count; colIndex++)
+                            {
+                                int capturedCol = colIndex;
+                                GridColumn<TItem> column = _columns[colIndex];
+                                GridCell cell = new(capturedRow, capturedCol);
+                                bool cellSelected = IsCellSelected(cell);
+                                <td role="gridcell"
+                                    class="@CellClass(column, cellSelected)"
+                                    tabindex="@(RovingCell == cell ? "0" : "-1")"
+                                    data-row="@capturedRow"
+                                    data-col="@capturedCol"
+                                    aria-selected="@CellAriaSelected(cellSelected)"
+                                    @onclick="args => HandleCellClickAsync(cell, args)"
+                                    @onkeydown="args => HandleCellKeyDownAsync(cell, args)">
+                                    @if (column.CellTemplate is not null)
+                                    {
+                                        @column.CellTemplate(item)
+                                    }
+                                    else
+                                    {
+                                        @column.TextSelector(item)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    @if (HasBottomSpacer)
+                    {
+                        <tr class="bsl-datagrid__spacer" aria-hidden="true">
+                            <td colspan="@ColumnSpan" style="@SpacerStyle(_bottomSpacerHeight)"></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (IsLoading && HasVisibleRows)
+    {
+        <div class="bsl-datagrid__status" role="status" aria-live="polite">@LoadingText</div>
+    }
+    @if (HasError)
+    {
+        <div class="bsl-datagrid__error" role="alert">
+            <span class="bsl-datagrid__error-text">@ErrorText</span>
+            <button type="button" class="bsl-datagrid__retry" @onclick="HandleRetryAsync">@RetryText</button>
+        </div>
+    }
+    <BasaltoPagination PageIndex="@Pagination.PageIndex"
+                       PageSize="@Pagination.PageSize"
+                       TotalCount="@Pagination.TotalCount"
+                       MaxVisiblePages="@MaxVisiblePages"
+                       PageSizeOptions="@PageSizeOptions"
+                       PageChanged="@HandlePageChangedAsync"
+                       PageSizeChanged="@HandlePageSizeChangedAsync" />
+</div>

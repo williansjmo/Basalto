@@ -1,0 +1,49 @@
+@if (!string.IsNullOrEmpty(Label))
+{
+    <label class="@CssWrapperClass" @onclick="HandleClickAsync">
+        <input @attributes="AdditionalAttributes"
+               type="checkbox"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               aria-checked="@(Indeterminate ? "mixed" : Value.ToString().ToLower())"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssBoxClass" aria-hidden="true">
+            @if (Indeterminate)
+            {
+                <svg class="bsl-checkbox__indeterminate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+            }
+            else if (Value)
+            {
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            }
+        </span>
+        <span class="@CssLabelClass">@Label</span>
+    </label>
+}
+else
+{
+    <div class="@CssWrapperClass">
+        <input @attributes="AdditionalAttributes"
+               type="checkbox"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               aria-checked="@(Indeterminate ? "mixed" : Value.ToString().ToLower())"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssBoxClass" aria-hidden="true">
+            @if (Indeterminate)
+            {
+                <svg class="bsl-checkbox__indeterminate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+            }
+            else if (Value)
+            {
+                <svg class="bsl-checkbox__checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            }
+        </span>
+    </div>
+}

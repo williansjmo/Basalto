@@ -1,0 +1,45 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.ToggleButtonDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Estado alternable" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:ToggleButton Content="Negrita" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Cursiva" IsChecked="true" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Subrayado" IsEnabled="false" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Variantes"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:ToggleButton Content="Primary" Variant="Primary" IsChecked="true" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Secondary" Variant="Secondary" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Outline" Variant="Outline" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Ghost" Variant="Ghost" Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Danger" Variant="Danger" IsChecked="true" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con icono"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <controls:ToggleButton Content="Favorito"
+                                   Icon="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11L12 16M12 8L12.01 8"
+                                   IconPlacement="Start"
+                                   Margin="0,0,8,0" />
+            <controls:ToggleButton Content="Activo"
+                                   Icon="M5 12.5l4.5 4.5L19 7.5"
+                                   IconPlacement="Start"
+                                   IsChecked="true" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

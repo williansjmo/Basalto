@@ -1,0 +1,27 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="progressbar-basic">
+        <h2 id="progressbar-basic">Progreso determinado</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressBar Label="Carga" LabelId="demo-progress-load-label" Value="25" />
+            <Basalto.Blazor.Components.ProgressBar Label="Sincronización" LabelId="demo-progress-sync-label" Value="60" ValueText="60 de 100 archivos" />
+            <Basalto.Blazor.Components.ProgressBar Label="Completado" LabelId="demo-progress-done-label" Value="100" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="progressbar-sizes">
+        <h2 id="progressbar-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressBar Size="Basalto.Core.Controls.ProgressBarSize.Small" Value="40" Label="Pequeño" LabelId="demo-progress-sm-label" />
+            <Basalto.Blazor.Components.ProgressBar Size="Basalto.Core.Controls.ProgressBarSize.Medium" Value="40" Label="Mediano" LabelId="demo-progress-md-label" />
+            <Basalto.Blazor.Components.ProgressBar Size="Basalto.Core.Controls.ProgressBarSize.Large" Value="40" Label="Grande" LabelId="demo-progress-lg-label" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="progressbar-indeterminate">
+        <h2 id="progressbar-indeterminate">Indeterminado y rango personalizado</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressBar ValueText="Calculando" />
+            <Basalto.Blazor.Components.ProgressBar Min="0" Max="20" Value="5" Label="5 de 20" LabelId="demo-progress-range-label" />
+        </div>
+    </section>
+</div>

@@ -1,0 +1,70 @@
+@page "/controls/donut-chart"
+@model Basalto.Gallery.Razor.Pages.DonutChartPageModel
+@{
+    ViewData["Title"] = "DonutChart - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 16</p>
+<h1>DonutChart</h1>
+<p>Gráfico de anillo con leyenda, porcentajes y resumen accesible.</p>
+
+<section class="gallery-demo" aria-labelledby="donut-basic">
+    <h2 id="donut-basic">Distribución básica</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 300px; height: 300px;" role="img" aria-label="Distribución de mercado 2024">
+            @Html.Raw(Model.BasicSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Anillo con 5 porciones y leyenda.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="donut-gap">
+    <h2 id="donut-gap">Con separación entre porciones</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 300px; height: 300px;" role="img" aria-label="Distribución con espacios">
+            @Html.Raw(Model.GapSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Espacio angular de 4° entre porciones.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="donut-thin">
+    <h2 id="donut-thin">Anillo fino (radio interno 80%)</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 300px; height: 300px;" role="img" aria-label="Anillo fino">
+            @Html.Raw(Model.ThinSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Ratio interno 0.8 para anillo delgado.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="donut-start">
+    <h2 id="donut-start">Ángulo de inicio personalizado</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 300px; height: 300px;" role="img" aria-label="Inicio a las 3 en punto">
+            @Html.Raw(Model.StartSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Inicio en 0° (3 en punto) en lugar de -90° (12 en punto).</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="donut-nolegend">
+    <h2 id="donut-nolegend">Sin leyenda</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 250px; height: 250px;" role="img" aria-label="Solo anillo">
+            @Html.Raw(Model.NoLegendSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Leyenda desactivada para uso en espacios reducidos.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="donut-title">
+    <h2 id="donut-title">Con título</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-donutchart" style="width: 300px; height: 300px;" role="img" aria-label="Canales de venta">
+            @Html.Raw(Model.TitledSvg)
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Título accesible en la parte superior.</p>
+</section>

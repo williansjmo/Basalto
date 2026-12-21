@@ -1,0 +1,125 @@
+@using Basalto.Core.Charts
+@using Basalto.Blazor.Components
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="donut-basic">
+        <h2 id="donut-basic">Distribución básica</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="BasicModel"
+                        Width="300"
+                        Height="300"
+                        AriaLabel="Distribución de mercado 2024"
+                        Id="demo-donut-basic" />
+        </div>
+        <p class="gallery-demo__caption">Anillo con 5 porciones y leyenda.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="donut-gap">
+        <h2 id="donut-gap">Con separación entre porciones</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="BasicModel"
+                        Options="GapOptions"
+                        Width="300"
+                        Height="300"
+                        AriaLabel="Distribución con espacios"
+                        Id="demo-donut-gap" />
+        </div>
+        <p class="gallery-demo__caption">Espacio angular de 4° entre porciones.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="donut-small">
+        <h2 id="donut-small">Anillo fino (radio interno 80%)</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="BasicModel"
+                        Options="ThinOptions"
+                        Width="300"
+                        Height="300"
+                        AriaLabel="Anillo fino"
+                        Id="demo-donut-thin" />
+        </div>
+        <p class="gallery-demo__caption">Ratio interno 0.8 para anillo delgado.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="donut-start">
+        <h2 id="donut-start">Ángulo de inicio personalizado</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="BasicModel"
+                        Options="StartOptions"
+                        Width="300"
+                        Height="300"
+                        AriaLabel="Inicio a las 3 en punto"
+                        Id="demo-donut-start" />
+        </div>
+        <p class="gallery-demo__caption">Inicio en 0° (3 en punto) en lugar de -90° (12 en punto).</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="donut-no-legend">
+        <h2 id="donut-no-legend">Sin leyenda</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="BasicModel"
+                        Options="NoLegendOptions"
+                        Width="250"
+                        Height="250"
+                        AriaLabel="Solo anillo"
+                        Id="demo-donut-nolegend" />
+        </div>
+        <p class="gallery-demo__caption">Leyenda desactivada para uso en espacios reducidos.</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="donut-title">
+        <h2 id="donut-title">Con título</h2>
+        <div class="gallery-demo__row">
+            <DonutChart Model="TitledModel"
+                        Width="300"
+                        Height="300"
+                        AriaLabel="Canales de venta"
+                        Id="demo-donut-title" />
+        </div>
+        <p class="gallery-demo__caption">Título accesible en la parte superior.</p>
+    </section>
+</div>
+
+@code {
+    private static readonly DonutSlice[] BasicSlices =
+    [
+        new("Web", 45),
+        new("Móvil", 25),
+        new("Tienda", 15),
+        new("Partner", 10),
+        new("Otros", 5),
+    ];
+
+    private static readonly DonutSlice[] TitledSlices =
+    [
+        new("Online", 60),
+        new("Presencial", 30),
+        new("Telefónico", 10),
+    ];
+
+    private DonutChartModel BasicModel => new(BasicSlices);
+    private DonutChartModel TitledModel => new(TitledSlices, "Canales de venta 2024");
+
+    private DonutChartLayoutOptions GapOptions => new(
+        innerRadiusRatio: 0.6,
+        gapDegrees: 4,
+        startAngleDegrees: -90,
+        showLegend: true);
+
+    private DonutChartLayoutOptions ThinOptions => new(
+        innerRadiusRatio: 0.8,
+        gapDegrees: 0,
+        startAngleDegrees: -90,
+        showLegend: true);
+
+    private DonutChartLayoutOptions StartOptions => new(
+        innerRadiusRatio: 0.6,
+        gapDegrees: 0,
+        startAngleDegrees: 0,
+        showLegend: true);
+
+    private DonutChartLayoutOptions NoLegendOptions => new(
+        innerRadiusRatio: 0.6,
+        gapDegrees: 0,
+        startAngleDegrees: -90,
+        showLegend: false);
+}

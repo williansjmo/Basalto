@@ -1,0 +1,54 @@
+namespace Basalto.Gallery.Shared;
+
+public sealed record GalleryControl(
+    int Number,
+    string Name,
+    string Slug,
+    string Summary,
+    string Milestone);
+
+public sealed record GalleryTheme(string Value, string Label);
+
+public static class GalleryCatalog
+{
+    public static IReadOnlyList<GalleryControl> Controls { get; } =
+    [
+        new(1, "Button", "button", "Botón de acción con variantes, énfasis y estados de interacción.", "M1"),
+        new(2, "IconButton", "icon-button", "Botón compacto con un icono vectorial y nombre accesible obligatorio.", "M1"),
+        new(3, "ToggleButton", "toggle-button", "Botón con estado alternable para opciones simples o agrupadas.", "M1"),
+        new(4, "TextBox", "text-box", "Campo de texto con etiqueta, ayuda, validación y estados de error.", "M1"),
+        new(5, "CheckBox", "check-box", "Casilla de selección booleana con estado indeterminado opcional.", "M1"),
+        new(6, "RadioButton", "radio-button", "Opción excluyente dentro de un grupo con navegación por flechas.", "M1"),
+        new(7, "ToggleSwitch", "toggle-switch", "Interruptor booleano para activar o desactivar ajustes.", "M1"),
+        new(8, "ComboBox", "combo-box", "Selector desplegable con teclado, búsqueda y lista virtualizable.", "M1"),
+        new(9, "Card", "card", "Contenedor agrupado para contenido y acciones relacionadas.", "M1"),
+        new(10, "Badge", "badge", "Etiqueta breve de estado, categoría o conteo.", "M1"),
+        new(11, "ProgressBar", "progress-bar", "Indicador lineal de progreso determinado o indeterminado.", "M1"),
+        new(12, "ProgressRing", "progress-ring", "Indicador circular de progreso determinado o indeterminado.", "M1"),
+        new(13, "InfoBar", "info-bar", "Mensaje en línea con severidad y acción opcional.", "M1"),
+        new(14, "DataGrid", "data-grid", "Tabla de datos de solo lectura con paginación, ordenación y virtualización.", "M1"),
+        new(15, "Chart", "chart", "Gráfico cartesiano de líneas, áreas, columnas y barras.", "M1"),
+        new(16, "DonutChart", "donut-chart", "Gráfico de anillo con leyenda, porcentajes y resumen accesible.", "M1"),
+        new(17, "Sparkline", "sparkline", "Mini gráfico de líneas, áreas o columnas sin ejes.", "M1"),
+    ];
+
+    public static IReadOnlyList<GalleryTheme> Themes { get; } =
+    [
+        new("system", "Sistema"),
+        new("light", "Claro"),
+        new("dark", "Oscuro"),
+        new("high-contrast", "Alto contraste"),
+    ];
+
+    public static GalleryControl? Find(string? slug) =>
+        Controls.FirstOrDefault(control =>
+            string.Equals(control.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static string NormalizeTheme(string? value)
+    {
+        string? match = Themes
+            .FirstOrDefault(theme => string.Equals(theme.Value, value, StringComparison.OrdinalIgnoreCase))
+            ?.Value;
+        return match ?? "system";
+    }
+}

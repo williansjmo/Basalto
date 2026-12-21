@@ -1,0 +1,27 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="progressring-basic">
+        <h2 id="progressring-basic">Progreso determinado</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressRing Label="Carga" Value="25" />
+            <Basalto.Blazor.Components.ProgressRing Label="Sincronización" Value="60" ValueText="60 %" />
+            <Basalto.Blazor.Components.ProgressRing Label="Completado" Value="100" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="progressring-sizes">
+        <h2 id="progressring-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressRing Size="Basalto.Core.Controls.ProgressRingSize.Small" Value="40" Label="Pequeño" />
+            <Basalto.Blazor.Components.ProgressRing Size="Basalto.Core.Controls.ProgressRingSize.Medium" Value="40" Label="Mediano" />
+            <Basalto.Blazor.Components.ProgressRing Size="Basalto.Core.Controls.ProgressRingSize.Large" Value="40" Label="Grande" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="progressring-indeterminate">
+        <h2 id="progressring-indeterminate">Indeterminado y rango personalizado</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ProgressRing Label="Calculando" />
+            <Basalto.Blazor.Components.ProgressRing Min="0" Max="20" Value="5" Label="5 de 20" />
+        </div>
+    </section>
+</div>

@@ -8,6 +8,107 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
+  - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
+  - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.
+    - `Button`: botón de acción con label/contenido.
+    - `IconButton`: botón solo icono con `Label` obligatorio (`aria-label`) y validación en `OnParametersSet`.
+    - `ToggleButton`: botón con estado alternable (`Value`/`ValueChanged` two-way binding, `aria-pressed`).
+  - CSS generado en `tools/Basalto.ThemeCompiler/CssGenerator.cs` → `basalto.css`: `.bsl-button`, variantes, tamaños, `.bsl-icon-button`, `.bsl-toggle-button[aria-pressed="true"]`, spinner, capas de estado (hover/pressed/focus-visible con opacidad via CSS vars), estados disabled/loading, forced-colors (High Contrast), `@keyframes bsl-spin`, `prefers-reduced-motion`.
+  - Tests bUnit: `ButtonTests` (12), `IconButtonTests` (6), `ToggleButtonTests` (5) cubren render, variantes, tamaños, iconos, estados, clicks, validación y atributos extra.
+  - Galerías actualizadas: `ButtonDemo.razor`, `IconButtonDemo.razor`, `ToggleButtonDemo.razor` en Blazor; páginas `Button.cshtml`, `IconButton.cshtml`, `ToggleButton.cshtml` en Razor Pages con demos HTML/CSS idénticas; `ControlPage.razor` renderiza demos reales según slug.
+  - Snapshot actualizado: `gallery-control-button.html` refleja la nueva ficha interactiva.
+
+- **M1 Slice 2 - Controles de formulario (TextBox, CheckBox, RadioButton, ToggleSwitch):**
+  - `Basalto.Core.Controls`: enums compartidos `TextBoxSize`, `CheckBoxSize`, `RadioButtonSize`, `ToggleSwitchSize` con XML docs.
+  - `Basalto.Blazor.Components`: componentes nativos SSR-ready con binding bidireccional y estados accesibles:
+    - `TextBox`: tipos `text`/`password`/`email`/`search`/`tel`/`url`/`number`, etiqueta, placeholder, ayuda, error (`aria-invalid` + `role="alert"`), disabled/readonly/required, tamaños, `maxlength`/`minlength`/`pattern`/`inputmode`/`autocomplete`, id automático y `aria-describedby`.
+    - `CheckBox`: marcado, indeterminado (`aria-checked="mixed"`), etiqueta opcional, tamaños, disabled.
+    - `RadioButton`: `Name` obligatorio (`[EditorRequired]`), selección, etiqueta opcional, tamaños, disabled.
+    - `ToggleSwitch`: `role="switch"`, `aria-checked`, etiqueta opcional, tamaños, disabled.
+  - CSS en `tools/Basalto.ThemeCompiler/CssGenerator.cs` → `basalto.css`: `.bsl-textbox*`, `.bsl-checkbox*`, `.bsl-radio*`, `.bsl-toggle*` con capas de estado, tamaños, `forced-colors` y `prefers-reduced-motion`.
+  - Tokens en `themes/components.json`: `textbox.*`, `checkbox.*`, `radiobutton.*`, `toggleswitch.*`; regenerados `basalto.css` (Blazor y Razor), manifiesto y XAML de WPF.
+  - Tests bUnit nuevos: `TextBoxTests` (18), `CheckBoxTests` (9), `RadioButtonTests` (9), `ToggleSwitchTests` (8) = 44 (total Blazor 129, total solución 991).
+  - Galerías y documentación: demos Blazor (`TextBoxDemo`, `CheckBoxDemo`, `RadioButtonDemo`, `ToggleSwitchDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`); guías `docs/controls/{textbox,checkbox,radiobutton,toggleswitch}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
+- **M1 Slice 3 - Presentación y retroalimentación (Card, Badge, ProgressBar, ProgressRing, InfoBar):**
+  - `Basalto.Core.Controls`: enums compartidos `BadgeTone` (Neutral/Accent/Success/Warning/Danger/Info), `BadgeSize`, `ProgressBarSize`, `ProgressRingSize` e `InfoBarSeverity` con XML docs.
+  - `Basalto.Blazor.Components`: `ClassMerge` (fusión de `class` adicional) y componentes SSR-ready:
+    - `Card`: contenedor con `Title`, cuerpo, `Footer`, `Elevated` y atributos adicionales.
+    - `Badge`: etiqueta `<span>` con tonos semánticos, tamaños y atributos adicionales.
+    - `ProgressBar`: `role="progressbar"`, modo determinado (`Value`/`Min`/`Max`/`ValueText`/`Label`/`LabelId`) e indeterminado, tamaños y validación de rango.
+    - `ProgressRing`: indicador circular SVG con `role="progressbar"`, determinado/indeterminado, tamaños, `Label` (`aria-label`) y validación de rango.
+    - `InfoBar`: 4 severidades con `role="status"`/`"alert"` y `aria-live`, título, mensaje, `ActionText`/`OnAction`, `Dismissible`/`OnDismiss`/`DismissLabel`.
+  - CSS en `CssGenerator.cs`: `.bsl-card*`, `.bsl-badge*`, `.bsl-progressbar*` (animación indeterminada), `.bsl-progressring*` (spin SVG), `.bsl-infobar*`, con `forced-colors` y `prefers-reduced-motion`/`data-bsl-motion="reduced"`.
+  - Tokens en `themes/components.json`: `card.*`, `badge.*`, `progressbar.*`, `progressring.*`, `infobar.*`; regenerados CSS (Blazor y Razor), manifiesto y XAML de WPF.
+  - Tests bUnit nuevos: `CardTests` (5), `BadgeTests` (12), `ProgressBarTests` (13), `ProgressRingTests` (12), `InfoBarTests` (11) = 53 (más 5 casos de snapshot de galería; total Blazor 191, total solución 1053).
+  - Galerías y documentación: demos Blazor (`CardDemo`, `BadgeDemo`, `ProgressBarDemo`, `ProgressRingDemo`, `InfoBarDemo`) conectadas en `ControlPage.razor`; páginas Razor Pages estáticas (`Card`, `Badge`, `ProgressBar`, `ProgressRing`, `InfoBar`); snapshots de galería para los 5 controles; guías `docs/controls/{card,badge,progressbar,progressring,infobar}.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
+- **M1 Slice 4 - ComboBox sobre `<select>` nativo:**
+  - `Basalto.Core.Controls`: enum `ComboBoxSize` (Small/Medium/Large) y registro `ComboBoxOption` (`Value`, `Label`, `Disabled`) con XML docs.
+  - `Basalto.Blazor.Components.ComboBox`: `<select>` nativo estilizado con `Options` validadas (sin nulos, valores únicos no vacíos y etiquetas no vacías), `Placeholder` deshabilitado, `Label`/`HelperText`/`ErrorText`, `Size`, `Disabled`, `Required`, `Name`/`InputId` (id único si se omite), binding `Value`/`ValueChanged`, y cambios ignorados hacia valores desconocidos/deshabilitados.
+  - Corrección ARIA: `TextBox` y `ComboBox` emiten `aria-required="true"` como cadena en lugar de atributo booleano minimizado; snapshot de TextBox actualizado.
+  - Tokens en `themes/components.json`: `combobox.*`; CSS `.bsl-combobox*` con foco, error, deshabilitado, icono de flecha decorativo, `forced-colors` y movimiento reducido; regenerados los 9 archivos de tema.
+  - Tests bUnit: `ComboBoxTests` (20) y aserción ARIA actualizada en `TextBoxTests`; total Blazor 212, total solución 1074.
+  - Galerías y documentación: `ComboBoxDemo.razor` conectado en `ControlPage.razor`, página estática `ComboBox.cshtml`, snapshot `gallery-control-combo-box.html`, guía `docs/controls/combobox.md`; `parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados. El popup ARIA personalizado con lista virtualizada queda pospuesto (candidato a 1.1/1.3+).
+
+- **M1 Slice 5 - DataGrid y BasaltoPagination:**
+  - `Basalto.Core.Data`: `GridDataEngine<TItem>` admite `maxVisiblePages` configurable en el constructor (validado) y `SetSortAsync`/`ToggleSortAsync` aceptan `resetPage` (predeterminado `true`) para conservar la página y ajustarla si el total se reduce.
+  - `Basalto.Blazor.Components`: `DataGrid<TItem>` de solo lectura con `ItemsSource` en memoria (`CollectionDataProvider`, incluye `ObservableCollection` en vivo) o `DataProvider` remoto (`GridDataEngine`: cancelación, respuestas obsoletas descartadas, estados Loading/Empty/Error y reintento, `RefreshAsync`); paginación cliente/remota; ordenación simple/multicolumna con `Sorting`/`Sorted`, `SortComparer` y `ResetPageOnSort`; selección de fila o celda (`SelectionMode`/`GridSelectionUnit`), `SelectionChanged`; navegación completa por teclado (`GridKeyboardNavigator`); copia TSV con `ClipboardFormatter` (`OnCopy`); virtualización fija y variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `Overscan`, `OnViewportMetrics`); textos Loading/Empty/Error/Retry localizables.
+  - `BasaltoPagination`: componente público reutilizable (primera/anterior/siguiente/última, números con elipsis, selector de tamaño de página, resumen "Mostrando X-Y de Z"), usado como pie del grid y documentado para uso independiente.
+  - `basalto.js`: helpers `attachViewport`, `detachViewport`, `scrollViewportTo` y `focusCell` para medir el viewport virtual y enfocar celdas fuera de ventana.
+  - Tokens en `themes/components.json`: `grid.*` y `pagination.*`; CSS `.bsl-datagrid*` y `.bsl-pagination*` con `forced-colors` y movimiento reducido; regenerados CSS de Blazor/Razor, manifiesto, C# y XAML de WPF.
+  - Tests: `DataGridTests` (38) y `PaginationTests` (9) en bUnit; 4 casos nuevos en `GridDataEngineTests` (constructor y `resetPage`); total Blazor 260, total solución 1126.
+  - Galerías y documentación: `DataGridDemo.razor` conectado en `ControlPage.razor`, página Razor SSR `DataGrid.cshtml` con `GridQueryString` y `BasaltoPagination` independiente, snapshot `gallery-control-data-grid.html`, guía `docs/controls/datagrid.md`; `docs/controls/parity.md`, `ROADMAP.md` y `docs/gallery.md` actualizados.
+
+- **M1 Slice 6 - Chart, DonutChart, Sparkline:**
+  - `Basalto.Core.Charts`: modelos inmutables `ChartModel`/`DonutChartModel`/`SparklineModel` con validación; layout automático `ChartLayout`/`DonutChartLayout`/`SparklineLayout` (ejes lineales/log/temporales/categóricos, apilado, leyenda, ticks); builders de escena `ChartSceneBuilder`/`DonutChartSceneBuilder`/`SparklineSceneBuilder`; resúmenes de accesibilidad `ChartAccessibilitySummary`/`DonutChartAccessibilitySummary`/`SparklineAccessibilitySummary` (title/desc + tabla de datos).
+  - `Basalto.Blazor.Components`: `Chart` (líneas, áreas, columnas, barras; `ChartKind`, `ChartLayoutOptions`, ejes categóricos/lineales/log/time, apilado), `DonutChart` (anillo con `InnerRadiusRatio`, `GapDegrees`, `StartAngleDegrees`, leyenda), `Sparkline` (línea, área, columnas; `SparklineKind`, `SparklineLayoutOptions`); todos renderizan SVG determinista via `SvgSceneRenderer` con `MarkupString`, colores por token `var(--bsl-chart.series.N)`, `title`/`desc` ARIA, `prefers-reduced-motion` y `forced-colors`.
+  - Tokens en `themes/components.json`: `chart.*`, `donutChart.*`, `sparkline.*`; CSS `.bsl-chart*`, `.bsl-donutchart*`, `.bsl-sparkline*`; regenerados CSS Blazor/Razor, manifiesto, C# y XAML WPF.
+  - Tests: core chart layout/accessibility/hit-testing/keyboard (existentes); galerías Blazor interactiva + Razor SSR estática; docs `docs/controls/{chart,donut-chart,sparkline}.md`; `parity.md`, `ROADMAP.md`, `docs/gallery.md` actualizados.
+
+- **M2 - Ola WPF (17 controles + galería):**
+  - `Basalto.Wpf.Controls`: 17 controles WPF con `DependencyProperty`, `ControlTemplate` y tokens Basalto:
+    - `Button`, `IconButton`, `ToggleButton`: variantes (Primary/Secondary/Outline/Ghost/Danger), tamaños (Sm/Md/Lg), icono `Geometry`, loading, disabled.
+    - `TextBox`: etiqueta, placeholder, ayuda, error, tamaños, requerido, solo lectura.
+    - `CheckBox`, `RadioButton`, `ToggleSwitch`: estados (marcado/indeterminado, grupo exclusivo, on/off), tamaños, disabled.
+    - `ComboBox`: sobre `System.Windows.Controls.ComboBox`, etiqueta/ayuda/error/placeholder, tamaños, requerido.
+    - `Card`, `Badge`: contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños.
+    - `ProgressBar`, `ProgressRing`: determinado/indeterminado, tamaños.
+    - `InfoBar`: 4 severidades, título/mensaje, descartable, evento `Dismissed`.
+    - `DataGrid`: solo lectura, paginación (`PageSize`/`CurrentPage`/`TotalCount`), ordenación, selección.
+    - `Chart`, `DonutChart`, `Sparkline`: gráficos cartesianos, anillo y mini-gráfico con `ControlTemplate`.
+  - `Basalto.Gallery.Wpf`: galería con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
+  - Documentación: `ROADMAP.md` (progreso M2), `docs/gallery.md` (galería WPF) actualizados.
+
+- **M3 - Ola Windows Forms (17 controles + galería):**
+  - `Basalto.WinForms`: nuevo proyecto con `UseWindowsForms` y referencia a `Basalto.Core`; `BasaltoTheme` estático con temas Light/Dark/HighContrast y conversión `BasaltoColor` → `System.Drawing.Color`.
+  - `Basalto.WinForms.Controls`: 17 controles con painting personalizado (GDI+ `GraphicsPath` redondeado) y tokens Basalto:
+    - `Button`, `IconButton`, `ToggleButton`: variantes (Primary/Secondary/Outline/Ghost/Danger), tamaños (Sm/Md/Lg), estados hover/pressed/disabled/loading.
+    - `TextBox`: etiqueta, ayuda, error, tamaños.
+    - `CheckBox`, `RadioButton`, `ToggleSwitch`: estados (marcado/indeterminado, grupo, on/off), tamaños.
+    - `ComboBox`: sobre `System.Windows.Forms.ComboBox` con `OwnerDrawFixed`, etiqueta/ayuda/error, tamaños, chevron.
+    - `Card`, `Badge`: contenedor con título/elevación; badge con 6 tonos semánticos y 3 tamaños.
+    - `ProgressBar`, `ProgressRing`: determinado/indeterminado con animación por `Timer`, tamaños.
+    - `InfoBar`: 4 severidades, título/mensaje, descartable, evento `Dismissed`.
+    - `DataGrid`: sobre `DataGridView` de solo lectura, paginación, estilos Basalto.
+    - `Chart`, `DonutChart`, `Sparkline`: gráficos cartesianos, anillo con leyenda, mini-gráfico con painting GDI+.
+  - `Basalto.Gallery.WinForms`: galería con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
+  - Documentación: `ROADMAP.md` (progreso M3), `docs/gallery.md` (galería WinForms) actualizados.
+
+- **M4 - Ola .NET MAUI (Preview: 17 controles + galería):**
+  - `Basalto.Maui`: biblioteca empaquetable `net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0` (Android 24, iOS/Mac Catalyst 15, Windows 10 17763) con `BasaltoTheme` (`Current`, `ThemeChanged`, `UseLight`/`UseDark`/`UseHighContrast`, `ResolveColor`/`ResolveToken`), `ThemeColors` y `ThemeHelper` (suscripción por `Loaded`/`Unloaded` al cambio de tema).
+  - `Basalto.Maui.Rendering`: `MauiSceneRenderer` dibuja escenas de `Basalto.Core` sobre `Microsoft.Maui.Graphics` (`ICanvas`).
+  - `Basalto.Maui.Controls`: 17 controles con `BindableProperty` y tokens: `Button`, `IconButton`, `ToggleButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `ComboBox` (sobre `Picker` nativo), `Card`, `Badge`, `ProgressBar`, `ProgressRing`, `InfoBar`, `DataGrid`, `Chart`, `DonutChart` y `Sparkline`. Los gráficos usan `GraphicsView` + `IDrawable` y los layouts/escenas/resúmenes de accesibilidad de `Basalto.Core`.
+  - `DataGrid` MAUI: modo `ItemsSource` (paginación cliente con `BasaltoPagination`, columnas explícitas `DataGridColumn`/`Columns` o inferidas, ordenación por clic asc → desc → sin orden, `Sorted`, selección de fila o celda con `SelectionMode`/`SelectionUnit`/`SelectionChanged`/`SelectedCells`, copia TSV con `BuildTsv`/`CopySelectionAsync` y botón `CopyText`, anuncios con `SemanticScreenReader`) y modo `SetDataProvider<TItem>(IGridDataProvider<TItem>)` respaldado por `GridDataEngine<TItem>` (cancelación y descarte de respuestas obsoletas, estados Loading/Empty/Error con reintento, `RefreshAsync`/`RetryAsync`, paginación y ordenación remotas, `LoadingText`/`EmptyText`/`ErrorText`/`RetryText`/`CopiedText`). Limitaciones documentadas: sin teclado de rejilla ni virtualización.
+  - `BasaltoPagination` MAUI: componente público independiente y pie de `DataGrid` con primera/anterior/siguiente/última, páginas visibles con elipsis, selector de tamaño de página (`PageSizeOptions`), resumen, `HasNextPage` cuando el total es desconocido, etiquetas semánticas y eventos `PageChanged`/`PageSizeChanged`.
+  - Temas MAUI generados: `MauiXamlGenerator` en `tools/Basalto.ThemeCompiler` emite `src/Basalto.Maui/Resources/Styles/Generated/{Light,Dark,HighContrast}.xaml` (paletas `BasaltoColor*` y tokens numéricos) y code-behind `partial` con `InitializeComponent()`; `ThemeCompiler --verify` los valida.
+  - `samples/Basalto.Gallery.Maui`: galería MAUI con navegación por los 17 controles, demos en C#, selector de tema (Claro/Oscuro/Alto contraste), andamiaje de plataformas Android/iOS/Mac Catalyst/Windows e iconos/splash SVG originales.
+  - `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`: 3 pruebas de los diccionarios XAML generados (clase, paleta, tokens numéricos y code-behind).
+  - `Basalto.Maui.MotionPreferences`: preferencia de movimiento reducido del host (`Current`/`IsReducedMotionEnabled`) conectada a `ProgressBar` y `ProgressRing` indeterminados (indicador estático y sin `IDispatcherTimer` cuando está activa).
+  - Endurecimiento MAUI: los gráficos recalculan su resumen semántico y se invalidan al cambiar de tamaño; `CheckBox` escala y colorea la marca indeterminada con el tamaño y tema activos; `InfoBar` centra el botón de cierre y elimina el espaciado extra cuando no es descartable; `DataGrid` incorpora columnas explícitas (`DataGridColumn`/`Columns`) para evitar la dependencia de reflexión bajo trimming, virtualización opcional (`Virtualize`, `RowHeight`, `RowHeightSelector`, `MaxVisibleRows`, `Overscan` con `VirtualWindow`/`HeightIndex`), observación de `INotifyCollectionChanged` en `ItemsSource` (con resincronización al reconstruirse el `Handler`), además de anuncios de estado y copia TSV.
+  - Documentación y CI: `docs/maui.md` (uso, controles, DataGrid y limitaciones de accesibilidad), `docs/gallery.md`, `docs/controls/parity.md`, `ROADMAP.md`, `CHANGELOG.md` y `README.md` actualizados; job de Windows instala la carga de trabajo `maui` antes de compilar la solución.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):
@@ -18,18 +119,31 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Virtualización: `HeightIndex` (árbol Fenwick de alturas variables con actualización y búsqueda O(log n)) y `VirtualWindow` (ventana visible con overscan para altura fija o variable).
   - Interacción: `FocusOrigin`/`ShowsFocusRing`, `ControlStateMachine` (hover, pressed, focus visible, dragging, disabled, `StateLayerKind` con prioridad y composición de capa de estado, activación con Enter/Space/pointer).
   - Validación: `ValidationRule<T>`, `ValidationRules` (required, min/max/length, pattern, email), `ValidationError`, `ValidationEngine` (campos tipados, reglas en orden, agregación, reset y evento `ValidationChanged`).
+  - Selección y navegación: `SelectionModel`/`SelectionMode`/`SelectionIntent` (modos none/single/multiple, ancla de rango, índice activo, clamped al cambiar el número de elementos y evento `SelectionChanged`), `GridKeyboardNavigator`/`GridCell`/`GridKey`/`GridNavigationModifiers`/`GridNavigationResult` (flechas, Home/End con Control, PageUp/PageDown, Tab/Shift+Tab y extensión con Shift) y `ClipboardFormatter` (TSV con escape de tabuladores, saltos de línea y comillas).
+  - Comandos: `AsyncCommandState` (predicado `CanExecute` en vivo, ejecución única con protección de reentrada, cancelación cooperativa, `LastError`/`WasCanceled`, `RefreshCanExecute`, `Reset` y eventos `StateChanged`/`CanExecuteChanged`).
+  - Animación: `MotionPreference`, `Easing` (lineal y Bézier cúbica compatible con CSS con presets de tokens), `AnimationSpec` (retardo/duración/easing, presets de duración, progreso normalizado y evaluación, `For(MotionPreference)`), `SpringSpec` (resortes subamortiguados, críticos y sobreamortiguados) y `Transition` (transición temporizada o de resorte con movimiento reducido).
+  - Gráficos (modelo y ejes): `ChartPoint`, `ChartSeries`, `ChartKind`/`ChartModel` (series únicas con snapshot inmutable, título y categorías opcionales, apilado validado), `Scale`/`ScaleKind` (lineal, tiempo en milisegundos Unix, logarítmica y categoría/banda con padding, rangos invertidos e inversa continua) y `TickGenerator` (pasos 1/2/5, ticks numéricos y ticks de tiempo con alineación UTC fija o por meses/años calendario).
+  - Gráficos (reducción y apilado): `LttbDownsampler` (LTTB O(n) que conserva primero/último, extremos y empates al primer candidato, con objetivos 1/2 y copias en solo lectura) y `StackAccumulator`/`StackedPoint` (apilado por X exacta en orden de series, positivos y negativos separados desde cero, `Base <= Top`, detección de X duplicada por serie y desbordamiento).
+  - Gráficos (layout, escena, interacción y accesibilidad): `ChartLayout`/`ChartLayoutOptions`/`ChartAxisKind`/`ChartMargins`/`ChartTick`/`ChartLegendItem`/`ChartSeriesLayout`/`ChartPointLayout` (márgenes, título, leyenda, bandas de categoría, ejes automáticos/lineales/tiempo/log/categoría, dominios con inclusión de cero o expansión de valor único, ticks con formato invariante y geometría agrupada o apilada para línea, área, columna y barra); primitivas de escena en `Basalto.Core.Rendering` (`ScenePoint`, `SceneSize`, `SceneRect`, `SceneStroke`, nodos `SceneRectangle`/`SceneLine`/`ScenePolyline`/`SceneCircle`/`SceneText` y `RenderScene`); `ChartSceneBuilder` (cuadrícula, ejes, series, etiquetas, título y leyenda con tokens `chart.series.*`); `ChartHitTester`/`ChartHitResult` (barras por rectángulo y puntos por tolerancia con desempate estable); `ChartAccessibilitySummary`/`ChartTableRow` (título, descripción y tabla de datos por categoría/X/tiempo) y `ChartKeyboardNavigator`/`ChartKey`/`ChartPointReference`/`ChartNavigationResult` (navegación por series y puntos con clamping y omisión de series vacías).
+  - Gráficos (Donut y Sparkline): `DonutSlice`/`DonutChartModel`/`DonutChartLayoutOptions`/`DonutSliceLayout`/`DonutChartLayout` (total con detección de desbordamiento, leyenda, anillo con ratio interno, ángulos de inicio/hueco, porciones cero o suprimidas por hueco y tokens `chart.series.*` cíclicos); `DonutChartSceneBuilder` (polígonos anulares por porción visible, título y leyenda con tokens), `DonutChartHitTester`/`DonutChartHitResult` (anillo, hueco, huecos angulares y desempate a la porción posterior) y `DonutChartAccessibilitySummary` (título, descripción y tabla porción/valor/porcentaje invariante); `SparklineKind`/`SparklineModel`/`SparklineLayoutOptions`/`SparklinePointLayout`/`SparklineLayout` (línea, área y columnas con línea base cero, dominio expandido para valores planos, margen de trazo y barras por ranura), `SparklineSceneBuilder` (polilínea, área rellena con borde, marcador único y columnas con omisión de barras nulas) y `SparklineAccessibilitySummary` (título, descripción con primero/último/mínimo/máximo y tabla índice/valor).
+  - Render, texto e iconos: `CssTokenVariables` (rutas de token a propiedades CSS `--bsl-*`), `IBasaltoCanvas`/`SceneRenderer`/`RecordingCanvas` (contrato de pintado nativo, despacho ordenado de nodos y grabadora para pruebas), `SvgSceneRenderer` (SVG determinista con referencias `var(--bsl-*)`, `title`/`desc`, ARIA por prefijo e identificadores, títulos por nodo escapados y formato invariante), `ITextMeasurer`/`TextLayout` (medición, truncado con elipsis y ajuste de línea con rotura de palabras y protección de pares surrogados) e `IconData`/`IconCatalog` (iconos vectoriales propios 24×24 con render SVG decorativo o etiquetado y `currentColor`).
 - `tools/Basalto.ThemeCompiler`: compila `themes/*.json` a C#, CSS y XAML de WPF, con auditoría de contraste bloqueante y modo `--verify`.
 - Temas: `themes/primitives.json`, `themes/semantic.{light,dark,highcontrast}.json`, `themes/components.json`, `themes/audit.json`.
 - Assets generados:
   - `src/Basalto.Core/Theming/Generated/BasaltoThemes.g.cs` y `DesignTokens.g.cs`.
   - `src/Basalto.Blazor/wwwroot/basalto.css` y `basalto.manifest.json` (copia idéntica en `Basalto.Razor`).
   - `src/Basalto.Wpf/Themes/Generated/{Light,Dark,HighContrast}.xaml`.
-- `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider`.
+- `Basalto.Blazor` (RCL): `basalto.css`, manifiesto, módulo `basalto.js` mínimo y componente `ThemeProvider` (con liberación del módulo al desmontarse).
+- `Basalto.Blazor.Hybrid` (RCL): puente opcional de host con `HybridSafeArea`, `HybridHostState`, `HybridHostStateChangedEventArgs`, `IHybridHost`, `JsInteropHybridHost` (adaptador `window.basaltoHost` con `getState`/`subscribe`/`requestBack`), `HybridHostServiceCollectionExtensions`, componente `HybridProvider` y módulo `basalto.hybrid.js` (variables `--bsl-safe-area-*`, `data-bsl-motion`, `data-bsl-can-go-back` y reducción de duración de movimiento); documentación en `docs/hybrid.md`.
 - `Basalto.Razor` (RCL): assets web compartidos.
 - `Basalto.Wpf`: diccionarios de recursos generados, `Themes/Generic.xaml` y `ThemeInfo`.
-- `tests/Basalto.Core.Tests`: 378 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco y validación).
+- `tests/Basalto.Core.Tests`: 858 pruebas xUnit (color, contraste, catálogo de temas, tokens y capas de estado, paginación/ordenación/query string, motor de datos con concurrencia y cancelación, índice de alturas y ventana virtual, máquina de estados de interacción/foco, validación, selección/navegación por teclado y formato TSV, comando asíncrono con cancelación/reentrancia, easing, animación temporizada, resortes, transiciones, modelo de gráfico, escalas lineal/tiempo/log/categoría, generador de ticks numéricos y de tiempo, LTTB, apilado de series, layout de gráficos, primitivas de escena, constructor de escena, hit-testing, resumen de accesibilidad, navegación por teclado de gráficos, gráficos donut y sparkline, variables CSS de tokens, render SVG de escenas, despacho a canvas y grabadora, medición/truncado/ajuste de texto e iconos).
+- `tests/Basalto.Blazor.Tests`: 46 pruebas bUnit/xUnit de `ThemeProvider` (mapeo de temas, actualización y alta/baja), de `Basalto.Blazor.Hybrid` (área segura, instantáneas de estado, saneo y ciclo de vida de `JsInteropHybridHost`, render/actualización/disposición de `HybridProvider`, cascada de estado y registro DI) y snapshots HTML de la galería Blazor (inicio, ficha de control y control no encontrado).
+- `Basalto.Templates`: paquete de plantillas `dotnet new` con `basalto-blazor` (Blazor Web App Interactive Server con `ThemeProvider`), `basalto-razor` (Razor Pages estáticas) y `basalto-wpf` (aplicación WPF con diccionario `Light`); catálogo `TemplateCatalog` y documentación en `docs/templates.md`.
+- `tests/Basalto.Templates.Tests`: 4 pruebas xUnit de metadatos del paquete, manifiestos `template.json`, salidas primarias, parámetro `basaltoVersion` y referencias de paquete de cada plantilla.
+- `samples/`: galerías esqueleto M0 con catálogo compartido de los 17 controles (`Basalto.Gallery.Shared`) y anfitriones Blazor Web App Interactive Server, Razor Pages y WPF; documentadas en `docs/gallery.md`.
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
-- CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
+- CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados). Los ocho proyectos empaquetables se empaquetan en CI (`Basalto.Core`, `Basalto.Blazor`, `Basalto.Blazor.Hybrid`, `Basalto.Razor`, `Basalto.Wpf`, `Basalto.WinForms`, `Basalto.Maui` y `Basalto.Templates`) y se comprueba que cada paquete incluya una carpeta `lib/` por framework objetivo.
 
 ## [0.1.0-preview.1] - No publicado
 

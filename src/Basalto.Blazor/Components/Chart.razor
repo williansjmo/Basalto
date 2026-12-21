@@ -1,0 +1,65 @@
+@using Basalto.Core.Charts
+@using Basalto.Core.Rendering
+@using Basalto.Core.Theming
+@namespace Basalto.Blazor.Components
+
+<div @attributes="AdditionalAttributes" class="@CssClass" style="@Style" role="img" aria-label="@AriaLabel" aria-describedby="@DescriptionId">
+    @((MarkupString)SvgMarkup)
+</div>
+
+@code {
+    private const string DefaultIdPrefix = "bsl-chart";
+
+    [Parameter]
+    public ChartModel? Model { get; set; }
+
+    [Parameter]
+    public ChartLayoutOptions? Options { get; set; }
+
+    [Parameter]
+    public double Width { get; set; } = 600;
+
+    [Parameter]
+    public double Height { get; set; } = 300;
+
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string SvgMarkup { get; set; } = string.Empty;
+
+    private string DescriptionId => $"{EffectiveId}-desc";
+
+    private string EffectiveId => Id ?? DefaultIdPrefix;
+
+    private string CssClass => ClassMerge.Merge("bsl-chart", AdditionalAttributes);
+
+    private string Style => FormattableString.Invariant($"width: {Width}px; height: {Height}px; display: block;");
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (Width <= 0 || Height <= 0)
+        {
+            SvgMarkup = string.Empty;
+            return;
+        }
+
+        if (Model is null || Model.IsEmpty)
+        {
+            SvgMarkup = string.Empty;
+            return;
+        }
+
+        ChartLayout layout = ChartLayout.Create(Model, Width, Height, Options);
+        RenderScene scene = ChartSceneBuilder.Build(layout);
+        SvgMarkup = SvgSceneRenderer.Render(scene, EffectiveId);
+    }
+}

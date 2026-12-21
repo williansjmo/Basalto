@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.Blazor.Hybrid</AssemblyName>
+    <RootNamespace>Basalto.Blazor.Hybrid</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Blazor.Hybrid</PackageId>
+    <Title>Basalto Hybrid bridge for Blazor</Title>
+    <Description>Optional host bridge for Blazor Hybrid apps: theme, safe area, back navigation and reduced motion synchronization for MAUI, WPF and WinForms WebView hosts.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Blazor\Basalto.Blazor.csproj" />
+  </ItemGroup>
+
+</Project>

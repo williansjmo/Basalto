@@ -30,6 +30,21 @@ public sealed class GridDataEngineTests
         Assert.Throws<ArgumentNullException>(() => new GridDataEngine<int>(null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new GridDataEngine<int>(new DeferredProvider(), pageSize: 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new GridDataEngine<int>(new DeferredProvider(), pageSize: -5));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new GridDataEngine<int>(new DeferredProvider(), maxVisiblePages: PaginationState.MinimumMaxVisiblePages - 1));
+    }
+
+    [Fact]
+    public async Task Constructor_CustomMaxVisiblePages_LimitsVisiblePages()
+    {
+        var provider = CreatePagedProvider(1, 2, 3, 4, 5, 6, 7, 8);
+        var engine = new GridDataEngine<int>(provider, pageSize: 1, maxVisiblePages: 5);
+
+        await engine.RefreshAsync();
+
+        Assert.Equal(5, engine.Pagination.MaxVisiblePages);
+        Assert.Equal(5, engine.Pagination.VisiblePages.Count);
+        Assert.Equal([0, 1, 2, null, 7], engine.Pagination.VisiblePages);
     }
 
     [Fact]
@@ -491,6 +506,75 @@ public sealed class GridDataEngineTests
         Assert.Equal(0, request.PageIndex);
         Assert.Equal(descriptor, Assert.Single(request.SortDescriptors));
         Assert.Equal(new[] { 5, 4 }, engine.Items);
+    }
+
+    [Fact]
+    public async Task SetSortAsync_ResetPageFalse_PreservesCurrentPageAndAppliesOrder()
+    {
+        var provider = CreatePagedProvider(1, 2, 3, 4, 5);
+        var engine = new GridDataEngine<int>(provider, pageSize: 2);
+        await engine.RefreshAsync();
+        await engine.SetPageAsync(1);
+
+        await engine.SetSortAsync([new SortDescriptor("other", SortDirection.Ascending)], resetPage: false);
+
+        Assert.Equal([new SortDescriptor("other", SortDirection.Ascending)], engine.SortDescriptors);
+        Assert.Equal(1, engine.Pagination.PageIndex);
+        GridDataRequest request = provider.Requests[^1];
+        Assert.Equal(1, request.PageIndex);
+        Assert.Equal([new SortDescriptor("other", SortDirection.Ascending)], request.SortDescriptors);
+        Assert.Equal([3, 2], engine.Items);
+    }
+
+    [Fact]
+    public async Task SetSortAsync_ResetPageFalse_ClampsWhenTotalShrinks()
+    {
+        var provider = new DeferredProvider();
+        var engine = new GridDataEngine<int>(provider, pageSize: 2);
+        Task initial = engine.RefreshAsync();
+        provider.Calls[0].Complete([1, 2, 3, 4, 5, 6], totalCount: 6);
+        await initial;
+        Task navigate = engine.SetPageAsync(2);
+        provider.Calls[1].Complete([5, 6], totalCount: 6);
+        await navigate;
+        Assert.Equal(2, engine.Pagination.PageIndex);
+
+        Task sort = engine.SetSortAsync([new SortDescriptor("other")], resetPage: false);
+        Assert.Equal(2, engine.Pagination.PageIndex);
+        Assert.Equal(2, provider.Calls[2].Request.PageIndex);
+        Assert.Equal([new SortDescriptor("other")], provider.Calls[2].Request.SortDescriptors);
+
+        provider.Calls[2].Complete([1, 2], totalCount: 3);
+        Assert.True(SpinWait.SpinUntil(() => provider.Calls.Count >= 4, TimeSpan.FromSeconds(5)));
+        DeferredCall clamped = provider.Calls[3];
+        Assert.Equal(1, clamped.Request.PageIndex);
+        Assert.Equal([new SortDescriptor("other")], clamped.Request.SortDescriptors);
+        clamped.Complete([2, 1], totalCount: 3);
+        await sort;
+
+        Assert.Equal(1, engine.Pagination.PageIndex);
+        Assert.Equal([2, 1], engine.Items);
+    }
+
+    [Fact]
+    public async Task ToggleSortAsync_ResetPageFalse_PreservesCurrentPageInSingleAndMultiColumn()
+    {
+        var provider = CreatePagedProvider(1, 2, 3, 4, 5);
+        var engine = new GridDataEngine<int>(provider, pageSize: 2);
+        await engine.RefreshAsync();
+        await engine.SetPageAsync(1);
+
+        await engine.ToggleSortAsync("other", resetPage: false);
+        Assert.Equal([new SortDescriptor("other")], engine.SortDescriptors);
+        Assert.Equal(1, engine.Pagination.PageIndex);
+        Assert.Equal(1, provider.Requests[^1].PageIndex);
+        Assert.Equal([3, 2], engine.Items);
+
+        await engine.ToggleSortAsync("id", multiColumn: true, resetPage: false);
+        Assert.Equal([new SortDescriptor("other"), new SortDescriptor("id")], engine.SortDescriptors);
+        Assert.Equal(1, engine.Pagination.PageIndex);
+        Assert.Equal(1, provider.Requests[^1].PageIndex);
+        Assert.Equal([new SortDescriptor("other"), new SortDescriptor("id")], provider.Requests[^1].SortDescriptors);
     }
 
     [Fact]

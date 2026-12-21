@@ -1,0 +1,16 @@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="bsl-card__header">
+            <span class="bsl-card__title">@Title</span>
+        </div>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="bsl-card__body">@ChildContent</div>
+    }
+    @if (Footer is not null)
+    {
+        <div class="bsl-card__footer">@Footer</div>
+    }
+</div>

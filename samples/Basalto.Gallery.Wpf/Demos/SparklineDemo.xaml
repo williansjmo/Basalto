@@ -1,0 +1,35 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.SparklineDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Sparkline de línea" />
+        <controls:Sparkline x:Name="LineSpark"
+                            Kind="Line"
+                            Margin="0,12,0,0"
+                            Height="60" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Sparkline de área"
+                   Margin="0,24,0,0" />
+        <controls:Sparkline x:Name="AreaSpark"
+                            Kind="Area"
+                            Margin="0,12,0,0"
+                            Height="60" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Sparkline de columnas"
+                   Margin="0,24,0,0" />
+        <controls:Sparkline x:Name="ColumnSpark"
+                            Kind="Column"
+                            Margin="0,12,0,0"
+                            Height="60" />
+    </StackPanel>
+</UserControl>

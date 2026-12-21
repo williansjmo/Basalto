@@ -34,15 +34,27 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - name: Restore
-        run: dotnet restore tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj
-      - name: Build core, web libraries and compiler
+        run: |
+          dotnet restore tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj
+          dotnet restore tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj
+          dotnet restore tests/Basalto.Templates.Tests/Basalto.Templates.Tests.csproj
+      - name: Build core, web libraries, samples and compiler
         run: |
           dotnet build src/Basalto.Core/Basalto.Core.csproj -c Release --no-restore -warnaserror
           dotnet build src/Basalto.Blazor/Basalto.Blazor.csproj -c Release -warnaserror
+          dotnet build src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj -c Release -warnaserror
           dotnet build src/Basalto.Razor/Basalto.Razor.csproj -c Release -warnaserror
+          dotnet build src/Basalto.Templates/Basalto.Templates.csproj -c Release -warnaserror
+          dotnet build samples/Basalto.Gallery.Shared/Basalto.Gallery.Shared.csproj -c Release -warnaserror
+          dotnet build samples/Basalto.Gallery.Blazor/Basalto.Gallery.Blazor.csproj -c Release -warnaserror
+          dotnet build samples/Basalto.Gallery.Razor/Basalto.Gallery.Razor.csproj -c Release -warnaserror
           dotnet build tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj -c Release -warnaserror
       - name: Test core with coverage
         run: dotnet test tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj -c Release --no-restore --collect:"XPlat Code Coverage" --logger "trx;LogFileName=core-tests.trx" --results-directory artifacts/test-results
+      - name: Test Blazor, Hybrid and gallery snapshots
+        run: dotnet test tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=blazor-tests.trx" --results-directory artifacts/test-results
+      - name: Test templates metadata
+        run: dotnet test tests/Basalto.Templates.Tests/Basalto.Templates.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=templates-tests.trx" --results-directory artifacts/test-results
       - name: Upload test results and coverage
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,14 +77,48 @@ jobs:
           cmp src/Basalto.Blazor/wwwroot/basalto.css src/Basalto.Razor/wwwroot/basalto.css
           cmp src/Basalto.Blazor/wwwroot/basalto.manifest.json src/Basalto.Razor/wwwroot/basalto.manifest.json
 
+  templates:
+    name: Project templates (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Pack packages and templates locally
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/packages artifacts/template-hive artifacts/template-smoke
+          for project in \
+            src/Basalto.Core/Basalto.Core.csproj \
+            src/Basalto.Blazor/Basalto.Blazor.csproj \
+            src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj \
+            src/Basalto.Razor/Basalto.Razor.csproj \
+            src/Basalto.Templates/Basalto.Templates.csproj; do
+            dotnet pack "$project" -c Release -o artifacts/packages --nologo
+          done
+      - name: Generate and build web template apps
+        run: |
+          set -euo pipefail
+          dotnet new install artifacts/packages/Basalto.Templates.0.1.0-preview.1.nupkg --debug:custom-hive artifacts/template-hive
+          dotnet new basalto-blazor -n TemplateBlazor -o artifacts/template-smoke/blazor --debug:custom-hive artifacts/template-hive
+          dotnet new basalto-razor -n TemplateRazor -o artifacts/template-smoke/razor --debug:custom-hive artifacts/template-hive
+          for app in blazor razor; do
+            project=$(find "artifacts/template-smoke/$app" -maxdepth 1 -name '*.csproj' -print -quit)
+            dotnet restore "$project" --source "$PWD/artifacts/packages"
+            dotnet build "$project" -c Release --no-restore -warnaserror
+          done
+
   windows:
-    name: Full solution (Windows / WPF)
+    name: Full solution (Windows / WPF / WinForms / MAUI)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
+      - name: Install .NET MAUI workloads
+        run: dotnet workload install maui
       - name: Build solution
         run: dotnet build Basalto.slnx -c Release -warnaserror
       - name: Test solution
@@ -81,6 +127,50 @@ jobs:
         run: |
           dotnet format whitespace Basalto.slnx --verify-no-changes
           dotnet format style Basalto.slnx --verify-no-changes
+      - name: Pack libraries and verify WPF template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet pack src/Basalto.Core/Basalto.Core.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.Wpf/Basalto.Wpf.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.WinForms/Basalto.WinForms.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.Maui/Basalto.Maui.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.Templates/Basalto.Templates.csproj -c Release -o artifacts/packages --nologo
+          # Every packable library must ship a lib/ folder per target framework it builds.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $expected = [ordered]@{
+            'Basalto.Maui' = @('lib/net10.0-android', 'lib/net10.0-ios', 'lib/net10.0-maccatalyst', 'lib/net10.0-windows10.0.19041')
+            'Basalto.Wpf' = @('lib/net10.0-windows')
+            'Basalto.WinForms' = @('lib/net10.0-windows')
+            'Basalto.Core' = @('lib/net10.0')
+          }
+          foreach ($id in $expected.Keys) {
+            $package = Join-Path $PWD "artifacts/packages/$id.0.1.0-preview.1.nupkg"
+            if (-not (Test-Path $package)) {
+              throw "Missing package $package."
+            }
+
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($package)
+            try {
+              $folders = $zip.Entries |
+                ForEach-Object { $parts = $_.FullName -split '/'; if ($parts[0] -eq 'lib') { $parts[0..1] -join '/' } } |
+                Sort-Object -Unique
+              foreach ($prefix in $expected[$id]) {
+                if (-not ($folders | Where-Object { $_.StartsWith($prefix, [StringComparison]::Ordinal) })) {
+                  throw "Package $id is missing $prefix. Found: $($folders -join ', ')."
+                }
+              }
+            }
+            finally {
+              $zip.Dispose()
+            }
+          }
+          dotnet new install artifacts/packages/Basalto.Templates.0.1.0-preview.1.nupkg --debug:custom-hive artifacts/template-hive
+          dotnet new basalto-wpf -n TemplateWpf -o artifacts/template-smoke/wpf --debug:custom-hive artifacts/template-hive
+          $feed = Join-Path $PWD 'artifacts/packages'
+          dotnet restore artifacts/template-smoke/wpf/TemplateWpf.csproj --source $feed
+          dotnet build artifacts/template-smoke/wpf/TemplateWpf.csproj -c Release --no-restore -warnaserror
 
   dco:
     name: DCO sign-off

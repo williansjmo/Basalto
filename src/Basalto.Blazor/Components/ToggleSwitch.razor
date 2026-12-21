@@ -1,0 +1,37 @@
+@if (!string.IsNullOrEmpty(Label))
+{
+    <label class="@CssWrapperClass" @onclick="HandleClickAsync">
+        <input @attributes="AdditionalAttributes"
+               type="checkbox"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               role="switch"
+               aria-checked="@Value.ToString().ToLower()"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssTrackClass" aria-hidden="true">
+            <span class="@CssThumbClass"></span>
+        </span>
+        <span class="@CssLabelClass">@Label</span>
+    </label>
+}
+else
+{
+    <div class="@CssWrapperClass">
+        <input @attributes="AdditionalAttributes"
+               type="checkbox"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               role="switch"
+               aria-checked="@Value.ToString().ToLower()"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssTrackClass" aria-hidden="true">
+            <span class="@CssThumbClass"></span>
+        </span>
+    </div>
+}

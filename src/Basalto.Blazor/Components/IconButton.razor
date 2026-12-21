@@ -1,0 +1,18 @@
+@using Basalto.Core.Rendering
+
+<button @attributes="AdditionalAttributes"
+        type="@ResolvedType"
+        class="@CssClass"
+        disabled="@IsDisabled"
+        aria-label="@Label"
+        aria-busy="@AriaBusy"
+        @onclick="HandleClickAsync">
+    @if (Loading)
+    {
+        <span class="bsl-button__spinner" aria-hidden="true"></span>
+    }
+    else
+    {
+        @((MarkupString)Icon.ToSvg(IconPixels))
+    }
+</button>

@@ -1,0 +1,34 @@
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="infobar-severities">
+        <h2 id="infobar-severities">Severidades</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.InfoBar Title="Información">Hay una actualización disponible.</Basalto.Blazor.Components.InfoBar>
+            <Basalto.Blazor.Components.InfoBar Severity="Basalto.Core.Controls.InfoBarSeverity.Success">Cambios guardados correctamente.</Basalto.Blazor.Components.InfoBar>
+            <Basalto.Blazor.Components.InfoBar Severity="Basalto.Core.Controls.InfoBarSeverity.Warning">La sesión caducará en 5 minutos.</Basalto.Blazor.Components.InfoBar>
+            <Basalto.Blazor.Components.InfoBar Severity="Basalto.Core.Controls.InfoBarSeverity.Error" Title="Error de conexión">No se pudo contactar con el servidor.</Basalto.Blazor.Components.InfoBar>
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="infobar-actions">
+        <h2 id="infobar-actions">Acciones y cierre</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.InfoBar Severity="Basalto.Core.Controls.InfoBarSeverity.Error"
+                                               Title="Error de conexión"
+                                               ActionText="Reintentar"
+                                               OnAction="HandleRetry"
+                                               Dismissible="true"
+                                               OnDismiss="HandleDismiss">
+                No se pudo contactar con el servidor.
+            </Basalto.Blazor.Components.InfoBar>
+        </div>
+        <p class="gallery-demo__status" aria-live="polite">Último evento: @_lastEvent</p>
+    </section>
+</div>
+
+@code {
+    private string _lastEvent = "ninguno";
+
+    private void HandleRetry() => _lastEvent = "reintentar";
+
+    private void HandleDismiss() => _lastEvent = "cerrar";
+}

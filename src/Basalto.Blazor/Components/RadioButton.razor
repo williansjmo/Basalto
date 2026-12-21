@@ -1,0 +1,39 @@
+@if (!string.IsNullOrEmpty(Label))
+{
+    <label class="@CssWrapperClass" @onclick="HandleClickAsync">
+        <input @attributes="AdditionalAttributes"
+               type="radio"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssCircleClass" aria-hidden="true">
+            @if (Value)
+            {
+                <span class="bsl-radio__dot"></span>
+            }
+        </span>
+        <span class="@CssLabelClass">@Label</span>
+    </label>
+}
+else
+{
+    <div class="@CssWrapperClass">
+        <input @attributes="AdditionalAttributes"
+               type="radio"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               checked="@Value"
+               disabled="@Disabled"
+               @onchange="HandleChangeAsync" />
+        <span class="@CssCircleClass" aria-hidden="true">
+            @if (Value)
+            {
+                <span class="bsl-radio__dot"></span>
+            }
+        </span>
+    </div>
+}

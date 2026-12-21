@@ -1,0 +1,36 @@
+<div class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="bsl-textbox__label" for="@ResolvedInputId">@Label</label>
+    }
+    <div class="bsl-textbox__input-wrapper">
+        <input @attributes="AdditionalAttributes"
+               type="@NormalizeType(Type)"
+               class="@CssInputClass"
+               id="@ResolvedInputId"
+               name="@Name"
+               value="@Value"
+               placeholder="@Placeholder"
+               disabled="@Disabled"
+               readonly="@ReadOnly"
+               required="@Required"
+               autocomplete="@AutoComplete"
+               maxlength="@MaxLength"
+               minlength="@MinLength"
+               pattern="@Pattern"
+               inputmode="@InputMode"
+               aria-invalid="@AriaInvalid"
+               aria-describedby="@DescribedByIds"
+               aria-required="@AriaRequired"
+               @oninput="HandleInputAsync"
+               @onblur="HandleBlurAsync" />
+    </div>
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span id="@($"{ResolvedInputId}-helper")" class="bsl-textbox__helper">@HelperText</span>
+    }
+    @if (!string.IsNullOrEmpty(ErrorText))
+    {
+        <span id="@($"{ResolvedInputId}-error")" class="bsl-textbox__error" role="alert">@ErrorText</span>
+    }
+</div>

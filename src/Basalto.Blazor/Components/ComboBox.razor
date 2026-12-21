@@ -1,0 +1,39 @@
+@using Basalto.Core.Controls
+@using Basalto.Core.Rendering
+
+<div class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="bsl-combobox__label" for="@ResolvedInputId">@Label</label>
+    }
+    <div class="bsl-combobox__control">
+        <select @attributes="AdditionalAttributes"
+                class="@CssSelectClass"
+                id="@ResolvedInputId"
+                name="@Name"
+                disabled="@Disabled"
+                required="@Required"
+                aria-invalid="@AriaInvalid"
+                aria-describedby="@DescribedByIds"
+                aria-required="@AriaRequired"
+                @onchange="HandleChangeAsync">
+            @if (!string.IsNullOrEmpty(Placeholder))
+            {
+                <option value="" disabled selected="@string.IsNullOrEmpty(Value)">@Placeholder</option>
+            }
+            @foreach (ComboBoxOption option in Options)
+            {
+                <option value="@option.Value" disabled="@option.Disabled" selected="@IsSelected(option)">@option.Label</option>
+            }
+        </select>
+        <span class="bsl-combobox__icon" aria-hidden="true">@((MarkupString)IconCatalog.ChevronDown.ToSvg(18))</span>
+    </div>
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span id="@($"{ResolvedInputId}-helper")" class="bsl-combobox__helper">@HelperText</span>
+    }
+    @if (!string.IsNullOrEmpty(ErrorText))
+    {
+        <span id="@($"{ResolvedInputId}-error")" class="bsl-combobox__error" role="alert">@ErrorText</span>
+    }
+</div>

@@ -1,0 +1,99 @@
+@page "/controls/sparkline"
+@model Basalto.Gallery.Razor.Pages.SparklinePageModel
+@{
+    ViewData["Title"] = "Sparkline - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 17</p>
+<h1>Sparkline</h1>
+<p>Mini gráfico de líneas, áreas o columnas sin ejes.</p>
+
+<section class="gallery-demo" aria-labelledby="sparkline-line">
+    <h2 id="sparkline-line">Sparkline de líneas</h2>
+    <div class="gallery-demo__row">
+        <div class="sparkline-card">
+            <h3>CPU % (línea)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Uso de CPU última hora">
+                @Html.Raw(Model.CpuSvg)
+            </div>
+        </div>
+        <div class="sparkline-card">
+            <h3>Memoria MB (línea)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Memoria última hora">
+                @Html.Raw(Model.MemorySvg)
+            </div>
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Líneas finas para tendencias compactas.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="sparkline-area">
+    <h2 id="sparkline-area">Sparkline de áreas</h2>
+    <div class="gallery-demo__row">
+        <div class="sparkline-card">
+            <h3>Tráfico (área)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Tráfico de red">
+                @Html.Raw(Model.TrafficSvg)
+            </div>
+        </div>
+        <div class="sparkline-card">
+            <h3>Descargas (área)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Descargas diarias">
+                @Html.Raw(Model.DownloadsSvg)
+            </div>
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Área rellena bajo la línea con opacidad.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="sparkline-column">
+    <h2 id="sparkline-column">Sparkline de columnas</h2>
+    <div class="gallery-demo__row">
+        <div class="sparkline-card">
+            <h3>Ventas diarias (columnas)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Ventas últimos 14 días">
+                @Html.Raw(Model.SalesSvg)
+            </div>
+        </div>
+        <div class="sparkline-card">
+            <h3>Errores (columnas)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="Errores por hora">
+                @Html.Raw(Model.ErrorsSvg)
+            </div>
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Columnas discretas para valores individuales.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="sparkline-sizes">
+    <h2 id="sparkline-sizes">Tamaños y grosores</h2>
+    <div class="gallery-demo__row">
+        <div class="sparkline-card">
+            <h3>Línea gruesa (3px)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 50px;" role="img" aria-label="CPU línea gruesa">
+                @Html.Raw(Model.ThickLineSvg)
+            </div>
+        </div>
+        <div class="sparkline-card">
+            <h3>Área alta (80px)</h3>
+            <div class="bsl-sparkline" style="width: 200px; height: 80px;" role="img" aria-label="Tráfico área alta">
+                @Html.Raw(Model.TallAreaSvg)
+            </div>
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Ancho de trazo y altura personalizables.</p>
+</section>
+
+<section class="gallery-demo" aria-labelledby="sparkline-single">
+    <h2 id="sparkline-single">Valor único (punto)</h2>
+    <div class="gallery-demo__row">
+        <div class="sparkline-card">
+            <h3>Estado actual</h3>
+            <div class="bsl-sparkline" style="width: 100px; height: 50px;" role="img" aria-label="Valor actual 42">
+                @Html.Raw(Model.SingleSvg)
+            </div>
+        </div>
+    </div>
+    <p class="gallery-demo__caption">Un solo valor se dibuja como punto circular.</p>
+</section>

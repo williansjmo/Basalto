@@ -1,0 +1,32 @@
+@page "/controls/badge"
+@model Basalto.Gallery.Razor.Pages.BadgeModel
+@{
+    ViewData["Title"] = "Badge - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 10</p>
+<h1>Badge</h1>
+<p>Etiqueta breve de estado, categoría o conteo.</p>
+
+<section class="gallery-demo" aria-labelledby="badge-tones">
+    <h2 id="badge-tones">Tonos semánticos</h2>
+    <div class="gallery-demo__row">
+        <span class="bsl-badge bsl-badge--neutral bsl-badge--md">Neutral</span>
+        <span class="bsl-badge bsl-badge--accent bsl-badge--md">Destacado</span>
+        <span class="bsl-badge bsl-badge--success bsl-badge--md">Activo</span>
+        <span class="bsl-badge bsl-badge--warning bsl-badge--md">Pendiente</span>
+        <span class="bsl-badge bsl-badge--danger bsl-badge--md">Error</span>
+        <span class="bsl-badge bsl-badge--info bsl-badge--md">Info</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="badge-sizes">
+    <h2 id="badge-sizes">Tamaños y conteo</h2>
+    <div class="gallery-demo__row">
+        <span class="bsl-badge bsl-badge--success bsl-badge--sm">Pequeño</span>
+        <span class="bsl-badge bsl-badge--success bsl-badge--md">Mediano</span>
+        <span class="bsl-badge bsl-badge--success bsl-badge--lg">Grande</span>
+        <span class="bsl-badge bsl-badge--accent bsl-badge--md" aria-label="3 notificaciones">3</span>
+    </div>
+</section>
