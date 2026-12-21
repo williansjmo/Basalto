@@ -160,6 +160,11 @@ public class Button : System.Windows.Forms.Button
 
     private Color GetBackColor()
     {
+        if (!Enabled)
+        {
+            return BasaltoTheme.SurfaceSunken;
+        }
+
         return variant switch
         {
             ButtonVariant.Primary => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
@@ -173,6 +178,11 @@ public class Button : System.Windows.Forms.Button
 
     private Color GetForeColor()
     {
+        if (!Enabled)
+        {
+            return BasaltoTheme.OnSurfaceDisabled;
+        }
+
         return variant switch
         {
             ButtonVariant.Primary => BasaltoTheme.OnAccent,
@@ -186,6 +196,11 @@ public class Button : System.Windows.Forms.Button
 
     private Color GetBorderColor()
     {
+        if (!Enabled)
+        {
+            return Color.Transparent;
+        }
+
         return variant switch
         {
             ButtonVariant.Primary => Color.Transparent,

@@ -99,8 +99,12 @@ public class Badge : Label
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
+        bool enabled = Enabled;
+        Color backColor = enabled ? BackColor : Color.FromArgb(128, BasaltoTheme.SurfaceSunken);
+        Color foreColor = enabled ? ForeColor : Color.FromArgb(128, BasaltoTheme.OnSurfaceDisabled);
+
         using (var path = CreateRoundedRectanglePath(bounds, bounds.Height / 2))
-        using (var brush = new SolidBrush(BackColor))
+        using (var brush = new SolidBrush(backColor))
         {
             graphics.FillPath(brush, path);
         }
@@ -110,7 +114,7 @@ public class Badge : Label
             Text,
             Font,
             bounds,
-            ForeColor,
+            foreColor,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }
 

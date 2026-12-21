@@ -79,6 +79,7 @@ public class ToggleButton : System.Windows.Forms.Button
         Cursor = Cursors.Hand;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         UpdateSize();
+        EnabledChanged += (_, _) => Invalidate();
     }
 
     private void UpdateSize()
@@ -146,6 +147,13 @@ public class ToggleButton : System.Windows.Forms.Button
         Color backColor = GetBackColor();
         Color foreColor = GetForeColor();
         Color borderColor = GetBorderColor();
+
+        if (!Enabled)
+        {
+            backColor = BasaltoTheme.SurfaceSunken;
+            foreColor = BasaltoTheme.OnSurfaceDisabled;
+            borderColor = Color.Transparent;
+        }
 
         using (var path = CreateRoundedRectanglePath(bounds, 8))
         using (var brush = new SolidBrush(backColor))

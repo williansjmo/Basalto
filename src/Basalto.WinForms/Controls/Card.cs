@@ -53,6 +53,7 @@ public class Card : Panel
         BackColor = BasaltoTheme.SurfaceBase;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Padding = new Padding(16);
+        EnabledChanged += (_, _) => Invalidate();
     }
 
     /// <inheritdoc />
@@ -66,19 +67,23 @@ public class Card : Panel
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
-        // Draw shadow if elevated
-        if (isElevated)
+        bool enabled = Enabled;
+
+        // Draw shadow if elevated and enabled
+        if (isElevated && enabled)
         {
             Rectangle shadowRect = bounds;
             shadowRect.Offset(2, 2);
-            using var shadowBrush = new SolidBrush(Color.FromArgb(30, 0, 0, 0));
+            using var shadowBrush = new SolidBrush(Color.FromArgb(38, BasaltoTheme.OnSurfaceDisabled));
             graphics.FillRectangle(shadowBrush, shadowRect);
         }
 
         // Draw card background
+        Color backColor = enabled ? BasaltoTheme.SurfaceBase : BasaltoTheme.SurfaceSunken;
+        Color borderColor = BasaltoTheme.BorderSubtle;
         using (var path = CreateRoundedRectanglePath(bounds, 12))
-        using (var brush = new SolidBrush(BasaltoTheme.SurfaceBase))
-        using (var pen = new Pen(BasaltoTheme.BorderSubtle, 1))
+        using (var brush = new SolidBrush(backColor))
+        using (var pen = new Pen(borderColor, 1))
         {
             graphics.FillPath(brush, path);
             graphics.DrawPath(pen, path);
@@ -93,7 +98,7 @@ public class Card : Panel
                 Title,
                 new Font(Font, FontStyle.Bold),
                 titleRect,
-                BasaltoTheme.OnSurfacePrimary,
+                enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled,
                 TextFormatFlags.Left | TextFormatFlags.Top);
         }
     }
