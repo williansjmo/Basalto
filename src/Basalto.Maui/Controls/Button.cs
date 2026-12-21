@@ -1,5 +1,6 @@
 using Basalto.Core.Controls;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
 
 namespace Basalto.Maui.Controls;
 
@@ -48,10 +49,16 @@ public class Button : Microsoft.Maui.Controls.Button
         false,
         propertyChanged: OnLoadingChanged);
 
+    private bool _pressed;
+
     /// <summary>Initializes a new instance of the <see cref="Button"/> class.</summary>
     public Button()
     {
         ThemeHelper.Attach(this, ApplyTheme);
+        Pressed += OnPressed;
+        Released += OnReleased;
+        Focused += OnFocused;
+        Unfocused += OnUnfocused;
     }
 
     /// <summary>Gets or sets the visual variant of the button.</summary>
@@ -110,6 +117,9 @@ public class Button : Microsoft.Maui.Controls.Button
             _ => 8,
         };
 
+        bool enabled = IsEnabled && !IsLoading;
+        bool interactive = enabled && !IsLoading;
+
         (MauiColor background, MauiColor text, MauiColor border, double borderWidth) = Variant switch
         {
             ButtonVariant.Secondary => (ThemeColors.SurfaceSunken, ThemeColors.OnSurfacePrimary, ThemeColors.Transparent, 0),
@@ -119,10 +129,39 @@ public class Button : Microsoft.Maui.Controls.Button
             _ => (ThemeColors.AccentDefault, ThemeColors.OnAccent, ThemeColors.Transparent, 0),
         };
 
+        if (!enabled)
+        {
+            background = ThemeColors.SurfaceSunken;
+            text = ThemeColors.OnSurfaceDisabled;
+            border = ThemeColors.Transparent;
+            borderWidth = 0;
+        }
+        else if (_pressed && interactive)
+        {
+            background = Variant == ButtonVariant.Outline || Variant == ButtonVariant.Ghost || Variant == ButtonVariant.Secondary
+                ? ThemeColors.SurfaceSunken
+                : Variant == ButtonVariant.Danger
+                    ? ThemeColors.DangerDefault
+                    : ThemeColors.AccentPressed;
+            border = Variant == ButtonVariant.Outline ? ThemeColors.BorderStrong : ThemeColors.Transparent;
+            borderWidth = Variant == ButtonVariant.Outline ? 1 : 0;
+        }
+
         BackgroundColor = background;
-        TextColor = IsEnabled ? text : ThemeColors.OnSurfaceDisabled;
+        TextColor = text;
         BorderColor = border;
         BorderWidth = borderWidth;
+
+        if (IsLoading)
+        {
+            // Loading state: subtle background and disabled input. Reduced motion skips any animation.
+            Opacity = MotionPreferences.IsReducedMotionEnabled ? 1 : 0.85f;
+        }
+        else
+        {
+            Opacity = 1;
+        }
+
         ApplyIcon();
     }
 
@@ -141,6 +180,35 @@ public class Button : Microsoft.Maui.Controls.Button
         ContentLayout = new ButtonContentLayout(position, 8);
     }
 
+    private void OnPressed(object? sender, EventArgs e)
+    {
+        if (IsEnabled && !IsLoading)
+        {
+            _pressed = true;
+            ApplyTheme();
+        }
+    }
+
+    private void OnReleased(object? sender, EventArgs e)
+    {
+        _pressed = false;
+        ApplyTheme();
+    }
+
+    private void OnFocused(object? sender, FocusEventArgs e)
+    {
+        if (IsEnabled && !IsLoading)
+        {
+            BorderColor = ThemeColors.FocusRing;
+            BorderWidth = Variant == ButtonVariant.Outline ? 2 : 1;
+        }
+    }
+
+    private void OnUnfocused(object? sender, FocusEventArgs e)
+    {
+        ApplyTheme();
+    }
+
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
         ((Button)bindable).ApplyTheme();
@@ -150,6 +218,7 @@ public class Button : Microsoft.Maui.Controls.Button
     {
         var button = (Button)bindable;
         button.IsEnabled = !(bool)newValue;
+        button._pressed = false;
         button.ApplyTheme();
     }
 }

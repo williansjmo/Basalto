@@ -80,7 +80,7 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 
 | Control | Notas en MAUI |
 |---|---|
-| `Button`, `IconButton`, `ToggleButton` | Variantes Primary/Secondary/Outline/Ghost/Danger, tamaños, icono `ImageSource`, `IsLoading`/`IsEnabled`, `ToggleButton` con `IsChecked`. |
+| `Button`, `IconButton`, `ToggleButton` | Variantes Primary/Secondary/Outline/Ghost/Danger, tamaños, icono `ImageSource`, `IsLoading`/`IsEnabled`, `ToggleButton` con `IsChecked`. Estados visuales de pulsación y foco (`AccentPressed`, `AccentHover`, `FocusRing`) y indicador de carga con respeto a la preferencia de movimiento reducido. |
 | `TextBox` | `Label`, `Placeholder`, `HelperText`, `ErrorText`, `HasError`, `Required`, `IsReadOnly`, `MaxLength`, `Size`. |
 | `CheckBox`, `RadioButton`, `ToggleSwitch` | Basados en controles nativos de MAUI con estados marcado/indeterminado, grupo y on/off. |
 | `ComboBox` | Envuelve `Picker` nativo con etiqueta, placeholder, ayuda, error, tamaños y `SelectedIndex`/`SelectedItem` enlazables. |
