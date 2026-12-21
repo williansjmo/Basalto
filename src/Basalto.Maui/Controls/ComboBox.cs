@@ -122,7 +122,9 @@ public class ComboBox : ContentView
         Content = layout;
 
         ThemeHelper.Attach(this, ApplyTheme);
+        SyncEnabled();
         ApplyTheme();
+        PropertyChanged += OnComboBoxPropertyChanged;
     }
 
     /// <summary>Gets or sets the list of selectable items.</summary>
@@ -213,15 +215,28 @@ public class ComboBox : ContentView
         _label.FontSize = Math.Max(12, fontSize - 1);
         _label.TextColor = ThemeColors.OnSurfacePrimary;
 
+        bool enabled = IsEnabled;
+
         _picker.FontSize = fontSize;
-        _picker.TextColor = ThemeColors.OnSurfacePrimary;
+        _picker.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
         _picker.TitleColor = ThemeColors.OnSurfaceSecondary;
         _picker.Title = Placeholder ?? string.Empty;
+        _picker.IsEnabled = enabled;
         _border.MinimumHeightRequest = height;
-        _border.BackgroundColor = ThemeColors.SurfaceBase;
-        _border.Stroke = new SolidColorBrush(
-            HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderStrong);
-        _border.StrokeThickness = _focused || HasError ? 2 : 1;
+
+        if (!enabled)
+        {
+            _border.BackgroundColor = ThemeColors.SurfaceSunken;
+            _border.Stroke = new SolidColorBrush(ThemeColors.Transparent);
+            _border.StrokeThickness = 1;
+        }
+        else
+        {
+            _border.BackgroundColor = ThemeColors.SurfaceBase;
+            _border.Stroke = new SolidColorBrush(
+                HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderStrong);
+            _border.StrokeThickness = _focused || HasError ? 2 : 1;
+        }
 
         _helperLabel.Text = HelperText;
         _helperLabel.IsVisible = !HasError && !string.IsNullOrEmpty(HelperText);
@@ -296,6 +311,20 @@ public class ComboBox : ContentView
         comboBox._picker.SelectedItem = newValue;
         comboBox.SelectedIndex = comboBox._picker.SelectedIndex;
         comboBox._syncing = false;
+    }
+
+    private void SyncEnabled()
+    {
+        _picker.IsEnabled = IsEnabled;
+    }
+
+    private void OnComboBoxPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            SyncEnabled();
+            ApplyTheme();
+        }
     }
 
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)
