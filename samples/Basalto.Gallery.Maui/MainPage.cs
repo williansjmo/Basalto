@@ -616,9 +616,10 @@ public sealed class MainPage : ContentPage
             PageSize = 100,
             Virtualize = true,
             RowHeight = 40,
+            RowHeightSelector = item => ((OrderRow)item!).Amount >= 2000m ? 64 : 40,
             MaxVisibleRows = 5,
             Overscan = 2,
-            AriaLabel = "Pedidos con virtualización fija",
+            AriaLabel = "Pedidos con virtualización de altura variable",
             WidthRequest = 620,
             HorizontalOptions = LayoutOptions.Start,
         };
@@ -635,7 +636,7 @@ public sealed class MainPage : ContentPage
                     addOrder),
                 Column(
                     20,
-                    Caption("Virtualización fija (100 filas por página, ventana de 5 + 2 de sobremuestreo)"),
+                    Caption("Virtualización con RowHeightSelector: 100 filas por página, ventana de 5 + 2 de sobremuestreo e importes altos con fila más alta."),
                     virtualized),
             },
         };

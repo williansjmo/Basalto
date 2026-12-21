@@ -1,6 +1,6 @@
 # Matriz de paridad de controles
 
-> **Estado actual:** M1-M4 entregados en preview: 17 controles en web (Blazor/Razor), WPF, WinForms y .NET MAUI. La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible. Las limitaciones de MAUI (accesibilidad de canvas, teclado y virtualización variable en DataGrid) se detallan en `docs/maui.md`.
+> **Estado actual:** M1-M4 entregados en preview: 17 controles en web (Blazor/Razor), WPF, WinForms y .NET MAUI. La matriz se mantiene sincronizada con el manifiesto de controles y las pruebas, y será verificada en CI por `Basalto.ParityTool` cuando esté disponible. Las limitaciones de MAUI (accesibilidad de canvas, teclado y reciclaje de celdas en DataGrid) se detallan en `docs/maui.md`.
 
 Estados utilizados: `Estable`, `Preview`, `Estático` (solo Razor SSR, sin interactividad), `No disponible en vX`.
 

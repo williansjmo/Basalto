@@ -166,6 +166,14 @@ public class DataGrid : ContentView
         40d,
         propertyChanged: OnRowHeightChanged);
 
+    /// <summary>Identifies the <see cref="RowHeightSelector"/> bindable property.</summary>
+    public static readonly BindableProperty RowHeightSelectorProperty = BindableProperty.Create(
+        nameof(RowHeightSelector),
+        typeof(Func<object?, double>),
+        typeof(DataGrid),
+        null,
+        propertyChanged: OnRowHeightSelectorChanged);
+
     /// <summary>Identifies the <see cref="MaxVisibleRows"/> bindable property.</summary>
     public static readonly BindableProperty MaxVisibleRowsProperty = BindableProperty.Create(
         nameof(MaxVisibleRows),
@@ -224,6 +232,7 @@ public class DataGrid : ContentView
     private int _virtualStart;
     private int _virtualEnd;
     private bool _restoringVirtualScroll;
+    private HeightIndex? _rowHeights;
 
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
     public DataGrid()
@@ -405,6 +414,19 @@ public class DataGrid : ContentView
     {
         get => (double)GetValue(RowHeightProperty);
         set => SetValue(RowHeightProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets an optional per-row height used when <see cref="Virtualize"/> is enabled. When set, the grid
+    /// builds a <see cref="HeightIndex"/> over the current page and windows it with
+    /// <see cref="VirtualWindow.ForVariableRowHeight"/>, so rows may have different heights. Values that are not
+    /// finite or not positive fall back to <see cref="RowHeight"/>. Defaults to <see langword="null"/>, which
+    /// virtualizes with the fixed <see cref="RowHeight"/>.
+    /// </summary>
+    public Func<object?, double>? RowHeightSelector
+    {
+        get => (Func<object?, double>?)GetValue(RowHeightSelectorProperty);
+        set => SetValue(RowHeightSelectorProperty, value);
     }
 
     /// <summary>Gets or sets the maximum number of rows visible in the virtualized viewport before inner scrolling. Defaults to 10.</summary>
@@ -886,7 +908,12 @@ public class DataGrid : ContentView
                 : _selectedIndices.Count > 0;
 
             _rowsHost.Children.Clear();
-            if (!Virtualize || _pageItems.Count == 0)
+            if (!Virtualize)
+            {
+                _virtualCanvas.Children.Clear();
+                _rowHeights = null;
+            }
+            else if (_pageItems.Count == 0)
             {
                 _virtualCanvas.Children.Clear();
             }
@@ -1048,9 +1075,9 @@ public class DataGrid : ContentView
 
     private void ShowVirtualRows()
     {
-        double rowHeight = RowHeight;
-        double totalHeight = _pageItems.Count * rowHeight;
-        double viewportHeight = Math.Min(_pageItems.Count, MaxVisibleRows) * rowHeight;
+        EnsureRowHeightIndex();
+        double totalHeight = _rowHeights?.TotalHeight ?? _pageItems.Count * RowHeight;
+        double viewportHeight = ComputeVirtualViewportHeight(totalHeight);
         _virtualViewportHeight = viewportHeight;
         _virtualScrollView.HeightRequest = viewportHeight;
         _virtualCanvas.HeightRequest = totalHeight;
@@ -1095,6 +1122,57 @@ public class DataGrid : ContentView
         }
     }
 
+    private void EnsureRowHeightIndex()
+    {
+        Func<object?, double>? selector = RowHeightSelector;
+        if (selector is null)
+        {
+            _rowHeights = null;
+            return;
+        }
+
+        double[] heights = new double[_pageItems.Count];
+        for (int i = 0; i < _pageItems.Count; i++)
+        {
+            heights[i] = ResolveRowHeight(selector, _pageItems[i]);
+        }
+
+        _rowHeights = new HeightIndex(heights);
+    }
+
+    private double ResolveRowHeight(Func<object?, double> selector, object? item)
+    {
+        double height;
+        try
+        {
+            height = selector(item);
+        }
+        catch (Exception)
+        {
+            // A failing selector must not break rendering; fall back to the fixed row height.
+            return RowHeight;
+        }
+
+        return double.IsFinite(height) && height > 0 ? height : RowHeight;
+    }
+
+    private double ComputeVirtualViewportHeight(double totalHeight)
+    {
+        if (_rowHeights is null)
+        {
+            return Math.Min(_pageItems.Count, MaxVisibleRows) * RowHeight;
+        }
+
+        double height = 0;
+        int rows = Math.Min(_pageItems.Count, MaxVisibleRows);
+        for (int i = 0; i < rows; i++)
+        {
+            height += _rowHeights.GetHeight(i);
+        }
+
+        return Math.Min(height, totalHeight);
+    }
+
     private void UpdateVirtualRows(bool force)
     {
         if (!Virtualize || _pageItems.Count == 0)
@@ -1105,13 +1183,14 @@ public class DataGrid : ContentView
             return;
         }
 
-        double rowHeight = RowHeight;
-        VirtualWindow window = VirtualWindow.ForFixedRowHeight(
-            _pageItems.Count,
-            rowHeight,
-            _virtualScrollY,
-            _virtualViewportHeight,
-            Overscan);
+        VirtualWindow window = _rowHeights is { } heights
+            ? VirtualWindow.ForVariableRowHeight(heights, _virtualScrollY, _virtualViewportHeight, Overscan)
+            : VirtualWindow.ForFixedRowHeight(
+                _pageItems.Count,
+                RowHeight,
+                _virtualScrollY,
+                _virtualViewportHeight,
+                Overscan);
         if (!force && window.StartIndex == _virtualStart && window.EndIndex == _virtualEnd)
         {
             return;
@@ -1122,8 +1201,10 @@ public class DataGrid : ContentView
         _virtualCanvas.Children.Clear();
         for (int index = window.StartIndex; index < window.EndIndex; index++)
         {
-            View row = BuildVirtualRow(_pageItems[index], index);
-            double top = window.StartOffset + ((index - window.StartIndex) * rowHeight);
+            double rowHeight = _rowHeights?.GetHeight(index) ?? RowHeight;
+            double top = _rowHeights?.GetOffset(index)
+                ?? window.StartOffset + ((index - window.StartIndex) * RowHeight);
+            View row = BuildVirtualRow(_pageItems[index], index, rowHeight);
             AbsoluteLayout.SetLayoutBounds(row, new Rect(0, top, 1, rowHeight));
             AbsoluteLayout.SetLayoutFlags(row, AbsoluteLayoutFlags.WidthProportional);
             _virtualCanvas.Children.Add(row);
@@ -1137,7 +1218,7 @@ public class DataGrid : ContentView
             return;
         }
 
-        double totalHeight = _pageItems.Count * RowHeight;
+        double totalHeight = _rowHeights?.TotalHeight ?? _pageItems.Count * RowHeight;
         double maxScroll = Math.Max(0, totalHeight - _virtualViewportHeight);
         double offset = Math.Clamp(e.ScrollY, 0, maxScroll);
         if (Math.Abs(offset - _virtualScrollY) < 0.01)
@@ -1149,13 +1230,13 @@ public class DataGrid : ContentView
         UpdateVirtualRows(force: false);
     }
 
-    private View BuildVirtualRow(object? item, int pageIndex)
+    private View BuildVirtualRow(object? item, int pageIndex, double rowHeight)
     {
         Grid grid = BuildRowGrid(item, pageIndex);
         grid.VerticalOptions = LayoutOptions.Fill;
         var root = new Grid
         {
-            HeightRequest = RowHeight,
+            HeightRequest = rowHeight,
             RowDefinitions =
             {
                 new RowDefinition(GridLength.Star),
@@ -1735,6 +1816,18 @@ public class DataGrid : ContentView
 
         var grid = (DataGrid)bindable;
         grid._virtualScrollY = 0;
+        grid._virtualStart = 0;
+        grid._virtualEnd = 0;
+        grid.Refresh();
+    }
+
+    private static void OnRowHeightSelectorChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        grid._virtualScrollY = 0;
+        grid._virtualStart = 0;
+        grid._virtualEnd = 0;
+        grid._rowHeights = null;
         grid.Refresh();
     }
 
