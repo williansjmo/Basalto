@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Basalto.Core.Charts;
 using Basalto.Core.Controls;
@@ -529,7 +530,7 @@ public sealed class MainPage : ContentPage
 
     private View CreateDataGridDemo()
     {
-        IReadOnlyList<OrderRow> orders =
+        ObservableCollection<OrderRow> orders =
         [
             new("PED-1001", "Ana Torres", "Norte", 1250.50m),
             new("PED-1002", "Luis Méndez", "Centro", 890.00m),
@@ -590,6 +591,24 @@ public sealed class MainPage : ContentPage
             HorizontalOptions = LayoutOptions.Start,
         };
 
+        int added = 0;
+        BButton addOrder = new()
+        {
+            Text = "Añadir pedido",
+            Variant = ButtonVariant.Outline,
+            Size = ButtonSize.Small,
+            HorizontalOptions = LayoutOptions.Start,
+        };
+        addOrder.Clicked += (_, _) =>
+        {
+            added++;
+            orders.Add(new OrderRow(
+                $"PED-{3000 + added}",
+                customers[(added + 2) % customers.Length],
+                regions[added % regions.Length],
+                500m + added * 12.25m));
+        };
+
         var virtualized = new DataGrid
         {
             ItemsSource = manyOrders,
@@ -604,11 +623,22 @@ public sealed class MainPage : ContentPage
             HorizontalOptions = LayoutOptions.Start,
         };
 
-        return Column(
-            20,
-            paged,
-            Caption("Virtualización fija (100 filas por página, ventana de 5 + 2 de sobremuestreo)"),
-            virtualized);
+        return new VerticalStackLayout
+        {
+            Spacing = 20,
+            Children =
+            {
+                Column(
+                    12,
+                    Caption("ItemsSource con ObservableCollection<OrderRow>: añadir un pedido actualiza la página actual sin reasignar la propiedad."),
+                    paged,
+                    addOrder),
+                Column(
+                    20,
+                    Caption("Virtualización fija (100 filas por página, ventana de 5 + 2 de sobremuestreo)"),
+                    virtualized),
+            },
+        };
     }
 
     private View CreateChartDemo() => Column(20,

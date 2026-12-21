@@ -110,6 +110,7 @@ grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems, e.Se
 ```
 
 - Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor. El pie usa `BasaltoPagination` (`MaxVisiblePages`, `PageSizeOptions`; las páginas visibles incluyen elipsis y `Mostrando X–Y de Z`).
+- Observación de cambios en vivo: si `ItemsSource` implementa `INotifyCollectionChanged` (por ejemplo `ObservableCollection<T>`), el grid se suscribe y reconstruye la página al añadir, quitar, mover o restablecer elementos, sin necesidad de reasignar la propiedad. Los demás `IEnumerable` se toman como instantánea. Cada cambio limpia la selección y reinicia el desplazamiento virtualizado porque la selección es relativa a la página; si el número de columnas cambia, también se reinicia la ordenación. La suscripción se desuscribe al destruirse el `Handler` y se resincroniza al volver a crearse.
 - Columnas explícitas con `Columns` (`IReadOnlyList<DataGridColumn>`): cada `DataGridColumn` define `Key` (única, no vacía; clave del `SortDescriptor` en modo proveedor), `Header` (no vacío), `TextSelector` obligatorio, `SortKeySelector` opcional (si falta, ordena por el texto) y `Sortable` (por defecto `true`; las columnas no ordenables no muestran gesto ni indicador). Si `Columns` es `null` o está vacío, se infieren por reflexión las propiedades públicas legibles del primer elemento o del tipo `TItem`; usar columnas explícitas evita esa dependencia de reflexión bajo trimming. Cambiar `Columns` reinicia la ordenación y limpia la selección.
 - Un toque en el encabezado cicla ascendente → descendente → sin ordenar (`SortCycle`) y vuelve a la página 0; `Sorted` expone la columna y la dirección activas.
 - Selección de fila (`SelectionUnit = GridSelectionUnit.Row`, por defecto) o de celda (`GridSelectionUnit.Cell`): `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged` (`SelectedIndices`/`SelectedItems` o `SelectedCells`), `ClearSelection()`. Pasar de página, ordenar, recargar o cambiar de unidad o modo limpia la selección. En táctil no existe selección de rango con `Mayús+clic`.
@@ -169,7 +170,6 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - Navegación por teclado tipo rejilla (`GridKeyboardNavigator`) y foco móvil: en táctil la interacción es por toque.
 - Virtualización de alturas variables (`RowHeightSelector`) y reciclaje de celdas: `Virtualize` solo admite filas de altura fija y recrea las vistas de la ventana.
 - Selección multicolumna de rango o alterna (`Mayús+clic`/`Ctrl+clic`) en escritorio; en táctil no aplica.
-- Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
 - Sin `Columns` explícitas, la inferencia usa reflexión sobre las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor). En publicaciones con trimming agresivo (`PublishTrimmed=true`) la reflexión puede eliminar propiedades y dejar columnas incompletas; en ese caso define `Columns` con `DataGridColumn`.
 
 ## Limitaciones y accesibilidad

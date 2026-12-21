@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Reflection;
 using Basalto.Core.Data;
@@ -208,6 +209,7 @@ public class DataGrid : ContentView
     private readonly HashSet<int> _selectedIndices = [];
     private readonly HashSet<GridCell> _selectedCells = [];
     private IGridBackend? _backend;
+    private INotifyCollectionChanged? _observedSource;
     private Type? _providerItemType;
     private string _selectionContext = string.Empty;
     private string _lastAnnouncement = string.Empty;
@@ -243,13 +245,33 @@ public class DataGrid : ContentView
         ThemeHelper.Attach(this, ApplyTheme);
     }
 
+    /// <inheritdoc />
+    protected override void OnHandlerChanged()
+    {
+        base.OnHandlerChanged();
+        if (Handler is null)
+        {
+            DetachItemsSourceObserver();
+        }
+        else
+        {
+            AttachItemsSourceObserver();
+            ResyncItemsSource();
+        }
+    }
+
     /// <summary>Raised after a header click changes the active sort column or direction.</summary>
     public event EventHandler<DataGridSortedEventArgs>? Sorted;
 
     /// <summary>Raised when the selected rows change, including when selection is cleared by paging, sorting or reloading.</summary>
     public event EventHandler<DataGridSelectionChangedEventArgs>? SelectionChanged;
 
-    /// <summary>Gets or sets the in-memory grid items. Columns are inferred from the first item's public properties.</summary>
+    /// <summary>
+    /// Gets or sets the in-memory grid items. Columns are inferred from the first item's public properties unless
+    /// <see cref="Columns"/> is set. When the value implements <see cref="INotifyCollectionChanged"/>
+    /// (for example an <see cref="System.Collections.ObjectModel.ObservableCollection{T}"/>), the grid follows
+    /// additions, removals and resets; other enumerables are snapshotted once.
+    /// </summary>
     public IEnumerable? ItemsSource
     {
         get => (IEnumerable?)GetValue(ItemsSourceProperty);
@@ -428,6 +450,7 @@ public class DataGrid : ContentView
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
 
         DetachBackend();
+        DetachItemsSourceObserver();
         _items.Clear();
         _selectedIndices.Clear();
         _selectedCells.Clear();
@@ -455,7 +478,10 @@ public class DataGrid : ContentView
         _ = LoadBackendAsync(backend.RefreshAsync);
     }
 
-    /// <summary>Leaves data-provider mode and clears provider rows and state, returning to <see cref="ItemsSource"/> mode.</summary>
+    /// <summary>
+    /// Leaves data-provider mode and clears provider rows and state, returning to <see cref="ItemsSource"/> mode
+    /// by restoring the current <see cref="ItemsSource"/> snapshot.
+    /// </summary>
     public void ClearDataProvider()
     {
         if (_backend is null)
@@ -464,7 +490,8 @@ public class DataGrid : ContentView
         }
 
         DetachBackend();
-        _items.Clear();
+        AttachItemsSourceObserver();
+        SnapshotItems();
         _pageItems.Clear();
         _providerItemType = null;
         _selectedIndices.Clear();
@@ -566,6 +593,106 @@ public class DataGrid : ContentView
         _backend.Changed -= OnBackendChanged;
         _backend.Dispose();
         _backend = null;
+    }
+
+    private void AttachItemsSourceObserver()
+    {
+        DetachItemsSourceObserver();
+        if (ItemsSource is INotifyCollectionChanged observable)
+        {
+            observable.CollectionChanged += OnItemsSourceCollectionChanged;
+            _observedSource = observable;
+        }
+    }
+
+    private void DetachItemsSourceObserver()
+    {
+        if (_observedSource is null)
+        {
+            return;
+        }
+
+        _observedSource.CollectionChanged -= OnItemsSourceCollectionChanged;
+        _observedSource = null;
+    }
+
+    private void SnapshotItems()
+    {
+        _items.Clear();
+        if (ItemsSource is IEnumerable source)
+        {
+            foreach (object? item in source)
+            {
+                _items.Add(item);
+            }
+        }
+    }
+
+    private void OnItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        IDispatcher? dispatcher = Dispatcher;
+        if (dispatcher is not null && dispatcher.IsDispatchRequired)
+        {
+            dispatcher.Dispatch(ResyncItemsSource);
+        }
+        else
+        {
+            ResyncItemsSource();
+        }
+    }
+
+    /// <summary>
+    /// Refreshes the in-memory snapshot from <see cref="ItemsSource"/> when an observable source changed.
+    /// Column count changes reset the sort state; content changes also clear the selection because row and cell
+    /// selections are page-relative.
+    /// </summary>
+    private void ResyncItemsSource()
+    {
+        if (_backend is not null)
+        {
+            return;
+        }
+
+        var snapshot = new List<object?>();
+        if (ItemsSource is IEnumerable source)
+        {
+            foreach (object? item in source)
+            {
+                snapshot.Add(item);
+            }
+        }
+
+        if (snapshot.Count == _items.Count)
+        {
+            bool identical = true;
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                if (!ReferenceEquals(snapshot[i], _items[i]))
+                {
+                    identical = false;
+                    break;
+                }
+            }
+
+            if (identical)
+            {
+                return;
+            }
+        }
+
+        _items.Clear();
+        _items.AddRange(snapshot);
+        _dataVersion++;
+
+        int previousColumnCount = _columns.Count;
+        RebuildColumns();
+        if (_columns.Count != previousColumnCount)
+        {
+            _sortColumnIndex = -1;
+            _sortDescending = false;
+        }
+
+        Refresh();
     }
 
     private async Task LoadBackendAsync(Func<Task> operation)
@@ -1483,15 +1610,8 @@ public class DataGrid : ContentView
             grid.DetachBackend();
         }
 
-        grid._items.Clear();
-        if (newValue is IEnumerable source)
-        {
-            foreach (object? item in source)
-            {
-                grid._items.Add(item);
-            }
-        }
-
+        grid.AttachItemsSourceObserver();
+        grid.SnapshotItems();
         grid._dataVersion++;
         grid._sortColumnIndex = -1;
         grid._sortDescending = false;
