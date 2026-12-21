@@ -35,6 +35,9 @@ public sealed class DataGridCellEditContext<TItem, TValue>
     /// <summary>Clave de la columna.</summary>
     public string ColumnKey { get; init; } = string.Empty;
 
+    /// <summary>Elemento de fila asociado a la celda.</summary>
+    public required TItem CurrentItem { get; init; }
+
     /// <summary>Valor actual del origen de datos.</summary>
     public TValue? CurrentValue { get; init; }
 
