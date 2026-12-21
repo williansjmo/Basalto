@@ -101,6 +101,7 @@ public class TextBox : ContentView
     private readonly Entry _entry = new() { BackgroundColor = Colors.Transparent };
     private readonly Label _helperLabel = new() { IsVisible = false, FontSize = 12 };
     private readonly Label _errorLabel = new() { IsVisible = false, FontSize = 12 };
+    private readonly Label _counterLabel = new() { IsVisible = false, FontSize = 11, HorizontalOptions = LayoutOptions.End };
     private bool _suppress;
     private bool _focused;
 
@@ -117,10 +118,13 @@ public class TextBox : ContentView
         layout.Children.Add(_border);
         layout.Children.Add(_helperLabel);
         layout.Children.Add(_errorLabel);
+        layout.Children.Add(_counterLabel);
         Content = layout;
 
         ThemeHelper.Attach(this, ApplyTheme);
         SyncFromProperties();
+        SyncEnabled();
+        PropertyChanged += OnTextBoxPropertyChanged;
     }
 
     /// <summary>Gets or sets the text content.</summary>
@@ -211,15 +215,37 @@ public class TextBox : ContentView
         _label.FontSize = Math.Max(12, fontSize - 1);
         _label.TextColor = ThemeColors.OnSurfacePrimary;
 
+        bool enabled = IsEnabled;
+        bool hasMaxLength = MaxLength > 0 && MaxLength < int.MaxValue;
+        int currentLength = _entry.Text?.Length ?? 0;
+
         _entry.FontSize = fontSize;
-        _entry.TextColor = IsReadOnly ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfacePrimary;
+        _entry.TextColor = enabled
+            ? (IsReadOnly ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfacePrimary)
+            : ThemeColors.OnSurfaceDisabled;
         _entry.PlaceholderColor = ThemeColors.OnSurfaceSecondary;
-        _entry.IsReadOnly = IsReadOnly;
+        _entry.IsReadOnly = IsReadOnly || !enabled;
         _border.MinimumHeightRequest = height;
-        _border.BackgroundColor = IsReadOnly ? ThemeColors.SurfaceSunken : ThemeColors.SurfaceBase;
-        _border.Stroke = new SolidColorBrush(
-            HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderStrong);
-        _border.StrokeThickness = _focused || HasError ? 2 : 1;
+
+        if (!enabled)
+        {
+            _border.BackgroundColor = ThemeColors.SurfaceSunken;
+            _border.Stroke = new SolidColorBrush(ThemeColors.Transparent);
+            _border.StrokeThickness = 1;
+        }
+        else if (IsReadOnly)
+        {
+            _border.BackgroundColor = ThemeColors.SurfaceSunken;
+            _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
+            _border.StrokeThickness = 1;
+        }
+        else
+        {
+            _border.BackgroundColor = ThemeColors.SurfaceBase;
+            _border.Stroke = new SolidColorBrush(
+                HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderStrong);
+            _border.StrokeThickness = _focused || HasError ? 2 : 1;
+        }
 
         _helperLabel.Text = HelperText;
         _helperLabel.IsVisible = !HasError && !string.IsNullOrEmpty(HelperText);
@@ -228,6 +254,17 @@ public class TextBox : ContentView
         _errorLabel.Text = ErrorText;
         _errorLabel.IsVisible = HasError && !string.IsNullOrEmpty(ErrorText);
         _errorLabel.TextColor = ThemeColors.DangerDefault;
+
+        if (hasMaxLength && enabled)
+        {
+            _counterLabel.Text = $"{currentLength} / {MaxLength}";
+            _counterLabel.IsVisible = true;
+            _counterLabel.TextColor = currentLength > MaxLength * 0.9 ? ThemeColors.DangerDefault : ThemeColors.OnSurfaceSecondary;
+        }
+        else
+        {
+            _counterLabel.IsVisible = false;
+        }
 
         SemanticProperties.SetDescription(_entry, string.IsNullOrEmpty(labelText) ? string.Empty : labelText);
         SemanticProperties.SetHint(_entry, Required ? "Required" : string.Empty);
@@ -244,6 +281,20 @@ public class TextBox : ContentView
 
         _entry.Placeholder = Placeholder;
         _entry.MaxLength = MaxLength > 0 ? MaxLength : int.MaxValue;
+    }
+
+    private void SyncEnabled()
+    {
+        _entry.IsEnabled = IsEnabled;
+    }
+
+    private void OnTextBoxPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            SyncEnabled();
+            ApplyTheme();
+        }
     }
 
     private void OnEntryTextChanged(object? sender, TextChangedEventArgs e)
