@@ -1455,6 +1455,12 @@
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
+
+                        <!-- Disabled State -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1538,6 +1544,12 @@
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="Padding" Value="10,3" />
                             <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeBody}" />
+                        </Trigger>
+
+                        <!-- Disabled State -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
