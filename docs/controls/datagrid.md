@@ -3,7 +3,7 @@
 Tabla de datos de **solo lectura** con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV y virtualización opcional de filas fijas o variables.
 
 - **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR.
-- **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, ordenación de una columna, selección de fila y estados Loading/Empty/Error con reintento; teclado de rejilla, virtualización, copia TSV y selección por celda quedan pendientes (ver `docs/maui.md`).
+- **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, ordenación de una columna, selección de fila o celda, copia TSV y estados Loading/Empty/Error con reintento y anuncios semánticos; teclado de rejilla y virtualización quedan pendientes (ver `docs/maui.md`).
 - **Galería Blazor:** `/controls/data-grid` (interactiva)
 - **Galería Razor:** `/controls/data-grid` (SSR con `GridQueryString` y enlaces GET)
 - **Componentes:** `Basalto.Blazor.Components.DataGrid<TItem>`, `Basalto.Blazor.Components.BasaltoPagination`

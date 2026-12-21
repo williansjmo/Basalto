@@ -88,7 +88,7 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 | `ProgressBar`, `ProgressRing` | Determinado/indeterminado; `ProgressRing` dibuja el arco con `ICanvas` y anima con `IDispatcherTimer`. |
 | `InfoBar` | 4 severidades, título, mensaje, cierre con `IsOpen` y botón descartable. |
 | `Chart`, `DonutChart`, `Sparkline` | `GraphicsView` + `IDrawable`; delegan en los modelos, layouts, escenas y resúmenes de accesibilidad de `Basalto.Core` a través de `MauiSceneRenderer`. |
-| `DataGrid` | Tabla de solo lectura construida con etiquetas nativas; paginación cliente o remota, ordenación, selección de fila y estados de carga/vacío/error. Ver abajo. |
+| `DataGrid` | Tabla de solo lectura construida con etiquetas nativas; paginación cliente o remota, ordenación, selección de fila o celda, copia TSV y estados de carga/vacío/error con anuncios al lector de pantalla. Ver abajo. |
 | `BasaltoPagination` | Paginador reutilizable con primera/anterior/siguiente/última, páginas visibles con elipsis, selector de tamaño de página, resumen y etiquetas semánticas; es el pie de `DataGrid` y puede usarse suelto. |
 
 ## DataGrid en MAUI
@@ -106,12 +106,14 @@ var grid = new DataGrid
     AriaLabel = "Pedidos",
 };
 grid.Sorted += (_, e) => { /* e.ColumnHeader, e.Direction */ };
-grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems */ };
+grid.SelectionChanged += (_, e) => { /* e.SelectedIndices, e.SelectedItems, e.SelectedCells */ };
 ```
 
 - Paginación cliente con `PageSize`, `CurrentPage` (two-way) y `TotalCount` opcional para paginar una página ya recortada por el servidor. El pie usa `BasaltoPagination` (`MaxVisiblePages`, `PageSizeOptions`; las páginas visibles incluyen elipsis y `Mostrando X–Y de Z`).
 - Un toque en el encabezado cicla ascendente → descendente → sin ordenar (`SortCycle`) y vuelve a la página 0; `Sorted` expone la columna y la dirección activas.
-- Selección de fila: `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged`, `SelectedIndices`, `SelectedItems`, `ClearSelection()`. Pasar de página, ordenar o recargar limpia la selección.
+- Selección de fila (`SelectionUnit = GridSelectionUnit.Row`, por defecto) o de celda (`GridSelectionUnit.Cell`): `SelectionMode` (`None`/`Single`/`Multiple`), `SelectionChanged` (`SelectedIndices`/`SelectedItems` o `SelectedCells`), `ClearSelection()`. Pasar de página, ordenar, recargar o cambiar de unidad o modo limpia la selección. En táctil no existe selección de rango con `Mayús+clic`.
+- Copia TSV: `BuildTsv()` genera el texto de la selección actual con `ClipboardFormatter` (filas completas en modo fila; solo las celdas seleccionadas agrupadas por fila en modo celda) y `CopySelectionAsync()` lo envía al portapapeles del sistema. El pie muestra un botón `CopyText` (`Copiar`) cuando hay selección y anuncia `CopiedText` al lector de pantalla.
+- Los cambios entre estados de carga, vacío y error se anuncian con `SemanticScreenReader.Announce` cuando el grid está cargado.
 - Ordenación estable por valor tipado cuando ambos valores comparten tipo `IComparable`; si no, por texto sin distinguir mayúsculas.
 
 ### 2. Proveedor paginado (`SetDataProvider<TItem>`)
@@ -162,10 +164,9 @@ pagination.PageSizeChanged += (_, e) => Reload(e.PageSize, pageIndex: e.PageInde
 
 Estas funciones del contrato v1 **no** están implementadas aún en MAUI y están planificadas para el endurecimiento de M4/M5:
 
-- Navegación por teclado tipo rejilla (`GridKeyboardNavigator`), foco móvil y anuncios de cambio de estado con `SemanticScreenReader`.
-- Copia TSV al portapapeles (`ClipboardFormatter`).
+- Navegación por teclado tipo rejilla (`GridKeyboardNavigator`) y foco móvil: en táctil la interacción es por toque.
 - Virtualización de filas (fijas o variables) y reciclaje de celdas; el grid pagina en lugar de virtualizar.
-- Selección por celda (`GridSelectionUnit.Cell`) y selección multicolumna con `Mayús+clic` (en táctil no aplica; en escritorio está pendiente).
+- Selección multicolumna de rango o alterna (`Mayús+clic`/`Ctrl+clic`) en escritorio; en táctil no aplica.
 - Observación de `ObservableCollection` en `ItemsSource` (los cambios en vivo requieren reasignar `ItemsSource` o refrescar el proveedor).
 - Columnas explícitas con selectores propios; se infieren por reflexión de las propiedades públicas del primer elemento (o del tipo `TItem` en modo proveedor).
 
@@ -173,7 +174,7 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 
 - **Superficie semántica:** los controles usan `SemanticProperties` (`Description`/`Hint`) en botones, campos, filas y gráficos. Cada gráfico expone un resumen textual construido con `ChartAccessibilitySummary`/`DonutChartAccessibilitySummary`/`SparklineAccessibilitySummary` (título, descripción y filas de la tabla de datos) como descripción del `GraphicsView`.
 - **Canvas:** `GraphicsView` no expone nodos accesibles por punto, sector o celda. Un lector de pantalla no puede recorrer series ni puntos individuales; el resumen textual es la alternativa, y el consumidor debe ofrecer una tabla de datos alternativa si el gráfico es contenido esencial. Lo mismo aplica al `ProgressRing`.
-- **DataGrid:** las filas son etiquetas nativas con pistas semánticas, pero no existe aún navegación por teclado ni anuncio de resultados; el resumen de estado se actualiza en `SemanticProperties.Hint` del grid. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada. Los controles de `BasaltoPagination` sí son botones nativos con descripciones (incluida la página actual); el selector de tamaño usa un `Picker` nativo.
+- **DataGrid:** las filas y celdas son etiquetas nativas con pistas semánticas, y los estados de carga/vacío/error y la copia TSV se anuncian con `SemanticScreenReader`; sigue sin existir navegación por teclado de rejilla. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada. Los controles de `BasaltoPagination` sí son botones nativos con descripciones (incluida la página actual); el selector de tamaño usa un `Picker` nativo.
 - **Alto contraste:** `ThemeCatalog.HighContrast` está disponible vía `BasaltoTheme` y los diccionarios generados; no se ha auditado todavía en dispositivos con TalkBack/VoiceOver/Narrator ni con `forced-colors` del sistema.
 - **Motion:** `MotionPreferences.IsReducedMotionEnabled` y `Current` consultan la preferencia del host: escala de animación en Android, `UIAccessibility.IsReduceMotionEnabled` en iOS/Mac Catalyst y `UISettings.AnimationsEnabled` (invertido) en Windows. Con movimiento reducido, los `ProgressBar` y `ProgressRing` indeterminados dibujan un indicador estático y no inician `IDispatcherTimer`; si la preferencia cambia a reducido durante la animación, el timer se detiene en el siguiente tick. La reanudación automática al volver a movimiento completo mientras el control sigue cargado no está implementada: hay que recargarlo o cambiar `IsIndeterminate`.
 - **Pruebas:** `Basalto.Maui` compila en CI con `-warnaserror` y los diccionarios XAML generados tienen pruebas en `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`. No hay todavía pruebas de host MAUI ni de dispositivos; la galería es la verificación manual de referencia.

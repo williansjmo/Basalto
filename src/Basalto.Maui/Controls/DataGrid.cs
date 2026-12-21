@@ -2,6 +2,9 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using Basalto.Core.Data;
+using Basalto.Core.Selection;
+using Microsoft.Maui.Accessibility;
+using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Dispatching;
@@ -11,7 +14,7 @@ namespace Basalto.Maui.Controls;
 
 /// <summary>
 /// A read-only data grid with in-memory or paged remote data (<see cref="IGridDataProvider{TItem}"/>),
-/// pagination, single-column sorting, row selection and Loading/Empty/Error states with retry.
+/// pagination, single-column sorting, row or cell selection, TSV copy and Loading/Empty/Error states with retry.
 /// </summary>
 public class DataGrid : ContentView
 {
@@ -56,6 +59,14 @@ public class DataGrid : ContentView
         CoreSelectionMode.Single,
         propertyChanged: OnSelectionModeChanged);
 
+    /// <summary>Identifies the <see cref="SelectionUnit"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionUnitProperty = BindableProperty.Create(
+        nameof(SelectionUnit),
+        typeof(GridSelectionUnit),
+        typeof(DataGrid),
+        GridSelectionUnit.Row,
+        propertyChanged: OnSelectionUnitChanged);
+
     /// <summary>Identifies the <see cref="EmptyText"/> bindable property.</summary>
     public static readonly BindableProperty EmptyTextProperty = BindableProperty.Create(
         nameof(EmptyText),
@@ -87,6 +98,21 @@ public class DataGrid : ContentView
         typeof(DataGrid),
         "Reintentar",
         propertyChanged: OnTextPropertyChanged);
+
+    /// <summary>Identifies the <see cref="CopyText"/> bindable property.</summary>
+    public static readonly BindableProperty CopyTextProperty = BindableProperty.Create(
+        nameof(CopyText),
+        typeof(string),
+        typeof(DataGrid),
+        "Copiar",
+        propertyChanged: OnCopyTextChanged);
+
+    /// <summary>Identifies the <see cref="CopiedText"/> bindable property.</summary>
+    public static readonly BindableProperty CopiedTextProperty = BindableProperty.Create(
+        nameof(CopiedText),
+        typeof(string),
+        typeof(DataGrid),
+        "Selección copiada como TSV");
 
     /// <summary>Identifies the <see cref="AriaLabel"/> bindable property.</summary>
     public static readonly BindableProperty AriaLabelProperty = BindableProperty.Create(
@@ -122,12 +148,24 @@ public class DataGrid : ContentView
     private readonly VerticalStackLayout _rowsHost = new() { Spacing = 0 };
     private readonly VerticalStackLayout _footer = new() { Padding = new Thickness(12, 8) };
     private readonly BasaltoPagination _pagination = new();
+    private readonly Button _copyButton = new()
+    {
+        Variant = Core.Controls.ButtonVariant.Secondary,
+        Size = Core.Controls.ButtonSize.Small,
+        Text = "Copiar",
+        HorizontalOptions = LayoutOptions.End,
+        IsVisible = false,
+        Margin = new Thickness(0, 0, 0, 8),
+    };
     private readonly List<object?> _items = [];
     private readonly List<object?> _pageItems = [];
     private readonly List<ColumnDefinitionModel> _columns = [];
     private readonly HashSet<int> _selectedIndices = [];
+    private readonly HashSet<GridCell> _selectedCells = [];
     private IGridBackend? _backend;
     private string _selectionContext = string.Empty;
+    private string _lastAnnouncement = string.Empty;
+    private bool _loaded;
     private int _dataVersion;
     private int _sortColumnIndex = -1;
     private bool _sortDescending;
@@ -139,7 +177,11 @@ public class DataGrid : ContentView
     {
         _pagination.PageChanged += OnPaginationPageChanged;
         _pagination.PageSizeChanged += OnPaginationPageSizeChanged;
+        _copyButton.Clicked += OnCopyClicked;
+        Loaded += (_, _) => _loaded = true;
+        Unloaded += (_, _) => _loaded = false;
 
+        _footer.Children.Add(_copyButton);
         _footer.Children.Add(_pagination);
         _layout.Children.Add(_rowsHost);
         _layout.Children.Add(_footer);
@@ -189,6 +231,13 @@ public class DataGrid : ContentView
         set => SetValue(SelectionModeProperty, value);
     }
 
+    /// <summary>Gets or sets whether selection applies to whole rows (<see cref="GridSelectionUnit.Row"/>) or individual cells (<see cref="GridSelectionUnit.Cell"/>). Defaults to <see cref="GridSelectionUnit.Row"/>.</summary>
+    public GridSelectionUnit SelectionUnit
+    {
+        get => (GridSelectionUnit)GetValue(SelectionUnitProperty);
+        set => SetValue(SelectionUnitProperty, value);
+    }
+
     /// <summary>Gets or sets the message shown when there are no rows.</summary>
     public string EmptyText
     {
@@ -217,6 +266,20 @@ public class DataGrid : ContentView
         set => SetValue(RetryTextProperty, value);
     }
 
+    /// <summary>Gets or sets the label of the button that copies the current selection as TSV. Defaults to <c>Copiar</c>.</summary>
+    public string CopyText
+    {
+        get => (string)GetValue(CopyTextProperty);
+        set => SetValue(CopyTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the screen-reader announcement made after copying the selection as TSV. Defaults to <c>Selección copiada como TSV</c>.</summary>
+    public string CopiedText
+    {
+        get => (string)GetValue(CopiedTextProperty);
+        set => SetValue(CopiedTextProperty, value);
+    }
+
     /// <summary>Gets or sets the accessible label for the grid.</summary>
     public string? AriaLabel
     {
@@ -238,12 +301,16 @@ public class DataGrid : ContentView
         set => SetValue(PageSizeOptionsProperty, value);
     }
 
-    /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order.</summary>
+    /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Cell"/>.</summary>
     public IReadOnlyList<int> SelectedIndices => [.. _selectedIndices.Order()];
 
-    /// <summary>Gets the selected row items on the current page in row order.</summary>
+    /// <summary>Gets the selected row items on the current page in row order. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Cell"/>.</summary>
     public IReadOnlyList<object?> SelectedItems =>
         [.. _selectedIndices.Order().Where(index => index >= 0 && index < _pageItems.Count).Select(index => _pageItems[index])];
+
+    /// <summary>Gets the selected cells on the current page ordered by row and then column. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Row"/>.</summary>
+    public IReadOnlyList<GridCell> SelectedCells =>
+        [.. _selectedCells.OrderBy(static cell => cell.Row).ThenBy(static cell => cell.Column)];
 
     /// <summary>
     /// Switches the grid to data-provider mode using <see cref="IGridDataProvider{TItem}"/>. Pagination, sorting and
@@ -263,6 +330,7 @@ public class DataGrid : ContentView
         DetachBackend();
         _items.Clear();
         _selectedIndices.Clear();
+        _selectedCells.Clear();
         _sortColumnIndex = -1;
         _sortDescending = false;
         InferColumnsFromType(typeof(TItem));
@@ -299,6 +367,7 @@ public class DataGrid : ContentView
         _pageItems.Clear();
         _columns.Clear();
         _selectedIndices.Clear();
+        _selectedCells.Clear();
         _sortColumnIndex = -1;
         _sortDescending = false;
         _dataVersion++;
@@ -314,17 +383,75 @@ public class DataGrid : ContentView
     /// <returns>A task that completes when the retry finishes or is superseded.</returns>
     public Task RetryAsync() => _backend is { } backend ? LoadBackendAsync(backend.RetryAsync) : Task.CompletedTask;
 
-    /// <summary>Clears the current row selection.</summary>
+    /// <summary>Clears the current row or cell selection.</summary>
     public void ClearSelection()
     {
-        if (_selectedIndices.Count == 0)
+        if (_selectedIndices.Count == 0 && _selectedCells.Count == 0)
         {
             return;
         }
 
         _selectedIndices.Clear();
+        _selectedCells.Clear();
         Refresh();
         OnSelectionChanged();
+    }
+
+    /// <summary>
+    /// Builds tab-separated values (TSV) for the current selection using the visible cell text and
+    /// <see cref="ClipboardFormatter"/>. In cell mode rows contain only the selected columns; in row mode every
+    /// column of each selected row is included.
+    /// </summary>
+    /// <returns>The TSV text, or <see langword="null"/> when nothing is selected.</returns>
+    public string? BuildTsv()
+    {
+        if (SelectionUnit == GridSelectionUnit.Cell)
+        {
+            if (_selectedCells.Count == 0)
+            {
+                return null;
+            }
+
+            IEnumerable<IEnumerable<string?>> rows = _selectedCells
+                .Where(cell => cell.Row >= 0 && cell.Row < _pageItems.Count && cell.Column >= 0 && cell.Column < _columns.Count)
+                .GroupBy(static cell => cell.Row)
+                .OrderBy(static group => group.Key)
+                .Select(group => group
+                    .OrderBy(static cell => cell.Column)
+                    .Select(cell => _columns[cell.Column].Value(_pageItems[cell.Row])));
+            return ClipboardFormatter.Format(rows);
+        }
+
+        int[] selectedRows = [.. _selectedIndices.Where(index => index >= 0 && index < _pageItems.Count).Order()];
+        if (selectedRows.Length == 0)
+        {
+            return null;
+        }
+
+        IEnumerable<IEnumerable<string?>> rowFields = selectedRows.Select(
+            row => _columns.Select(column => (string?)column.Value(_pageItems[row])));
+        return ClipboardFormatter.Format(rowFields);
+    }
+
+    /// <summary>
+    /// Copies the current selection as TSV to the system clipboard.
+    /// </summary>
+    /// <returns>The copied TSV text, or <see langword="null"/> when nothing is selected.</returns>
+    public async Task<string?> CopySelectionAsync()
+    {
+        string? tsv = BuildTsv();
+        if (tsv is null)
+        {
+            return null;
+        }
+
+        await Clipboard.Default.SetTextAsync(tsv);
+        if (_loaded)
+        {
+            Announce(CopiedText);
+        }
+
+        return tsv;
     }
 
     private void DetachBackend()
@@ -512,12 +639,18 @@ public class DataGrid : ContentView
             if (!string.Equals(context, _selectionContext, StringComparison.Ordinal))
             {
                 _selectionContext = context;
-                if (_selectedIndices.Count > 0)
+                if (_selectedIndices.Count > 0 || _selectedCells.Count > 0)
                 {
                     _selectedIndices.Clear();
+                    _selectedCells.Clear();
                     OnSelectionChanged();
                 }
             }
+
+            _copyButton.Text = CopyText;
+            _copyButton.IsVisible = SelectionUnit == GridSelectionUnit.Cell
+                ? _selectedCells.Count > 0
+                : _selectedIndices.Count > 0;
 
             _rowsHost.Children.Clear();
             if (_columns.Count > 0)
@@ -559,6 +692,17 @@ public class DataGrid : ContentView
 
             _footer.IsVisible = showFooter;
             _pagination.ApplyConfiguration(footerState, hasNextPage, PageSizeOptions);
+
+            string announcement = loading ? LoadingText
+                : error ? ErrorText
+                : _pageItems.Count == 0 ? EmptyText
+                : string.Empty;
+            if (_loaded && !string.Equals(announcement, _lastAnnouncement, StringComparison.Ordinal))
+            {
+                Announce(announcement);
+            }
+
+            _lastAnnouncement = announcement;
 
             SemanticProperties.SetHint(
                 this,
@@ -651,33 +795,48 @@ public class DataGrid : ContentView
 
     private VerticalStackLayout BuildRow(object? item, int pageIndex)
     {
-        bool selected = _selectedIndices.Contains(pageIndex);
+        bool rowSelected = SelectionUnit == GridSelectionUnit.Row && _selectedIndices.Contains(pageIndex);
         var grid = new Grid
         {
             ColumnSpacing = 12,
             Padding = new Thickness(12, 8),
-            BackgroundColor = selected ? ThemeColors.SurfaceSunken : ThemeColors.SurfaceRaised,
+            BackgroundColor = rowSelected ? ThemeColors.SurfaceSunken : ThemeColors.SurfaceRaised,
         };
 
         for (int i = 0; i < _columns.Count; i++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            int columnIndex = i;
+            bool cellSelected = SelectionUnit == GridSelectionUnit.Cell
+                && _selectedCells.Contains(new GridCell(pageIndex, columnIndex));
             var label = new Label
             {
                 Text = _columns[i].Value(item),
                 FontSize = 13,
-                TextColor = ThemeColors.OnSurfacePrimary,
+                TextColor = cellSelected ? ThemeColors.OnAccent : ThemeColors.OnSurfacePrimary,
+                BackgroundColor = cellSelected ? ThemeColors.AccentDefault : Colors.Transparent,
                 LineBreakMode = LineBreakMode.TailTruncation,
+                HorizontalOptions = LayoutOptions.Fill,
+                Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),
             };
+
+            if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+            {
+                var cellTap = new TapGestureRecognizer();
+                cellTap.Tapped += (_, _) => OnCellTapped(pageIndex, columnIndex);
+                label.GestureRecognizers.Add(cellTap);
+                SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+            }
+
             grid.Add(label, i, 0);
         }
 
-        if (SelectionMode != CoreSelectionMode.None)
+        if (SelectionUnit == GridSelectionUnit.Row && SelectionMode != CoreSelectionMode.None)
         {
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => OnRowTapped(pageIndex);
             grid.GestureRecognizers.Add(tap);
-            SemanticProperties.SetHint(grid, selected ? "Fila seleccionada" : "Toca para seleccionar");
+            SemanticProperties.SetHint(grid, rowSelected ? "Fila seleccionada" : "Toca para seleccionar");
         }
 
         var host = new VerticalStackLayout { Spacing = 0 };
@@ -741,7 +900,7 @@ public class DataGrid : ContentView
 
     private void OnRowTapped(int pageIndex)
     {
-        if (SelectionMode == CoreSelectionMode.None)
+        if (SelectionMode == CoreSelectionMode.None || SelectionUnit == GridSelectionUnit.Cell)
         {
             return;
         }
@@ -756,6 +915,7 @@ public class DataGrid : ContentView
 
             _selectedIndices.Clear();
             _selectedIndices.Add(pageIndex);
+            _selectedCells.Clear();
             changed = true;
         }
         else
@@ -775,9 +935,63 @@ public class DataGrid : ContentView
         OnSelectionChanged();
     }
 
+    private void OnCellTapped(int rowIndex, int columnIndex)
+    {
+        if (SelectionMode == CoreSelectionMode.None)
+        {
+            return;
+        }
+
+        var cell = new GridCell(rowIndex, columnIndex);
+        bool changed;
+        if (SelectionMode == CoreSelectionMode.Single)
+        {
+            if (_selectedCells.Count == 1 && _selectedCells.Contains(cell))
+            {
+                return;
+            }
+
+            _selectedCells.Clear();
+            _selectedCells.Add(cell);
+            _selectedIndices.Clear();
+            changed = true;
+        }
+        else
+        {
+            changed = _selectedCells.Contains(cell)
+                ? _selectedCells.Remove(cell)
+                : _selectedCells.Add(cell);
+        }
+
+        if (!changed)
+        {
+            return;
+        }
+
+        Refresh();
+        OnSelectionChanged();
+    }
+
     private void OnSelectionChanged()
     {
-        SelectionChanged?.Invoke(this, new DataGridSelectionChangedEventArgs(SelectedIndices, SelectedItems));
+        SelectionChanged?.Invoke(this, new DataGridSelectionChangedEventArgs(SelectedIndices, SelectedItems, SelectedCells));
+    }
+
+    private static void Announce(string message)
+    {
+        if (string.IsNullOrEmpty(message))
+        {
+            return;
+        }
+
+        try
+        {
+            SemanticScreenReader.Announce(message);
+        }
+        catch (Exception)
+        {
+            // Screen-reader announcements are best effort and must never break the grid.
+        }
     }
 
     private void InferColumns()
@@ -928,6 +1142,23 @@ public class DataGrid : ContentView
         _ = RetryAsync();
     }
 
+    private void OnCopyClicked(object? sender, EventArgs e)
+    {
+        _ = HandleCopyClickedAsync();
+    }
+
+    private async Task HandleCopyClickedAsync()
+    {
+        try
+        {
+            await CopySelectionAsync();
+        }
+        catch (Exception)
+        {
+            // Clipboard access can be denied by the host; leave the selection intact.
+        }
+    }
+
     private static void OnItemsSourceChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var grid = (DataGrid)bindable;
@@ -996,9 +1227,10 @@ public class DataGrid : ContentView
     private static void OnSelectionModeChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var grid = (DataGrid)bindable;
-        if (grid._selectedIndices.Count > 0)
+        if (grid._selectedIndices.Count > 0 || grid._selectedCells.Count > 0)
         {
             grid._selectedIndices.Clear();
+            grid._selectedCells.Clear();
             grid.Refresh();
             grid.OnSelectionChanged();
         }
@@ -1006,6 +1238,27 @@ public class DataGrid : ContentView
         {
             grid.Refresh();
         }
+    }
+
+    private static void OnSelectionUnitChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        if (grid._selectedIndices.Count > 0 || grid._selectedCells.Count > 0)
+        {
+            grid._selectedIndices.Clear();
+            grid._selectedCells.Clear();
+            grid.Refresh();
+            grid.OnSelectionChanged();
+        }
+        else
+        {
+            grid.Refresh();
+        }
+    }
+
+    private static void OnCopyTextChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        ((DataGrid)bindable).Refresh();
     }
 
     private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)
@@ -1088,17 +1341,22 @@ public sealed class DataGridSortedEventArgs : EventArgs
 }
 
 /// <summary>
-/// Event data raised when the <see cref="DataGrid"/> row selection changes.
+/// Event data raised when the <see cref="DataGrid"/> row or cell selection changes.
 /// </summary>
 public sealed class DataGridSelectionChangedEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="DataGridSelectionChangedEventArgs"/> class.</summary>
     /// <param name="selectedIndices">Zero-based selected row indices on the current page.</param>
     /// <param name="selectedItems">Selected row items on the current page.</param>
-    public DataGridSelectionChangedEventArgs(IReadOnlyList<int> selectedIndices, IReadOnlyList<object?> selectedItems)
+    /// <param name="selectedCells">Selected cells on the current page.</param>
+    public DataGridSelectionChangedEventArgs(
+        IReadOnlyList<int> selectedIndices,
+        IReadOnlyList<object?> selectedItems,
+        IReadOnlyList<GridCell> selectedCells)
     {
         SelectedIndices = selectedIndices;
         SelectedItems = selectedItems;
+        SelectedCells = selectedCells;
     }
 
     /// <summary>Gets the zero-based selected row indices on the current page.</summary>
@@ -1106,6 +1364,9 @@ public sealed class DataGridSelectionChangedEventArgs : EventArgs
 
     /// <summary>Gets the selected row items on the current page.</summary>
     public IReadOnlyList<object?> SelectedItems { get; }
+
+    /// <summary>Gets the selected cells on the current page ordered by row and column.</summary>
+    public IReadOnlyList<GridCell> SelectedCells { get; }
 }
 
 internal interface IGridBackend : IDisposable
