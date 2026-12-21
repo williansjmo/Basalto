@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Basalto.WinForms</AssemblyName>
+    <RootNamespace>Basalto.WinForms</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.WinForms</PackageId>
+    <Title>Basalto for Windows Forms</Title>
+    <Description>Basalto controls, themes and palettes for Windows Forms.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+</Project>

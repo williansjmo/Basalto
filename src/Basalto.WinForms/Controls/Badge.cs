@@ -1,0 +1,128 @@
+using System.ComponentModel;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+using Basalto.Core.Controls;
+
+namespace Basalto.WinForms.Controls;
+
+/// <summary>
+/// A styled badge for status indicators, notifications and counts.
+/// </summary>
+[ToolboxItem(true)]
+[Description("A styled badge for status indicators, notifications and counts.")]
+public class Badge : Label
+{
+    private BadgeTone tone = BadgeTone.Neutral;
+    private BadgeSize badgeSize = BadgeSize.Medium;
+
+    /// <summary>Gets or sets the badge tone (semantic color).</summary>
+    [Description("Gets or sets the badge tone (semantic color).")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public BadgeTone Tone
+    {
+        get => tone;
+        set
+        {
+            if (tone != value)
+            {
+                tone = value;
+                UpdateColors();
+                Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Gets or sets the badge size.</summary>
+    [Description("Gets or sets the badge size.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public BadgeSize BadgeSizeMode
+    {
+        get => badgeSize;
+        set
+        {
+            if (badgeSize != value)
+            {
+                badgeSize = value;
+                UpdateSize();
+                Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="Badge"/> class.</summary>
+    public Badge()
+    {
+        AutoSize = false;
+        TextAlign = ContentAlignment.MiddleCenter;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        UpdateColors();
+        UpdateSize();
+    }
+
+    private void UpdateColors()
+    {
+        (Color back, Color fore) = tone switch
+        {
+            BadgeTone.Neutral => (BasaltoTheme.SurfaceSunken, BasaltoTheme.OnSurfaceSecondary),
+            BadgeTone.Accent => (BasaltoTheme.AccentDefault, BasaltoTheme.OnAccent),
+            BadgeTone.Success => (Color.FromArgb(236, 253, 243), Color.FromArgb(2, 122, 72)),
+            BadgeTone.Warning => (Color.FromArgb(255, 250, 235), Color.FromArgb(122, 46, 14)),
+            BadgeTone.Danger => (Color.FromArgb(254, 243, 242), Color.FromArgb(145, 32, 24)),
+            BadgeTone.Info => (Color.FromArgb(240, 249, 255), Color.FromArgb(7, 89, 133)),
+            _ => (BasaltoTheme.SurfaceSunken, BasaltoTheme.OnSurfaceSecondary),
+        };
+        BackColor = back;
+        ForeColor = fore;
+    }
+
+    private void UpdateSize()
+    {
+        (int hPad, int vPad, float fontSize) = badgeSize switch
+        {
+            BadgeSize.Small => (6, 1, 11f),
+            BadgeSize.Large => (10, 3, 13f),
+            _ => (8, 2, 12f),
+        };
+        Font = new Font(Font.FontFamily, fontSize, FontStyle.Bold);
+        Size = new Size(Text.Length * 8 + hPad * 2, (int)(fontSize * 1.5) + vPad * 2);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+
+        Graphics graphics = e.Graphics;
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+        Rectangle bounds = ClientRectangle;
+        bounds.Inflate(-1, -1);
+
+        using (var path = CreateRoundedRectanglePath(bounds, bounds.Height / 2))
+        using (var brush = new SolidBrush(BackColor))
+        {
+            graphics.FillPath(brush, path);
+        }
+
+        TextRenderer.DrawText(
+            graphics,
+            Text,
+            Font,
+            bounds,
+            ForeColor,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+    }
+
+    private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
+    {
+        var path = new GraphicsPath();
+        int diameter = radius * 2;
+        path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+}

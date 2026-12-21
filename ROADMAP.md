@@ -73,6 +73,20 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **Chart, DonutChart, Sparkline** - gráficos cartesianos, anillo y mini-gráfico con `ControlTemplate` + galería WPF con datos de ejemplo.
 - [x] **Galería WPF** - `Basalto.Gallery.Wpf` con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
 
+## Progreso M3 - Windows Forms (17 controles + galería completados)
+
+- [x] **`Basalto.WinForms`** - proyecto con `UseWindowsForms`, referencia a `Basalto.Core` y `BasaltoTheme` estático (temas Light/Dark/HighContrast con conversión `BasaltoColor` → `System.Drawing.Color`).
+- [x] **Button, IconButton, ToggleButton** - variantes (Primary/Secondary/Outline/Ghost/Danger), tamaños (Sm/Md/Lg), painting personalizado con `GraphicsPath` redondeado, estados hover/pressed/disabled/loading.
+- [x] **TextBox** - etiqueta, ayuda, error, tamaños, painting personalizado con borde redondeado.
+- [x] **CheckBox, RadioButton, ToggleSwitch** - estados (marcado/indeterminado, grupo, on/off), tamaños, painting personalizado.
+- [x] **ComboBox** - sobre `System.Windows.Forms.ComboBox` con `OwnerDrawFixed`, etiqueta/ayuda/error, tamaños, chevron personalizado.
+- [x] **Card, Badge** - contenedor con título/elevación; badge con 6 tonos semánticos y 3 tamaños.
+- [x] **ProgressBar, ProgressRing** - determinado/indeterminado con animación por `Timer`, tamaños.
+- [x] **InfoBar** - 4 severidades, título/mensaje, descartable, evento `Dismissed`.
+- [x] **DataGrid** - sobre `DataGridView` de solo lectura, paginación (`PageSize`/`CurrentPage`/`TotalCount`), estilos Basalto.
+- [x] **Chart, DonutChart, Sparkline** - gráficos cartesianos (línea/área/columna/barra con ejes y grid), anillo con leyenda, mini-gráfico; painting GDI+ con tokens Basalto.
+- [x] **Galería WinForms** - `Basalto.Gallery.WinForms` con demos interactivos para los 17 controles, selector de tema y catálogo compartido.
+
 ## Criterios de salida de 1.0.0
 
 Los criterios completos están en `docs/PROPUESTA-TECNICA.md` §12.4: licencia y gobernanza resueltas, API pública estable con ApiCompat, cobertura de núcleo ≥ 90 %, 0 warnings, 17 controles "terminados" en la ola web + WPF, accesibilidad auditada (axe-core + checklist manual), presupuestos de rendimiento medidos y archivados, paquetes validados y documentación completa.

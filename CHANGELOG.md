@@ -81,6 +81,21 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - `Basalto.Gallery.Wpf`: galería con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
   - Documentación: `ROADMAP.md` (progreso M2), `docs/gallery.md` (galería WPF) actualizados.
 
+- **M3 - Ola Windows Forms (17 controles + galería):**
+  - `Basalto.WinForms`: nuevo proyecto con `UseWindowsForms` y referencia a `Basalto.Core`; `BasaltoTheme` estático con temas Light/Dark/HighContrast y conversión `BasaltoColor` → `System.Drawing.Color`.
+  - `Basalto.WinForms.Controls`: 17 controles con painting personalizado (GDI+ `GraphicsPath` redondeado) y tokens Basalto:
+    - `Button`, `IconButton`, `ToggleButton`: variantes (Primary/Secondary/Outline/Ghost/Danger), tamaños (Sm/Md/Lg), estados hover/pressed/disabled/loading.
+    - `TextBox`: etiqueta, ayuda, error, tamaños.
+    - `CheckBox`, `RadioButton`, `ToggleSwitch`: estados (marcado/indeterminado, grupo, on/off), tamaños.
+    - `ComboBox`: sobre `System.Windows.Forms.ComboBox` con `OwnerDrawFixed`, etiqueta/ayuda/error, tamaños, chevron.
+    - `Card`, `Badge`: contenedor con título/elevación; badge con 6 tonos semánticos y 3 tamaños.
+    - `ProgressBar`, `ProgressRing`: determinado/indeterminado con animación por `Timer`, tamaños.
+    - `InfoBar`: 4 severidades, título/mensaje, descartable, evento `Dismissed`.
+    - `DataGrid`: sobre `DataGridView` de solo lectura, paginación, estilos Basalto.
+    - `Chart`, `DonutChart`, `Sparkline`: gráficos cartesianos, anillo con leyenda, mini-gráfico con painting GDI+.
+  - `Basalto.Gallery.WinForms`: galería con demos interactivos para los 17 controles, selector de tema (Claro/Oscuro/Alto contraste) y catálogo compartido.
+  - Documentación: `ROADMAP.md` (progreso M3), `docs/gallery.md` (galería WinForms) actualizados.
+
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
 - Licencia `0BSD` (`LICENSE`) y documentos legales/operativos (`NOTICE`, `THIRD-PARTY-NOTICES.md`, `AUTHORS.md`, `MAINTAINERS.md`).
 - `Basalto.Core` (net10.0, cero dependencias):
