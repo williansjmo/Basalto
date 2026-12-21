@@ -131,8 +131,16 @@ public class ProgressRing : GraphicsView, IDrawable
         canvas.StrokeColor = ThemeColors.AccentDefault;
         if (IsIndeterminate)
         {
-            float start = -90f + _angle;
-            canvas.DrawArc(left, top, diameter, diameter, start, start + 90f, true, false);
+            if (MotionPreferences.IsReducedMotionEnabled)
+            {
+                canvas.DrawArc(left, top, diameter, diameter, -90f, 0f, true, false);
+            }
+            else
+            {
+                float start = -90f + _angle;
+                canvas.DrawArc(left, top, diameter, diameter, start, start + 90f, true, false);
+            }
+
             return;
         }
 
@@ -217,6 +225,12 @@ public class ProgressRing : GraphicsView, IDrawable
 
     private void StartAnimation()
     {
+        if (MotionPreferences.IsReducedMotionEnabled)
+        {
+            StopAnimation();
+            return;
+        }
+
         if (_timer is null)
         {
             _timer = Dispatcher.CreateTimer();
@@ -236,6 +250,12 @@ public class ProgressRing : GraphicsView, IDrawable
 
     private void OnTick(object? sender, EventArgs e)
     {
+        if (MotionPreferences.IsReducedMotionEnabled)
+        {
+            StopAnimation();
+            return;
+        }
+
         _angle = (_angle + 9f) % 360f;
         Invalidate();
     }

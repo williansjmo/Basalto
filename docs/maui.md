@@ -74,6 +74,8 @@ Los diccionarios XAML generados exponen claves como `BasaltoColorSurfaceBase`, `
 Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dark());
 ```
 
+`Basalto.Maui.MotionPreferences` expone la preferencia de movimiento reducido del host (`Current` devuelve `MotionPreference.Reduced` o `Full`) para que los controles y las apps la respeten.
+
 ## Controles
 
 | Control | Notas en MAUI |
@@ -151,7 +153,7 @@ Estas funciones del contrato v1 **no** están implementadas aún en MAUI y está
 - **Canvas:** `GraphicsView` no expone nodos accesibles por punto, sector o celda. Un lector de pantalla no puede recorrer series ni puntos individuales; el resumen textual es la alternativa, y el consumidor debe ofrecer una tabla de datos alternativa si el gráfico es contenido esencial. Lo mismo aplica al `ProgressRing`.
 - **DataGrid:** las filas son etiquetas nativas con pistas semánticas, pero no existe aún navegación por teclado ni anuncio de resultados; el resumen de estado se actualiza en `SemanticProperties.Hint` del grid. Los encabezados ordenables son etiquetas con gesto táctil, no botones nativos, por lo que su accesibilidad por lector de pantalla es limitada.
 - **Alto contraste:** `ThemeCatalog.HighContrast` está disponible vía `BasaltoTheme` y los diccionarios generados; no se ha auditado todavía en dispositivos con TalkBack/VoiceOver/Narrator ni con `forced-colors` del sistema.
-- **Motion:** las animaciones indeterminadas usan `IDispatcherTimer` y no consultan aún la preferencia de movimiento reducido (`MotionPreference`); pendiente de conectar con las preferencias del host.
+- **Motion:** `MotionPreferences.IsReducedMotionEnabled` y `Current` consultan la preferencia del host: escala de animación en Android, `UIAccessibility.IsReduceMotionEnabled` en iOS/Mac Catalyst y `UISettings.AnimationsEnabled` (invertido) en Windows. Con movimiento reducido, los `ProgressBar` y `ProgressRing` indeterminados dibujan un indicador estático y no inician `IDispatcherTimer`; si la preferencia cambia a reducido durante la animación, el timer se detiene en el siguiente tick. La reanudación automática al volver a movimiento completo mientras el control sigue cargado no está implementada: hay que recargarlo o cambiar `IsIndeterminate`.
 - **Pruebas:** `Basalto.Maui` compila en CI con `-warnaserror` y los diccionarios XAML generados tienen pruebas en `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`. No hay todavía pruebas de host MAUI ni de dispositivos; la galería es la verificación manual de referencia.
 
 ## Galería

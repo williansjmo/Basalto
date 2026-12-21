@@ -117,7 +117,9 @@ public class ProgressBar : GraphicsView, IDrawable
         if (IsIndeterminate)
         {
             float indicatorWidth = Math.Max(height, width / 3f);
-            float x = _offset - indicatorWidth;
+            float x = MotionPreferences.IsReducedMotionEnabled
+                ? (width - indicatorWidth) / 2f
+                : _offset - indicatorWidth;
             canvas.SaveState();
             canvas.ClipRectangle(0, 0, width, height);
             canvas.FillRoundedRectangle(x, 0, indicatorWidth, height, radius);
@@ -196,6 +198,12 @@ public class ProgressBar : GraphicsView, IDrawable
 
     private void StartAnimation()
     {
+        if (MotionPreferences.IsReducedMotionEnabled)
+        {
+            StopAnimation();
+            return;
+        }
+
         if (_timer is null)
         {
             _timer = Dispatcher.CreateTimer();
@@ -215,6 +223,12 @@ public class ProgressBar : GraphicsView, IDrawable
 
     private void OnTick(object? sender, EventArgs e)
     {
+        if (MotionPreferences.IsReducedMotionEnabled)
+        {
+            StopAnimation();
+            return;
+        }
+
         float width = (float)Math.Max(Width, 220);
         float indicatorWidth = Math.Max(12f, width / 3f);
         _offset += Math.Max(4f, width / 60f);

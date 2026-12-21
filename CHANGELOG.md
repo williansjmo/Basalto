@@ -104,6 +104,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Temas MAUI generados: `MauiXamlGenerator` en `tools/Basalto.ThemeCompiler` emite `src/Basalto.Maui/Resources/Styles/Generated/{Light,Dark,HighContrast}.xaml` (paletas `BasaltoColor*` y tokens numéricos) y code-behind `partial` con `InitializeComponent()`; `ThemeCompiler --verify` los valida.
   - `samples/Basalto.Gallery.Maui`: galería MAUI con navegación por los 17 controles, demos en C#, selector de tema (Claro/Oscuro/Alto contraste), andamiaje de plataformas Android/iOS/Mac Catalyst/Windows e iconos/splash SVG originales.
   - `tests/Basalto.Core.Tests/Theming/MauiAssetsTests.cs`: 3 pruebas de los diccionarios XAML generados (clase, paleta, tokens numéricos y code-behind).
+  - `Basalto.Maui.MotionPreferences`: preferencia de movimiento reducido del host (`Current`/`IsReducedMotionEnabled`) conectada a `ProgressBar` y `ProgressRing` indeterminados (indicador estático y sin `IDispatcherTimer` cuando está activa).
   - Documentación y CI: `docs/maui.md` (uso, controles, DataGrid y limitaciones de accesibilidad), `docs/gallery.md`, `docs/controls/parity.md`, `ROADMAP.md`, `CHANGELOG.md` y `README.md` actualizados; job de Windows instala la carga de trabajo `maui` antes de compilar la solución.
 
 - Fundaciones del repositorio: `global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `nuget.config` y `Basalto.slnx`.
