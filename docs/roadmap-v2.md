@@ -11,16 +11,16 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 | # | Control | Descripción | Tecnologías | Estado | RFC |
 |---|---------|-------------|-------------|--------|-----|
 | 1 | **DataGrid editable** | Edición in-place de celdas, commit/cancel, validación por celda, `GridEditMode.Cell` | Todas | Planificado | RFC 0001 (borrador) |
-| 2 | **DataGrid filtrado** | Filtro por columna, operadores (`=`, `!=`, `>`, `<`, `contains`, `startsWith`), barra de filtro global | Web, WPF, WinForms, MAUI | Planificado | Pendiente |
-| 3 | **DataGrid agrupación** | Agrupación por columna, filas de grupo colapsables, agregados por grupo | Web, WPF, WinForms | Planificado | Pendiente |
+| 2 | **DataGrid filtrado** | Filtro por columna, operadores (`=`, `!=`, `>`, `<`, `contains`, `startsWith`), barra de filtro global | Web, WPF, WinForms, MAUI | Planificado | RFC 0002 (borrador) |
+| 3 | **DataGrid agrupación** | Agrupación por columna, filas de grupo colapsables, agregados por grupo | Web, WPF, WinForms | Planificado | RFC 0003 (borrador) |
 | 4 | **DataGrid agregados/pies** | Sumas, promedios, conteos en pies de columna y de grid | Todas | Planificado | Pendiente |
-| 5 | **DataGrid exportación** | CSV, TSV, XLSX, PDF de la vista actual y de todos los datos | Web, WPF, WinForms, MAUI | Planificado | Pendiente |
+| 5 | **DataGrid exportación** | CSV, TSV, XLSX, PDF de la vista actual y de todos los datos | Web, WPF, WinForms, MAUI | Planificado | RFC 0004 (borrador) |
 | 6 | **DataGrid detalle maestro** | Filas expandibles con detalle relacionado por clave foránea | Web, WPF, WinForms, MAUI | Planificado | Pendiente |
 | 7 | **DataGrid columnas avanzadas** | Congeladas, reordenables, ocultables, ancho ajustable por el usuario | Web, WPF, WinForms, MAUI | Planificado | Pendiente |
 | 8 | **DataGrid árbol** | Datos jerárquicos con nodos expandibles/colapsables | Web, WPF, WinForms | Planificado | Pendiente |
-| 9 | **Tabs** | Pestañas con contenido switchable, teclado, accesibilidad | Todas | Planificado | Pendiente |
-| 10 | **TreeView** | Árbol de navegación con selección, expansión, carga bajo demanda | Todas | Planificado | Pendiente |
-| 11 | **DatePicker** | Selector de fecha con calendario, rango, teclado | Todas | Planificado | Pendiente |
+| 9 | **Tabs** | Pestañas con contenido switchable, teclado, accesibilidad | Todas | Planificado | RFC 0005 (borrador) |
+| 10 | **TreeView** | Árbol de navegación con selección, expansión, carga bajo demanda | Todas | Planificado | RFC 0006 (borrador) |
+| 11 | **DatePicker** | Selector de fecha con calendario, rango, teclado | Todas | Planificado | RFC 0007 (borrador) |
 | 12 | **TimePicker** | Selector de hora con intervalos | Todas | Planificado | Pendiente |
 | 13 | **ColorPicker** | Selector de color con paleta y valor hex/RGB | Todas | Planificado | Pendiente |
 | 14 | **Slider** | Control de rango con teclado y accesibilidad | Todas | Planificado | Pendiente |
@@ -40,12 +40,12 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 | Servicio | Descripción | RFC |
 |----------|-------------|-----|
-| `IGridDataFilter<T>` | Filtrado de columnas y global con operadores | Pendiente |
-| `IGridDataGroup<T>` | Agrupación por clave con agregados | Pendiente |
+| `IGridDataFilter<T>` | Filtrado de columnas y global con operadores | RFC 0002 (borrador) |
+| `IGridDataGroup<T>` | Agrupación por clave con agregados | RFC 0003 (borrador) |
 | `IGridDataAggregate<T>` | Sum, avg, count, min, max por columna y grupo | Pendiente |
-| `IGridDataExport` | Exportación a CSV, TSV, XLSX, PDF | Pendiente |
-| `IGridDataEditor<TItem, TValue>` | Edición de celda con commit/cancel y validación | RFC 0001 |
-| `IGridDataTree<T>` | Datos jerárquicos con expansión/lazy-load | Pendiente |
+| `IGridDataExport` | Exportación a CSV, TSV, XLSX, PDF | RFC 0004 (borrador) |
+| `IGridDataEditor<TItem, TValue>` | Edición de celda con commit/cancel y validación | RFC 0001 (borrador) |
+| `IGridDataTree<T>` | Datos jerárquicos con expansión/lazy-load | RFC 0006 (borrador) |
 
 ## Hitos estimados
 
