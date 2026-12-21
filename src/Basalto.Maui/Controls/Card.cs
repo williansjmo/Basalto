@@ -87,18 +87,19 @@ public class Card : ContentView
 
     private void ApplyTheme()
     {
-        _border.BackgroundColor = ThemeColors.SurfaceRaised;
+        bool enabled = IsEnabled;
+        _border.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
         _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
         _titleLabel.Text = Title;
         _titleLabel.IsVisible = !string.IsNullOrEmpty(Title);
-        _titleLabel.TextColor = ThemeColors.OnSurfacePrimary;
+        _titleLabel.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
         _footerLabel.Text = Footer;
         _footerLabel.IsVisible = !string.IsNullOrEmpty(Footer);
-        _footerLabel.TextColor = ThemeColors.OnSurfaceSecondary;
-        _border.Shadow = IsElevated
+        _footerLabel.TextColor = enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled;
+        _border.Shadow = IsElevated && enabled
             ? new Shadow
             {
-                Brush = new SolidColorBrush(Colors.Black),
+                Brush = new SolidColorBrush(ThemeColors.OnSurfaceDisabled.WithAlpha(0.15f)),
                 Offset = new Point(0, 2),
                 Radius = 10,
                 Opacity = 0.2f,

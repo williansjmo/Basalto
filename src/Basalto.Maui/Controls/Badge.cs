@@ -96,11 +96,13 @@ public class Badge : ContentView
             _ => (ThemeColors.SurfaceSunken, ThemeColors.OnSurfacePrimary),
         };
 
+        bool enabled = IsEnabled;
         _label.Text = Text;
         _label.FontSize = fontSize;
-        _label.TextColor = foreground;
+        _label.TextColor = enabled ? foreground : ThemeColors.OnSurfaceDisabled;
         _border.Padding = padding;
-        _border.BackgroundColor = background;
+        _border.BackgroundColor = enabled ? background : ThemeColors.SurfaceSunken;
+        Opacity = enabled ? 1 : 0.5f;
         SemanticProperties.SetDescription(this, Text);
     }
 

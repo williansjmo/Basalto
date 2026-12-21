@@ -84,7 +84,7 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 | `TextBox` | `Label`, `Placeholder`, `HelperText`, `ErrorText`, `HasError`, `Required`, `IsReadOnly`, `MaxLength`, `Size`. Contador de caracteres cuando `MaxLength` está configurado, estado disabled visual claro, sincronización de `IsEnabled` con el `Entry` nativo y focus ring con `FocusRing`. |
 | `CheckBox`, `RadioButton`, `ToggleSwitch` | Basados en controles nativos de MAUI con estados marcado/indeterminado, grupo y on/off. |
 | `ComboBox` | Envuelve `Picker` nativo con etiqueta, placeholder, ayuda, error, tamaños y `SelectedIndex`/`SelectedItem` enlazables. Estado disabled visual claro y sincronización de `IsEnabled` con el `Picker` nativo. |
-| `Card`, `Badge` | Contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños. |
+| `Card`, `Badge` | Contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños. Estados disabled con opacidad reducida y colores del tema; sombra de elevación con color semántico en lugar de negro hardcodeado. |
 | `ProgressBar`, `ProgressRing` | Determinado/indeterminado; `ProgressRing` dibuja el arco con `ICanvas` y anima con `IDispatcherTimer`. |
 | `InfoBar` | 4 severidades, título, mensaje, cierre con `IsOpen` y botón descartable. |
 | `Chart`, `DonutChart`, `Sparkline` | `GraphicsView` + `IDrawable`; delegan en los modelos, layouts, escenas y resúmenes de accesibilidad de `Basalto.Core` a través de `MauiSceneRenderer`. |
