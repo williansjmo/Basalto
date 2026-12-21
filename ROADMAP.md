@@ -99,7 +99,7 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **Chart, DonutChart, Sparkline** - `GraphicsView` + `IDrawable` con `ChartLayout`/`DonutChartLayout`/`SparklineLayout`, leyendas, título y resumen de accesibilidad de `Basalto.Core` como descripción semántica.
 - [x] **Galería MAUI** - `samples/Basalto.Gallery.Maui` con navegación por los 17 controles, demos en C#, selector de tema y catálogo compartido; andamiaje de plataformas Android/iOS/MacCatalyst/Windows e iconos/splash SVG originales.
 - [x] **CI y documentación** - carga de trabajo `maui` en el job de Windows, `docs/maui.md` con uso y limitaciones honestas de accesibilidad/rendimiento, `docs/controls/parity.md`, `docs/gallery.md`, `CHANGELOG.md` y `ROADMAP.md` actualizados.
-- [ ] **Pendiente de endurecimiento M4** - pruebas de host/dispositivo y lector de pantalla (TalkBack/VoiceOver/Narrator), auditoría de alto contraste y movimiento reducido en dispositivo, y cierre de brechas del DataGrid MAUI (teclado, virtualización).
+- [ ] **Pendiente de endurecimiento M4** - pruebas de host/dispositivo y lector de pantalla (TalkBack/VoiceOver/Narrator), auditoría de alto contraste y movimiento reducido en dispositivo, y las brechas restantes del DataGrid MAUI: navegación por teclado de rejilla, reciclaje de celdas y medidas de altura automáticas (la virtualización de altura fija y variable ya está implementada).
 
 ## Criterios de salida de 1.0.0
 

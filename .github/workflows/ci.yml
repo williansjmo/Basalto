@@ -92,6 +92,7 @@ jobs:
           for project in \
             src/Basalto.Core/Basalto.Core.csproj \
             src/Basalto.Blazor/Basalto.Blazor.csproj \
+            src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj \
             src/Basalto.Razor/Basalto.Razor.csproj \
             src/Basalto.Templates/Basalto.Templates.csproj; do
             dotnet pack "$project" -c Release -o artifacts/packages --nologo
@@ -126,14 +127,45 @@ jobs:
         run: |
           dotnet format whitespace Basalto.slnx --verify-no-changes
           dotnet format style Basalto.slnx --verify-no-changes
-      - name: Verify WPF template
+      - name: Pack libraries and verify WPF template
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           dotnet pack src/Basalto.Core/Basalto.Core.csproj -c Release -o artifacts/packages --nologo
           dotnet pack src/Basalto.Wpf/Basalto.Wpf.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.WinForms/Basalto.WinForms.csproj -c Release -o artifacts/packages --nologo
+          dotnet pack src/Basalto.Maui/Basalto.Maui.csproj -c Release -o artifacts/packages --nologo
           dotnet pack src/Basalto.Templates/Basalto.Templates.csproj -c Release -o artifacts/packages --nologo
+          # Every packable library must ship a lib/ folder per target framework it builds.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $expected = [ordered]@{
+            'Basalto.Maui' = @('lib/net10.0-android', 'lib/net10.0-ios', 'lib/net10.0-maccatalyst', 'lib/net10.0-windows10.0.19041')
+            'Basalto.Wpf' = @('lib/net10.0-windows')
+            'Basalto.WinForms' = @('lib/net10.0-windows')
+            'Basalto.Core' = @('lib/net10.0')
+          }
+          foreach ($id in $expected.Keys) {
+            $package = Join-Path $PWD "artifacts/packages/$id.0.1.0-preview.1.nupkg"
+            if (-not (Test-Path $package)) {
+              throw "Missing package $package."
+            }
+
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($package)
+            try {
+              $folders = $zip.Entries |
+                ForEach-Object { $parts = $_.FullName -split '/'; if ($parts[0] -eq 'lib') { $parts[0..1] -join '/' } } |
+                Sort-Object -Unique
+              foreach ($prefix in $expected[$id]) {
+                if (-not ($folders | Where-Object { $_.StartsWith($prefix, [StringComparison]::Ordinal) })) {
+                  throw "Package $id is missing $prefix. Found: $($folders -join ', ')."
+                }
+              }
+            }
+            finally {
+              $zip.Dispose()
+            }
+          }
           dotnet new install artifacts/packages/Basalto.Templates.0.1.0-preview.1.nupkg --debug:custom-hive artifacts/template-hive
           dotnet new basalto-wpf -n TemplateWpf -o artifacts/template-smoke/wpf --debug:custom-hive artifacts/template-hive
           $feed = Join-Path $PWD 'artifacts/packages'

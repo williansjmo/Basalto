@@ -143,7 +143,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `tests/Basalto.Templates.Tests`: 4 pruebas xUnit de metadatos del paquete, manifiestos `template.json`, salidas primarias, parámetro `basaltoVersion` y referencias de paquete de cada plantilla.
 - `samples/`: galerías esqueleto M0 con catálogo compartido de los 17 controles (`Basalto.Gallery.Shared`) y anfitriones Blazor Web App Interactive Server, Razor Pages y WPF; documentadas en `docs/gallery.md`.
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
-- CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados).
+- CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados). Los ocho proyectos empaquetables se empaquetan en CI (`Basalto.Core`, `Basalto.Blazor`, `Basalto.Blazor.Hybrid`, `Basalto.Razor`, `Basalto.Wpf`, `Basalto.WinForms`, `Basalto.Maui` y `Basalto.Templates`) y se comprueba que cada paquete incluya una carpeta `lib/` por framework objetivo.
 
 ## [0.1.0-preview.1] - No publicado
 
