@@ -133,6 +133,16 @@
     <sys:Double x:Key="BasaltoBadgePaddingInlineSm">6</sys:Double>
     <sys:Double x:Key="BasaltoBadgePaddingInlineMd">8</sys:Double>
     <sys:Double x:Key="BasaltoBadgePaddingInlineLg">10</sys:Double>
+    <Color x:Key="BasaltoColorTrackOff">{StaticResource BasaltoColorBorderStrong}</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTrackOff" Color="{StaticResource BasaltoColorTrackOff}" />
+    <Color x:Key="BasaltoColorTrackOn">{StaticResource BasaltoColorAccentDefault}</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTrackOn" Color="{StaticResource BasaltoColorTrackOn}" />
+    <Color x:Key="BasaltoColorThumb">{StaticResource BasaltoColorSurfaceRaised}</Color>
+    <SolidColorBrush x:Key="BasaltoBrushThumb" Color="{StaticResource BasaltoColorThumb}" />
+    <Color x:Key="BasaltoColorTrackDisabled">{StaticResource BasaltoColorBorderSubtle}</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTrackDisabled" Color="{StaticResource BasaltoColorTrackDisabled}" />
+    <Color x:Key="BasaltoColorThumbDisabled">{StaticResource BasaltoColorSurfaceSunken}</Color>
+    <SolidColorBrush x:Key="BasaltoBrushThumbDisabled" Color="{StaticResource BasaltoColorThumbDisabled}" />
     <sys:Double x:Key="BasaltoProgressbarHeightSm">4</sys:Double>
     <sys:Double x:Key="BasaltoProgressbarHeightMd">8</sys:Double>
     <sys:Double x:Key="BasaltoProgressbarHeightLg">12</sys:Double>
