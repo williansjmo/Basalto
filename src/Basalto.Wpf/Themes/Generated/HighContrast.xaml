@@ -81,6 +81,251 @@
     <SolidColorBrush x:Key="BasaltoBrushDataSeries7" Color="{StaticResource BasaltoColorDataSeries7}" />
     <Color x:Key="BasaltoColorDataSeries8">#FFFF6B6B</Color>
     <SolidColorBrush x:Key="BasaltoBrushDataSeries8" Color="{StaticResource BasaltoColorDataSeries8}" />
+    <Color x:Key="BasaltoColorButtonPrimaryContainer">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushButtonPrimaryContainer" Color="{StaticResource BasaltoColorButtonPrimaryContainer}" />
+    <Color x:Key="BasaltoColorButtonPrimaryContainerHover">#FFFFF34D</Color>
+    <SolidColorBrush x:Key="BasaltoBrushButtonPrimaryContainerHover" Color="{StaticResource BasaltoColorButtonPrimaryContainerHover}" />
+    <Color x:Key="BasaltoColorButtonPrimaryContainerPressed">#FFFFF999</Color>
+    <SolidColorBrush x:Key="BasaltoBrushButtonPrimaryContainerPressed" Color="{StaticResource BasaltoColorButtonPrimaryContainerPressed}" />
+    <Color x:Key="BasaltoColorButtonPrimaryLabel">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushButtonPrimaryLabel" Color="{StaticResource BasaltoColorButtonPrimaryLabel}" />
+    <Color x:Key="BasaltoColorTextboxSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxSurface" Color="{StaticResource BasaltoColorTextboxSurface}" />
+    <Color x:Key="BasaltoColorTextboxBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxBorder" Color="{StaticResource BasaltoColorTextboxBorder}" />
+    <Color x:Key="BasaltoColorTextboxBorderHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxBorderHover" Color="{StaticResource BasaltoColorTextboxBorderHover}" />
+    <Color x:Key="BasaltoColorTextboxBorderFocus">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxBorderFocus" Color="{StaticResource BasaltoColorTextboxBorderFocus}" />
+    <Color x:Key="BasaltoColorTextboxLabel">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxLabel" Color="{StaticResource BasaltoColorTextboxLabel}" />
+    <Color x:Key="BasaltoColorTextboxPlaceholder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxPlaceholder" Color="{StaticResource BasaltoColorTextboxPlaceholder}" />
+    <Color x:Key="BasaltoColorTextboxDisabledSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxDisabledSurface" Color="{StaticResource BasaltoColorTextboxDisabledSurface}" />
+    <Color x:Key="BasaltoColorTextboxDisabledBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxDisabledBorder" Color="{StaticResource BasaltoColorTextboxDisabledBorder}" />
+    <Color x:Key="BasaltoColorTextboxDisabledLabel">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxDisabledLabel" Color="{StaticResource BasaltoColorTextboxDisabledLabel}" />
+    <Color x:Key="BasaltoColorTextboxErrorBorder">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxErrorBorder" Color="{StaticResource BasaltoColorTextboxErrorBorder}" />
+    <Color x:Key="BasaltoColorTextboxErrorFocus">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTextboxErrorFocus" Color="{StaticResource BasaltoColorTextboxErrorFocus}" />
+    <Color x:Key="BasaltoColorComboboxSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxSurface" Color="{StaticResource BasaltoColorComboboxSurface}" />
+    <Color x:Key="BasaltoColorComboboxBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxBorder" Color="{StaticResource BasaltoColorComboboxBorder}" />
+    <Color x:Key="BasaltoColorComboboxBorderHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxBorderHover" Color="{StaticResource BasaltoColorComboboxBorderHover}" />
+    <Color x:Key="BasaltoColorComboboxBorderFocus">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxBorderFocus" Color="{StaticResource BasaltoColorComboboxBorderFocus}" />
+    <Color x:Key="BasaltoColorComboboxLabel">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxLabel" Color="{StaticResource BasaltoColorComboboxLabel}" />
+    <Color x:Key="BasaltoColorComboboxPlaceholder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxPlaceholder" Color="{StaticResource BasaltoColorComboboxPlaceholder}" />
+    <Color x:Key="BasaltoColorComboboxIcon">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxIcon" Color="{StaticResource BasaltoColorComboboxIcon}" />
+    <Color x:Key="BasaltoColorComboboxDisabledSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxDisabledSurface" Color="{StaticResource BasaltoColorComboboxDisabledSurface}" />
+    <Color x:Key="BasaltoColorComboboxDisabledBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxDisabledBorder" Color="{StaticResource BasaltoColorComboboxDisabledBorder}" />
+    <Color x:Key="BasaltoColorComboboxDisabledLabel">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxDisabledLabel" Color="{StaticResource BasaltoColorComboboxDisabledLabel}" />
+    <Color x:Key="BasaltoColorComboboxErrorBorder">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxErrorBorder" Color="{StaticResource BasaltoColorComboboxErrorBorder}" />
+    <Color x:Key="BasaltoColorComboboxErrorFocus">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushComboboxErrorFocus" Color="{StaticResource BasaltoColorComboboxErrorFocus}" />
+    <Color x:Key="BasaltoColorCheckboxBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxBorder" Color="{StaticResource BasaltoColorCheckboxBorder}" />
+    <Color x:Key="BasaltoColorCheckboxBorderHover">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxBorderHover" Color="{StaticResource BasaltoColorCheckboxBorderHover}" />
+    <Color x:Key="BasaltoColorCheckboxBorderFocus">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxBorderFocus" Color="{StaticResource BasaltoColorCheckboxBorderFocus}" />
+    <Color x:Key="BasaltoColorCheckboxCheckmark">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxCheckmark" Color="{StaticResource BasaltoColorCheckboxCheckmark}" />
+    <Color x:Key="BasaltoColorCheckboxDisabledBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxDisabledBorder" Color="{StaticResource BasaltoColorCheckboxDisabledBorder}" />
+    <Color x:Key="BasaltoColorCheckboxDisabledCheckmark">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxDisabledCheckmark" Color="{StaticResource BasaltoColorCheckboxDisabledCheckmark}" />
+    <Color x:Key="BasaltoColorCheckboxIndeterminateBorder">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxIndeterminateBorder" Color="{StaticResource BasaltoColorCheckboxIndeterminateBorder}" />
+    <Color x:Key="BasaltoColorCheckboxIndeterminateCheckmark">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCheckboxIndeterminateCheckmark" Color="{StaticResource BasaltoColorCheckboxIndeterminateCheckmark}" />
+    <Color x:Key="BasaltoColorRadiobuttonBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonBorder" Color="{StaticResource BasaltoColorRadiobuttonBorder}" />
+    <Color x:Key="BasaltoColorRadiobuttonBorderHover">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonBorderHover" Color="{StaticResource BasaltoColorRadiobuttonBorderHover}" />
+    <Color x:Key="BasaltoColorRadiobuttonBorderFocus">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonBorderFocus" Color="{StaticResource BasaltoColorRadiobuttonBorderFocus}" />
+    <Color x:Key="BasaltoColorRadiobuttonDot">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonDot" Color="{StaticResource BasaltoColorRadiobuttonDot}" />
+    <Color x:Key="BasaltoColorRadiobuttonDisabledBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonDisabledBorder" Color="{StaticResource BasaltoColorRadiobuttonDisabledBorder}" />
+    <Color x:Key="BasaltoColorRadiobuttonDisabledDot">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRadiobuttonDisabledDot" Color="{StaticResource BasaltoColorRadiobuttonDisabledDot}" />
+    <Color x:Key="BasaltoColorToggleswitchTrackOff">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchTrackOff" Color="{StaticResource BasaltoColorToggleswitchTrackOff}" />
+    <Color x:Key="BasaltoColorToggleswitchTrackOn">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchTrackOn" Color="{StaticResource BasaltoColorToggleswitchTrackOn}" />
+    <Color x:Key="BasaltoColorToggleswitchTrackOffHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchTrackOffHover" Color="{StaticResource BasaltoColorToggleswitchTrackOffHover}" />
+    <Color x:Key="BasaltoColorToggleswitchTrackOnHover">#FFFFF34D</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchTrackOnHover" Color="{StaticResource BasaltoColorToggleswitchTrackOnHover}" />
+    <Color x:Key="BasaltoColorToggleswitchTrackDisabled">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchTrackDisabled" Color="{StaticResource BasaltoColorToggleswitchTrackDisabled}" />
+    <Color x:Key="BasaltoColorToggleswitchThumb">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchThumb" Color="{StaticResource BasaltoColorToggleswitchThumb}" />
+    <Color x:Key="BasaltoColorToggleswitchThumbDisabled">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchThumbDisabled" Color="{StaticResource BasaltoColorToggleswitchThumbDisabled}" />
+    <Color x:Key="BasaltoColorToggleswitchLabel">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchLabel" Color="{StaticResource BasaltoColorToggleswitchLabel}" />
+    <Color x:Key="BasaltoColorToggleswitchDisabledLabel">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushToggleswitchDisabledLabel" Color="{StaticResource BasaltoColorToggleswitchDisabledLabel}" />
+    <Color x:Key="BasaltoColorCardSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCardSurface" Color="{StaticResource BasaltoColorCardSurface}" />
+    <Color x:Key="BasaltoColorCardBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushCardBorder" Color="{StaticResource BasaltoColorCardBorder}" />
+    <Color x:Key="BasaltoColorBadgeNeutralContainer">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeNeutralContainer" Color="{StaticResource BasaltoColorBadgeNeutralContainer}" />
+    <Color x:Key="BasaltoColorBadgeNeutralContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeNeutralContent" Color="{StaticResource BasaltoColorBadgeNeutralContent}" />
+    <Color x:Key="BasaltoColorBadgeAccentContainer">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeAccentContainer" Color="{StaticResource BasaltoColorBadgeAccentContainer}" />
+    <Color x:Key="BasaltoColorBadgeAccentContent">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeAccentContent" Color="{StaticResource BasaltoColorBadgeAccentContent}" />
+    <Color x:Key="BasaltoColorBadgeSuccessContainer">#FF003300</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeSuccessContainer" Color="{StaticResource BasaltoColorBadgeSuccessContainer}" />
+    <Color x:Key="BasaltoColorBadgeSuccessContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeSuccessContent" Color="{StaticResource BasaltoColorBadgeSuccessContent}" />
+    <Color x:Key="BasaltoColorBadgeWarningContainer">#FF332600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeWarningContainer" Color="{StaticResource BasaltoColorBadgeWarningContainer}" />
+    <Color x:Key="BasaltoColorBadgeWarningContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeWarningContent" Color="{StaticResource BasaltoColorBadgeWarningContent}" />
+    <Color x:Key="BasaltoColorBadgeDangerContainer">#FF4D0000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeDangerContainer" Color="{StaticResource BasaltoColorBadgeDangerContainer}" />
+    <Color x:Key="BasaltoColorBadgeDangerContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeDangerContent" Color="{StaticResource BasaltoColorBadgeDangerContent}" />
+    <Color x:Key="BasaltoColorBadgeInfoContainer">#FF002B3D</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeInfoContainer" Color="{StaticResource BasaltoColorBadgeInfoContainer}" />
+    <Color x:Key="BasaltoColorBadgeInfoContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBadgeInfoContent" Color="{StaticResource BasaltoColorBadgeInfoContent}" />
+    <Color x:Key="BasaltoColorProgressbarTrack">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushProgressbarTrack" Color="{StaticResource BasaltoColorProgressbarTrack}" />
+    <Color x:Key="BasaltoColorProgressbarIndicator">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushProgressbarIndicator" Color="{StaticResource BasaltoColorProgressbarIndicator}" />
+    <Color x:Key="BasaltoColorProgressbarLabel">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushProgressbarLabel" Color="{StaticResource BasaltoColorProgressbarLabel}" />
+    <Color x:Key="BasaltoColorProgressringTrack">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushProgressringTrack" Color="{StaticResource BasaltoColorProgressringTrack}" />
+    <Color x:Key="BasaltoColorProgressringIndicator">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushProgressringIndicator" Color="{StaticResource BasaltoColorProgressringIndicator}" />
+    <Color x:Key="BasaltoColorInfobarInformationalContainer">#FF002B3D</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarInformationalContainer" Color="{StaticResource BasaltoColorInfobarInformationalContainer}" />
+    <Color x:Key="BasaltoColorInfobarInformationalContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarInformationalContent" Color="{StaticResource BasaltoColorInfobarInformationalContent}" />
+    <Color x:Key="BasaltoColorInfobarInformationalAccent">#FF00E5FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarInformationalAccent" Color="{StaticResource BasaltoColorInfobarInformationalAccent}" />
+    <Color x:Key="BasaltoColorInfobarSuccessContainer">#FF003300</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarSuccessContainer" Color="{StaticResource BasaltoColorInfobarSuccessContainer}" />
+    <Color x:Key="BasaltoColorInfobarSuccessContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarSuccessContent" Color="{StaticResource BasaltoColorInfobarSuccessContent}" />
+    <Color x:Key="BasaltoColorInfobarSuccessAccent">#FF7CFF7C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarSuccessAccent" Color="{StaticResource BasaltoColorInfobarSuccessAccent}" />
+    <Color x:Key="BasaltoColorInfobarWarningContainer">#FF332600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarWarningContainer" Color="{StaticResource BasaltoColorInfobarWarningContainer}" />
+    <Color x:Key="BasaltoColorInfobarWarningContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarWarningContent" Color="{StaticResource BasaltoColorInfobarWarningContent}" />
+    <Color x:Key="BasaltoColorInfobarWarningAccent">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarWarningAccent" Color="{StaticResource BasaltoColorInfobarWarningAccent}" />
+    <Color x:Key="BasaltoColorInfobarErrorContainer">#FF4D0000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarErrorContainer" Color="{StaticResource BasaltoColorInfobarErrorContainer}" />
+    <Color x:Key="BasaltoColorInfobarErrorContent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarErrorContent" Color="{StaticResource BasaltoColorInfobarErrorContent}" />
+    <Color x:Key="BasaltoColorInfobarErrorAccent">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushInfobarErrorAccent" Color="{StaticResource BasaltoColorInfobarErrorAccent}" />
+    <Color x:Key="BasaltoColorGridSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridSurface" Color="{StaticResource BasaltoColorGridSurface}" />
+    <Color x:Key="BasaltoColorGridHeaderSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridHeaderSurface" Color="{StaticResource BasaltoColorGridHeaderSurface}" />
+    <Color x:Key="BasaltoColorGridHeaderText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridHeaderText" Color="{StaticResource BasaltoColorGridHeaderText}" />
+    <Color x:Key="BasaltoColorGridText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridText" Color="{StaticResource BasaltoColorGridText}" />
+    <Color x:Key="BasaltoColorGridMutedText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridMutedText" Color="{StaticResource BasaltoColorGridMutedText}" />
+    <Color x:Key="BasaltoColorGridBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridBorder" Color="{StaticResource BasaltoColorGridBorder}" />
+    <Color x:Key="BasaltoColorGridRowHover">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridRowHover" Color="{StaticResource BasaltoColorGridRowHover}" />
+    <Color x:Key="BasaltoColorGridRowSelected">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridRowSelected" Color="{StaticResource BasaltoColorGridRowSelected}" />
+    <Color x:Key="BasaltoColorGridRowSelectedText">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridRowSelectedText" Color="{StaticResource BasaltoColorGridRowSelectedText}" />
+    <Color x:Key="BasaltoColorGridFocusRing">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridFocusRing" Color="{StaticResource BasaltoColorGridFocusRing}" />
+    <Color x:Key="BasaltoColorGridErrorText">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridErrorText" Color="{StaticResource BasaltoColorGridErrorText}" />
+    <Color x:Key="BasaltoColorGridErrorSurface">#FF4D0000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridErrorSurface" Color="{StaticResource BasaltoColorGridErrorSurface}" />
+    <Color x:Key="BasaltoColorPaginationSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationSurface" Color="{StaticResource BasaltoColorPaginationSurface}" />
+    <Color x:Key="BasaltoColorPaginationText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationText" Color="{StaticResource BasaltoColorPaginationText}" />
+    <Color x:Key="BasaltoColorPaginationMutedText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationMutedText" Color="{StaticResource BasaltoColorPaginationMutedText}" />
+    <Color x:Key="BasaltoColorPaginationBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationBorder" Color="{StaticResource BasaltoColorPaginationBorder}" />
+    <Color x:Key="BasaltoColorPaginationButtonHoverSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationButtonHoverSurface" Color="{StaticResource BasaltoColorPaginationButtonHoverSurface}" />
+    <Color x:Key="BasaltoColorPaginationCurrentSurface">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationCurrentSurface" Color="{StaticResource BasaltoColorPaginationCurrentSurface}" />
+    <Color x:Key="BasaltoColorPaginationCurrentText">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationCurrentText" Color="{StaticResource BasaltoColorPaginationCurrentText}" />
+    <Color x:Key="BasaltoColorPaginationDisabledText">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationDisabledText" Color="{StaticResource BasaltoColorPaginationDisabledText}" />
+    <Color x:Key="BasaltoColorPaginationFocusRing">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushPaginationFocusRing" Color="{StaticResource BasaltoColorPaginationFocusRing}" />
+    <Color x:Key="BasaltoColorChartSeries1">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
+    <Color x:Key="BasaltoColorChartSeries2">#FFFFFF00</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries2" Color="{StaticResource BasaltoColorChartSeries2}" />
+    <Color x:Key="BasaltoColorChartSeries3">#FFFF8CFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries3" Color="{StaticResource BasaltoColorChartSeries3}" />
+    <Color x:Key="BasaltoColorChartSeries4">#FF7CFF7C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries4" Color="{StaticResource BasaltoColorChartSeries4}" />
+    <Color x:Key="BasaltoColorChartSeries5">#FFFFA500</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries5" Color="{StaticResource BasaltoColorChartSeries5}" />
+    <Color x:Key="BasaltoColorChartSeries6">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries6" Color="{StaticResource BasaltoColorChartSeries6}" />
+    <Color x:Key="BasaltoColorChartSeries7">#FF6FA8FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries7" Color="{StaticResource BasaltoColorChartSeries7}" />
+    <Color x:Key="BasaltoColorChartSeries8">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartSeries8" Color="{StaticResource BasaltoColorChartSeries8}" />
+    <Color x:Key="BasaltoColorChartGrid">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartGrid" Color="{StaticResource BasaltoColorChartGrid}" />
+    <Color x:Key="BasaltoColorChartAxis">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartAxis" Color="{StaticResource BasaltoColorChartAxis}" />
+    <Color x:Key="BasaltoColorChartTickLabel">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartTickLabel" Color="{StaticResource BasaltoColorChartTickLabel}" />
+    <Color x:Key="BasaltoColorChartText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushChartText" Color="{StaticResource BasaltoColorChartText}" />
+    <Color x:Key="BasaltoColorDonutChartText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDonutChartText" Color="{StaticResource BasaltoColorDonutChartText}" />
+    <Color x:Key="BasaltoColorSparklineSeries">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSparklineSeries" Color="{StaticResource BasaltoColorSparklineSeries}" />
+
+    <Thickness x:Key="BasaltoButtonPaddingSm" Left="12" Top="0" Right="12" Bottom="0" />
+    <Thickness x:Key="BasaltoButtonPaddingMd" Left="16" Top="0" Right="16" Bottom="0" />
+    <Thickness x:Key="BasaltoButtonPaddingLg" Left="20" Top="0" Right="20" Bottom="0" />
+    <Thickness x:Key="BasaltoTextboxPaddingSm" Left="10" Top="0" Right="10" Bottom="0" />
+    <Thickness x:Key="BasaltoTextboxPaddingMd" Left="12" Top="0" Right="12" Bottom="0" />
+    <Thickness x:Key="BasaltoTextboxPaddingLg" Left="16" Top="0" Right="16" Bottom="0" />
+    <Thickness x:Key="BasaltoComboboxPaddingSm" Left="10" Top="0" Right="10" Bottom="0" />
+    <Thickness x:Key="BasaltoComboboxPaddingMd" Left="12" Top="0" Right="12" Bottom="0" />
+    <Thickness x:Key="BasaltoComboboxPaddingLg" Left="16" Top="0" Right="16" Bottom="0" />
+    <Thickness x:Key="BasaltoBadgePaddingSm" Left="6" Top="0" Right="6" Bottom="0" />
+    <Thickness x:Key="BasaltoBadgePaddingMd" Left="8" Top="0" Right="8" Bottom="0" />
+    <Thickness x:Key="BasaltoBadgePaddingLg" Left="10" Top="0" Right="10" Bottom="0" />
 
     <sys:Double x:Key="BasaltoRadiusNone">0</sys:Double>
     <sys:Double x:Key="BasaltoRadiusSm">4</sys:Double>
@@ -88,6 +333,12 @@
     <sys:Double x:Key="BasaltoRadiusLg">12</sys:Double>
     <sys:Double x:Key="BasaltoRadiusXl">16</sys:Double>
     <sys:Double x:Key="BasaltoRadiusFull">999</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeDisplay">28</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeTitle">20</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeSubtitle">16</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeBody">14</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeLabel">12</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeCaption">11</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStateHover">0.08</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStateFocus">0.1</sys:Double>
     <sys:Double x:Key="BasaltoOpacityStatePressed">0.12</sys:Double>
@@ -133,16 +384,6 @@
     <sys:Double x:Key="BasaltoBadgePaddingInlineSm">6</sys:Double>
     <sys:Double x:Key="BasaltoBadgePaddingInlineMd">8</sys:Double>
     <sys:Double x:Key="BasaltoBadgePaddingInlineLg">10</sys:Double>
-    <Color x:Key="BasaltoColorTrackOff">{StaticResource BasaltoColorBorderStrong}</Color>
-    <SolidColorBrush x:Key="BasaltoBrushTrackOff" Color="{StaticResource BasaltoColorTrackOff}" />
-    <Color x:Key="BasaltoColorTrackOn">{StaticResource BasaltoColorAccentDefault}</Color>
-    <SolidColorBrush x:Key="BasaltoBrushTrackOn" Color="{StaticResource BasaltoColorTrackOn}" />
-    <Color x:Key="BasaltoColorThumb">{StaticResource BasaltoColorSurfaceRaised}</Color>
-    <SolidColorBrush x:Key="BasaltoBrushThumb" Color="{StaticResource BasaltoColorThumb}" />
-    <Color x:Key="BasaltoColorTrackDisabled">{StaticResource BasaltoColorBorderSubtle}</Color>
-    <SolidColorBrush x:Key="BasaltoBrushTrackDisabled" Color="{StaticResource BasaltoColorTrackDisabled}" />
-    <Color x:Key="BasaltoColorThumbDisabled">{StaticResource BasaltoColorSurfaceSunken}</Color>
-    <SolidColorBrush x:Key="BasaltoBrushThumbDisabled" Color="{StaticResource BasaltoColorThumbDisabled}" />
     <sys:Double x:Key="BasaltoProgressbarHeightSm">4</sys:Double>
     <sys:Double x:Key="BasaltoProgressbarHeightMd">8</sys:Double>
     <sys:Double x:Key="BasaltoProgressbarHeightLg">12</sys:Double>
@@ -168,4 +409,11 @@
     <sys:Double x:Key="BasaltoSparklineBarGapRatio">0.2</sys:Double>
     <sys:Double x:Key="BasaltoSparklineAreaFillOpacity">0.2</sys:Double>
     <sys:Double x:Key="BasaltoSparklineMargins">2</sys:Double>
+
+    <CornerRadius x:Key="BasaltoCornerRadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusSm">4</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusMd">8</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusLg">12</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusXl">16</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusFull">999</CornerRadius>
 </ResourceDictionary>

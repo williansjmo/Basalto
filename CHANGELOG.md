@@ -145,6 +145,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados). Los ocho proyectos empaquetables se empaquetan en CI (`Basalto.Core`, `Basalto.Blazor`, `Basalto.Blazor.Hybrid`, `Basalto.Razor`, `Basalto.Wpf`, `Basalto.WinForms`, `Basalto.Maui` y `Basalto.Templates`) y se comprueba que cada paquete incluya una carpeta `lib/` por framework objetivo.
 
+### Fixed
+
+- **Temas WPF: la galería `Basalto.Gallery.Wpf` arranca de nuevo.**
+  - `Themes/Controls.xaml` usa `{DynamicResource}` para los tokens `Basalto*`: WPF no resuelve `StaticResource` desde diccionarios combinados hermanos (`Generated/Light.xaml` y `Controls.xaml` en `Generic.xaml`), lo que lanzaba `XamlParseException` ("No se puede encontrar el recurso con el nombre 'BasaltoButtonPaddingInlineMd'").
+  - `tools/Basalto.ThemeCompiler/XamlGenerator.cs` emite ahora en cada tema WPF los brushes de tokens de componente (p. ej. `BasaltoBrushToggleswitchTrackOff`, `BasaltoBrushToggleswitchThumb`), tamaños de fuente (`BasaltoFontSize*`), recursos `Thickness` para `paddingInline` (`BasaltoButtonPaddingMd`, etc.) y `CornerRadius` para radios (`BasaltoCornerRadiusMd`, etc.); regenerados `src/Basalto.Wpf/Themes/Generated/{Light,Dark,HighContrast}.xaml`.
+  - Corregidos en `Controls.xaml` el `BasedOn` inválido de `ToggleButton` (ahora sobre `System.Windows.Controls.Primitives.ToggleButton`) y los `Trigger` sin `Value` de `Label`, `HelperText`, `ErrorText`, `Title` y `Footer` (visibilidad por defecto `Visible` y colapso con nulo/vacío).
+  - `samples/Basalto.Gallery.Wpf/App.xaml` vuelve a combinar `Generated/Light.xaml` (según `docs/templates.md`); el selector de tema sigue funcionando con recursos dinámicos.
+  - Nuevas pruebas `tests/Basalto.Core.Tests/Theming/WpfAssetsTests.cs`: tokens generados por tema, referencias de `Controls.xaml` resolubles en los tres temas, ausencia de `StaticResource Basalto*` y de `Trigger` sin `Value`.
+
 ## [0.1.0-preview.1] - No publicado
 
 Primera preview planificada de fundaciones (M0). Se publicará cuando se cumplan los criterios de la sección 12.4 de la propuesta técnica.

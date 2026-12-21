@@ -29,15 +29,11 @@
     <!-- Button -->
     <Style TargetType="{x:Type controls:Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding">
-            <Setter.Value>
-                <Thickness Left="{StaticResource BasaltoButtonPaddingInlineMd}" Right="{StaticResource BasaltoButtonPaddingInlineMd}" Top="0" Bottom="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightMd}" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -49,7 +45,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -104,47 +100,43 @@
                     <ControlTemplate.Triggers>
                         <!-- Variant: Primary -->
                         <Trigger Property="Variant" Value="Primary">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnAccent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnAccent}" />
                         </Trigger>
 
                         <!-- Variant: Secondary -->
                         <Trigger Property="Variant" Value="Secondary">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
 
                         <!-- Variant: Outline -->
                         <Trigger Property="Variant" Value="Outline">
                             <Setter TargetName="Border" Property="Background" Value="Transparent" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
 
                         <!-- Variant: Ghost -->
                         <Trigger Property="Variant" Value="Ghost">
                             <Setter TargetName="Border" Property="Background" Value="Transparent" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
 
                         <!-- Variant: Danger -->
                         <Trigger Property="Variant" Value="Danger">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnDefault}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushDangerOnDefault}" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightSm}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoButtonPaddingInlineSm}" Right="{StaticResource BasaltoButtonPaddingInlineSm}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightSm}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingSm}" />
                             <Setter TargetName="IconStart" Property="Width" Value="14" />
                             <Setter TargetName="IconStart" Property="Height" Value="14" />
                             <Setter TargetName="IconEnd" Property="Width" Value="14" />
@@ -153,12 +145,8 @@
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightLg}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoButtonPaddingInlineLg}" Right="{StaticResource BasaltoButtonPaddingInlineLg}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightLg}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingLg}" />
                             <Setter TargetName="IconStart" Property="Width" Value="20" />
                             <Setter TargetName="IconStart" Property="Height" Value="20" />
                             <Setter TargetName="IconEnd" Property="Width" Value="20" />
@@ -190,7 +178,7 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Primary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentHover}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentHover}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -200,10 +188,10 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Secondary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorSurfaceSunken}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorSurfaceSunken}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -217,7 +205,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -231,7 +219,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -243,10 +231,10 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Danger" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorDangerDefault}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorDangerDefault}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -259,7 +247,7 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Primary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentPressed}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentPressed}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -271,7 +259,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorSurfaceSunken}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorSurfaceSunken}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -285,7 +273,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -299,7 +287,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -311,24 +299,24 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Danger" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorDangerDefault}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorDangerDefault}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -353,22 +341,22 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="Size" Value="Small">
-                <Setter Property="Width" Value="{StaticResource BasaltoButtonHeightSm}" />
-                <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightSm}" />
+                <Setter Property="Width" Value="{DynamicResource BasaltoButtonHeightSm}" />
+                <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightSm}" />
             </Trigger>
             <Trigger Property="Size" Value="Medium">
-                <Setter Property="Width" Value="{StaticResource BasaltoButtonHeightMd}" />
-                <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightMd}" />
+                <Setter Property="Width" Value="{DynamicResource BasaltoButtonHeightMd}" />
+                <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightMd}" />
             </Trigger>
             <Trigger Property="Size" Value="Large">
-                <Setter Property="Width" Value="{StaticResource BasaltoButtonHeightLg}" />
-                <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightLg}" />
+                <Setter Property="Width" Value="{DynamicResource BasaltoButtonHeightLg}" />
+                <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightLg}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <!-- ToggleButton -->
-    <Style TargetType="{x:Type controls:ToggleButton}" BasedOn="{StaticResource {x:Type controls:Button}}">
+    <Style TargetType="{x:Type controls:ToggleButton}" BasedOn="{StaticResource {x:Type wpfPrimitives:ToggleButton}}">
         <Setter Property="Variant" Value="Outline" />
         <Setter Property="Template">
             <Setter.Value>
@@ -377,7 +365,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -427,50 +415,42 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Variant" Value="Primary">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnAccent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnAccent}" />
                         </Trigger>
                         <Trigger Property="Variant" Value="Secondary">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
                         <Trigger Property="Variant" Value="Outline">
                             <Setter TargetName="Border" Property="Background" Value="Transparent" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
                         <Trigger Property="Variant" Value="Ghost">
                             <Setter TargetName="Border" Property="Background" Value="Transparent" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
                         </Trigger>
                         <Trigger Property="Variant" Value="Danger">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnDefault}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushDangerOnDefault}" />
                         </Trigger>
 
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightSm}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoButtonPaddingInlineSm}" Right="{StaticResource BasaltoButtonPaddingInlineSm}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightSm}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingSm}" />
                             <Setter TargetName="IconStart" Property="Width" Value="14" />
                             <Setter TargetName="IconStart" Property="Height" Value="14" />
                             <Setter TargetName="IconEnd" Property="Width" Value="14" />
                             <Setter TargetName="IconEnd" Property="Height" Value="14" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoButtonHeightLg}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoButtonPaddingInlineLg}" Right="{StaticResource BasaltoButtonPaddingInlineLg}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightLg}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingLg}" />
                             <Setter TargetName="IconStart" Property="Width" Value="20" />
                             <Setter TargetName="IconStart" Property="Height" Value="20" />
                             <Setter TargetName="IconEnd" Property="Width" Value="20" />
@@ -493,9 +473,9 @@
                         </Trigger>
 
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnAccent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnAccent}" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -506,7 +486,7 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Primary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentHover}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentHover}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -516,10 +496,10 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Secondary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorSurfaceSunken}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorSurfaceSunken}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -533,7 +513,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -547,7 +527,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -559,10 +539,10 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Danger" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorDangerDefault}" Opacity="{StaticResource BasaltoOpacityStateHover}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorDangerDefault}" Opacity="{DynamicResource BasaltoOpacityStateHover}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -575,7 +555,7 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Primary" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentPressed}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentPressed}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -587,7 +567,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorSurfaceSunken}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorSurfaceSunken}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -601,7 +581,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -615,7 +595,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorOnSurfacePrimary}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorOnSurfacePrimary}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -627,24 +607,24 @@
                                 <Condition Property="IsLoading" Value="False" />
                                 <Condition Property="Variant" Value="Danger" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorDangerDefault}" Opacity="{StaticResource BasaltoOpacityStatePressed}" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorDangerDefault}" Opacity="{DynamicResource BasaltoOpacityStatePressed}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -655,16 +635,12 @@
 
     <!-- TextBox -->
     <Style TargetType="{x:Type controls:TextBox}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding">
-            <Setter.Value>
-                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineMd}" Right="{StaticResource BasaltoTextboxPaddingInlineMd}" Top="0" Bottom="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightMd}" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoTextboxHeightMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="IBeam" />
@@ -676,7 +652,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -689,10 +665,10 @@
                             <TextBlock x:Name="PART_Label"
                                        Grid.Row="0"
                                        Text="{TemplateBinding Label}"
-                                       FontSize="{StaticResource BasaltoFontSizeLabel}"
-                                       Foreground="{StaticResource BasaltoBrushOnSurfacePrimary}"
+                                       FontSize="{DynamicResource BasaltoFontSizeLabel}"
+                                       Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
                                        Margin="0,0,0,4"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <!-- Input -->
                             <TextBox x:Name="PART_TextBox"
@@ -701,7 +677,7 @@
                                                              Background="Transparent"
                                                              BorderThickness="0"
                                                              Foreground="{TemplateBinding Foreground}"
-                                                             FontSize="{StaticResource BasaltoFontSizeBody}"
+                                                             FontSize="{DynamicResource BasaltoFontSizeBody}"
                                                              Padding="{TemplateBinding Padding}"
                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                                              IsReadOnly="{TemplateBinding IsReadOnly}"
@@ -712,18 +688,18 @@
                             <TextBlock x:Name="PART_HelperText"
                                        Grid.Row="2"
                                        Text="{TemplateBinding HelperText}"
-                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
-                                       Foreground="{StaticResource BasaltoBrushOnSurfaceSecondary}"
+                                       FontSize="{DynamicResource BasaltoFontSizeCaption}"
+                                       Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                                        Margin="0,4,0,0"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <TextBlock x:Name="PART_ErrorText"
                                        Grid.Row="2"
                                        Text="{TemplateBinding ErrorText}"
-                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
-                                       Foreground="{StaticResource BasaltoBrushDangerDefault}"
+                                       FontSize="{DynamicResource BasaltoFontSizeCaption}"
+                                       Foreground="{DynamicResource BasaltoBrushDangerDefault}"
                                        Margin="0,4,0,0"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -733,18 +709,15 @@
                         <Trigger Property="Label" Value="">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Label">
-                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
+                        <Trigger Property="HasError" Value="True">
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="HelperText" Value="{x:Null}">
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="HelperText" Value="">
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                        <Trigger Property="HelperText">
-                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <Trigger Property="ErrorText" Value="{x:Null}">
@@ -753,50 +726,38 @@
                         <Trigger Property="ErrorText" Value="">
                             <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="ErrorText">
-                            <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Error State -->
                         <Trigger Property="HasError" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushDangerDefault}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushDangerDefault}" />
                             <Setter TargetName="Border" Property="BorderThickness" Value="2" />
                         </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
-                            <Setter TargetName="PART_TextBox" Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
+                            <Setter TargetName="PART_TextBox" Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightSm}" />
-                            <Setter Property="Padding">
-            <Setter.Value>
-                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineSm}" Right="{StaticResource BasaltoTextboxPaddingInlineSm}" Top="0" Bottom="0" />
-            </Setter.Value>
-        </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoTextboxHeightSm}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoTextboxHeightLg}" />
-                            <Setter Property="Padding">
-            <Setter.Value>
-                <Thickness Left="{StaticResource BasaltoTextboxPaddingInlineLg}" Right="{StaticResource BasaltoTextboxPaddingInlineLg}" Top="0" Bottom="0" />
-            </Setter.Value>
-        </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoTextboxHeightLg}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingLg}" />
                         </Trigger>
 
                         <!-- Required -->
@@ -817,12 +778,12 @@
 
     <!-- CheckBox -->
     <Style TargetType="{x:Type controls:CheckBox}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="8,0,0,0" />
-        <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -834,7 +795,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusSm}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusSm}"
                             Width="{TemplateBinding Height}"
                             Height="{TemplateBinding Height}"
                             SnapsToDevicePixels="True">
@@ -858,11 +819,11 @@
                             <TextBlock x:Name="PART_Label"
                                        Grid.Column="1"
                                        Text="{TemplateBinding Label}"
-                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       FontSize="{DynamicResource BasaltoFontSizeBody}"
                                        Foreground="{TemplateBinding Foreground}"
                                        VerticalAlignment="Center"
                                        Margin="{TemplateBinding Padding}"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -872,9 +833,6 @@
                         <Trigger Property="Label" Value="">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Label">
-                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <!-- Indeterminate State -->
                         <Trigger Property="IsChecked" Value="{x:Null}">
@@ -883,13 +841,13 @@
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Checked -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
                         </Trigger>
 
@@ -899,24 +857,24 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                         </MultiTrigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeSm}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoCheckboxSizeLg}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeLg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -926,12 +884,12 @@
 
     <!-- RadioButton -->
     <Style TargetType="{x:Type controls:RadioButton}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="8,0,0,0" />
-        <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -943,7 +901,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                             Width="{TemplateBinding Height}"
                             Height="{TemplateBinding Height}"
                             SnapsToDevicePixels="True">
@@ -967,11 +925,11 @@
                             <TextBlock x:Name="PART_Label"
                                        Grid.Column="1"
                                        Text="{TemplateBinding Label}"
-                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       FontSize="{DynamicResource BasaltoFontSizeBody}"
                                        Foreground="{TemplateBinding Foreground}"
                                        VerticalAlignment="Center"
                                        Margin="{TemplateBinding Padding}"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -981,19 +939,16 @@
                         <Trigger Property="Label" Value="">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Label">
-                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Checked -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
                         </Trigger>
 
@@ -1003,24 +958,24 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                         </MultiTrigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeSm}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoRadiobuttonSizeLg}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeLg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1030,13 +985,13 @@
 
     <!-- ToggleSwitch -->
     <Style TargetType="{x:Type controls:ToggleSwitch}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="8,0,0,0" />
-        <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightMd}" />
-        <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoToggleswitchTrackHeightMd}" />
+        <Setter Property="Width" Value="{DynamicResource BasaltoToggleswitchTrackWidthMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1048,7 +1003,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -1059,10 +1014,10 @@
                             <!-- Track -->
                             <Border x:Name="Track"
                                     Grid.Column="0"
-                                    Background="{StaticResource BasaltoBrushTrackOff}"
+                                    Background="{DynamicResource BasaltoBrushToggleswitchTrackOff}"
                                     BorderBrush="Transparent"
                                     BorderThickness="0"
-                                    CornerRadius="{StaticResource BasaltoRadiusFull}"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                                     Width="{TemplateBinding Width}"
                                     Height="{TemplateBinding Height}"
                                     HorizontalAlignment="Center"
@@ -1070,9 +1025,9 @@
                                 <Grid>
                                     <!-- Thumb -->
                                     <Ellipse x:Name="Thumb"
-                                             Fill="{StaticResource BasaltoBrushThumb}"
-                                             Width="{StaticResource BasaltoToggleswitchThumbSizeMd}"
-                                             Height="{StaticResource BasaltoToggleswitchThumbSizeMd}"
+                                             Fill="{DynamicResource BasaltoBrushToggleswitchThumb}"
+                                             Width="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
+                                             Height="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
                                              HorizontalAlignment="Left"
                                              VerticalAlignment="Center"
                                              Margin="2,0,0,0" />
@@ -1083,11 +1038,11 @@
                             <TextBlock x:Name="PART_Label"
                                        Grid.Column="1"
                                        Text="{TemplateBinding Label}"
-                                       FontSize="{StaticResource BasaltoFontSizeBody}"
+                                       FontSize="{DynamicResource BasaltoFontSizeBody}"
                                        Foreground="{TemplateBinding Foreground}"
                                        VerticalAlignment="Center"
                                        Margin="{TemplateBinding Padding}"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1097,21 +1052,18 @@
                         <Trigger Property="Label" Value="">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Label">
-                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <!-- Checked / On State -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource BasaltoBrushTrackOn}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource BasaltoBrushToggleswitchTrackOn}" />
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
                         </Trigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -1122,34 +1074,34 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Track" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{StaticResource BasaltoColorAccentHover}" Opacity="0.5" />
+                                    <SolidColorBrush Color="{DynamicResource BasaltoColorAccentHover}" Opacity="0.5" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource BasaltoBrushTrackDisabled}" />
-                            <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource BasaltoBrushThumbDisabled}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource BasaltoBrushToggleswitchTrackDisabled}" />
+                            <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource BasaltoBrushToggleswitchThumbDisabled}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthSm}" />
-                            <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightSm}" />
-                            <Setter TargetName="Thumb" Property="Width" Value="{StaticResource BasaltoToggleswitchThumbSizeSm}" />
-                            <Setter TargetName="Thumb" Property="Height" Value="{StaticResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter Property="Width" Value="{DynamicResource BasaltoToggleswitchTrackWidthSm}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoToggleswitchTrackHeightSm}" />
+                            <Setter TargetName="Thumb" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter TargetName="Thumb" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
                             <Setter TargetName="Thumb" Property="Margin" Value="1,0,0,0" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Width" Value="{StaticResource BasaltoToggleswitchTrackWidthLg}" />
-                            <Setter Property="Height" Value="{StaticResource BasaltoToggleswitchTrackHeightLg}" />
-                            <Setter TargetName="Thumb" Property="Width" Value="{StaticResource BasaltoToggleswitchThumbSizeLg}" />
-                            <Setter TargetName="Thumb" Property="Height" Value="{StaticResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter Property="Width" Value="{DynamicResource BasaltoToggleswitchTrackWidthLg}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoToggleswitchTrackHeightLg}" />
+                            <Setter TargetName="Thumb" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter TargetName="Thumb" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
                             <Setter TargetName="Thumb" Property="Margin" Value="2,0,0,0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -1160,16 +1112,12 @@
 
     <!-- ComboBox -->
     <Style TargetType="{x:Type controls:ComboBox}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding">
-            <Setter.Value>
-                <Thickness Left="{StaticResource BasaltoComboboxPaddingInlineMd}" Right="{StaticResource BasaltoComboboxPaddingInlineMd}" Top="0" Bottom="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Height" Value="{StaticResource BasaltoComboboxHeightMd}" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoComboboxPaddingMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoComboboxHeightMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1181,7 +1129,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1194,10 +1142,10 @@
                             <TextBlock x:Name="PART_Label"
                                        Grid.Row="0"
                                        Text="{TemplateBinding Label}"
-                                       FontSize="{StaticResource BasaltoFontSizeLabel}"
-                                       Foreground="{StaticResource BasaltoBrushOnSurfacePrimary}"
+                                       FontSize="{DynamicResource BasaltoFontSizeLabel}"
+                                       Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
                                        Margin="0,0,0,4"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <!-- Toggle button with chevron -->
                             <ToggleButton x:Name="PART_ToggleButton"
@@ -1236,7 +1184,7 @@
                                                 <Path x:Name="Chevron"
                                                       Grid.Column="1"
                                                       Data="M 0 0 L 4 4 L 8 0"
-                                                      Stroke="{StaticResource BasaltoBrushOnSurfaceSecondary}"
+                                                      Stroke="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                                                       StrokeThickness="2"
                                                       StrokeLineJoin="Round"
                                                       StrokeStartLineCap="Round"
@@ -1283,18 +1231,18 @@
                             <TextBlock x:Name="PART_HelperText"
                                        Grid.Row="2"
                                        Text="{TemplateBinding HelperText}"
-                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
-                                       Foreground="{StaticResource BasaltoBrushOnSurfaceSecondary}"
+                                       FontSize="{DynamicResource BasaltoFontSizeCaption}"
+                                       Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                                        Margin="0,4,0,0"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <TextBlock x:Name="PART_ErrorText"
                                        Grid.Row="2"
                                        Text="{TemplateBinding ErrorText}"
-                                       FontSize="{StaticResource BasaltoFontSizeCaption}"
-                                       Foreground="{StaticResource BasaltoBrushDangerDefault}"
+                                       FontSize="{DynamicResource BasaltoFontSizeCaption}"
+                                       Foreground="{DynamicResource BasaltoBrushDangerDefault}"
                                        Margin="0,4,0,0"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1304,18 +1252,12 @@
                         <Trigger Property="Label" Value="">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Label">
-                            <Setter TargetName="PART_Label" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <Trigger Property="HelperText" Value="{x:Null}">
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="HelperText" Value="">
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                        <Trigger Property="HelperText">
-                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <Trigger Property="ErrorText" Value="{x:Null}">
@@ -1324,15 +1266,11 @@
                         <Trigger Property="ErrorText" Value="">
                             <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="ErrorText">
-                            <Setter TargetName="PART_ErrorText" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushFocusRing}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="{StaticResource BasaltoFocusRingWidth}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="{DynamicResource BasaltoFocusRingWidth}" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -1341,36 +1279,28 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderStrong}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderStrong}" />
                         </MultiTrigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
-                            <Setter TargetName="PART_ToggleButton" Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
+                            <Setter TargetName="PART_ToggleButton" Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoComboboxHeightSm}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoComboboxPaddingInlineSm}" Right="{StaticResource BasaltoComboboxPaddingInlineSm}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoComboboxHeightSm}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoComboboxPaddingSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoComboboxHeightLg}" />
-                            <Setter Property="Padding">
-                                <Setter.Value>
-                                    <Thickness Left="{StaticResource BasaltoComboboxPaddingInlineLg}" Right="{StaticResource BasaltoComboboxPaddingInlineLg}" Top="0" Bottom="0" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="Height" Value="{DynamicResource BasaltoComboboxHeightLg}" />
+                            <Setter Property="Padding" Value="{DynamicResource BasaltoComboboxPaddingLg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1380,9 +1310,9 @@
 
     <!-- Card -->
     <Style TargetType="{x:Type controls:Card}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -1393,7 +1323,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusLg}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusLg}"
                             SnapsToDevicePixels="True">
                         <Grid Margin="{TemplateBinding Padding}">
                             <Grid.RowDefinitions>
@@ -1406,11 +1336,11 @@
                             <TextBlock x:Name="PART_Title"
                                        Grid.Row="0"
                                        Text="{TemplateBinding Title}"
-                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontSize="{DynamicResource BasaltoFontSizeTitle}"
                                        FontWeight="SemiBold"
                                        Foreground="{TemplateBinding Foreground}"
                                        Margin="0,0,0,12"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <!-- Body -->
                             <ContentPresenter x:Name="PART_Body"
@@ -1423,7 +1353,7 @@
                                               Grid.Row="2"
                                               Content="{TemplateBinding Footer}"
                                               Margin="0,12,0,0"
-                                              Visibility="Collapsed" />
+                                              Visibility="Visible" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1433,15 +1363,9 @@
                         <Trigger Property="Title" Value="">
                             <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Title">
-                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <Trigger Property="Footer" Value="{x:Null}">
                             <Setter TargetName="PART_Footer" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                        <Trigger Property="Footer">
-                            <Setter TargetName="PART_Footer" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <!-- Elevated State -->
@@ -1458,8 +1382,8 @@
 
                         <!-- Disabled State -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1469,12 +1393,12 @@
 
     <!-- Badge -->
     <Style TargetType="{x:Type controls:Badge}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceSecondary}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceSecondary}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="8,2" />
-        <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeCaption}" />
+        <Setter Property="FontSize" Value="{DynamicResource BasaltoFontSizeCaption}" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1486,7 +1410,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
                         <TextBlock x:Name="PART_Text"
@@ -1500,56 +1424,56 @@
                     <ControlTemplate.Triggers>
                         <!-- Tone: Neutral -->
                         <Trigger Property="Tone" Value="Neutral">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceSecondary}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceSecondary}" />
                         </Trigger>
 
                         <!-- Tone: Accent -->
                         <Trigger Property="Tone" Value="Accent">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushAccentDefault}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnAccent}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnAccent}" />
                         </Trigger>
 
                         <!-- Tone: Success -->
                         <Trigger Property="Tone" Value="Success">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSuccessContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushSuccessOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSuccessContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushSuccessOnContainer}" />
                         </Trigger>
 
                         <!-- Tone: Warning -->
                         <Trigger Property="Tone" Value="Warning">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushWarningContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushWarningOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushWarningContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushWarningOnContainer}" />
                         </Trigger>
 
                         <!-- Tone: Danger -->
                         <Trigger Property="Tone" Value="Danger">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushDangerOnContainer}" />
                         </Trigger>
 
                         <!-- Tone: Info -->
                         <Trigger Property="Tone" Value="Info">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushInfoContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushInfoOnContainer}" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="Padding" Value="6,1" />
-                            <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeCaption}" />
+                            <Setter Property="FontSize" Value="{DynamicResource BasaltoFontSizeCaption}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="Padding" Value="10,3" />
-                            <Setter Property="FontSize" Value="{StaticResource BasaltoFontSizeBody}" />
+                            <Setter Property="FontSize" Value="{DynamicResource BasaltoFontSizeBody}" />
                         </Trigger>
 
                         <!-- Disabled State -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1559,11 +1483,11 @@
 
     <!-- ProgressBar -->
     <Style TargetType="{x:Type controls:ProgressBar}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushAccentDefault}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoProgressbarHeightMd}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1572,24 +1496,24 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusFull}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                             SnapsToDevicePixels="True">
                         <Grid x:Name="PART_Grid">
                             <Border x:Name="PART_Indicator"
                                     Background="{TemplateBinding Foreground}"
-                                    CornerRadius="{StaticResource BasaltoRadiusFull}"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
                                     HorizontalAlignment="Left" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightSm}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoProgressbarHeightSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{StaticResource BasaltoProgressbarHeightLg}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoProgressbarHeightLg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1599,12 +1523,12 @@
 
     <!-- ProgressRing -->
     <Style TargetType="{x:Type controls:ProgressRing}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceSunken}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushAccentDefault}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeMd}" />
-        <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeMd}" />
+        <Setter Property="Width" Value="{DynamicResource BasaltoProgressringSizeMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoProgressringSizeMd}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1645,14 +1569,14 @@
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeSm}" />
-                            <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeSm}" />
+                            <Setter Property="Width" Value="{DynamicResource BasaltoProgressringSizeSm}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoProgressringSizeSm}" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Width" Value="{StaticResource BasaltoProgressringSizeLg}" />
-                            <Setter Property="Height" Value="{StaticResource BasaltoProgressringSizeLg}" />
+                            <Setter Property="Width" Value="{DynamicResource BasaltoProgressringSizeLg}" />
+                            <Setter Property="Height" Value="{DynamicResource BasaltoProgressringSizeLg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1662,8 +1586,8 @@
 
     <!-- InfoBar -->
     <Style TargetType="{x:Type controls:InfoBar}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushInfoContainer}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushInfoOnContainer}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="12" />
@@ -1675,7 +1599,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
                         <Grid>
@@ -1696,11 +1620,11 @@
                             <StackPanel Grid.Column="1">
                                 <TextBlock x:Name="PART_Title"
                                            Text="{TemplateBinding Title}"
-                                           FontSize="{StaticResource BasaltoFontSizeBody}"
+                                           FontSize="{DynamicResource BasaltoFontSizeBody}"
                                            FontWeight="SemiBold"
                                            Foreground="{TemplateBinding Foreground}"
                                            Margin="0,0,0,4"
-                                           Visibility="Collapsed" />
+                                           Visibility="Visible" />
                                 <ContentPresenter x:Name="PART_Message"
                                                   Content="{TemplateBinding Message}" />
                             </StackPanel>
@@ -1712,7 +1636,7 @@
                                     BorderBrush="Transparent"
                                     BorderThickness="0"
                                     Foreground="{TemplateBinding Foreground}"
-                                    FontSize="{StaticResource BasaltoFontSizeBody}"
+                                    FontSize="{DynamicResource BasaltoFontSizeBody}"
                                     Padding="8,4"
                                     Margin="8,0,0,0"
                                     VerticalAlignment="Top"
@@ -1745,32 +1669,29 @@
                         <Trigger Property="Title" Value="">
                             <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Title">
-                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <!-- Severity: Informational -->
                         <Trigger Property="Severity" Value="Informational">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushInfoContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushInfoOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushInfoContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushInfoOnContainer}" />
                         </Trigger>
 
                         <!-- Severity: Success -->
                         <Trigger Property="Severity" Value="Success">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushSuccessContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushSuccessOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSuccessContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushSuccessOnContainer}" />
                         </Trigger>
 
                         <!-- Severity: Warning -->
                         <Trigger Property="Severity" Value="Warning">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushWarningContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushWarningOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushWarningContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushWarningOnContainer}" />
                         </Trigger>
 
                         <!-- Severity: Error -->
                         <Trigger Property="Severity" Value="Error">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource BasaltoBrushDangerContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushDangerOnContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushDangerContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushDangerOnContainer}" />
                         </Trigger>
 
                         <!-- Dismissible -->
@@ -1790,15 +1711,15 @@
 
     <!-- DataGrid -->
     <Style TargetType="{x:Type controls:DataGrid}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="RowHeight" Value="{StaticResource BasaltoGridRowHeight}" />
-        <Setter Property="ColumnHeaderHeight" Value="{StaticResource BasaltoGridHeaderHeight}" />
+        <Setter Property="RowHeight" Value="{DynamicResource BasaltoGridRowHeight}" />
+        <Setter Property="ColumnHeaderHeight" Value="{DynamicResource BasaltoGridHeaderHeight}" />
         <Setter Property="GridLinesVisibility" Value="All" />
-        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
-        <Setter Property="VerticalGridLinesBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="SelectionMode" Value="Single" />
         <Setter Property="SelectionUnit" Value="FullRow" />
@@ -1816,7 +1737,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             SnapsToDevicePixels="True">
                         <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
                             <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
@@ -1824,8 +1745,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1835,9 +1756,9 @@
 
     <!-- Chart -->
     <Style TargetType="{x:Type controls:Chart}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="MinHeight" Value="200" />
         <Setter Property="MinWidth" Value="300" />
@@ -1849,7 +1770,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             Padding="16"
                             SnapsToDevicePixels="True">
                         <Grid>
@@ -1863,11 +1784,11 @@
                             <TextBlock x:Name="PART_Title"
                                        Grid.Row="0"
                                        Text="{TemplateBinding Title}"
-                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontSize="{DynamicResource BasaltoFontSizeTitle}"
                                        FontWeight="SemiBold"
                                        Foreground="{TemplateBinding Foreground}"
                                        Margin="0,0,0,16"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <!-- Plot Area -->
                             <Canvas x:Name="PART_PlotArea"
@@ -1887,13 +1808,10 @@
                         <Trigger Property="Title" Value="">
                             <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Title">
-                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1903,9 +1821,9 @@
 
     <!-- DonutChart -->
     <Style TargetType="{x:Type controls:DonutChart}">
-        <Setter Property="Background" Value="{StaticResource BasaltoBrushSurfaceBase}" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfacePrimary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BasaltoBrushBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderSubtle}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="MinHeight" Value="200" />
         <Setter Property="MinWidth" Value="200" />
@@ -1917,7 +1835,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource BasaltoRadiusMd}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
                             Padding="16"
                             SnapsToDevicePixels="True">
                         <Grid>
@@ -1931,11 +1849,11 @@
                             <TextBlock x:Name="PART_Title"
                                        Grid.Row="0"
                                        Text="{TemplateBinding Title}"
-                                       FontSize="{StaticResource BasaltoFontSizeTitle}"
+                                       FontSize="{DynamicResource BasaltoFontSizeTitle}"
                                        FontWeight="SemiBold"
                                        Foreground="{TemplateBinding Foreground}"
                                        Margin="0,0,0,16"
-                                       Visibility="Collapsed" />
+                                       Visibility="Visible" />
 
                             <!-- Plot Area -->
                             <Canvas x:Name="PART_PlotArea"
@@ -1955,13 +1873,10 @@
                         <Trigger Property="Title" Value="">
                             <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Title">
-                            <Setter TargetName="PART_Title" Property="Visibility" Value="Visible" />
-                        </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter Property="Foreground" Value="{StaticResource BasaltoBrushOnSurfaceDisabled}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1972,7 +1887,7 @@
     <!-- Sparkline -->
     <Style TargetType="{x:Type controls:Sparkline}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource BasaltoBrushAccentDefault}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushAccentDefault}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="MinHeight" Value="40" />
@@ -1991,7 +1906,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{StaticResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

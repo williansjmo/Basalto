@@ -49,18 +49,30 @@ internal static class XamlGenerator
                 continue;
             }
 
-            var suffix = TokenPaths.Pascal(entry.Path["color.".Length..]);
-            var color = resolver.ResolveColor(entry.Path);
-            builder.Append("    <Color x:Key=\"BasaltoColor")
-                .Append(suffix)
-                .Append("\">")
-                .Append(color.ToArgbHex())
-                .Append("</Color>\n");
-            builder.Append("    <SolidColorBrush x:Key=\"BasaltoBrush")
-                .Append(suffix)
-                .Append("\" Color=\"{StaticResource BasaltoColor")
-                .Append(suffix)
-                .Append("}\" />\n");
+            AppendColorPair(builder, TokenPaths.Pascal(entry.Path["color.".Length..]), resolver.ResolveColor(entry.Path));
+        }
+
+        foreach (var entry in source.Components)
+        {
+            if (IsComponentColor(entry))
+            {
+                AppendColorPair(builder, TokenPaths.Pascal(entry.Path), ResolveComponentColor(resolver, entry));
+            }
+        }
+
+        builder.Append('\n');
+        foreach (var entry in source.Components)
+        {
+            if (TryGetPaddingThickness(entry, out var key, out var padding))
+            {
+                builder.Append("    <Thickness x:Key=\"")
+                    .Append(key)
+                    .Append("\" Left=\"")
+                    .Append(TokenPaths.Number(padding))
+                    .Append("\" Top=\"0\" Right=\"")
+                    .Append(TokenPaths.Number(padding))
+                    .Append("\" Bottom=\"0\" />\n");
+            }
         }
 
         builder.Append('\n');
@@ -73,8 +85,70 @@ internal static class XamlGenerator
                 .Append("</sys:Double>\n");
         }
 
+        builder.Append('\n');
+        foreach (var entry in source.Primitives)
+        {
+            if (entry.Path.StartsWith("radius.", StringComparison.Ordinal) && entry.Value.Number is { } radius)
+            {
+                builder.Append("    <CornerRadius x:Key=\"BasaltoCorner")
+                    .Append(TokenPaths.Pascal(entry.Path))
+                    .Append("\">")
+                    .Append(TokenPaths.Number(radius))
+                    .Append("</CornerRadius>\n");
+            }
+        }
+
         builder.Append("</ResourceDictionary>\n");
         return builder.ToString();
+    }
+
+    private static void AppendColorPair(StringBuilder builder, string name, BasaltoColor color)
+    {
+        builder.Append("    <Color x:Key=\"BasaltoColor")
+            .Append(name)
+            .Append("\">")
+            .Append(color.ToArgbHex())
+            .Append("</Color>\n");
+        builder.Append("    <SolidColorBrush x:Key=\"BasaltoBrush")
+            .Append(name)
+            .Append("\" Color=\"{StaticResource BasaltoColor")
+            .Append(name)
+            .Append("}\" />\n");
+    }
+
+    private static BasaltoColor ResolveComponentColor(TokenResolver resolver, TokenEntry entry)
+    {
+        var text = entry.Value.Text!;
+        return TokenPaths.TryGetReference(text, out var reference)
+            ? resolver.ResolveColor(reference)
+            : BasaltoColor.FromHex(text);
+    }
+
+    /// <summary>Component tokens whose value references a semantic color also get a brush.</summary>
+    private static bool IsComponentColor(TokenEntry entry) =>
+        entry.Value.Text is { } text &&
+        TokenPaths.TryGetReference(text, out var reference) &&
+        reference.StartsWith("color.", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Component <c>paddingInline</c> tokens are emitted as <c>Thickness</c> resources so styles can
+    /// assign them with <c>{DynamicResource}</c> (a <c>Thickness</c> is not a dependency object).
+    /// </summary>
+    private static bool TryGetPaddingThickness(TokenEntry entry, out string key, out double padding)
+    {
+        key = string.Empty;
+        padding = 0;
+        var segments = entry.Path.Split('.');
+        if (segments.Length != 3 ||
+            !string.Equals(segments[1], "paddingInline", StringComparison.Ordinal) ||
+            entry.Value.Number is not { } value)
+        {
+            return false;
+        }
+
+        key = "Basalto" + TokenPaths.Pascal(segments[0]) + "Padding" + TokenPaths.Pascal(segments[2]);
+        padding = value;
+        return true;
     }
 
     private static List<KeyValuePair<string, double>> CollectSharedNumericTokens(ThemeSource source)
@@ -85,7 +159,8 @@ internal static class XamlGenerator
         {
             if (!entry.Path.StartsWith("opacity.state.", StringComparison.Ordinal) &&
                 !entry.Path.StartsWith("focus.", StringComparison.Ordinal) &&
-                !entry.Path.StartsWith("radius.", StringComparison.Ordinal))
+                !entry.Path.StartsWith("radius.", StringComparison.Ordinal) &&
+                !entry.Path.StartsWith("font.size.", StringComparison.Ordinal))
             {
                 continue;
             }
