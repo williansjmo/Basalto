@@ -16,8 +16,13 @@ public class TextBox : System.Windows.Forms.TextBox
     private string? label;
     private string? helperText;
     private string? errorText;
+    private string? placeholder;
     private Core.Controls.TextBoxSize textBoxSize = Core.Controls.TextBoxSize.Medium;
     private bool hasError;
+    private bool isReadOnly;
+    private bool required;
+    private int maxLength = int.MaxValue;
+    private bool focused;
 
     /// <summary>Gets or sets the label text.</summary>
     [Description("Gets or sets the label text.")]
@@ -68,6 +73,22 @@ public class TextBox : System.Windows.Forms.TextBox
         }
     }
 
+    /// <summary>Gets or sets the placeholder text shown while the input is empty.</summary>
+    [Description("Gets or sets the placeholder text shown while the input is empty.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public string? Placeholder
+    {
+        get => placeholder;
+        set
+        {
+            if (placeholder != value)
+            {
+                placeholder = value;
+                Invalidate();
+            }
+        }
+    }
+
     /// <summary>Gets or sets the size variant.</summary>
     [Description("Gets or sets the size variant.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -101,6 +122,56 @@ public class TextBox : System.Windows.Forms.TextBox
         }
     }
 
+    /// <summary>Gets or sets whether the input is read-only.</summary>
+    [Description("Gets or sets whether the input is read-only.")]
+    [DefaultValue(false)]
+    public bool IsReadOnly
+    {
+        get => isReadOnly;
+        set
+        {
+            if (isReadOnly != value)
+            {
+                isReadOnly = value;
+                ReadOnly = value;
+                Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Gets or sets whether the field is required.</summary>
+    [Description("Gets or sets whether the field is required.")]
+    [DefaultValue(false)]
+    public bool Required
+    {
+        get => required;
+        set
+        {
+            if (required != value)
+            {
+                required = value;
+                Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Gets or sets the maximum number of characters accepted by the input.</summary>
+    [Description("Gets or sets the maximum number of characters accepted by the input.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public new int MaxLength
+    {
+        get => maxLength;
+        set
+        {
+            if (maxLength != value)
+            {
+                maxLength = value;
+                base.MaxLength = value > 0 ? value : int.MaxValue;
+                Invalidate();
+            }
+        }
+    }
+
     /// <summary>Initializes a new instance of the <see cref="TextBox"/> class.</summary>
     public TextBox()
     {
@@ -109,6 +180,9 @@ public class TextBox : System.Windows.Forms.TextBox
         ForeColor = BasaltoTheme.OnSurfacePrimary;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         UpdateSize();
+        GotFocus += (_, _) => { focused = true; Invalidate(); };
+        LostFocus += (_, _) => { focused = false; Invalidate(); };
+        TextChanged += (_, _) => Invalidate();
     }
 
     private void UpdateSize()
@@ -132,12 +206,51 @@ public class TextBox : System.Windows.Forms.TextBox
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
-        Color borderColor = hasError ? BasaltoTheme.AccentPressed : BasaltoTheme.BorderSubtle;
+        bool enabled = Enabled;
+        Color backColor = enabled ? BasaltoTheme.SurfaceBase : BasaltoTheme.SurfaceSunken;
+        Color borderColor = !enabled ? BasaltoTheme.BorderSubtle
+            : hasError ? BasaltoTheme.AccentPressed
+            : focused ? BasaltoTheme.FocusRing
+            : BasaltoTheme.BorderStrong;
+        Color textColor = !enabled ? BasaltoTheme.OnSurfaceDisabled
+            : isReadOnly ? BasaltoTheme.OnSurfaceSecondary
+            : BasaltoTheme.OnSurfacePrimary;
 
         using (var path = CreateRoundedRectanglePath(bounds, 8))
-        using (var pen = new Pen(borderColor, 1))
+        using (var brush = new SolidBrush(backColor))
+        using (var pen = new Pen(borderColor, focused || hasError ? 2 : 1))
         {
+            graphics.FillPath(brush, path);
             graphics.DrawPath(pen, path);
+        }
+
+        if (string.IsNullOrEmpty(Text) && !focused && !string.IsNullOrEmpty(placeholder))
+        {
+            Color placeholderColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
+            var placeholderSize = TextRenderer.MeasureText(placeholder, Font);
+            var placeholderPoint = new Point(
+                bounds.X + (bounds.Width - placeholderSize.Width) / 2,
+                bounds.Y + (bounds.Height - placeholderSize.Height) / 2);
+            TextRenderer.DrawText(graphics, placeholder, Font, placeholderPoint, placeholderColor);
+        }
+        else
+        {
+            var textSize = TextRenderer.MeasureText(Text, Font);
+            var textPoint = new Point(
+                bounds.X + (bounds.Width - textSize.Width) / 2,
+                bounds.Y + (bounds.Height - textSize.Height) / 2);
+            TextRenderer.DrawText(graphics, Text, Font, textPoint, textColor);
+        }
+
+        if (maxLength > 0 && maxLength < int.MaxValue && !string.IsNullOrEmpty(Text))
+        {
+            string counter = $"{Text.Length} / {maxLength}";
+            Size counterSize = TextRenderer.MeasureText(counter, Font);
+            var counterPoint = new Point(
+                bounds.Right - counterSize.Width - 4,
+                bounds.Bottom - counterSize.Height - 4);
+            Color counterColor = Text.Length > maxLength * 0.9 ? BasaltoTheme.AccentPressed : BasaltoTheme.OnSurfaceSecondary;
+            TextRenderer.DrawText(graphics, counter, Font, counterPoint, counterColor);
         }
     }
 
