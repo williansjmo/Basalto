@@ -151,6 +151,13 @@ public class DataGrid : DataGridView
     [DefaultValue(true)]
     public bool AutoCommitOnFocusLost { get; set; } = true;
 
+    /// <summary>Gets the active column/global filter descriptors.</summary>
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors => _filterDescriptors;
+    private IReadOnlyList<FilterDescriptor> _filterDescriptors = [];
+
+    /// <summary>Raised when the active filter descriptors change.</summary>
+    public event EventHandler? FilterDescriptorsChanged;
+
     /// <summary>Gets the cells currently in edit state (empty when no cell is being edited).</summary>
     public IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>> EditingCells
     {
@@ -410,6 +417,22 @@ public class DataGrid : DataGridView
         });
 
         base.CancelEdit();
+    }
+
+    /// <summary>Replaces the active filter descriptors and refreshes the view.</summary>
+    /// <param name="filterDescriptors">Ordered descriptors, primary first.</param>
+    public void SetFilter(IReadOnlyList<FilterDescriptor> filterDescriptors)
+    {
+        ArgumentNullException.ThrowIfNull(filterDescriptors);
+        _filterDescriptors = filterDescriptors;
+        FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Removes all active filters and refreshes the view.</summary>
+    public void ClearFilter()
+    {
+        _filterDescriptors = [];
+        FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     #region Native DataGridView edit event handlers

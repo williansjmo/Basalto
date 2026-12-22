@@ -206,6 +206,22 @@ public class DataGrid : ContentView
         typeof(DataGrid),
         true);
 
+    /// <summary>Identifies the <see cref="FilterDescriptors"/> bindable property.</summary>
+    public static readonly BindableProperty FilterDescriptorsProperty = BindableProperty.Create(
+        nameof(FilterDescriptors),
+        typeof(IReadOnlyList<FilterDescriptor>),
+        typeof(DataGrid),
+        Array.Empty<FilterDescriptor>(),
+        propertyChanged: OnFilterDescriptorsChanged);
+
+    private static void OnFilterDescriptorsChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is DataGrid grid)
+        {
+            grid.FilterDescriptorsChanged?.Invoke(grid, EventArgs.Empty);
+        }
+    }
+
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 8 },
@@ -420,6 +436,16 @@ public class DataGrid : ContentView
         get => (bool)GetValue(AutoCommitOnFocusLostProperty);
         set => SetValue(AutoCommitOnFocusLostProperty, value);
     }
+
+    /// <summary>Gets or sets the active column/global filter descriptors.</summary>
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors
+    {
+        get => (IReadOnlyList<FilterDescriptor>)GetValue(FilterDescriptorsProperty);
+        set => SetValue(FilterDescriptorsProperty, value);
+    }
+
+    /// <summary>Raised when the active filter descriptors change.</summary>
+    public event EventHandler? FilterDescriptorsChanged;
 
     /// <summary>Gets the cells currently in edit state (empty when no cell is being edited).</summary>
     public IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>> EditingCells
@@ -2201,6 +2227,20 @@ public class DataGrid : ContentView
             Context = cancelled,
             Committed = false,
         });
+    }
+
+    /// <summary>Replaces the active filter descriptors and refreshes the view.</summary>
+    /// <param name="filterDescriptors">Ordered descriptors, primary first.</param>
+    public void SetFilter(IReadOnlyList<FilterDescriptor> filterDescriptors)
+    {
+        ArgumentNullException.ThrowIfNull(filterDescriptors);
+        FilterDescriptors = filterDescriptors;
+    }
+
+    /// <summary>Removes all active filters and refreshes the view.</summary>
+    public void ClearFilter()
+    {
+        FilterDescriptors = [];
     }
 
     #endregion
