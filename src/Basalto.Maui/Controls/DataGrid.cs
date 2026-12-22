@@ -1380,26 +1380,36 @@ public class DataGrid : ContentView
             int columnIndex = i;
             bool cellSelected = SelectionUnit == GridSelectionUnit.Cell
                 && _selectedCells.Contains(new GridCell(pageIndex, columnIndex));
-            var label = new Label
-            {
-                Text = _columns[i].Value(item),
-                FontSize = 13,
-                TextColor = cellSelected ? ThemeColors.OnAccent : ThemeColors.OnSurfacePrimary,
-                BackgroundColor = cellSelected ? ThemeColors.AccentDefault : Colors.Transparent,
-                LineBreakMode = LineBreakMode.TailTruncation,
-                HorizontalOptions = LayoutOptions.Fill,
-                Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),
-            };
+            bool isEditingCell = EditMode == GridEditMode.Cell
+                && _editingRow == pageIndex
+                && _editingColumn == columnIndex;
+            bool hasCellError = _cellErrors.TryGetValue((pageIndex, columnIndex), out var cellErrors)
+                && cellErrors.Count > 0;
 
-            if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+            var column = _columns[i];
+            View cellView;
+            if (isEditingCell)
             {
-                var cellTap = new TapGestureRecognizer();
-                cellTap.Tapped += (_, _) => OnCellTapped(pageIndex, columnIndex);
-                label.GestureRecognizers.Add(cellTap);
-                SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+                cellView = BuildEditor(column, pageIndex, columnIndex);
+            }
+            else
+            {
+                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected);
             }
 
-            grid.Add(label, i, 0);
+            if (hasCellError)
+            {
+                cellView.BackgroundColor = ThemeColors.DangerContainer;
+            }
+
+            if (isEditingCell || cellSelected || hasCellError)
+            {
+                SemanticProperties.SetHint(cellView, cellView is Label label
+                    ? label.Text ?? string.Empty
+                    : $"Celda {column.Header}, edición {(isEditingCell ? "activa" : "inactiva")}");
+            }
+
+            grid.Add(cellView, i, 0);
         }
 
         if (SelectionUnit == GridSelectionUnit.Row && SelectionMode != CoreSelectionMode.None)
@@ -1411,6 +1421,161 @@ public class DataGrid : ContentView
         }
 
         return grid;
+    }
+
+    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected)
+    {
+        var label = new Label
+        {
+            Text = column.Value(item),
+            FontSize = 13,
+            TextColor = cellSelected ? ThemeColors.OnAccent : ThemeColors.OnSurfacePrimary,
+            BackgroundColor = cellSelected ? ThemeColors.AccentDefault : Colors.Transparent,
+            LineBreakMode = LineBreakMode.TailTruncation,
+            HorizontalOptions = LayoutOptions.Fill,
+            Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),
+            VerticalTextAlignment = TextAlignment.Center,
+        };
+
+        if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+        {
+            var cellTap = new TapGestureRecognizer();
+            cellTap.Tapped += (_, _) => OnCellTapped(pageIndex, columnIndex);
+            label.GestureRecognizers.Add(cellTap);
+            SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+        }
+
+        return label;
+    }
+
+    private View BuildEditor(ColumnDefinitionModel column, int pageIndex, int columnIndex)
+    {
+        var item = _pageItems[pageIndex];
+        object? currentValue = GetCurrentValue(pageIndex, columnIndex);
+
+        var metadata = _columnMetadata.TryGetValue(columnIndex, out var m) ? m : null;
+        GridEditorKind editorKind = metadata?.EditorKind ?? GridEditorKind.Text;
+
+        View editor = editorKind switch
+        {
+            GridEditorKind.CheckBox => BuildCheckBoxEditor(currentValue, pageIndex, columnIndex),
+            GridEditorKind.Multiline => BuildMultilineEditor(column, currentValue, pageIndex, columnIndex),
+            _ => BuildTextEditor(column, currentValue, pageIndex, columnIndex),
+        };
+
+        editor.BackgroundColor = ThemeColors.SurfaceRaised;
+        editor.HorizontalOptions = LayoutOptions.Fill;
+        editor.VerticalOptions = LayoutOptions.Center;
+        editor.Margin = new Thickness(4, 0);
+
+        SemanticProperties.SetHint(editor, $"Editar {column.Header}");
+        SemanticProperties.SetDescription(editor, $"Valor actual: {currentValue}");
+
+        return editor;
+    }
+
+    private Entry BuildTextEditor(ColumnDefinitionModel column, object? currentValue, int pageIndex, int columnIndex)
+    {
+        string text = FormatEditValue(currentValue);
+        var entry = new Entry
+        {
+            Text = text,
+            FontSize = 13,
+            TextColor = ThemeColors.OnSurfacePrimary,
+            BackgroundColor = ThemeColors.SurfaceRaised,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Center,
+            Margin = new Thickness(4, 0),
+        };
+
+        entry.TextChanged += (_, args) =>
+        {
+            _editingText = args.NewTextValue ?? string.Empty;
+        };
+
+        entry.Completed += (_, _) =>
+        {
+            CommitEdit();
+        };
+
+        entry.Unfocused += (_, _) =>
+        {
+            if (AutoCommitOnFocusLost)
+            {
+                CommitEdit();
+            }
+        };
+
+        return entry;
+    }
+
+    private Switch BuildCheckBoxEditor(object? currentValue, int pageIndex, int columnIndex)
+    {
+        bool isChecked = currentValue switch
+        {
+            bool flag => flag,
+            string text when bool.TryParse(text, out bool parsed) => parsed,
+            _ => false,
+        };
+
+        var checkBox = new Switch
+        {
+            IsToggled = isChecked,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+        };
+
+        checkBox.Toggled += (_, args) =>
+        {
+            _editingBool = args.Value;
+            CommitEdit();
+        };
+
+        return checkBox;
+    }
+
+    private Editor BuildMultilineEditor(ColumnDefinitionModel column, object? currentValue, int pageIndex, int columnIndex)
+    {
+        string text = FormatEditValue(currentValue);
+        var editor = new Editor
+        {
+            Text = text,
+            FontSize = 13,
+            TextColor = ThemeColors.OnSurfacePrimary,
+            BackgroundColor = ThemeColors.SurfaceRaised,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Fill,
+            HeightRequest = 100,
+            Margin = new Thickness(4, 0),
+            AutoSize = EditorAutoSizeOption.TextChanges,
+        };
+
+        editor.TextChanged += (_, args) =>
+        {
+            _editingText = args.NewTextValue ?? string.Empty;
+        };
+
+        editor.Unfocused += (_, _) =>
+        {
+            if (AutoCommitOnFocusLost)
+            {
+                CommitEdit();
+            }
+        };
+
+        return editor;
+    }
+
+    private static string FormatEditValue(object? value)
+    {
+        if (value is null)
+        {
+            return string.Empty;
+        }
+
+        return value is System.IFormattable formattable
+            ? formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture)
+            : value.ToString() ?? string.Empty;
     }
 
     private async Task HandleHeaderTappedAsync(int columnIndex)
@@ -1505,6 +1670,13 @@ public class DataGrid : ContentView
 
     private void OnCellTapped(int rowIndex, int columnIndex)
     {
+        if (EditMode == GridEditMode.Cell
+            && CanEditCell(rowIndex, columnIndex))
+        {
+            BeginEdit(rowIndex, columnIndex);
+            return;
+        }
+
         if (SelectionMode == CoreSelectionMode.None)
         {
             return;
@@ -2108,6 +2280,8 @@ public class DataGrid : ContentView
             ColumnKey = GetColumnKey(columnIndex),
             CurrentValue = currentValue,
         });
+
+        Refresh();
     }
 
     /// <summary>Validates and commits the active edit.</summary>
@@ -2149,6 +2323,7 @@ public class DataGrid : ContentView
         if (errors.Count > 0)
         {
             CompleteEditWithValidationError(context, proposed, errors);
+            Refresh();
             return;
         }
 
@@ -2172,6 +2347,7 @@ public class DataGrid : ContentView
         if (endingArgs.Cancel)
         {
             _editingProposedValue = endingArgs.Context.ProposedValue;
+            Refresh();
             return;
         }
 
@@ -2197,6 +2373,8 @@ public class DataGrid : ContentView
             Context = committed,
             Committed = true,
         });
+
+        Refresh();
     }
 
     /// <summary>Cancels the active edit, discarding the proposed value.</summary>
@@ -2227,6 +2405,8 @@ public class DataGrid : ContentView
             Context = cancelled,
             Committed = false,
         });
+
+        Refresh();
     }
 
     /// <summary>Replaces the active filter descriptors and refreshes the view.</summary>

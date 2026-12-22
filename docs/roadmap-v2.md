@@ -10,8 +10,8 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 | # | Control | Descripción | Tecnologías | Estado |
 |---|---------|-------------|-------------|--------|
-| 1 | **DataGrid editable** | Edición in-place de celdas, commit/cancel, validación por celda, `GridEditMode.Cell` | Blazor (preview); Razor SSR, WPF, WinForms y MAUI pendientes | En progreso (preview) |
-| 2 | **DataGrid filtrado** | Filtro por columna, operadores (`=`, `!=`, `>`, `<`, `contains`, `startsWith`), barra de filtro global | Web, WPF, WinForms, MAUI | Planificado |
+| 1 | **DataGrid editable** | Edición in-place de celdas, commit/cancel, validación por celda, `GridEditMode.Cell` | Core + Blazor (preview); WPF, WinForms y MAUI implementados (contratos, estado y render visual); Razor SSR no aplica (estático) | En progreso (preview) |
+| 2 | **DataGrid filtrado** | Filtro por columna, operadores (`=`, `!=`, `>`, `<`, `contains`, `startsWith`), barra de filtro global | Web, WPF, WinForms, MAUI | Implementado (Core + todos los hosts; render visual en WPF) |
 | 3 | **DataGrid agrupación** | Agrupación por columna, filas de grupo colapsables, agregados por grupo | Web, WPF, WinForms | Planificado |
 | 4 | **DataGrid agregados/pies** | Sumas, promedios, conteos en pies de columna y de grid | Todas | Planificado |
 | 5 | **DataGrid exportación** | CSV, TSV, XLSX, PDF de la vista actual y de todos los datos | Web, WPF, WinForms, MAUI | Planificado |
@@ -40,11 +40,11 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 | Servicio | Descripción |
 |----------|-------------|
-| `IGridDataFilter<T>` | Filtrado de columnas y global con operadores |
+| `IGridDataFilter<T>` | Filtrado de columnas y global con operadores | Implementado (Core) |
 | `IGridDataGroup<T>` | Agrupación por clave con agregados |
 | `IGridDataAggregate<T>` | Sum, avg, count, min, max por columna y grupo |
 | `IGridDataExport` | Exportación a CSV, TSV, XLSX, PDF |
-| Contexto y reglas de edición | Edición de celda con commit/cancel, validación y estado (`DataGridCellEditContext<TItem, TValue>`, `CellEditState`, `ValidationEngine`/`ValidationRule<T>`, `ValidationRules`) (preview Core + Blazor) |
+| Contexto y reglas de edición | Edición de celda con commit/cancel, validación y estado (`DataGridCellEditContext<TItem, TValue>`, `CellEditState`, `ValidationEngine`/`ValidationRule<T>`, `ValidationRules`) (implementado Core + Blazor, WPF, WinForms, MAUI) |
 | `IGridDataTree<T>` | Datos jerárquicos con expansión/lazy-load |
 
 ## Hitos estimados
