@@ -1,10 +1,12 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.Reflection;
 using Basalto.Core.Data;
 using Basalto.Core.Layout;
 using Basalto.Core.Selection;
+using Basalto.Core.Validation;
 using Microsoft.Maui.Accessibility;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
@@ -190,6 +192,20 @@ public class DataGrid : ContentView
         2,
         propertyChanged: OnOverscanChanged);
 
+    /// <summary>Identifies the <see cref="EditMode"/> bindable property.</summary>
+    public static readonly BindableProperty EditModeProperty = BindableProperty.Create(
+        nameof(EditMode),
+        typeof(GridEditMode),
+        typeof(DataGrid),
+        GridEditMode.None);
+
+    /// <summary>Identifies the <see cref="AutoCommitOnFocusLost"/> bindable property.</summary>
+    public static readonly BindableProperty AutoCommitOnFocusLostProperty = BindableProperty.Create(
+        nameof(AutoCommitOnFocusLost),
+        typeof(bool),
+        typeof(DataGrid),
+        true);
+
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 8 },
@@ -234,6 +250,15 @@ public class DataGrid : ContentView
     private bool _restoringVirtualScroll;
     private HeightIndex? _rowHeights;
 
+    // Editing state
+    private readonly Dictionary<int, GridColumnEditMetadata> _columnMetadata = [];
+    private readonly Dictionary<(int Row, int Column), IReadOnlyList<ValidationError>> _cellErrors = [];
+    private int _editingRow = -1;
+    private int _editingColumn = -1;
+    private object? _editingProposedValue;
+    private string _editingText = string.Empty;
+    private bool _editingBool;
+
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
     public DataGrid()
     {
@@ -274,6 +299,16 @@ public class DataGrid : ContentView
 
     /// <summary>Raised when the selected rows change, including when selection is cleared by paging, sorting or reloading.</summary>
     public event EventHandler<DataGridSelectionChangedEventArgs>? SelectionChanged;
+
+    /// <summary>Raised when editing starts for a cell, before the editor is shown.</summary>
+    public event EventHandler<DataGridCellEditRequestedEventArgs<object>>? CellEditRequested;
+
+    /// <summary>Raised before a valid edit is committed. Set <see cref="DataGridCellEditEndingEventArgs{TItem, TValue}.Cancel"/>
+    /// to stop the commit and keep the editor open.</summary>
+    public event EventHandler<DataGridCellEditEndingEventArgs<object, object?>>? CellEditCommitting;
+
+    /// <summary>Raised when editing ends: committed, cancelled or validation error.</summary>
+    public event EventHandler<DataGridCellEditEndedEventArgs<object, object?>>? CellEditEnded;
 
     /// <summary>
     /// Gets or sets the in-memory grid items. Columns are inferred from the first item's public properties unless
@@ -369,6 +404,52 @@ public class DataGrid : ContentView
     {
         get => (string?)GetValue(AriaLabelProperty);
         set => SetValue(AriaLabelProperty, value);
+    }
+
+    /// <summary>Gets or sets the editing mode. <see cref="GridEditMode.None"/> keeps the grid read-only;
+    /// <see cref="GridEditMode.Cell"/> allows editing one cell at a time.</summary>
+    public GridEditMode EditMode
+    {
+        get => (GridEditMode)GetValue(EditModeProperty);
+        set => SetValue(EditModeProperty, value);
+    }
+
+    /// <summary>Gets or sets whether to auto-commit when focus is lost or another cell is activated.</summary>
+    public bool AutoCommitOnFocusLost
+    {
+        get => (bool)GetValue(AutoCommitOnFocusLostProperty);
+        set => SetValue(AutoCommitOnFocusLostProperty, value);
+    }
+
+    /// <summary>Gets the cells currently in edit state (empty when no cell is being edited).</summary>
+    public IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>> EditingCells
+    {
+        get
+        {
+            if (_editingRow < 0 || _editingColumn < 0)
+            {
+                return new ReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>>(
+                    new Dictionary<(int Row, int Column), DataGridCellEditContext<object, object?>>());
+            }
+
+            var context = new DataGridCellEditContext<object, object?>
+            {
+                RowIndex = _editingRow,
+                ColumnIndex = _editingColumn,
+                ColumnKey = GetColumnKey(_editingColumn),
+                CurrentItem = null!,
+                CurrentValue = GetCurrentValue(_editingRow, _editingColumn),
+                ProposedValue = _editingProposedValue,
+                State = GetEditingState(),
+                Errors = GetCellErrors(_editingRow, _editingColumn),
+            };
+
+            var dict = new Dictionary<(int Row, int Column), DataGridCellEditContext<object, object?>>
+            {
+                [(_editingRow, _editingColumn)] = context,
+            };
+            return new ReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>>(dict);
+        }
     }
 
     /// <summary>Gets or sets the maximum number of visible page entries (pages plus ellipsis markers) in the footer. Defaults to 7; minimum is 5.</summary>
@@ -1908,6 +1989,494 @@ public class DataGrid : ContentView
             return StringComparer.OrdinalIgnoreCase.Compare(FormatValue(left), FormatValue(right));
         }
     }
+
+    #region Editing
+
+    /// <summary>Registers edit metadata for a column by its zero-based display index.</summary>
+    /// <param name="columnIndex">Zero-based column display index.</param>
+    /// <param name="metadata">Edit metadata for the column.</param>
+    public void RegisterColumnEditMetadata(int columnIndex, GridColumnEditMetadata metadata)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+        _columnMetadata[columnIndex] = metadata;
+    }
+
+    /// <summary>Gets whether the cell at the given position can be edited.</summary>
+    public bool CanEditCell(int rowIndex, int columnIndex)
+    {
+        if (EditMode != GridEditMode.Cell)
+        {
+            return false;
+        }
+
+        if (rowIndex < 0 || rowIndex >= _pageItems.Count)
+        {
+            return false;
+        }
+
+        if (columnIndex < 0 || columnIndex >= _columns.Count)
+        {
+            return false;
+        }
+
+        return _columnMetadata.TryGetValue(columnIndex, out var metadata) && metadata.Editable;
+    }
+
+    /// <summary>Starts editing the cell at the given position.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when editing is disabled or the column is not editable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the row or column index is out of range.</exception>
+    public void BeginEdit(int rowIndex, int columnIndex)
+    {
+        if (EditMode != GridEditMode.Cell)
+        {
+            throw new InvalidOperationException("Cell editing requires EditMode to be GridEditMode.Cell.");
+        }
+
+        if (rowIndex < 0 || rowIndex >= _pageItems.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rowIndex), rowIndex, "Row index is out of range.");
+        }
+
+        if (columnIndex < 0 || columnIndex >= _columns.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(columnIndex), columnIndex, "Column index is out of range.");
+        }
+
+        if (!_columnMetadata.TryGetValue(columnIndex, out var metadata) || !metadata.Editable)
+        {
+            throw new InvalidOperationException($"Column at index {columnIndex} is not editable.");
+        }
+
+        if (_editingRow >= 0 && _editingColumn >= 0)
+        {
+            if (_editingRow == rowIndex && _editingColumn == columnIndex)
+            {
+                return;
+            }
+
+            if (!EndCurrentEditForCellChange())
+            {
+                return;
+            }
+        }
+
+        var item = _pageItems[rowIndex];
+        object? currentValue = GetCurrentValue(rowIndex, columnIndex);
+
+        _editingRow = rowIndex;
+        _editingColumn = columnIndex;
+        _editingProposedValue = currentValue;
+        _editingBool = currentValue switch
+        {
+            bool flag => flag,
+            string text when bool.TryParse(text, out bool parsed) => parsed,
+            _ => false,
+        };
+        _editingText = metadata.EditValueFormatter?.Invoke(currentValue) ?? FormatValue(currentValue);
+        ClearCellError(rowIndex, columnIndex);
+
+        CellEditRequested?.Invoke(this, new DataGridCellEditRequestedEventArgs<object>
+        {
+            RowIndex = rowIndex,
+            ColumnIndex = columnIndex,
+            ColumnKey = GetColumnKey(columnIndex),
+            CurrentValue = currentValue,
+        });
+    }
+
+    /// <summary>Validates and commits the active edit.</summary>
+    public void CommitEdit()
+    {
+        if (_editingRow < 0 || _editingColumn < 0)
+        {
+            return;
+        }
+
+        if (!_columnMetadata.TryGetValue(_editingColumn, out var metadata))
+        {
+            return;
+        }
+
+        var context = BuildEditContext();
+        object? proposed;
+        List<ValidationError> errors = [];
+
+        if (!TryBuildProposedValue(metadata, context, out proposed, out string? parseError))
+        {
+            errors.Add(new ValidationError(GetColumnKey(_editingColumn), parseError ?? $"Value is not valid for column '{GetColumnKey(_editingColumn)}'."));
+        }
+        else if (metadata.EditValidator is not null)
+        {
+            IReadOnlyList<string>? messages = metadata.EditValidator(proposed);
+            if (messages is not null)
+            {
+                foreach (string message in messages)
+                {
+                    if (!string.IsNullOrWhiteSpace(message))
+                    {
+                        errors.Add(new ValidationError(GetColumnKey(_editingColumn), message));
+                    }
+                }
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            CompleteEditWithValidationError(context, proposed, errors);
+            return;
+        }
+
+        var candidate = new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = _editingRow,
+            ColumnIndex = _editingColumn,
+            ColumnKey = GetColumnKey(_editingColumn),
+            CurrentItem = context.CurrentItem,
+            CurrentValue = context.CurrentValue,
+            ProposedValue = proposed,
+            State = CellEditState.Editing,
+            Errors = [],
+        };
+        var endingArgs = new DataGridCellEditEndingEventArgs<object, object?>
+        {
+            Context = candidate,
+        };
+        CellEditCommitting?.Invoke(this, endingArgs);
+
+        if (endingArgs.Cancel)
+        {
+            _editingProposedValue = endingArgs.Context.ProposedValue;
+            return;
+        }
+
+        object? finalValue = endingArgs.Context.ProposedValue ?? proposed;
+        metadata.EditValueSetter?.Invoke(context.CurrentItem, finalValue);
+
+        ClearActiveEditState();
+        ClearCellError(_editingRow, _editingColumn);
+
+        var committed = new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = _editingRow,
+            ColumnIndex = _editingColumn,
+            ColumnKey = GetColumnKey(_editingColumn),
+            CurrentItem = context.CurrentItem,
+            CurrentValue = finalValue,
+            ProposedValue = finalValue,
+            State = CellEditState.Committed,
+            Errors = [],
+        };
+        CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
+        {
+            Context = committed,
+            Committed = true,
+        });
+    }
+
+    /// <summary>Cancels the active edit, discarding the proposed value.</summary>
+    public void CancelEdit()
+    {
+        if (_editingRow < 0 || _editingColumn < 0)
+        {
+            return;
+        }
+
+        var context = BuildEditContext();
+        ClearActiveEditState();
+        ClearCellError(_editingRow, _editingColumn);
+
+        var cancelled = new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = context.RowIndex,
+            ColumnIndex = context.ColumnIndex,
+            ColumnKey = context.ColumnKey,
+            CurrentItem = context.CurrentItem,
+            CurrentValue = context.CurrentValue,
+            ProposedValue = context.CurrentValue,
+            State = CellEditState.Cancelled,
+            Errors = [],
+        };
+        CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
+        {
+            Context = cancelled,
+            Committed = false,
+        });
+    }
+
+    #endregion
+
+    #region Private helpers
+
+    private bool IsEditing => _editingRow >= 0 && _editingColumn >= 0;
+
+    private CellEditState GetEditingState()
+    {
+        if (_cellErrors.TryGetValue((_editingRow, _editingColumn), out var errors) && errors.Count > 0)
+        {
+            return CellEditState.Error;
+        }
+        return CellEditState.Editing;
+    }
+
+    private IReadOnlyList<ValidationError> GetCellErrors(int row, int col) =>
+        _cellErrors.TryGetValue((row, col), out var errors) ? errors : [];
+
+    private string GetColumnKey(int columnIndex)
+    {
+        if (columnIndex >= 0 && Columns is not null && columnIndex < Columns.Count)
+        {
+            return Columns[columnIndex].Key;
+        }
+        return columnIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private object? GetCurrentValue(int rowIndex, int columnIndex)
+    {
+        var item = _pageItems[rowIndex];
+        if (item is null)
+        {
+            return null;
+        }
+
+        if (_columnMetadata.TryGetValue(columnIndex, out var metadata) && metadata.EditValueSelector is not null)
+        {
+            return metadata.EditValueSelector(item);
+        }
+
+        var columnKey = GetColumnKey(columnIndex);
+        var property = item.GetType().GetProperty(columnKey);
+        return property is null ? null : property.GetValue(item);
+    }
+
+    private DataGridCellEditContext<object, object?> BuildEditContext()
+    {
+        var item = _pageItems[_editingRow];
+        return new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = _editingRow,
+            ColumnIndex = _editingColumn,
+            ColumnKey = GetColumnKey(_editingColumn),
+            CurrentItem = item!,
+            CurrentValue = GetCurrentValue(_editingRow, _editingColumn),
+            ProposedValue = _editingProposedValue,
+            State = GetEditingState(),
+            Errors = GetCellErrors(_editingRow, _editingColumn),
+        };
+    }
+
+    private bool TryBuildProposedValue(GridColumnEditMetadata metadata, DataGridCellEditContext<object, object?> context,
+        out object? proposed, out string? error)
+    {
+        if (metadata.EditorKind == GridEditorKind.CheckBox)
+        {
+            proposed = _editingBool;
+            error = null;
+            return true;
+        }
+
+        string text = _editingText;
+        if (metadata.EditValueParser is not null)
+        {
+            try
+            {
+                proposed = metadata.EditValueParser(text);
+                error = null;
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidCastException or OverflowException)
+            {
+                proposed = text;
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        Type targetType = metadata.EditValueType
+            ?? context.CurrentValue?.GetType()
+            ?? metadata.EditorKind switch
+            {
+                GridEditorKind.Number => typeof(double),
+                GridEditorKind.Date => typeof(DateOnly),
+                GridEditorKind.CheckBox => typeof(bool),
+                _ => typeof(string),
+            };
+
+        if (TryConvertText(text, targetType, out object? converted))
+        {
+            proposed = converted;
+            error = null;
+            return true;
+        }
+
+        proposed = text;
+        error = $"Value '{text}' is not valid for column '{GetColumnKey(_editingColumn)}'.";
+        return false;
+    }
+
+    private static bool TryConvertText(string text, Type targetType, out object? value)
+    {
+        Type effectiveType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+        bool isNullable = effectiveType != targetType;
+
+        if (effectiveType == typeof(string))
+        {
+            value = text;
+            return true;
+        }
+
+        if (isNullable && string.IsNullOrWhiteSpace(text))
+        {
+            value = null;
+            return true;
+        }
+
+        if (effectiveType == typeof(DateOnly))
+        {
+            if (DateOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date)
+                || DateOnly.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out date))
+            {
+                value = date;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
+        if (effectiveType == typeof(DateTime))
+        {
+            if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTime)
+                || DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out dateTime))
+            {
+                value = dateTime;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
+        if (effectiveType == typeof(bool))
+        {
+            if (bool.TryParse(text, out bool flag))
+            {
+                value = flag;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
+        if (effectiveType == typeof(Guid))
+        {
+            if (Guid.TryParse(text, out Guid guid))
+            {
+                value = guid;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
+        if (effectiveType.IsEnum)
+        {
+            if (Enum.TryParse(effectiveType, text, ignoreCase: true, out object? parsed))
+            {
+                value = parsed;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
+        if (TryChangeType(text, effectiveType, CultureInfo.CurrentCulture, out value)
+            || TryChangeType(text, effectiveType, CultureInfo.InvariantCulture, out value))
+        {
+            return true;
+        }
+
+        value = null;
+        return false;
+    }
+
+    private static bool TryChangeType(string text, Type targetType, CultureInfo culture, out object? value)
+    {
+        try
+        {
+            value = Convert.ChangeType(text, targetType, culture);
+            return true;
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException or ArgumentException or NotSupportedException)
+        {
+            value = null;
+            return false;
+        }
+    }
+
+    private bool EndCurrentEditForCellChange()
+    {
+        if (!IsEditing)
+        {
+            return true;
+        }
+
+        if (AutoCommitOnFocusLost)
+        {
+            CommitEdit();
+        }
+        else
+        {
+            CancelEdit();
+        }
+
+        return !IsEditing;
+    }
+
+    private void ClearActiveEditState()
+    {
+        _editingRow = -1;
+        _editingColumn = -1;
+        _editingProposedValue = null;
+        _editingText = string.Empty;
+        _editingBool = false;
+    }
+
+    private void ClearCellError(int row, int col)
+    {
+        _cellErrors.Remove((row, col));
+    }
+
+    private void CompleteEditWithValidationError(
+        DataGridCellEditContext<object, object?> context,
+        object? proposed,
+        IReadOnlyList<ValidationError> errors)
+    {
+        ClearActiveEditState();
+        _cellErrors[(_editingRow, _editingColumn)] = errors;
+
+        var errorContext = new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = context.RowIndex,
+            ColumnIndex = context.ColumnIndex,
+            ColumnKey = context.ColumnKey,
+            CurrentItem = context.CurrentItem,
+            CurrentValue = context.CurrentValue,
+            ProposedValue = proposed,
+            State = CellEditState.Error,
+            Errors = errors,
+        };
+        CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
+        {
+            Context = errorContext,
+            Committed = false,
+        });
+    }
+
+    private void DiscardEditingState()
+    {
+        ClearActiveEditState();
+        _cellErrors.Clear();
+    }
+
+    #endregion
 }
 
 /// <summary>
