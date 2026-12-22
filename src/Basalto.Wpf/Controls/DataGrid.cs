@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -164,6 +165,7 @@ public class DataGrid : System.Windows.Controls.DataGrid
         {
             ArgumentNullException.ThrowIfNull(value);
             _filterDescriptors = value;
+            ApplyFilters();
             FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -800,4 +802,164 @@ public class DataGrid : System.Windows.Controls.DataGrid
     {
         // TODO: Implement pagination logic
     }
+
+    #region Filtering
+
+    private void ApplyFilters()
+    {
+        if (ItemsSource is null)
+        {
+            return;
+        }
+
+        dynamic? view = System.Windows.Data.CollectionViewSource.GetDefaultView(ItemsSource);
+        if (view is null)
+        {
+            return;
+        }
+
+        if (_filterDescriptors.Count == 0)
+        {
+            view.Filter = null;
+            return;
+        }
+
+        view.Filter = new Predicate<object>(item => WpfMatchesAllFilters(item, _filterDescriptors));
+    }
+
+    private static bool WpfMatchesAllFilters(object item, IReadOnlyList<FilterDescriptor> filters)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        foreach (FilterDescriptor filter in filters)
+        {
+            if (!WpfMatchesFilter(item, filter))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool WpfMatchesFilter(object item, FilterDescriptor filter)
+    {
+        if (filter.IsGlobal)
+        {
+            return WpfMatchesGlobalFilter(item, filter);
+        }
+
+        var property = item.GetType().GetProperty(filter.Key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        if (property is null)
+        {
+            return false;
+        }
+
+        object? cellValue = property.GetValue(item);
+        return WpfMatchesOperator(cellValue, filter.Operator, filter.Value);
+    }
+
+    private static bool WpfMatchesGlobalFilter(object item, FilterDescriptor filter)
+    {
+        if (filter.Value is null)
+        {
+            return true;
+        }
+
+        string? valueText = filter.Value.ToString();
+        if (string.IsNullOrWhiteSpace(valueText))
+        {
+            return true;
+        }
+
+        string searchText = valueText!;
+
+        foreach (PropertyInfo property in item.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                object? value = property.GetValue(item);
+                if (value is not null && WpfMatchesOperator(value, FilterOperator.Contains, searchText))
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                // Ignore properties that cannot be read.
+            }
+        }
+
+        return false;
+    }
+
+    private static bool WpfMatchesOperator(object? cellValue, FilterOperator op, object? filterValue)
+    {
+        string? cellText = cellValue is null ? null : cellValue.ToString();
+        string filterText = filterValue is null ? string.Empty : filterValue.ToString() ?? string.Empty;
+
+        switch (op)
+        {
+            case FilterOperator.Equals:
+                return Equals(cellValue, filterValue);
+
+            case FilterOperator.NotEquals:
+                return !Equals(cellValue, filterValue);
+
+            case FilterOperator.GreaterThan:
+                return WpfCompareValues(cellValue, filterValue) > 0;
+
+            case FilterOperator.LessThan:
+                return WpfCompareValues(cellValue, filterValue) < 0;
+
+            case FilterOperator.Contains:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+            case FilterOperator.StartsWith:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.StartsWith(filterText, StringComparison.OrdinalIgnoreCase);
+
+            default:
+                return false;
+        }
+    }
+
+    private static int WpfCompareValues(object? left, object? right)
+    {
+        if (left is null && right is null)
+        {
+            return 0;
+        }
+
+        if (left is null)
+        {
+            return -1;
+        }
+
+        if (right is null)
+        {
+            return 1;
+        }
+
+        if (left is IComparable comparable && left.GetType() == right.GetType())
+        {
+            return comparable.CompareTo(right);
+        }
+
+        return string.Compare(
+            left.ToString() ?? string.Empty,
+            right.ToString() ?? string.Empty,
+            CultureInfo.InvariantCulture,
+            CompareOptions.IgnoreCase);
+    }
+
+    #endregion
 }
