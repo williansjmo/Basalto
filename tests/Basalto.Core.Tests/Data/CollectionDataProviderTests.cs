@@ -124,4 +124,120 @@ public sealed class CollectionDataProviderTests
     {
         Assert.Throws<ArgumentNullException>(() => new CollectionDataProvider<int>(null!));
     }
+
+    [Fact]
+    public async Task GetPageAsync_WithEqualsFilter_FiltersMatchingRows()
+    {
+        var provider = new CollectionDataProvider<OrderRow>(orders);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("region", FilterOperator.Equals, "Norte")],
+            });
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.All(result.Items, row => Assert.Equal("Norte", row.Region));
+    }
+
+    [Fact]
+    public async Task GetPageAsync_WithContainsFilter_FiltersMatchingRows()
+    {
+        var provider = new CollectionDataProvider<OrderRow>(orders);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("customer", FilterOperator.Contains, "mar")],
+            });
+
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal("Marta Soler", Assert.Single(result.Items).Customer);
+    }
+
+    [Fact]
+    public async Task GetPageAsync_WithGreaterThanFilter_FiltersMatchingRows()
+    {
+        var provider = new CollectionDataProvider<OrderRow>(orders);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("amount", FilterOperator.GreaterThan, 500)],
+            });
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.All(result.Items, row => Assert.True(row.Amount > 500));
+    }
+
+    [Fact]
+    public async Task GetPageAsync_WithStartsWithFilter_FiltersMatchingRows()
+    {
+        var provider = new CollectionDataProvider<OrderRow>(orders);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("customer", FilterOperator.StartsWith, "Sof")],
+            });
+
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal("Sofía Ramírez", Assert.Single(result.Items).Customer);
+    }
+
+    [Fact]
+    public async Task GetPageAsync_WithGlobalFilter_MatchesAnyStringProperty()
+    {
+        var provider = new CollectionDataProvider<OrderRow>(orders);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("*", FilterOperator.Contains, "Norte")],
+            });
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.All(result.Items, row => Assert.Equal("Norte", row.Region));
+    }
+
+    [Fact]
+    public async Task GetPageAsync_WithFilterAndSort_FiltersThenSorts()
+    {
+        var comparer = new SortComparer<OrderRow>().AddKey("amount", row => row.Amount, Comparer<int>.Default);
+        var provider = new CollectionDataProvider<OrderRow>(orders, comparer);
+
+        GridDataResult<OrderRow> result = await provider.GetPageAsync(
+            new GridDataRequest
+            {
+                PageIndex = 0,
+                PageSize = 10,
+                FilterDescriptors = [new FilterDescriptor("region", FilterOperator.Equals, "Sur")],
+                SortDescriptors = [new SortDescriptor("amount", SortDirection.Descending)],
+            });
+
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal("Sur", Assert.Single(result.Items).Region);
+    }
+
+    private static readonly OrderRow[] orders =
+    [
+        new("PED-1001", "Ana Torres", "Norte", 100),
+        new("PED-1002", "Luis Méndez", "Centro", 200),
+        new("PED-1003", "Sofía Ramírez", "Sur", 300),
+        new("PED-1004", "Carlos Ibáñez", "Norte", 400),
+        new("PED-1005", "Marta Soler", "Centro", 500),
+        new("PED-1006", "Ana Torres", "Sur", 600),
+    ];
+
+    private sealed record OrderRow(string Id, string Customer, string Region, int Amount);
 }

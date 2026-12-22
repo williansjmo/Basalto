@@ -1,4 +1,6 @@
 using Basalto.Core.Validation;
+using System.Globalization;
+using System.Reflection;
 
 namespace Basalto.Core.Data;
 
@@ -43,10 +45,11 @@ public sealed class EditableCollectionDataProvider<TItem> : IGridDataProvider<TI
         request.Validate();
         cancellationToken.ThrowIfCancellationRequested();
 
+        IReadOnlyList<TItem> filtered = ApplyFilters(_items, request.FilterDescriptors);
         IReadOnlyList<TItem> ordered;
         if (request.SortDescriptors.Count == 0)
         {
-            ordered = _items;
+            ordered = filtered;
         }
         else
         {
@@ -56,7 +59,7 @@ public sealed class EditableCollectionDataProvider<TItem> : IGridDataProvider<TI
                     "The request contains sort descriptors but no SortComparer was supplied to the collection provider.");
             }
 
-            ordered = _sortComparer.Sort(_items, request.SortDescriptors);
+            ordered = _sortComparer.Sort(filtered, request.SortDescriptors);
         }
 
         long skip = (long)request.PageIndex * request.PageSize;
@@ -312,6 +315,177 @@ public sealed class EditableCollectionDataProvider<TItem> : IGridDataProvider<TI
         }
 
         return errors;
+    }
+
+    #endregion
+
+    #region Filtering
+
+    private static IReadOnlyList<TItem> ApplyFilters(
+        IReadOnlyList<TItem> items,
+        IReadOnlyList<FilterDescriptor> filters)
+    {
+        if (filters.Count == 0)
+        {
+            return items;
+        }
+
+        var result = new List<TItem>(items.Count);
+        foreach (TItem item in items)
+        {
+            if (MatchesAllFilters(item, filters))
+            {
+                result.Add(item);
+            }
+        }
+        return result;
+    }
+
+    private static bool MatchesAllFilters(TItem item, IReadOnlyList<FilterDescriptor> filters)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        foreach (FilterDescriptor filter in filters)
+        {
+            if (!MatchesFilter(item, filter))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool MatchesFilter(TItem item, FilterDescriptor filter)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        if (filter.IsGlobal)
+        {
+            return MatchesGlobalFilter(item, filter);
+        }
+
+        var property = item.GetType().GetProperty(filter.Key);
+        if (property is null)
+        {
+            return false;
+        }
+
+        object? cellValue = property.GetValue(item);
+        return MatchesOperator(cellValue, filter.Operator, filter.Value);
+    }
+
+    private static bool MatchesGlobalFilter(TItem item, FilterDescriptor filter)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        if (filter.Value is null)
+        {
+            return true;
+        }
+
+        string? valueText = filter.Value.ToString();
+        if (string.IsNullOrWhiteSpace(valueText))
+        {
+            return true;
+        }
+
+        string searchText = valueText!;
+
+        foreach (PropertyInfo property in item.GetType().GetProperties(
+                     BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                object? value = property.GetValue(item);
+                if (value is not null && MatchesOperator(value, FilterOperator.Contains, searchText))
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                // Ignore properties that cannot be read.
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchesOperator(object? cellValue, FilterOperator op, object? filterValue)
+    {
+        string? cellText = cellValue is null ? null : cellValue.ToString();
+        string filterText = filterValue is null ? string.Empty : filterValue.ToString() ?? string.Empty;
+
+        switch (op)
+        {
+            case FilterOperator.Equals:
+                return Equals(cellValue, filterValue);
+
+            case FilterOperator.NotEquals:
+                return !Equals(cellValue, filterValue);
+
+            case FilterOperator.GreaterThan:
+                return CompareValues(cellValue, filterValue) > 0;
+
+            case FilterOperator.LessThan:
+                return CompareValues(cellValue, filterValue) < 0;
+
+            case FilterOperator.Contains:
+                return !string.IsNullOrEmpty(cellText)
+                    && !string.IsNullOrEmpty(filterText)
+                    && cellText.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+            case FilterOperator.StartsWith:
+                return !string.IsNullOrEmpty(cellText)
+                    && !string.IsNullOrEmpty(filterText)
+                    && cellText.StartsWith(filterText, StringComparison.OrdinalIgnoreCase);
+
+            default:
+                return false;
+        }
+    }
+
+    private static int CompareValues(object? left, object? right)
+    {
+        if (left is null && right is null)
+        {
+            return 0;
+        }
+
+        if (left is null)
+        {
+            return -1;
+        }
+
+        if (right is null)
+        {
+            return 1;
+        }
+
+        if (left is IComparable comparable && left.GetType() == right.GetType())
+        {
+            return comparable.CompareTo(right);
+        }
+
+        return string.Compare(
+            left.ToString() ?? string.Empty,
+            right.ToString() ?? string.Empty,
+            CultureInfo.InvariantCulture,
+            CompareOptions.IgnoreCase);
     }
 
     #endregion

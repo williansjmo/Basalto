@@ -13,6 +13,7 @@ public sealed class GridDataEngine<TItem>
     private int _version;
     private PaginationState _pagination;
     private IReadOnlyList<SortDescriptor> _sortDescriptors = [];
+    private IReadOnlyList<FilterDescriptor> _filterDescriptors = [];
     private IReadOnlyList<TItem> _items = [];
     private GridLoadStatus _status = GridLoadStatus.Idle;
     private Exception? _error;
@@ -66,6 +67,18 @@ public sealed class GridDataEngine<TItem>
             lock (_gate)
             {
                 return _sortDescriptors;
+            }
+        }
+    }
+
+    /// <summary>Gets the current ordered filter descriptors (primary first).</summary>
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _filterDescriptors;
             }
         }
     }
@@ -186,6 +199,110 @@ public sealed class GridDataEngine<TItem>
         SetSortAsync([], cancellationToken);
 
     /// <summary>
+    /// Replaces the filter descriptors and loads the first page.
+    /// </summary>
+    /// <param name="filterDescriptors">Ordered descriptors, primary first. Duplicate keys are rejected.</param>
+    /// <param name="cancellationToken">Token that cancels this caller's wait.</param>
+    /// <param name="resetPage"><see langword="true"/> to reset to page 0; <see langword="false"/> to preserve the current page (clamped if needed).</param>
+    /// <returns>A task that completes when the request finishes or is superseded.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="filterDescriptors"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when a descriptor is null or two descriptors share the same key.</exception>
+    public Task SetFilterAsync(
+        IReadOnlyList<FilterDescriptor> filterDescriptors,
+        CancellationToken cancellationToken = default,
+        bool resetPage = true)
+    {
+        ArgumentNullException.ThrowIfNull(filterDescriptors);
+        FilterDescriptor[] snapshot = filterDescriptors.ToArray();
+        ValidateFilterDescriptors(snapshot);
+        IReadOnlyList<FilterDescriptor> readOnlySnapshot = Array.AsReadOnly(snapshot);
+
+        return StartLoadAsync(cancellationToken, () =>
+        {
+            _filterDescriptors = readOnlySnapshot;
+            if (resetPage)
+            {
+                _pagination = _pagination.GoToPage(0);
+            }
+        });
+    }
+
+    /// <summary>Removes all filter descriptors (resetting to page 0) and loads the first page.</summary>
+    /// <param name="cancellationToken">Token that cancels this caller's wait.</param>
+    /// <returns>A task that completes when the request finishes or is superseded.</returns>
+    public Task ClearFilterAsync(CancellationToken cancellationToken = default) =>
+        SetFilterAsync([], cancellationToken);
+
+    /// <summary>
+    /// Adds, updates or removes a single-column filter and loads the affected page.
+    /// </summary>
+    /// <param name="key">Column key.</param>
+    /// <param name="operator">Filter operator.</param>
+    /// <param name="value">Filter value.</param>
+    /// <param name="cancellationToken">Token that cancels this caller's wait.</param>
+    /// <param name="resetPage"><see langword="true"/> to reset to page 0; <see langword="false"/> to preserve the current page (clamped if needed).</param>
+    /// <returns>A task that completes when the request finishes or is superseded.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="key"/> is null, empty or whitespace.</exception>
+    public Task ToggleFilterAsync(
+        string key,
+        FilterOperator @operator,
+        object? value,
+        CancellationToken cancellationToken = default,
+        bool resetPage = true)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        return StartLoadAsync(cancellationToken, () => ApplyToggleFilter(key, @operator, value, resetPage));
+    }
+
+    private static void ValidateFilterDescriptors(IReadOnlyList<FilterDescriptor> descriptors)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FilterDescriptor? descriptor in descriptors)
+        {
+            if (descriptor is null)
+            {
+                throw new ArgumentException("Filter descriptors cannot contain null entries.", nameof(descriptors));
+            }
+
+            if (!seen.Add(descriptor.Key))
+            {
+                throw new ArgumentException($"Duplicate filter key '{descriptor.Key}'.", nameof(descriptors));
+            }
+        }
+    }
+
+    private void ApplyToggleFilter(string key, FilterOperator @operator, object? value, bool resetPage)
+    {
+        var updated = _filterDescriptors.ToList();
+        int index = updated.FindIndex(descriptor => string.Equals(descriptor.Key, key, StringComparison.Ordinal));
+
+        if (index < 0)
+        {
+            updated.Add(new FilterDescriptor(key, @operator, value));
+        }
+        else
+        {
+            var existing = updated[index];
+            if (string.Equals(existing.Operator.ToString(), @operator.ToString(), StringComparison.Ordinal)
+                && Equals(existing.Value, value))
+            {
+                updated.RemoveAt(index);
+            }
+            else
+            {
+                updated[index] = existing with { Operator = @operator, Value = value };
+            }
+        }
+
+        _filterDescriptors = Array.AsReadOnly(updated.ToArray());
+
+        if (resetPage)
+        {
+            _pagination = _pagination.GoToPage(0);
+        }
+    }
+
+    /// <summary>
     /// Cycles the sort state of a column and loads the affected page.
     /// </summary>
     /// <param name="key">Column key.</param>
@@ -280,6 +397,7 @@ public sealed class GridDataEngine<TItem>
         PageIndex = _pagination.PageIndex,
         PageSize = _pagination.PageSize,
         SortDescriptors = _sortDescriptors,
+        FilterDescriptors = _filterDescriptors,
     };
 
     private Task StartLoadAsync(CancellationToken cancellationToken, Action? updateState)

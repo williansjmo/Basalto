@@ -17,6 +17,11 @@ public sealed record GridDataRequest
     public IReadOnlyList<SortDescriptor> SortDescriptors { get; init; } = [];
 
     /// <summary>
+    /// Gets the ordered filter descriptors (primary filter first). Empty means no filtering.
+    /// </summary>
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors { get; init; } = [];
+
+    /// <summary>
     /// Validates that page index and page size are usable.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <see cref="PageIndex"/> is negative or <see cref="PageSize"/> is not positive.</exception>

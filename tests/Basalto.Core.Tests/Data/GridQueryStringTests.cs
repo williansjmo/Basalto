@@ -337,4 +337,102 @@ public sealed class GridQueryStringTests
         Assert.Equal(pagination.PageSize, request.PageSize);
         Assert.Equal(sorts, request.SortDescriptors);
     }
+
+    [Fact]
+    public void Create_WithFilterDescriptors_SerializesFilters()
+    {
+        var pagination = new PaginationState(pageIndex: 0, pageSize: 25);
+        FilterDescriptor[] filters =
+        [
+            new("name", FilterOperator.Contains, "ana"),
+            new("amount", FilterOperator.GreaterThan, 100),
+        ];
+
+        string query = GridQueryString.Create(pagination, null, filters);
+
+        Assert.Equal(
+            "?page=1&pageSize=25&filter=name&fop=co&fval=ana&filter=amount&fop=gt&fval=100",
+            query);
+    }
+
+    [Fact]
+    public void Create_FromRequest_IncludesFilterDescriptors()
+    {
+        var request = new GridDataRequest
+        {
+            PageIndex = 1,
+            PageSize = 10,
+            FilterDescriptors = [new FilterDescriptor("*", FilterOperator.Contains, "test")],
+        };
+
+        string query = GridQueryString.Create(request);
+
+        Assert.Equal("?page=2&pageSize=10&filter=*&fop=eq&fval=test", query);
+    }
+
+    [Fact]
+    public void TryParse_WithFilters_ParsesFilterDescriptors()
+    {
+        bool parsed = GridQueryString.TryParse(
+            "?page=1&pageSize=25&filter=name&fop=co&fval=ana&filter=amount&fop=gt&fval=100",
+            out GridDataRequest? request);
+
+        Assert.True(parsed);
+        Assert.NotNull(request);
+        Assert.Equal(
+            [
+                new FilterDescriptor("name", FilterOperator.Contains, "ana"),
+                new FilterDescriptor("amount", FilterOperator.GreaterThan, 100),
+            ],
+            request.FilterDescriptors);
+    }
+
+    [Fact]
+    public void TryParse_GlobalFilterKey_Asterisk_IsRecognized()
+    {
+        bool parsed = GridQueryString.TryParse(
+            "filter=*&fop=co&fval=test",
+            out GridDataRequest? request);
+
+        Assert.True(parsed);
+        Assert.NotNull(request);
+        FilterDescriptor descriptor = Assert.Single(request.FilterDescriptors);
+        Assert.True(descriptor.IsGlobal);
+        Assert.Equal("*", descriptor.Key);
+        Assert.Equal(FilterOperator.Contains, descriptor.Operator);
+        Assert.Equal("test", descriptor.Value);
+    }
+
+    [Theory]
+    [InlineData("filter=")]
+    [InlineData("filter=name&fop=sideways")]
+    [InlineData("fop=eq")]
+    [InlineData("fval=test")]
+    public void TryParse_InvalidFilterValues_ReturnFalse(string query)
+    {
+        bool parsed = GridQueryString.TryParse(query, out GridDataRequest? request);
+
+        Assert.False(parsed);
+        Assert.Null(request);
+    }
+
+    [Fact]
+    public void CreateAndTryParse_FilterRoundTrip_PreservesAllDescriptors()
+    {
+        var pagination = new PaginationState(pageIndex: 2, pageSize: 10);
+        FilterDescriptor[] filters =
+        [
+            new("customer", FilterOperator.StartsWith, "A"),
+            new("amount", FilterOperator.Equals, 400),
+        ];
+
+        string query = GridQueryString.Create(pagination, null, filters);
+        bool parsed = GridQueryString.TryParse(query, out GridDataRequest? request);
+
+        Assert.True(parsed);
+        Assert.NotNull(request);
+        Assert.Equal(pagination.PageIndex, request.PageIndex);
+        Assert.Equal(pagination.PageSize, request.PageSize);
+        Assert.Equal(filters, request.FilterDescriptors);
+    }
 }
