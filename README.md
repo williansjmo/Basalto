@@ -13,7 +13,7 @@ Suite de controles de interfaz **gratuita, abierta (0BSD) y mantenida por la com
 - **Un solo conjunto de tokens y un solo motor de comportamiento** para las siete tecnologías: el mismo control, el mismo nombre, la misma semántica de teclado y accesibilidad.
 - **Cero dependencias de terceros en runtime.** `Basalto.Core` no depende de nada; la web usa CSS generado y un módulo ES propio y mínimo.
 - **Accesibilidad verificada en CI:** contraste WCAG auditado en la compilación de temas, foco visible, alto contraste y movimiento reducido.
-- **Gobernanza abierta:** RFC, ADR, DCO 1.1, CODEOWNERS y gates automáticos. Ver [`GOVERNANCE.md`](GOVERNANCE.md) y [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Gobernanza abierta:** ADR, DCO 1.1, CODEOWNERS y gates automáticos. Ver [`GOVERNANCE.md`](GOVERNANCE.md) y [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Arquitectura en una vista
 
@@ -131,7 +131,7 @@ Detalle en [`ROADMAP.md`](ROADMAP.md). Cambios en [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Contribuir
 
-Lee [`CONTRIBUTING.md`](CONTRIBUTING.md), firma tus commits con el [DCO 1.1](https://developercertificate.org/) (`git commit -s`) y respeta el [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Las propuestas de controles o cambios de API pasan por RFC en [`docs/rfcs/`](docs/rfcs); las decisiones de arquitectura se registran en [`docs/adr/`](docs/adr).
+Lee [`CONTRIBUTING.md`](CONTRIBUTING.md), firma tus commits con el [DCO 1.1](https://developercertificate.org/) (`git commit -s`) y respeta el [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Las decisiones de arquitectura se registran en [`docs/adr/`](docs/adr).
 
 ## Licencia
 

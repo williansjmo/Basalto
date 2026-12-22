@@ -1,12 +1,12 @@
-name: "🧩 Propuesta de control / RFC"
-description: Propón un control nuevo o un cambio de API pública para su discusión como RFC.
-title: "rfc: "
-labels: ["needs-rfc"]
+name: "🧩 Propuesta de control"
+description: Propón un control nuevo o un cambio de API pública.
+title: "propuesta: "
+labels: ["needs-api-review"]
 body:
   - type: markdown
     attributes:
       value: |
-        Las propuestas de controles nuevos o cambios de API pública siguen el proceso RFC (`docs/rfcs/TEMPLATE.md`, periodo mínimo de comentarios: 7 días). Si la propuesta avanza, se abrirá un PR con el RFC en `docs/rfcs/`.
+        Las propuestas de controles nuevos o cambios de API pública se discuten abiertamente. Si la propuesta avanza, se abrirá un PR con el borrador de diseño y la API propuesta.
   - type: input
     id: control
     attributes:

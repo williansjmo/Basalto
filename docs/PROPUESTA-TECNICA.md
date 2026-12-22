@@ -305,7 +305,7 @@ Un control entra en el conjunto v1 si cumple: (1) frecuencia alta en aplicacione
 
 | Fase / versión | Tecnologías incorporadas | Contenido | Esfuerzo indicativo (persona-semanas) |
 |---|---|---|---|
-| **M0 — Fundaciones** | Núcleo + generación de assets web | `Basalto.Core` (tokens, estados, validación, datos, virtualización, gráficos, escena, SVG), `ThemeCompiler` (C#/XAML/CSS), repo, CI, galerías esqueleto, spikes, ADR/RFC, archivo `LICENSE` (0BSD, ya creado) y política DCO | 8–10 |
+| **M0 — Fundaciones** | Núcleo + generación de assets web | `Basalto.Core` (tokens, estados, validación, datos, virtualización, gráficos, escena, SVG), `ThemeCompiler` (C#/XAML/CSS), repo, CI, galerías esqueleto, spikes, ADR, archivo `LICENSE` (0BSD, ya creado) y política DCO | 8–10 |
 | **M1 — `0.1` a `0.4` (previews)** | **Blazor Server, Blazor WebAssembly, Blazor Hybrid, Razor** | `Basalto.Blazor` + `Basalto.Razor` + `Basalto.Blazor.Hybrid`: 17 controles, fallbacks estáticos, módulo JS, bUnit + Playwright + axe, galerías web y plantillas | 24–32 |
 | **M2 — `1.0.0`** | **+ WPF** | `Basalto.Wpf`: 17 controles, peers propios, auditoría Windows (Narrator/NVDA, HC, DPI), galería WPF, endurecimiento, criterios de publicación | 14–18 |
 | **M3 — `1.1.0`** | **+ Windows Forms** | `Basalto.WinForms`: 17 controles, `AccessibleObject`, DPI PerMonitorV2, paletas, galería | 12–16 |
@@ -385,7 +385,7 @@ basalto/
 │  ├─ ISSUE_TEMPLATE/     bug.yml · feature.yml · control-proposal.yml · platform-gap.yml · config.yml
 │  ├─ DISCUSSION_TEMPLATE/ ideas.yml · q-a.yml · show-and-tell.yml · governance.yml
 │  ├─ CODEOWNERS · dependabot.yml · FUNDING.yml · PULL_REQUEST_TEMPLATE.md
-├─ docs/                  DocFX: articles/, controls/, theming/, accessibility/, adr/, rfcs/, governance/
+├─ docs/                  DocFX: articles/, controls/, theming/, accessibility/, adr/, governance/
 │  ├─ controls/parity.md  matriz de paridad por control × tecnología (generada/verificada en CI)
 │  └─ PROPUESTA-TECNICA.md
 ├─ themes/                primitives.json · semantic.{light,dark,highcontrast}.json · components.json · schema/
@@ -528,10 +528,9 @@ Endurecimiento: acciones fijadas por SHA, permisos mínimos por workflow, entorn
 
 ### 13.2 Proceso de decisión
 
-- **RFC (`docs/rfcs/`)**: obligatorio para controles nuevos, cambios de API pública y tecnologías nuevas. Plantilla: problema, alcance, API propuesta (para las implementaciones afectadas), comportamiento por tecnología incluido fallback estático, accesibilidad, rendimiento, pruebas, alternativas, esfuerzo estimado. Periodo de comentarios mínimo de 7 días; decisión por consenso de maintainers documentada en el RFC.
 - **ADR (`docs/adr/`)**: decisiones de arquitectura internas (formato de tokens, estrategia de render, política de virtualización en web, etc.).
 - **Cambios pequeños** (bugs, docs, mejoras sin API nueva): PR directo con revisión normal.
-- **Etiquetas:** `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-rfc`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
+- **Etiquetas:** `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
 - **Triaje:** rotación semanal entre maintainers; objetivo aspiracional de primera respuesta en ≤ 5 días laborables (no es un SLA).
 
 ### 13.3 Convenciones y calidad
@@ -607,7 +606,7 @@ Los puntos 1–5 deben estar resueltos **antes de aceptar el primer PR externo**
 | **Servicios de datos claros en el grid** | `IGridDataProvider<T>` único para escritorio, móvil y web (incluido SSR) con cancelación y protección frente a respuestas fuera de orden | El mismo view model/servicio de datos alimenta las siete tecnologías; los grids comerciales suelen tener APIs distintas por plataforma. |
 | **Accesibilidad de serie** | Contraste en CI, HC/`forced-colors`, foco, teclado en grid y gráficos, axe en Playwright, documentación por control | Hacerlo criterio de publicación verificable es un diferenciador realizable. |
 | **Documentación y ejemplos ejecutables** | Catálogo y view models compartidos; galería por tecnología compilada en CI; documentación versionada y matriz de paridad | No superior a la de un gran proveedor, pero sí honesta y verificada; muchos proyectos abiertos fallan aquí. |
-| **Gobernanza abierta** | RFC, ADRs, CODEOWNERS, DCO/CLA claro, gates automáticos, releases reproducibles | Adopción en empresas con requisitos de auditoría y atracción de contribuyentes. |
+| **Gobernanza abierta** | ADRs, CODEOWNERS, DCO/CLA claro, gates automáticos, releases reproducibles | Adopción en empresas con requisitos de auditoría y atracción de contribuyentes. |
 
 ### 15.2 Lo que Basalto NO puede ofrecer (y no promete)
 
@@ -628,7 +627,7 @@ Los puntos 1–5 deben estar resueltos **antes de aceptar el primer PR externo**
 | **Coste de mantener siete tecnologías** | Alto: la mayoría de proyectos OSS mueren por alcance | Cinco implementaciones reales (web compartida + Hybrid puente), núcleo compartido, olas por versión (1.0 web+WPF, 1.1 WinForms, 1.2 MAUI), matriz de paridad honesta, política de "mantenimiento solo" si una tecnología pierde maintainers (se documenta, no se abandona en silencio), plantillas y guías por área |
 | **Sobrepromesa de alcance** | Alto | Lista cerrada de 17 controles; estandartes acotados (grid solo lectura; tres tipos de gráfico); candidato a deslizarse (ComboBox) decidido con datos en M1; ningún control nuevo en 1.x hasta cerrar 1.2 |
 | **Dependencia de pocos mantenedores / agotamiento** | Alto | ≥ 2 maintainers con escritura y ≥ 2 propietarios NuGet; áreas con revisores de respaldo; ADRs y documentación de arquitectura; release automatizado y capitán rotativo; sin SLA ni promesas de respuesta; presupuesto de tiempo explícito; reconocimiento y patrocinio opcional |
-| **Calidad heterogénea de contribuciones** | Medio-alto | Gates automáticos (tests, a11y, ApiCompat, snapshots, tamaño WASM, paridad), CODEOWNERS por área, doble revisión en Core/API, definición de "terminado", RFC obligatorio para controles/API, `good first issue` acotadas, mentoría |
+| **Calidad heterogénea de contribuciones** | Medio-alto | Gates automáticos (tests, a11y, ApiCompat, snapshots, tamaño WASM, paridad), CODEOWNERS por área, doble revisión en Core/API, definición de "terminado", `good first issue` acotadas, mentoría |
 | **Divergencia de APIs y comportamiento entre tecnologías** | Medio | Núcleo con pruebas de contrato; paridad de marcado Blazor↔Razor; matriz de paridad generada; revisión de API; guía de nombres |
 | **Cambios de plataforma** (.NET anual, MAUI, Blazor y WebView, navegadores, modo oscuro WinForms) | Medio | Línea base .NET 10 LTS; CI nocturna con .NET 11; sin APIs internas; encapsular experimentales; matriz de navegadores/WebView; política de TFMs publicada |
 | **MAUI más caro y frágil** | Alto | Última ola; construcción sobre APIs públicas y composición de vistas; mínimo de handlers propios; Android + Windows en CI, iOS en nightly macOS; programa de device testers |

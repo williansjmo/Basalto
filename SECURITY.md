@@ -38,7 +38,7 @@ Incluye, si es posible:
 ## Principios de seguridad del proyecto
 
 - Cero telemetría y cero recogida de datos personales por parte de las librerías.
-- `Basalto.Core` no tiene dependencias de terceros; cualquier dependencia nueva requiere RFC/ADR y revisión de cadena de suministro.
+- `Basalto.Core` no tiene dependencias de terceros; cualquier dependencia nueva requiere ADR y revisión de cadena de suministro.
 - Los workflows fijan acciones por SHA, usan permisos mínimos y entornos protegidos con aprobación manual para publicar.
 - Secretos y credenciales de publicación nunca se guardan en el repositorio (Trusted Publishing OIDC).
 - Dependabot, CodeQL y secret scanning habilitados en GitHub.

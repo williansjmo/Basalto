@@ -6,8 +6,8 @@ Basalto es un proyecto open source comunitario. Este documento describe quién d
 
 - **Licencia 0BSD:** todo el código del proyecto se publica bajo 0BSD. La licencia no puede cambiarse a una más restrictiva sin el proceso de enmienda del §8 y sin el consentimiento de todos los mantenedores.
 - **Gratuidad:** los paquetes oficiales de NuGet, el código y la documentación son gratuitos, sin claves, sin registro, sin ediciones de pago, sin límites por tamaño de empresa o ingresos y sin telemetría. No existe licenciamiento dual ni venta de licencias de la versión oficial.
-- **Apertura:** las decisiones técnicas y de gobernanza se documentan públicamente (RFC, ADR, actas de release). Cualquier persona puede bifurcar el código conforme a 0BSD.
-- **Sin dependencias de runtime de terceros en el núcleo:** cualquier excepción requiere RFC/ADR aprobado y justificación de cadena de suministro.
+- **Apertura:** las decisiones técnicas y de gobernanza se documentan públicamente (ADR, actas de release). Cualquier persona puede bifurcar el código conforme a 0BSD.
+- **Sin dependencias de runtime de terceros en el núcleo:** cualquier excepción requiere ADR aprobado y justificación de cadena de suministro.
 
 ## 2. Roles
 
@@ -28,16 +28,7 @@ Los mantenedores activos se listan en [`MAINTAINERS.md`](MAINTAINERS.md). La pro
 
 ## 3. Proceso de decisión
 
-### 3.1 RFC (`docs/rfcs/`)
-
-Obligatorio para: controles nuevos, cambios de API pública, tecnologías nuevas, dependencias de runtime, cambios de licencia o de modelo de distribución.
-
-- Copa la plantilla [`docs/rfcs/TEMPLATE.md`](docs/rfcs/TEMPLATE.md): problema, alcance, API propuesta para las implementaciones afectadas, comportamiento por tecnología (incluido fallback estático), accesibilidad, rendimiento, pruebas, alternativas y esfuerzo estimado.
-- Se abre como pull request con número `NNNN` y etiqueta `needs-rfc`.
-- Periodo mínimo de comentarios: **7 días**.
-- La decisión se alcanza por consenso de los mantenedores y se documenta en el propio RFC (estado: borrador, aceptado, rechazado, implementado). Si hay bloqueo persistente, decide la mayoría de los mantenedores (quórum de 2/3 de los mantenedores activos).
-
-### 3.2 ADR (`docs/adr/`)
+### 3.1 ADR (`docs/adr/`)
 
 Decisiones internas de arquitectura (formato de tokens, estrategia de render, virtualización web, política de iconos, etc.). Se propone en un PR, se discute y se aprueba por consenso; las ADR no se borran: se superseden con otra ADR.
 
@@ -47,7 +38,7 @@ Errores, documentación, mejoras sin API nueva y tareas de mantenimiento: PR dir
 
 ### 3.4 Etiquetas y triage
 
-- Etiquetas: `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-rfc`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
+- Etiquetas: `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
 - Triage: rotación semanal entre mantenedores. Objetivo aspiracional de primera respuesta en ≤ 5 días laborables (no es un SLA).
 - Issues solo para trabajo accionable; dudas, ideas y debates van a GitHub Discussions (categorías Q&A, Ideas, Show and tell, Gobernanza).
 
@@ -76,7 +67,7 @@ La inactividad de un mantenedor (> 90 días sin actividad y sin aviso) no bloque
 
 ## 8. Enmiendas a la gobernanza
 
-- Cambios ordinarios de este documento: RFC o PR con revisión de los mantenedores y consenso.
+- Cambios ordinarios de este documento: PR con revisión de los mantenedores y consenso.
 - Cambios en la licencia, la política de gratuidad o la propiedad del nombre: requieren unanimidad de los mantenedores activos, aviso público con ≥ 14 días de antelación y registro en ADR. La licencia 0BSD de las versiones ya publicadas no puede revocarse (quien ya la recibió conserva sus derechos).
 
 ## 9. Reconocimiento y sostenibilidad

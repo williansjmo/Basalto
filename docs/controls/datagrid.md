@@ -1,9 +1,9 @@
 # DataGrid y BasaltoPagination
 
-Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables y **edición opcional en celda con validación** (RFC 0001 en borrador, preview Blazor).
+Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables y **edición opcional en celda con validación** (preview Blazor).
 
 - **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR.
-- **Edición en celda:** Preview en Blazor (`EditMode="GridEditMode.Cell"`, validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`); implementada en Core y web dentro del borrador de RFC 0001, pendiente de aprobación y de extenderla a WPF, WinForms, MAUI y Razor SSR.
+- **Edición en celda:** Preview en Blazor (`EditMode="GridEditMode.Cell"`, validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`); implementada en Core y web, pendiente de extenderla a Razor SSR, WPF, WinForms y MAUI.
 - **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, columnas explícitas (`DataGridColumn`/`Columns`) o inferidas, observación de `INotifyCollectionChanged` en `ItemsSource`, ordenación de una columna, selección de fila o celda, copia TSV, virtualización opcional con altura fija o variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `MaxVisibleRows`, `Overscan`) y estados Loading/Empty/Error con reintento y anuncios semánticos; teclado de rejilla y reciclaje de celdas quedan pendientes (ver `docs/maui.md`).
 - **Galería Blazor:** `/controls/data-grid` (interactiva, incluye grid editable con validación)
 - **Galería Razor:** `/controls/data-grid` (SSR con `GridQueryString` y enlaces GET)
@@ -12,20 +12,18 @@ Tabla de datos con binding en memoria o remoto, paginación, ordenación, selecc
 - **Enums:** `GridColumnAlignment` (`Start`, `Center`, `End`), `GridSelectionUnit` (`Row`, `Cell`), `GridEditorKind` (`Text`, `Number`, `Date`, `CheckBox`, `Multiline`), `GridEditMode` (`None`, `Cell`)
 - **Núcleo:** `GridDataEngine<TItem>`, `IGridDataProvider<TItem>`, `CollectionDataProvider<TItem>`, `PaginationState`, `SortDescriptor`, `GridQueryString`, `SelectionModel`, `GridKeyboardNavigator`, `ClipboardFormatter`, `HeightIndex`, `VirtualWindow`, `DataGridCellEditContext<TItem, TValue>`, `DataGridCellEditRequestedEventArgs<TItem>`, `DataGridCellEditEndingEventArgs<TItem, TValue>`, `DataGridCellEditEndedEventArgs<TItem, TValue>`, `CellEditState`
 
-> **Alcance v1:** `EditMode` es `None` por defecto, por lo que el grid v1 sigue siendo de solo lectura; sin filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección. La edición en celda (`GridEditMode.Cell`) es una adición v2 opcional (RFC 0001 en borrador) y no rompe el contrato v1.
+> **Alcance v1:** `EditMode` es `None` por defecto, por lo que el grid v1 sigue siendo de solo lectura; sin filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección. La edición en celda (`GridEditMode.Cell`) es una adición v2 opcional y no rompe el contrato v1.
 
 ## Controles avanzados planificados para v2
 
 Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v2 se añaden los servicios de negocio y controles avanzados, detallados en `docs/roadmap-v2.md`:
 
-| Grupo | Controles / servicios | RFC |
-|-------|----------------------|-----|
-| **DataGrid avanzado** | Edición en celda (RFC 0001 borrador; preview Blazor), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico | RFC 0001 (editable, borrador); los demás pendientes |
-| **Nuevos controles** | Tabs, TreeView, DatePicker, TimePicker, ColorPicker, Slider, Rating, FileInput/Upload, Dialog, Notification/Toast, Tooltip, Skeleton | Pendientes |
-| **Gráficos avanzados** | Apilados, 100% apilados, combinados, radar, caja (box-plot), OHLC, waterfall, heatmap, treemap | Pendientes |
-| **Utilidades** | QRCode, Barcode, SignaturePad, HtmlEditor (básico) | Pendientes |
-
-Todos requieren RFC aprobado y periodo mínimo de 7 días de comentarios antes de implementar (ver `CONTRIBUTING.md`).
+| Grupo | Controles / servicios |
+|-------|----------------------|
+| **DataGrid avanzado** | Edición en celda (preview Blazor), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico |
+| **Nuevos controles** | Tabs, TreeView, DatePicker, TimePicker, ColorPicker, Slider, Rating, FileInput/Upload, Dialog, Notification/Toast, Tooltip, Skeleton |
+| **Gráficos avanzados** | Apilados, 100% apilados, combinados, radar, caja (box-plot), OHLC, waterfall, heatmap, treemap |
+| **Utilidades** | QRCode, Barcode, SignaturePad, HtmlEditor (básico) |
 
 ## DataGrid: parámetros
 

@@ -8,12 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
-- **RFC 0001 (borrador) - DataGrid editable en celda (preview Core + Blazor):**
+- **DataGrid editable en celda (preview Core + Blazor):**
   - `Basalto.Core.Data`: `CellEditState`, `DataGridCellEditContext<TItem, TValue>`, `DataGridCellEditRequestedEventArgs<TItem>`, `DataGridCellEditEndingEventArgs<TItem, TValue>`, `DataGridCellEditEndedEventArgs<TItem, TValue>` y `GridEditMode`.
   - `Basalto.Blazor.Components`: `GridEditorKind` y metadatos de edición en `GridColumn<TItem>` (`Editable`, `EditorKind`, `EditValueSelector`, `EditValueSetter`, `EditValueType`, `EditValueFormatter`, `EditValueParser`, `EditValidator`); `DataGrid<TItem>` añade `EditMode`, `AutoCommitOnFocusLost`, `CellEditRequested`, `CellEditEnding`, `CellEditEnded`, `EditingCells` y `BeginEditAsync`/`CommitEditAsync`/`CancelEditAsync`. Edición de una celda con `Enter`/`F2`/doble clic, confirmación con `Enter` (o `Ctrl+Enter` en multilínea), cancelación con `Escape`, auto-commit al perder el foco, editores Text/Number/Date/CheckBox/Multiline, validación con `aria-invalid`/`aria-describedby`/`role="alert"` y descarte al paginar, ordenar, refrescar o sustituir datos.
   - Temas: tokens semánticos `gridCellEditingBorder`, `gridCellEditingBackground`, `gridCellErrorBorder` y `gridCellErrorText` en Light/Dark/HighContrast; tokens de componente `grid.edit.*`; 7 pares nuevos en `themes/audit.json` y `ContrastAudit` (48 pares por tema); CSS `.bsl-datagrid__cell--editing`/`--error`, `.bsl-datagrid__editor*` y `.bsl-datagrid__validation` con `forced-colors`; regenerados los 15 archivos de tema.
   - Tests: `DataGridTests` ampliado con 13 pruebas bUnit de edición (inicio, commit, cancelación, `CellEditEnding.Cancel`, validación, editores numérico/fecha/checkbox/multilínea, formateador/parser personalizados, auto-commit, descarte por paginación/orden y destinos inválidos) más casos de parámetros inválidos; `ContrastAuditTests` actualizado a 48 pares.
-  - Galería y documentación: `DataGridDemo.razor` con grid editable y estado de edición; `docs/controls/datagrid.md`, `docs/roadmap-v2.md` y `ROADMAP.md` actualizados. Alcance: preview Blazor bajo RFC 0001 en borrador; Razor SSR, WPF, WinForms y MAUI pendientes.
+  - Galería y documentación: `DataGridDemo.razor` con grid editable y estado de edición; `docs/controls/datagrid.md`, `docs/roadmap-v2.md` y `ROADMAP.md` actualizados. Alcance: preview Blazor; Razor SSR, WPF, WinForms y MAUI pendientes.
 
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
@@ -149,7 +149,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `Basalto.Templates`: paquete de plantillas `dotnet new` con `basalto-blazor` (Blazor Web App Interactive Server con `ThemeProvider`), `basalto-razor` (Razor Pages estáticas) y `basalto-wpf` (aplicación WPF con diccionario `Light`); catálogo `TemplateCatalog` y documentación en `docs/templates.md`.
 - `tests/Basalto.Templates.Tests`: 4 pruebas xUnit de metadatos del paquete, manifiestos `template.json`, salidas primarias, parámetro `basaltoVersion` y referencias de paquete de cada plantilla.
 - `samples/`: galerías esqueleto M0 con catálogo compartido de los 17 controles (`Basalto.Gallery.Shared`) y anfitriones Blazor Web App Interactive Server, Razor Pages y WPF; documentadas en `docs/gallery.md`.
-- Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004, plantilla RFC y archivos de `.github/`.
+- Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004 y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados). Los ocho proyectos empaquetables se empaquetan en CI (`Basalto.Core`, `Basalto.Blazor`, `Basalto.Blazor.Hybrid`, `Basalto.Razor`, `Basalto.Wpf`, `Basalto.WinForms`, `Basalto.Maui` y `Basalto.Templates`) y se comprueba que cada paquete incluya una carpeta `lib/` por framework objetivo.
 
 ### Fixed

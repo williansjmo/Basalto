@@ -8,4 +8,4 @@ contact_links:
     about: No publiques vulnerabilidades en issues. Consulta SECURITY.md.
   - name: Guía de contribución
     url: https://github.com/williansjmo/Basalto/blob/main/CONTRIBUTING.md
-    about: Convenciones, DCO 1.1, proceso RFC/ADR y checklist de PR.
+    about: Convenciones, DCO 1.1, proceso ADR y checklist de PR.

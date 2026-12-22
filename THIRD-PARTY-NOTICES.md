@@ -12,7 +12,7 @@ Basalto's published runtime libraries contain **no third-party runtime dependenc
 
 ## Guidelines for contributors
 
-- Do not add a third-party runtime dependency to a shipped Basalto package without an approved RFC/ADR and an entry in this file.
+- Do not add a third-party runtime dependency to a shipped Basalto package without an approved ADR and an entry in this file.
 - Do not copy code, templates, icons, styles or APIs from commercial toolkits or projects with incompatible licenses. See `CONTRIBUTING.md` (provenance section).
 - Assets (icons, illustrations) must be original or compatible with 0BSD and documented here with their license and attribution if required.
 - This file must be updated in the same pull request that adds, removes or updates a development dependency.

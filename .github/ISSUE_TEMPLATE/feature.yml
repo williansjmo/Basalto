@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Para **controles nuevos**, cambios de API pública o tecnologías nuevas usa la plantilla "Propuesta de control / RFC".
+        Para **controles nuevos** o cambios de API pública usa la plantilla "Propuesta de control".
   - type: textarea
     id: problem
     attributes:

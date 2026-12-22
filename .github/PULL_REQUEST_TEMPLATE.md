@@ -9,11 +9,11 @@
 - [ ] Cambio de tema/tokens (`themes/*.json` + assets regenerados)
 - [ ] Documentación / gobernanza (`docs:`)
 - [ ] Pruebas / CI (`test:` / `chore:`)
-- [ ] Cambio incompatible (requiere RFC/ADR y etiqueta `breaking-change`)
+- [ ] Cambio incompatible (requiere ADR y etiqueta `breaking-change`)
 
-## Issue / RFC / ADR relacionado
+## Issue / ADR relacionado
 
-<!-- Closes #... · RFC docs/rfcs/NNNN-... · ADR docs/adr/NNNN-... -->
+<!-- Closes #... · ADR docs/adr/NNNN-... -->
 
 ## Checklist
 

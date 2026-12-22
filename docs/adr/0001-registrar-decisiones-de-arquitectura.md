@@ -14,7 +14,7 @@ Basalto abarca siete tecnologías con un núcleo compartido y un equipo abierto 
 2. El nombre de archivo es `NNNN-titulo-en-kebab-case.md`, con numeración secuencial de cuatro dígitos.
 3. Cada ADR incluye: estado (`Propuesto`, `Aceptado`, `Rechazado`, `Superseded por ADR NNNN`), fecha, contexto, decisión, consecuencias y alternativas consideradas.
 4. Las ADR aceptadas son **inmutables**: los cambios posteriores se hacen con una nueva ADR que supersede a la anterior; no se edita el texto histórico salvo correcciones tipográficas.
-5. Las ADR no sustituyen a los RFC (`docs/rfcs/`): los RFC definen propuestas de producto/API y su debate comunitario; las ADR registran decisiones de arquitectura ya maduradas o derivadas de un RFC.
+5. Las ADR registran decisiones de arquitectura ya maduradas.
 6. Una ADR se propone mediante pull request, requiere revisión de al menos un mantenedor y se aprueba por consenso.
 
 ## Consecuencias

@@ -46,7 +46,7 @@ tools/             herramientas de desarrollo (Basalto.ThemeCompiler, ...)
 src/Basalto.Core/  núcleo headless sin dependencias (theming, datos, virtualización, gráficos, escena, SVG)
 src/Basalto.*/     implementaciones de UI por tecnología
 tests/             pruebas por área (xUnit, bUnit, snapshots, E2E, rendimiento)
-docs/              propuesta técnica, ADR, RFC, documentación y matriz de paridad
+docs/              propuesta técnica, ADR, documentación y matriz de paridad
 .github/           workflows, plantillas de issues/PR, CODEOWNERS, Dependabot
 ```
 
@@ -60,13 +60,12 @@ docs/              propuesta técnica, ADR, RFC, documentación y matriz de pari
 - **Ramas**: `feat/...`, `fix/...`, `docs/...`.
 - **Un PR, una intención**: cambios pequeños y revisables. Los cambios grandes se dividen en PRs encadenados.
 
-## 5. Propuestas: RFC, ADR e issues
+## 5. Propuestas: ADR e issues
 
-- **RFC obligatorio** (`docs/rfcs/`, plantilla en [`docs/rfcs/TEMPLATE.md`](docs/rfcs/TEMPLATE.md)) para controles nuevos, cambios de API pública, nuevas tecnologías o dependencias. Periodo mínimo de comentarios: 7 días; la decisión se documenta en el propio RFC.
 - **ADR** (`docs/adr/`) para decisiones internas de arquitectura.
 - **PR directo** para errores, documentación, pruebas y mejoras que no cambian la API pública.
 - Usa las plantillas de issue (bug, propuesta de control, feature, brecha de plataforma). Para dudas y debates usa GitHub Discussions.
-- Etiquetas: `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-rfc`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
+- Etiquetas: `area/*`, `platform/*`, `good first issue`, `help wanted`, `needs-api-review`, `breaking-change`, `a11y`, `perf`, `docs`, `triage`.
 
 ## 6. Procedencia del código y assets
 

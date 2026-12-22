@@ -3,7 +3,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Comparte una idea para Basalto. Si la idea implica un control nuevo o un cambio de API pública, un mantenedor te orientará para convertirla en RFC (`docs/rfcs/TEMPLATE.md`).
+        Comparte una idea para Basalto. Si la idea implica un control nuevo o un cambio de API pública, un mantenedor te orientará para documentarla como propuesta de control.
   - type: textarea
     id: idea
     attributes:

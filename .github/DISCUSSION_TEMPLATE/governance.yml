@@ -3,7 +3,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Espacio para debatir propuestas que afecten a `GOVERNANCE.md`, al proceso RFC/ADR, a la licencia o a la política de gratuidad. Los cambios formales se canalizan después mediante RFC o pull request.
+        Espacio para debatir propuestas que afecten a `GOVERNANCE.md`, al proceso ADR, a la licencia o a la política de gratuidad. Los cambios formales se canalizan mediante pull request.
   - type: textarea
     id: topic
     attributes:
