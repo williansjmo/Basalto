@@ -134,7 +134,7 @@ public sealed class CollectionDataProvider<TItem> : IGridDataProvider<TItem>
             return MatchesGlobalFilter(item, filter);
         }
 
-        var property = item.GetType().GetProperty(filter.Key);
+        var property = item.GetType().GetProperty(filter.Key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
         if (property is null)
         {
             return false;

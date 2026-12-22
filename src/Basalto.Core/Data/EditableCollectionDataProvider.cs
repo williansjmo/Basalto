@@ -370,7 +370,7 @@ public sealed class EditableCollectionDataProvider<TItem> : IGridDataProvider<TI
             return MatchesGlobalFilter(item, filter);
         }
 
-        var property = item.GetType().GetProperty(filter.Key);
+        var property = item.GetType().GetProperty(filter.Key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
         if (property is null)
         {
             return false;

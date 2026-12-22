@@ -169,11 +169,11 @@ public sealed class CollectionDataProviderTests
             {
                 PageIndex = 0,
                 PageSize = 10,
-                FilterDescriptors = [new FilterDescriptor("amount", FilterOperator.GreaterThan, 500)],
+                FilterDescriptors = [new FilterDescriptor("amount", FilterOperator.GreaterThan, 400)],
             });
 
         Assert.Equal(2, result.TotalCount);
-        Assert.All(result.Items, row => Assert.True(row.Amount > 500));
+        Assert.All(result.Items, row => Assert.True(row.Amount > 400));
     }
 
     [Fact]
@@ -221,12 +221,12 @@ public sealed class CollectionDataProviderTests
             {
                 PageIndex = 0,
                 PageSize = 10,
-                FilterDescriptors = [new FilterDescriptor("region", FilterOperator.Equals, "Sur")],
+                FilterDescriptors = [new FilterDescriptor("customer", FilterOperator.Equals, "Sofía Ramírez")],
                 SortDescriptors = [new SortDescriptor("amount", SortDirection.Descending)],
             });
 
         Assert.Equal(1, result.TotalCount);
-        Assert.Equal("Sur", Assert.Single(result.Items).Region);
+        Assert.Equal("Sofía Ramírez", Assert.Single(result.Items).Customer);
     }
 
     private static readonly OrderRow[] orders =

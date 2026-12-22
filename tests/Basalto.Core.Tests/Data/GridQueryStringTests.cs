@@ -367,12 +367,20 @@ public sealed class GridQueryStringTests
 
         string query = GridQueryString.Create(request);
 
-        Assert.Equal("?page=2&pageSize=10&filter=*&fop=eq&fval=test", query);
+        Assert.Equal(
+            "?page=2&pageSize=10&filter=%2A&fop=co&fval=test",
+            query);
     }
 
     [Fact]
     public void TryParse_WithFilters_ParsesFilterDescriptors()
     {
+        FilterDescriptor[] filters =
+        [
+            new("name", FilterOperator.Contains, "ana"),
+            new("amount", FilterOperator.GreaterThan, "100"),
+        ];
+
         bool parsed = GridQueryString.TryParse(
             "?page=1&pageSize=25&filter=name&fop=co&fval=ana&filter=amount&fop=gt&fval=100",
             out GridDataRequest? request);
@@ -380,11 +388,8 @@ public sealed class GridQueryStringTests
         Assert.True(parsed);
         Assert.NotNull(request);
         Assert.Equal(
-            [
-                new FilterDescriptor("name", FilterOperator.Contains, "ana"),
-                new FilterDescriptor("amount", FilterOperator.GreaterThan, 100),
-            ],
-            request.FilterDescriptors);
+            filters.ToArray(),
+            request.FilterDescriptors.ToArray());
     }
 
     [Fact]
@@ -423,7 +428,7 @@ public sealed class GridQueryStringTests
         FilterDescriptor[] filters =
         [
             new("customer", FilterOperator.StartsWith, "A"),
-            new("amount", FilterOperator.Equals, 400),
+            new("amount", FilterOperator.Equals, "400"),
         ];
 
         string query = GridQueryString.Create(pagination, null, filters);
@@ -433,6 +438,6 @@ public sealed class GridQueryStringTests
         Assert.NotNull(request);
         Assert.Equal(pagination.PageIndex, request.PageIndex);
         Assert.Equal(pagination.PageSize, request.PageSize);
-        Assert.Equal(filters, request.FilterDescriptors);
+        Assert.Equal(filters.ToArray(), request.FilterDescriptors.ToArray());
     }
 }

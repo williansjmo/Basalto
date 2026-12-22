@@ -1,18 +1,19 @@
 # DataGrid y BasaltoPagination
 
-Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables y **edición opcional en celda con validación** (preview Blazor).
+Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables, **edición opcional en celda con validación** y **filtrado por columna o global**.
 
 - **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR.
-- **Edición en celda:** Preview en Blazor (`EditMode="GridEditMode.Cell"`, validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`); implementada en Core y web, pendiente de extenderla a Razor SSR, WPF, WinForms y MAUI.
+- **Edición en celda:** Implementada en Core + Blazor (`EditMode="GridEditMode.Cell"`), WPF, WinForms y MAUI (contratos y estado; renderizado visual del editor pendiente en MAUI). Validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`.
+- **Filtrado:** Implementado en Core (`IGridDataFilter<TItem>`, `FilterDescriptor`, `FilterOperator` con operadores `=`, `!=`, `>`, `<`, `contains`, `startsWith`, filtro global con clave `*`); GridQueryString serializa filtros en URLs GET para Razor SSR.
 - **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, columnas explícitas (`DataGridColumn`/`Columns`) o inferidas, observación de `INotifyCollectionChanged` en `ItemsSource`, ordenación de una columna, selección de fila o celda, copia TSV, virtualización opcional con altura fija o variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `MaxVisibleRows`, `Overscan`) y estados Loading/Empty/Error con reintento y anuncios semánticos; teclado de rejilla y reciclaje de celdas quedan pendientes (ver `docs/maui.md`).
 - **Galería Blazor:** `/controls/data-grid` (interactiva, incluye grid editable con validación)
 - **Galería Razor:** `/controls/data-grid` (SSR con `GridQueryString` y enlaces GET)
 - **Componentes:** `Basalto.Blazor.Components.DataGrid<TItem>`, `Basalto.Blazor.Components.BasaltoPagination`
 - **Columna:** `Basalto.Blazor.Components.GridColumn<TItem>`
 - **Enums:** `GridColumnAlignment` (`Start`, `Center`, `End`), `GridSelectionUnit` (`Row`, `Cell`), `GridEditorKind` (`Text`, `Number`, `Date`, `CheckBox`, `Multiline`), `GridEditMode` (`None`, `Cell`)
-- **Núcleo:** `GridDataEngine<TItem>`, `IGridDataProvider<TItem>`, `CollectionDataProvider<TItem>`, `PaginationState`, `SortDescriptor`, `GridQueryString`, `SelectionModel`, `GridKeyboardNavigator`, `ClipboardFormatter`, `HeightIndex`, `VirtualWindow`, `DataGridCellEditContext<TItem, TValue>`, `DataGridCellEditRequestedEventArgs<TItem>`, `DataGridCellEditEndingEventArgs<TItem, TValue>`, `DataGridCellEditEndedEventArgs<TItem, TValue>`, `CellEditState`
+- **Núcleo:** `GridDataEngine<TItem>`, `IGridDataProvider<TItem>`, `IGridDataFilter<TItem>`, `IGridDataEditor<TItem, TValue>`, `CollectionDataProvider<TItem>`, `EditableCollectionDataProvider<TItem>`, `PaginationState`, `SortDescriptor`, `FilterDescriptor`, `FilterOperator`, `GridQueryString`, `SelectionModel`, `GridKeyboardNavigator`, `ClipboardFormatter`, `HeightIndex`, `VirtualWindow`, `DataGridCellEditContext<TItem, TValue>`, `DataGridCellEditRequestedEventArgs<TItem>`, `DataGridCellEditEndingEventArgs<TItem, TValue>`, `DataGridCellEditEndedEventArgs<TItem, TValue>`, `CellEditState`, `CellEditResult`
 
-> **Alcance v1:** `EditMode` es `None` por defecto, por lo que el grid v1 sigue siendo de solo lectura; sin filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección. La edición en celda (`GridEditMode.Cell`) es una adición v2 opcional y no rompe el contrato v1.
+> **Alcance v1:** `EditMode` es `None` por defecto, por lo que el grid v1 sigue siendo de solo lectura; sin agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección. La edición en celda (`GridEditMode.Cell`) y el filtrado por columna/global son adiciones v2 opcionales que no rompen el contrato v1.
 
 ## Controles avanzados planificados para v2
 
@@ -50,6 +51,7 @@ Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v
 | `CellEditEnding` | `EventCallback<DataGridCellEditEndingEventArgs<TItem, object?>>` | - | Se invoca antes de confirmar una edición válida; `Cancel = true` detiene la confirmación y mantiene el editor abierto. |
 | `CellEditEnded` | `EventCallback<DataGridCellEditEndedEventArgs<TItem, object?>>` | - | Se invoca al terminar la edición: confirmada (`Committed = true`), cancelada o con error de validación. |
 | `Virtualize` | `bool` | `true` | Activa la ventana virtual cuando hay un viewport medido; desactivado renderiza todas las filas. |
+| `FilterDescriptors` | `IReadOnlyList<FilterDescriptor>` | vacío | Filtros de columna aplicados antes de ordenar y paginar. Cada descriptor tiene clave de columna, operador y valor. Usa clave `*` para filtro global sobre cualquier propiedad de texto. |
 | `RowHeight` | `double` | `36` | Altura fija de fila en píxeles para la virtualización. |
 | `RowHeightSelector` | `Func<TItem, double>?` | `null` | Altura por fila en píxeles (virtualización variable). |
 | `Overscan` | `int` | `2` | Filas extra renderizadas antes y después del viewport. |
