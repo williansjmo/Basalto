@@ -219,6 +219,13 @@
     "focusRingWidth": "{focus.ringWidth}",
     "errorText": "{color.danger.default}",
     "errorSurface": "{color.danger.container}",
+    "edit": {
+      "surface": "{color.gridCellEditingBackground}",
+      "border": "{color.gridCellEditingBorder}",
+      "errorSurface": "{color.danger.container}",
+      "errorBorder": "{color.gridCellErrorBorder}",
+      "errorText": "{color.gridCellErrorText}"
+    },
     "viewportMaxHeight": "22rem"
   },
   "pagination": {

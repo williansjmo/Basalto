@@ -23,6 +23,10 @@
     "focus": {
       "ring": "#00FFFF"
     },
+    "gridCellEditingBorder": "{color.accent.default}",
+    "gridCellEditingBackground": "{color.surface.raised}",
+    "gridCellErrorBorder": "{color.danger.default}",
+    "gridCellErrorText": "{color.danger.default}",
     "danger": {
       "container": "#4D0000",
       "onContainer": "#FFFFFF",

@@ -22,8 +22,9 @@ public sealed class ContrastAuditTests
     [Fact]
     public void AuditedPairCount_MatchesDocumentedMatrix()
     {
-        // 6 text-on-surface + 3 on-accent + 3 focus + 3 subtle border + 2 strong border + 8 status + 16 data series.
-        Assert.Equal(41, ContrastAudit.PairCount);
+        // 6 text-on-surface + 3 on-accent + 3 focus + 3 subtle border + 2 strong border + 8 status
+        // + 16 data series + 7 grid editing/validation = 48 audited pairs per theme.
+        Assert.Equal(48, ContrastAudit.PairCount);
         Assert.Equal(3, ThemeCatalog.All.Count);
     }
 

@@ -60,6 +60,10 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [x] **DataGrid y BasaltoPagination** — `DataGrid<TItem>` de solo lectura con binding en memoria y remoto (`GridDataEngine`), paginación cliente/remota, ordenación simple/multicolumna con `resetPage` configurable, selección de fila/celda, teclado, copia TSV, virtualización fija/variable y estados Loading/Empty/Error/retry, más `BasaltoPagination` pública + CSS/tokens + tests bUnit/core + galerías Blazor/Razor (SSR con `GridQueryString`) + `docs/controls/datagrid.md`.
 - [x] **Chart, DonutChart, Sparkline** - Gráficos cartesianos (líneas, áreas, columnas, barras), anillo y mini-gráfico con modelos inmutables, layout automático, ejes lineales/log/temporales/categóricos, apilado, leyenda, accesibilidad (title/desc/tabla), CSS/tokens + tests core + galerías Blazor/Razor (SVG estático) + `docs/controls/{chart,donut-chart,sparkline}.md`.
 
+## Progreso M5 — Servicios de negocio (RFC 0001 en borrador)
+
+- [ ] **DataGrid editable (RFC 0001, borrador)** — Preview Core + Blazor: contratos `CellEditState`/`DataGridCellEditContext`/eventos y `GridEditMode`; `GridColumn<TItem>` con `Editable`, `EditorKind` (`Text`/`Number`/`Date`/`CheckBox`/`Multiline`), selector/setter/parser/formatter/validador; `DataGrid<TItem>` con `EditMode`, `AutoCommitOnFocusLost`, `CellEditRequested`/`CellEditEnding`/`CellEditEnded`, `EditingCells`, `BeginEditAsync`/`CommitEditAsync`/`CancelEditAsync`, validación inline (`aria-invalid`, `role="alert"`) y descarte al paginar/ordenar/refrescar; tokens semánticos auditados (48 pares) y CSS `grid.edit.*`; 13 tests bUnit nuevos (más casos de parámetros inválidos); galería editable y `docs/controls/datagrid.md`. Pendiente: aprobación del RFC 0001 tras el periodo de comentarios y extensión a Razor SSR, WPF, WinForms y MAUI.
+
 ## Progreso M2 - WPF (17 controles + galería completados)
 
 - [x] **Button, IconButton, ToggleButton** - `Basalto.Wpf.Controls` con variantes, tamaños, icono (`Geometry`), loading, disabled + `ControlTemplate` con tokens Basalto + galería WPF.

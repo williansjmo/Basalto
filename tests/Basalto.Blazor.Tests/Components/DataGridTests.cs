@@ -3,6 +3,7 @@ using System.Globalization;
 using Basalto.Blazor.Components;
 using Basalto.Core.Data;
 using Basalto.Core.Selection;
+using Basalto.Core.Validation;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -213,6 +214,10 @@ public sealed class DataGridTests
             .Add(x => x.ItemsSource, SampleRows)
             .Add(x => x.Columns, Columns())
             .Add(x => x.SelectionUnit, (GridSelectionUnit)99)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.EditMode, (GridEditMode)99)));
     }
 
     [Fact]
@@ -259,6 +264,32 @@ public sealed class DataGridTests
                     Header = "Id",
                     TextSelector = row => row.Name,
                     Alignment = (GridColumnAlignment)99,
+                },
+            })));
+        Assert.Throws<ArgumentException>(() => context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, new[]
+            {
+                new GridColumn<Row>
+                {
+                    Key = "id",
+                    Header = "Id",
+                    TextSelector = row => row.Name,
+                    Editable = true,
+                },
+            })));
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, new[]
+            {
+                new GridColumn<Row>
+                {
+                    Key = "id",
+                    Header = "Id",
+                    TextSelector = row => row.Name,
+                    Editable = true,
+                    EditValueSelector = row => row.Id,
+                    EditorKind = (GridEditorKind)99,
                 },
             })));
     }
@@ -1203,7 +1234,559 @@ public sealed class DataGridTests
         await cut.Instance.DisposeAsync();
     }
 
+    private static EditableRow[] EditableRows() =>
+    [
+        new EditableRow { Id = 1, Name = "Uno", Amount = 10, Active = false, DueDate = new DateOnly(2026, 1, 15), Notes = "Nota 1" },
+        new EditableRow { Id = 2, Name = "Dos", Amount = 20, Active = true, DueDate = new DateOnly(2026, 2, 20), Notes = "Nota 2" },
+        new EditableRow { Id = 3, Name = "Tres", Amount = 30, Active = false, DueDate = new DateOnly(2026, 3, 25), Notes = "Nota 3" },
+    ];
+
+    private static GridColumn<EditableRow>[] EditableColumns(
+        Func<object?, IReadOnlyList<string>>? nameValidator = null) =>
+    [
+        new GridColumn<EditableRow>
+        {
+            Key = "id",
+            Header = "Id",
+            TextSelector = row => row.Id.ToString(CultureInfo.InvariantCulture),
+            SortKeySelector = row => row.Id,
+        },
+        new GridColumn<EditableRow>
+        {
+            Key = "name",
+            Header = "Nombre",
+            TextSelector = row => row.Name,
+            SortKeySelector = row => row.Name,
+            Editable = true,
+            EditorKind = GridEditorKind.Text,
+            EditValueSelector = row => row.Name,
+            EditValueSetter = (row, value) => row.Name = value as string ?? string.Empty,
+            EditValidator = nameValidator,
+        },
+        new GridColumn<EditableRow>
+        {
+            Key = "amount",
+            Header = "Importe",
+            TextSelector = row => row.Amount.ToString(CultureInfo.InvariantCulture),
+            SortKeySelector = row => row.Amount,
+            Editable = true,
+            EditorKind = GridEditorKind.Number,
+            EditValueType = typeof(int),
+            EditValueSelector = row => row.Amount,
+            EditValueSetter = (row, value) => row.Amount = Convert.ToInt32(value, CultureInfo.InvariantCulture),
+        },
+        new GridColumn<EditableRow>
+        {
+            Key = "active",
+            Header = "Activo",
+            TextSelector = row => row.Active ? "Sí" : "No",
+            Editable = true,
+            EditorKind = GridEditorKind.CheckBox,
+            EditValueSelector = row => row.Active,
+            EditValueSetter = (row, value) => row.Active = value is bool flag && flag,
+        },
+        new GridColumn<EditableRow>
+        {
+            Key = "due",
+            Header = "Vence",
+            TextSelector = row => row.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Editable = true,
+            EditorKind = GridEditorKind.Date,
+            EditValueType = typeof(DateOnly),
+            EditValueSelector = row => row.DueDate,
+            EditValueSetter = (row, value) => row.DueDate = value is DateOnly date ? date : default,
+        },
+        new GridColumn<EditableRow>
+        {
+            Key = "notes",
+            Header = "Notas",
+            TextSelector = row => row.Notes,
+            Editable = true,
+            EditorKind = GridEditorKind.Multiline,
+            EditValueSelector = row => row.Notes,
+            EditValueSetter = (row, value) => row.Notes = value as string ?? string.Empty,
+        },
+    ];
+
+    [Fact]
+    public async Task Editing_DisabledByDefault_RendersNoEditorsAndRejectsBeginEdit()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns()));
+
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        await cut.Find("td[data-row='0'][data-col='1']").DoubleClickAsync(new MouseEventArgs());
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        Assert.Empty(cut.Instance.EditingCells);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1)));
+    }
+
+    [Fact]
+    public async Task Editing_EnterStartsEditAndRecordsSnapshotAndRequestedEvent()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var requested = new List<DataGridCellEditRequestedEventArgs<EditableRow>>();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditRequested, EventCallback.Factory.Create<DataGridCellEditRequestedEventArgs<EditableRow>>(this, args => requested.Add(args))));
+
+        await cut.Find("td[data-row='1'][data-col='1']").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".bsl-datagrid__editor")));
+
+        var input = cut.Find("td[data-row='1'][data-col='1'] input.bsl-datagrid__editor");
+        Assert.Equal("text", input.GetAttribute("type"));
+        Assert.Equal("Dos", input.GetAttribute("value"));
+        Assert.Equal("Nombre", input.GetAttribute("aria-label"));
+        Assert.Contains("bsl-datagrid__cell--editing", cut.Find("td[data-row='1'][data-col='1']").GetAttribute("class"));
+
+        var snapshot = Assert.Single(cut.Instance.EditingCells);
+        Assert.Equal((1, 1), snapshot.Key);
+        Assert.Equal(CellEditState.Editing, snapshot.Value.State);
+        Assert.Equal("name", snapshot.Value.ColumnKey);
+        Assert.Equal("Dos", snapshot.Value.CurrentValue);
+        Assert.Same(rows[1], snapshot.Value.CurrentItem);
+
+        var args = Assert.Single(requested);
+        Assert.Equal(1, args.RowIndex);
+        Assert.Equal(1, args.ColumnIndex);
+        Assert.Equal("name", args.ColumnKey);
+        Assert.Equal("Dos", args.CurrentValue);
+        Assert.Equal(new GridCell(1, 1), cut.Instance.Selection.ActiveCell);
+    }
+
+    [Fact]
+    public async Task Editing_CommitWithEnterAndEvents_UpdatesValueAndRestoresCellView()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var ending = new List<DataGridCellEditEndingEventArgs<EditableRow, object?>>();
+        var ended = new List<DataGridCellEditEndedEventArgs<EditableRow, object?>>();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnding, EventCallback.Factory.Create<DataGridCellEditEndingEventArgs<EditableRow, object?>>(this, args => ending.Add(args)))
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input.bsl-datagrid__editor").InputAsync("Editado");
+        await cut.Find("td[data-row='0'][data-col='1'] input.bsl-datagrid__editor").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal("Editado", rows[0].Name);
+        Assert.Equal("Editado", cut.Find("td[data-row='0'][data-col='1']").TextContent);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        Assert.Empty(cut.Instance.EditingCells);
+        Assert.NotNull(cut.Instance.Selection.ActiveCell);
+
+        var endingArgs = Assert.Single(ending);
+        Assert.Equal("Editado", endingArgs.Context.ProposedValue);
+        Assert.Equal(CellEditState.Editing, endingArgs.Context.State);
+        Assert.False(endingArgs.Cancel);
+
+        var endedArgs = Assert.Single(ended);
+        Assert.True(endedArgs.Committed);
+        Assert.Equal(CellEditState.Committed, endedArgs.Context.State);
+        Assert.Equal("Editado", endedArgs.Context.ProposedValue);
+        Assert.Empty(endedArgs.Context.Errors);
+    }
+
+    [Fact]
+    public async Task Editing_CancelWithEscape_DiscardsProposedValueAndRaisesCancelled()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var ended = new List<DataGridCellEditEndedEventArgs<EditableRow, object?>>();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Descartado");
+        await cut.Find("td[data-row='0'][data-col='1'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Equal("Uno", rows[0].Name);
+        Assert.Equal("Uno", cut.Find("td[data-row='0'][data-col='1']").TextContent);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        var args = Assert.Single(ended);
+        Assert.False(args.Committed);
+        Assert.Equal(CellEditState.Cancelled, args.Context.State);
+        Assert.Equal("Uno", args.Context.CurrentValue);
+    }
+
+    [Fact]
+    public async Task Editing_EndingCancel_KeepsEditorOpenAndDoesNotMutate()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        int endingCalls = 0;
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnding, EventCallback.Factory.Create<DataGridCellEditEndingEventArgs<EditableRow, object?>>(this, args =>
+            {
+                endingCalls++;
+                if (endingCalls == 1)
+                {
+                    Assert.Equal("Bloqueado", args.Context.ProposedValue);
+                    args.Cancel = true;
+                }
+            })));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Bloqueado");
+        await cut.Find("td[data-row='0'][data-col='1'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal("Uno", rows[0].Name);
+        Assert.Single(cut.FindAll(".bsl-datagrid__editor"));
+        Assert.Single(cut.Instance.EditingCells);
+        Assert.Equal("Bloqueado", Assert.Single(cut.Instance.EditingCells).Value.ProposedValue);
+
+        await cut.InvokeAsync(() => cut.Instance.CommitEditAsync());
+
+        Assert.Equal("Bloqueado", rows[0].Name);
+        Assert.Equal(2, endingCalls);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+    }
+
+    [Fact]
+    public async Task Editing_ValidationFailure_ShowsErrorStateAlertAndClearsOnRetry()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        ValidationRule<string> required = ValidationRules.Required("El nombre es obligatorio.");
+        ValidationRule<string> minLength = ValidationRules.MinLength(3, "Mínimo 3 caracteres.");
+        var ended = new List<DataGridCellEditEndedEventArgs<EditableRow, object?>>();
+        GridColumn<EditableRow>[] columns = EditableColumns(value =>
+        {
+            string text = value as string ?? string.Empty;
+            return new[] { required, minLength }
+                .Where(rule => !rule.IsValid(text))
+                .Select(rule => rule.Message)
+                .ToArray();
+        });
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, columns)
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("x");
+        await cut.Find("td[data-row='0'][data-col='1'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal("Uno", rows[0].Name);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        var cell = cut.Find("td[data-row='0'][data-col='1']");
+        Assert.Contains("bsl-datagrid__cell--error", cell.GetAttribute("class"));
+        Assert.Equal("true", cell.GetAttribute("aria-invalid"));
+        Assert.Contains("Mínimo 3 caracteres.", cell.GetAttribute("title"));
+        var alert = cut.Find(".bsl-datagrid__validation");
+        Assert.Equal("alert", alert.GetAttribute("role"));
+        Assert.Equal("Mínimo 3 caracteres.", alert.TextContent);
+        Assert.Equal(alert.GetAttribute("id"), cell.GetAttribute("aria-describedby"));
+
+        var errorArgs = Assert.Single(ended);
+        Assert.False(errorArgs.Committed);
+        Assert.Equal(CellEditState.Error, errorArgs.Context.State);
+        Assert.Single(errorArgs.Context.Errors);
+        Assert.Equal("Mínimo 3 caracteres.", errorArgs.Context.Errors[0].Message);
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        Assert.DoesNotContain("bsl-datagrid__cell--error", cut.Find("td[data-row='0'][data-col='1']").GetAttribute("class"));
+        Assert.Empty(cut.FindAll(".bsl-datagrid__validation"));
+        Assert.False(cut.Find("td[data-row='0'][data-col='1']").HasAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public async Task Editing_NumericAndDateEditors_ParseValuesAndReportInvalidInput()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 2));
+        var number = cut.Find("td[data-row='0'][data-col='2'] input");
+        Assert.Equal("number", number.GetAttribute("type"));
+        Assert.Equal("any", number.GetAttribute("step"));
+        Assert.Equal("10", number.GetAttribute("value"));
+        await number.InputAsync("no-es-numero");
+        await number.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Equal(10, rows[0].Amount);
+        Assert.NotNull(cut.Find(".bsl-datagrid__validation"));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 2));
+        await cut.Find("td[data-row='0'][data-col='2'] input").InputAsync("42");
+        await cut.Find("td[data-row='0'][data-col='2'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Equal(42, rows[0].Amount);
+        Assert.Equal("42", cut.Find("td[data-row='0'][data-col='2']").TextContent);
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 4));
+        var dateInput = cut.Find("td[data-row='0'][data-col='4'] input");
+        Assert.Equal("date", dateInput.GetAttribute("type"));
+        Assert.Equal("2026-01-15", dateInput.GetAttribute("value"));
+        await dateInput.InputAsync("2026-12-31");
+        await dateInput.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Equal(new DateOnly(2026, 12, 31), rows[0].DueDate);
+    }
+
+    [Fact]
+    public async Task Editing_CheckBoxAndMultilineEditors_CommitByToggleAndCtrlEnter()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 3));
+        var checkbox = cut.Find("td[data-row='0'][data-col='3'] input");
+        Assert.Equal("checkbox", checkbox.GetAttribute("type"));
+        Assert.False(checkbox.HasAttribute("checked"));
+        await checkbox.ChangeAsync(new ChangeEventArgs { Value = true });
+        Assert.True(rows[0].Active);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 5));
+        var textarea = cut.Find("td[data-row='0'][data-col='5'] textarea");
+        Assert.Equal("1", textarea.GetAttribute("rows"));
+        Assert.Equal("Nota 1", textarea.TextContent);
+        await textarea.InputAsync("Línea 1");
+        await textarea.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Single(cut.FindAll(".bsl-datagrid__editor"));
+        await textarea.KeyDownAsync(new KeyboardEventArgs { Key = "Enter", CtrlKey = true });
+        Assert.Equal("Línea 1", rows[0].Notes);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+    }
+
+    [Fact]
+    public async Task Editing_CustomFormatterParserAndEndingValue_AreApplied()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        string? proposed = null;
+        GridColumn<EditableRow>[] columns = EditableColumns().ToArray();
+        columns[1] = new GridColumn<EditableRow>
+        {
+            Key = "name",
+            Header = "Nombre",
+            TextSelector = row => row.Name,
+            Editable = true,
+            EditorKind = GridEditorKind.Text,
+            EditValueSelector = row => row.Name,
+            EditValueSetter = (row, value) => row.Name = value as string ?? string.Empty,
+            EditValueFormatter = value => $"[{value}]",
+            EditValueParser = text => (text ?? string.Empty).Trim('[', ']'),
+            EditValidator = value => value is string name && name.Length > 0 ? [] : ["Requerido."],
+        };
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, columns)
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnding, EventCallback.Factory.Create<DataGridCellEditEndingEventArgs<EditableRow, object?>>(this, args =>
+            {
+                proposed = args.Context.ProposedValue as string;
+                args.Context.ProposedValue = "Modificado";
+            })));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        Assert.Equal("[Uno]", cut.Find("td[data-row='0'][data-col='1'] input").GetAttribute("value"));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("[Editado]");
+        await cut.Find("td[data-row='0'][data-col='1'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal("Editado", proposed);
+        Assert.Equal("Modificado", rows[0].Name);
+        Assert.Equal("Modificado", cut.Find("td[data-row='0'][data-col='1']").TextContent);
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+    }
+
+    [Fact]
+    public async Task Editing_CustomParserException_ReportsValidationError()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        bool setterCalled = false;
+        GridColumn<EditableRow>[] columns = EditableColumns().ToArray();
+        columns[1] = new GridColumn<EditableRow>
+        {
+            Key = "name",
+            Header = "Nombre",
+            TextSelector = row => row.Name,
+            Editable = true,
+            EditorKind = GridEditorKind.Text,
+            EditValueSelector = row => row.Name,
+            EditValueSetter = (row, value) =>
+            {
+                setterCalled = true;
+                row.Name = value as string ?? string.Empty;
+            },
+            EditValueParser = _ => throw new FormatException("Formato personalizado inválido."),
+        };
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, columns)
+            .Add(x => x.EditMode, GridEditMode.Cell));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("valor");
+        await cut.Find("td[data-row='0'][data-col='1'] input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.False(setterCalled);
+        Assert.Equal("Uno", rows[0].Name);
+        Assert.Equal("Formato personalizado inválido.", cut.Find(".bsl-datagrid__validation").TextContent);
+        Assert.Equal("true", cut.Find("td[data-row='0'][data-col='1']").GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public async Task Editing_AutoCommitOnFocusLost_BlurOrCellChangeCommitsOrCancels()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var ended = new List<DataGridCellEditEndedEventArgs<EditableRow, object?>>();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Por foco");
+        await cut.Find("td[data-row='0'][data-col='1'] input").BlurAsync(new FocusEventArgs());
+        Assert.Equal("Por foco", rows[0].Name);
+        Assert.Single(ended);
+        Assert.True(ended[0].Committed);
+
+        var noCommitCut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.AutoCommitOnFocusLost, false)
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await noCommitCut.InvokeAsync(() => noCommitCut.Instance.BeginEditAsync(0, 1));
+        await noCommitCut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Sin foco");
+        await noCommitCut.Find("td[data-row='0'][data-col='1'] input").BlurAsync(new FocusEventArgs());
+        Assert.Equal("Por foco", rows[0].Name);
+        Assert.Single(noCommitCut.FindAll(".bsl-datagrid__editor"));
+
+        await noCommitCut.Find("td[data-row='2'][data-col='1']").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Por foco", rows[0].Name);
+        Assert.Empty(noCommitCut.FindAll(".bsl-datagrid__editor"));
+        Assert.Equal(CellEditState.Cancelled, ended[^1].Context.State);
+        Assert.False(ended[^1].Committed);
+    }
+
+    [Fact]
+    public async Task Editing_PageChangeAndSort_DiscardActiveEdit()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = Enumerable.Range(1, 12)
+            .Select(index => new EditableRow
+            {
+                Id = index,
+                Name = $"Fila {index:00}",
+                Amount = index * 10,
+                Active = index % 2 == 0,
+                DueDate = new DateOnly(2026, 1, 1),
+                Notes = $"Nota {index}",
+            })
+            .ToArray();
+        var ended = new List<DataGridCellEditEndedEventArgs<EditableRow, object?>>();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns((Func<object?, IReadOnlyList<string>>?)null))
+            .Add(x => x.EditMode, GridEditMode.Cell)
+            .Add(x => x.PageSize, 10)
+            .Add(x => x.CellEditEnded, EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableRow, object?>>(this, args => ended.Add(args))));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Pendiente");
+        await cut.Find("button.bsl-pagination__page[aria-label='Página 2']").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        Assert.Equal("Fila 01", rows[0].Name);
+        Assert.Equal(CellEditState.Cancelled, ended[^1].Context.State);
+        Assert.Equal("11", cut.Find("td[data-row='0'][data-col='0']").TextContent);
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Pendiente 2");
+        await cut.FindAll("button.bsl-datagrid__sort")[1].ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll(".bsl-datagrid__editor"));
+        Assert.Equal("Fila 11", rows[10].Name);
+        Assert.Equal(CellEditState.Cancelled, ended[^1].Context.State);
+    }
+
+    [Fact]
+    public async Task Editing_BeginEditValidation_ThrowsForInvalidTarget()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        EditableRow[] rows = EditableRows();
+        var cut = context.Render<DataGrid<EditableRow>>(p => p
+            .Add(x => x.ItemsSource, rows)
+            .Add(x => x.Columns, EditableColumns())
+            .Add(x => x.EditMode, GridEditMode.Cell));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 0)));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => cut.InvokeAsync(() => cut.Instance.BeginEditAsync(-1, 1)));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 99)));
+
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(0, 1));
+        await cut.Find("td[data-row='0'][data-col='1'] input").InputAsync("Cambio");
+        await cut.InvokeAsync(() => cut.Instance.BeginEditAsync(1, 1));
+
+        Assert.Equal("Cambio", rows[0].Name);
+        Assert.Equal("Dos", cut.Find("td[data-row='1'][data-col='1'] input").GetAttribute("value"));
+        var snapshot = Assert.Single(cut.Instance.EditingCells);
+        Assert.Equal((1, 1), snapshot.Key);
+    }
+
     public sealed record Row(int Id, string Name, int Amount);
+
+    private sealed class EditableRow
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public int Amount { get; set; }
+
+        public bool Active { get; set; }
+
+        public DateOnly DueDate { get; set; }
+
+        public string Notes { get; set; } = string.Empty;
+    }
 
     private sealed class DeferredProvider : IGridDataProvider<Row>
     {

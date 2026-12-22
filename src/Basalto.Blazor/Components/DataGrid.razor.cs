@@ -11,9 +11,10 @@ using Microsoft.JSInterop;
 namespace Basalto.Blazor.Components;
 
 /// <summary>
-/// Read-only data grid with in-memory (<see cref="ItemsSource"/>) or remote (<see cref="DataProvider"/>)
+/// Data grid with in-memory (<see cref="ItemsSource"/>) or remote (<see cref="DataProvider"/>)
 /// binding, pagination through <see cref="BasaltoPagination"/>, single and multi-column sorting, row or cell
-/// selection, full keyboard navigation, TSV clipboard output and optional fixed or variable row virtualization.
+/// selection, full keyboard navigation, TSV clipboard output, optional fixed or variable row virtualization
+/// and optional in-cell editing (<see cref="EditMode"/>).
 /// </summary>
 /// <typeparam name="TItem">Row item type.</typeparam>
 public partial class DataGrid<TItem> : IAsyncDisposable
@@ -122,6 +123,38 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool Virtualize { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets the editing mode. <see cref="GridEditMode.None"/> keeps the grid read-only
+    /// (v1 behavior); <see cref="GridEditMode.Cell"/> edits one cell at a time. Defaults to <see cref="GridEditMode.None"/>.
+    /// </summary>
+    [Parameter]
+    public GridEditMode EditMode { get; set; } = GridEditMode.None;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the active edit commits when the editor loses focus or another
+    /// cell is activated. When <see langword="false"/>, changing cells cancels the active edit instead.
+    /// Defaults to <see langword="true"/>.
+    /// </summary>
+    [Parameter]
+    public bool AutoCommitOnFocusLost { get; set; } = true;
+
+    /// <summary>Gets or sets the callback invoked after an edit is requested for a cell and before editing starts.</summary>
+    [Parameter]
+    public EventCallback<DataGridCellEditRequestedEventArgs<TItem>> CellEditRequested { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback invoked before a valid edit is committed. Set
+    /// <see cref="DataGridCellEditEndingEventArgs{TItem, TValue}.Cancel"/> to keep editing.
+    /// </summary>
+    [Parameter]
+    public EventCallback<DataGridCellEditEndingEventArgs<TItem, object?>> CellEditEnding { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback invoked after an edit finishes as committed, cancelled or failed validation.
+    /// </summary>
+    [Parameter]
+    public EventCallback<DataGridCellEditEndedEventArgs<TItem, object?>> CellEditEnded { get; set; }
+
     /// <summary>Gets or sets the fixed row height in pixels used by virtual scrolling. Defaults to 36.</summary>
     [Parameter]
     public double RowHeight { get; set; } = 36;
@@ -169,6 +202,23 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Gets a snapshot of the current selection and active cell.</summary>
     public GridSelectionChange Selection => BuildSelectionChange();
+
+    /// <summary>Gets a snapshot of the cell currently being edited, keyed by page row and column indexes.</summary>
+    public IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<TItem, object?>> EditingCells
+    {
+        get
+        {
+            if (_activeEditCell is not GridCell cell || _activeEditContext is null)
+            {
+                return new Dictionary<(int Row, int Column), DataGridCellEditContext<TItem, object?>>();
+            }
+
+            return new Dictionary<(int Row, int Column), DataGridCellEditContext<TItem, object?>>
+            {
+                [(cell.Row, cell.Column)] = _activeEditContext,
+            };
+        }
+    }
 
     private string CssClass => ClassMerge.Merge("bsl-datagrid", AdditionalAttributes);
 
@@ -237,6 +287,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        await DiscardEditingAsync();
         await ResetSelectionAsync(notify: true);
         Task load = _engine.RefreshAsync();
         UpdateRenderPlan();
@@ -316,11 +367,13 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
         if (rebuildEngine)
         {
+            DiscardEditingState();
             RebuildEngine(itemsSource, dataProvider, columns);
         }
         else if (PageSize != _lastPageSizeParameter)
         {
             _lastPageSizeParameter = PageSize;
+            DiscardEditingState();
             _selection.Reset();
             _activeColumn = 0;
             _pendingFocusCell = null;
@@ -328,9 +381,15 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
         else if (selectionUnitChanged)
         {
+            DiscardEditingState();
             _selection.Reset();
             _activeColumn = 0;
             _pendingFocusCell = null;
+        }
+
+        if (EditMode == GridEditMode.None && (IsEditing || _cellErrors.Count > 0))
+        {
+            DiscardEditingState();
         }
 
         UpdateRenderPlan();
@@ -388,6 +447,24 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                 }
 
                 _viewportAttached = false;
+            }
+        }
+
+        if (_focusEditor && IsEditing)
+        {
+            _focusEditor = false;
+            try
+            {
+                await _editInputElement.FocusAsync();
+            }
+            catch (JSException)
+            {
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
             }
         }
 
@@ -490,6 +567,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(SelectionUnit), SelectionUnit, "Unknown selection unit.");
         }
+
+        if (EditMode is not (GridEditMode.None or GridEditMode.Cell))
+        {
+            throw new ArgumentOutOfRangeException(nameof(EditMode), EditMode, "Unknown edit mode.");
+        }
     }
 
     private static GridColumn<TItem>[] ValidateColumns(IReadOnlyList<GridColumn<TItem>>? columns)
@@ -531,6 +613,22 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                 throw new ArgumentOutOfRangeException(nameof(columns), column.Alignment, "Unknown column alignment.");
             }
 
+            if (column.EditorKind is not (GridEditorKind.Text
+                or GridEditorKind.Number
+                or GridEditorKind.Date
+                or GridEditorKind.CheckBox
+                or GridEditorKind.Multiline))
+            {
+                throw new ArgumentOutOfRangeException(nameof(columns), column.EditorKind, "Unknown editor kind.");
+            }
+
+            if (column.Editable && column.EditValueSelector is null)
+            {
+                throw new ArgumentException(
+                    $"Editable column '{column.Key}' must provide an EditValueSelector.",
+                    nameof(columns));
+            }
+
             result[i] = column;
         }
 
@@ -555,7 +653,15 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                     || !Equals(a.SortKeySelector, b.SortKeySelector)
                     || !Equals(a.CellTemplate, b.CellTemplate)
                     || a.Sortable != b.Sortable
-                    || a.Alignment != b.Alignment))
+                    || a.Alignment != b.Alignment
+                    || a.Editable != b.Editable
+                    || a.EditorKind != b.EditorKind
+                    || !Equals(a.EditValueSelector, b.EditValueSelector)
+                    || !Equals(a.EditValueSetter, b.EditValueSetter)
+                    || !Equals(a.EditValueType, b.EditValueType)
+                    || !Equals(a.EditValueFormatter, b.EditValueFormatter)
+                    || !Equals(a.EditValueParser, b.EditValueParser)
+                    || !Equals(a.EditValidator, b.EditValidator)))
             {
                 return false;
             }
@@ -665,6 +771,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        await DiscardEditingAsync();
         await ResetSelectionAsync(notify: true);
         _ = _engine.RefreshAsync();
         UpdateRenderPlan();
@@ -823,6 +930,21 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        if (IsEditingCell(cell))
+        {
+            return;
+        }
+
+        if (IsEditing && !await EndCurrentEditForCellChangeAsync())
+        {
+            return;
+        }
+
+        if (cell.Row >= _items.Count || cell.Column >= _columns.Count)
+        {
+            return;
+        }
+
         GridSelectionChange before = BuildSelectionChange();
         ApplySelectionCore(cell, ClickIntent(args.ShiftKey, args.CtrlKey || args.MetaKey, SelectionMode));
         GridSelectionChange after = BuildSelectionChange();
@@ -838,6 +960,26 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     {
         if (_items.Count == 0 || _columns.Count == 0)
         {
+            return;
+        }
+
+        if (IsEditingCell(cell))
+        {
+            return;
+        }
+
+        if (IsEditing && !await EndCurrentEditForCellChangeAsync())
+        {
+            return;
+        }
+
+        if (args.Key is "Enter" or "F2")
+        {
+            if (CanEditCell(cell))
+            {
+                await BeginEditAsync(cell.Row, cell.Column);
+            }
+
             return;
         }
 
@@ -1023,6 +1165,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         bool multiColumn = args.ShiftKey;
         IReadOnlyList<SortDescriptor> proposed = ComputeNextSort(_engine.SortDescriptors, key, multiColumn);
         await Sorting.InvokeAsync(proposed);
+        await DiscardEditingAsync();
         await ResetSelectionAsync(notify: true);
         _ = _engine.ToggleSortAsync(key, multiColumn: multiColumn, cancellationToken: default, resetPage: ResetPageOnSort);
         UpdateRenderPlan();
@@ -1080,6 +1223,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        await DiscardEditingAsync();
         await ResetSelectionAsync(notify: true);
         _ = _engine.SetPageAsync(pageIndex);
         UpdateRenderPlan();
@@ -1094,6 +1238,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        await DiscardEditingAsync();
         await ResetSelectionAsync(notify: true);
         _ = _engine.SetPageSizeAsync(pageSize);
         UpdateRenderPlan();
@@ -1167,7 +1312,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             _ => string.Empty,
         });
 
-    private string CellClass(GridColumn<TItem> column, bool selected)
+    private string CellClass(GridColumn<TItem> column, GridCell cell, bool selected)
     {
         string headerAlignment = column.Alignment switch
         {
@@ -1178,7 +1323,12 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         string selectedClass = SelectionUnit == GridSelectionUnit.Cell && selected
             ? " bsl-datagrid__cell--selected"
             : string.Empty;
-        return "bsl-datagrid__cell" + headerAlignment + selectedClass;
+        string stateClass = IsEditingCell(cell)
+            ? " bsl-datagrid__cell--editing"
+            : HasCellError(cell)
+                ? " bsl-datagrid__cell--error"
+                : string.Empty;
+        return "bsl-datagrid__cell" + headerAlignment + selectedClass + stateClass;
     }
 
     private bool IsRowSelected(int row) => SelectionUnit == GridSelectionUnit.Row && _selection.IsSelected(row);

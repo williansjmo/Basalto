@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Basalto.Core.Data
 @using Basalto.Core.Selection
+@using Basalto.Core.Validation
 @using Basalto.Blazor.Components
 
 <div class="gallery-demo">
@@ -33,6 +34,20 @@
                   OnCopy="HandleCopy" />
         <p class="gallery-demo__status">Pulsa Ctrl+C sobre una celda con celdas seleccionadas.</p>
         <pre class="gallery-demo__output" aria-live="polite">@_copied</pre>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datagrid-editable">
+        <h2 id="datagrid-editable">Edición en celda con validación</h2>
+        <DataGrid ItemsSource="_editableOrders"
+                  Columns="EditableColumns"
+                  EditMode="GridEditMode.Cell"
+                  PageSize="10"
+                  PageSizeOptions="PageSizes"
+                  AriaLabel="Pedidos editables"
+                  id="demo-grid-editable"
+                  CellEditEnded="EditEndedCallback" />
+        <p class="gallery-demo__status">Pulsa Enter, F2 o doble clic sobre una celda editable; Enter confirma, Esc cancela y al perder el foco se confirma automáticamente.</p>
+        <p class="gallery-demo__status" aria-live="polite">@_editStatus</p>
     </section>
 
     <section class="gallery-demo__section" aria-labelledby="datagrid-pagination">
@@ -103,12 +118,116 @@
         },
     ];
 
+    private static readonly ValidationRule<string> CustomerRequired =
+        ValidationRules.Required("El cliente es obligatorio.", "required");
+
+    private static readonly ValidationRule<int> AmountPositive =
+        new(amount => amount > 0, "El importe debe ser mayor que cero.", "range");
+
+    private static readonly ValidationRule<string> NotesMaxLength =
+        ValidationRules.MaxLength(120, "Las notas admiten como máximo 120 caracteres.", "maxLength");
+
+    private static readonly IReadOnlyList<GridColumn<EditableOrder>> EditableColumns =
+    [
+        new GridColumn<EditableOrder>
+        {
+            Key = "id",
+            Header = "Pedido",
+            TextSelector = order => order.Id,
+            SortKeySelector = order => order.Id,
+        },
+        new GridColumn<EditableOrder>
+        {
+            Key = "customer",
+            Header = "Cliente",
+            TextSelector = order => order.Customer,
+            SortKeySelector = order => order.Customer,
+            Editable = true,
+            EditorKind = GridEditorKind.Text,
+            EditValueSelector = order => order.Customer,
+            EditValueSetter = (order, value) => order.Customer = value as string ?? string.Empty,
+            EditValidator = value =>
+                value is string customer && CustomerRequired.IsValid(customer)
+                    ? []
+                    : [CustomerRequired.Message],
+        },
+        new GridColumn<EditableOrder>
+        {
+            Key = "amount",
+            Header = "Importe",
+            TextSelector = order => FormattableString.Invariant($"{order.Amount:N0} €"),
+            SortKeySelector = order => order.Amount,
+            Alignment = GridColumnAlignment.End,
+            Editable = true,
+            EditorKind = GridEditorKind.Number,
+            EditValueType = typeof(int),
+            EditValueSelector = order => order.Amount,
+            EditValueSetter = (order, value) => order.Amount = Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture),
+            EditValidator = value =>
+                value is int amount && AmountPositive.IsValid(amount)
+                    ? []
+                    : [AmountPositive.Message],
+        },
+        new GridColumn<EditableOrder>
+        {
+            Key = "due",
+            Header = "Entrega",
+            TextSelector = order => order.DueDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+            SortKeySelector = order => order.DueDate,
+            Editable = true,
+            EditorKind = GridEditorKind.Date,
+            EditValueType = typeof(DateOnly),
+            EditValueSelector = order => order.DueDate,
+            EditValueSetter = (order, value) => order.DueDate = value is DateOnly date ? date : default,
+        },
+        new GridColumn<EditableOrder>
+        {
+            Key = "priority",
+            Header = "Prioritario",
+            TextSelector = order => order.Priority ? "Sí" : "No",
+            SortKeySelector = order => order.Priority,
+            Alignment = GridColumnAlignment.Center,
+            Editable = true,
+            EditorKind = GridEditorKind.CheckBox,
+            EditValueSelector = order => order.Priority,
+            EditValueSetter = (order, value) => order.Priority = value is bool flag && flag,
+        },
+        new GridColumn<EditableOrder>
+        {
+            Key = "notes",
+            Header = "Notas",
+            TextSelector = order => order.Notes,
+            Editable = true,
+            EditorKind = GridEditorKind.Multiline,
+            EditValueSelector = order => order.Notes,
+            EditValueSetter = (order, value) => order.Notes = value as string ?? string.Empty,
+            EditValidator = value =>
+                value is string notes && NotesMaxLength.IsValid(notes)
+                    ? []
+                    : [NotesMaxLength.Message],
+        },
+    ];
+
+    private readonly EditableOrder[] _editableOrders = Enumerable.Range(1, 12)
+        .Select(index => new EditableOrder
+        {
+            Id = $"PED-{2000 + index}",
+            Customer = Customers[(index - 1) % Customers.Length],
+            Region = Regions[(index - 1) % Regions.Length],
+            Amount = ((index * 173) % 900) + 100,
+            DueDate = new DateOnly(2026, 12, 1).AddDays(index * 3),
+            Priority = index % 4 == 0,
+            Notes = $"Entrega en oficina {index}",
+        })
+        .ToArray();
+
     private string _selectionStatus = "Selección: ninguna fila.";
     private string _sortStatus = "Sin ordenar";
     private string _pageStatus = "Página 1 (10 por página, 34 filas)";
     private string _copied = string.Empty;
     private int _standalonePage;
     private int _standalonePageSize = 10;
+    private string _editStatus = "Sin ediciones todavía.";
 
     private void HandleSelectionChanged(GridSelectionChange change)
     {
@@ -132,6 +251,18 @@
 
     private void HandleCopy(string tsv) => _copied = tsv;
 
+    private EventCallback<DataGridCellEditEndedEventArgs<EditableOrder, object?>> EditEndedCallback =>
+        EventCallback.Factory.Create<DataGridCellEditEndedEventArgs<EditableOrder, object?>>(this, HandleEditEnded);
+
+    private void HandleEditEnded(DataGridCellEditEndedEventArgs<EditableOrder, object?> args)
+    {
+        _editStatus = args.Committed
+            ? $"Confirmado {args.Context.ColumnKey} en la fila {args.Context.RowIndex + 1}: {args.Context.ProposedValue}."
+            : args.Context.State == CellEditState.Error
+                ? $"Error de validación en {args.Context.ColumnKey}: {string.Join(" ", args.Context.Errors.Select(error => error.Message))}"
+                : $"Edición cancelada en la fila {args.Context.RowIndex + 1}.";
+    }
+
     private void HandleStandalonePageChanged(int pageIndex) => _standalonePage = pageIndex;
 
     private void HandleStandalonePageSizeChanged(int pageSize)
@@ -141,4 +272,21 @@
     }
 
     private sealed record OrderRow(string Id, string Customer, string Region, int Amount);
+
+    private sealed class EditableOrder
+    {
+        public string Id { get; init; } = string.Empty;
+
+        public string Customer { get; set; } = string.Empty;
+
+        public string Region { get; init; } = string.Empty;
+
+        public int Amount { get; set; }
+
+        public DateOnly DueDate { get; set; }
+
+        public bool Priority { get; set; }
+
+        public string Notes { get; set; } = string.Empty;
+    }
 }

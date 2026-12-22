@@ -30,6 +30,14 @@
     { "foreground": "color.info.onDefault", "background": "color.info.default", "minimum": "text" },
     { "foreground": "color.info.onContainer", "background": "color.info.container", "minimum": "text" },
 
+    { "foreground": "color.gridCellEditingBorder", "background": "color.surface.raised", "minimum": "nonText" },
+    { "foreground": "color.gridCellEditingBorder", "background": "color.gridCellEditingBackground", "minimum": "nonText" },
+    { "foreground": "color.gridCellErrorBorder", "background": "color.surface.raised", "minimum": "nonText" },
+    { "foreground": "color.gridCellErrorBorder", "background": "color.gridCellEditingBackground", "minimum": "nonText" },
+    { "foreground": "color.gridCellErrorText", "background": "color.surface.raised", "minimum": "text" },
+    { "foreground": "color.gridCellErrorText", "background": "color.gridCellEditingBackground", "minimum": "text" },
+    { "foreground": "color.gridCellErrorText", "background": "color.danger.container", "minimum": "text" },
+
     { "foreground": "color.data.series.1", "background": "color.surface.base", "minimum": "nonText" },
     { "foreground": "color.data.series.1", "background": "color.surface.raised", "minimum": "nonText" },
     { "foreground": "color.data.series.2", "background": "color.surface.base", "minimum": "nonText" },

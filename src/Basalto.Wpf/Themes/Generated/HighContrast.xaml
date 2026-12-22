@@ -31,6 +31,14 @@
     <SolidColorBrush x:Key="BasaltoBrushOnAccent" Color="{StaticResource BasaltoColorOnAccent}" />
     <Color x:Key="BasaltoColorFocusRing">#FF00FFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushFocusRing" Color="{StaticResource BasaltoColorFocusRing}" />
+    <Color x:Key="BasaltoColorGridCellEditingBorder">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridCellEditingBorder" Color="{StaticResource BasaltoColorGridCellEditingBorder}" />
+    <Color x:Key="BasaltoColorGridCellEditingBackground">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridCellEditingBackground" Color="{StaticResource BasaltoColorGridCellEditingBackground}" />
+    <Color x:Key="BasaltoColorGridCellErrorBorder">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridCellErrorBorder" Color="{StaticResource BasaltoColorGridCellErrorBorder}" />
+    <Color x:Key="BasaltoColorGridCellErrorText">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridCellErrorText" Color="{StaticResource BasaltoColorGridCellErrorText}" />
     <Color x:Key="BasaltoColorDangerContainer">#FF4D0000</Color>
     <SolidColorBrush x:Key="BasaltoBrushDangerContainer" Color="{StaticResource BasaltoColorDangerContainer}" />
     <Color x:Key="BasaltoColorDangerOnContainer">#FFFFFFFF</Color>
@@ -267,6 +275,16 @@
     <SolidColorBrush x:Key="BasaltoBrushGridErrorText" Color="{StaticResource BasaltoColorGridErrorText}" />
     <Color x:Key="BasaltoColorGridErrorSurface">#FF4D0000</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridErrorSurface" Color="{StaticResource BasaltoColorGridErrorSurface}" />
+    <Color x:Key="BasaltoColorGridEditSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridEditSurface" Color="{StaticResource BasaltoColorGridEditSurface}" />
+    <Color x:Key="BasaltoColorGridEditBorder">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridEditBorder" Color="{StaticResource BasaltoColorGridEditBorder}" />
+    <Color x:Key="BasaltoColorGridEditErrorSurface">#FF4D0000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridEditErrorSurface" Color="{StaticResource BasaltoColorGridEditErrorSurface}" />
+    <Color x:Key="BasaltoColorGridEditErrorBorder">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridEditErrorBorder" Color="{StaticResource BasaltoColorGridEditErrorBorder}" />
+    <Color x:Key="BasaltoColorGridEditErrorText">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridEditErrorText" Color="{StaticResource BasaltoColorGridEditErrorText}" />
     <Color x:Key="BasaltoColorPaginationSurface">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationSurface" Color="{StaticResource BasaltoColorPaginationSurface}" />
     <Color x:Key="BasaltoColorPaginationText">#FFFFFFFF</Color>

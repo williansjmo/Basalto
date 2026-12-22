@@ -10,7 +10,7 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 | # | Control | Descripción | Tecnologías | Estado | RFC |
 |---|---------|-------------|-------------|--------|-----|
-| 1 | **DataGrid editable** | Edición in-place de celdas, commit/cancel, validación por celda, `GridEditMode.Cell` | Todas | Planificado | RFC 0001 (borrador) |
+| 1 | **DataGrid editable** | Edición in-place de celdas, commit/cancel, validación por celda, `GridEditMode.Cell` | Blazor (preview); Razor SSR, WPF, WinForms y MAUI pendientes | En progreso (borrador RFC 0001) | RFC 0001 (borrador) |
 | 2 | **DataGrid filtrado** | Filtro por columna, operadores (`=`, `!=`, `>`, `<`, `contains`, `startsWith`), barra de filtro global | Web, WPF, WinForms, MAUI | Planificado | RFC 0002 (borrador) |
 | 3 | **DataGrid agrupación** | Agrupación por columna, filas de grupo colapsables, agregados por grupo | Web, WPF, WinForms | Planificado | RFC 0003 (borrador) |
 | 4 | **DataGrid agregados/pies** | Sumas, promedios, conteos en pies de columna y de grid | Todas | Planificado | Pendiente |
@@ -44,7 +44,7 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 | `IGridDataGroup<T>` | Agrupación por clave con agregados | RFC 0003 (borrador) |
 | `IGridDataAggregate<T>` | Sum, avg, count, min, max por columna y grupo | Pendiente |
 | `IGridDataExport` | Exportación a CSV, TSV, XLSX, PDF | RFC 0004 (borrador) |
-| `IGridDataEditor<TItem, TValue>` | Edición de celda con commit/cancel y validación | RFC 0001 (borrador) |
+| Contexto y reglas de edición | Edición de celda con commit/cancel, validación y estado (`DataGridCellEditContext<TItem, TValue>`, `CellEditState`, `ValidationEngine`/`ValidationRule<T>`, `ValidationRules`) | RFC 0001 (borrador; preview Core + Blazor) |
 | `IGridDataTree<T>` | Datos jerárquicos con expansión/lazy-load | RFC 0006 (borrador) |
 
 ## Hitos estimados
@@ -69,4 +69,4 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 ## Decisión
 
-Pendiente de RFC aprobado para cada grupo de controles. RFC 0001 (DataGrid editable) está en borrador y requiere 7 días de comentarios antes de poder implementarse.
+Pendiente de RFC aprobado para cada grupo de controles. RFC 0001 (DataGrid editable) está en borrador y requiere 7 días de comentarios antes de poder considerarse aprobado; Core y Blazor cuentan con una implementación preview en el branch del RFC (edición en celda con validación, temas y tests), sin extenderla aún al resto de hosts.

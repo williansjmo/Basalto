@@ -150,6 +150,15 @@ public static class ContrastAudit
         rules.Add(new Rule("color.border.strong", "color.surface.base", ContrastRequirement.NonText, palette => palette.BorderStrong, palette => palette.SurfaceBase));
         rules.Add(new Rule("color.border.strong", "color.surface.raised", ContrastRequirement.NonText, palette => palette.BorderStrong, palette => palette.SurfaceRaised));
 
+        // Grid cell editing and validation states.
+        rules.Add(new Rule("color.gridCellEditingBorder", "color.surface.raised", ContrastRequirement.NonText, palette => palette.GridCellEditingBorder, palette => palette.SurfaceRaised));
+        rules.Add(new Rule("color.gridCellEditingBorder", "color.gridCellEditingBackground", ContrastRequirement.NonText, palette => palette.GridCellEditingBorder, palette => palette.GridCellEditingBackground));
+        rules.Add(new Rule("color.gridCellErrorBorder", "color.surface.raised", ContrastRequirement.NonText, palette => palette.GridCellErrorBorder, palette => palette.SurfaceRaised));
+        rules.Add(new Rule("color.gridCellErrorBorder", "color.gridCellEditingBackground", ContrastRequirement.NonText, palette => palette.GridCellErrorBorder, palette => palette.GridCellEditingBackground));
+        rules.Add(new Rule("color.gridCellErrorText", "color.surface.raised", ContrastRequirement.Text, palette => palette.GridCellErrorText, palette => palette.SurfaceRaised));
+        rules.Add(new Rule("color.gridCellErrorText", "color.gridCellEditingBackground", ContrastRequirement.Text, palette => palette.GridCellErrorText, palette => palette.GridCellEditingBackground));
+        rules.Add(new Rule("color.gridCellErrorText", "color.danger.container", ContrastRequirement.Text, palette => palette.GridCellErrorText, palette => palette.DangerContainer));
+
         // Status roles.
         AddStatus(rules, "danger", palette => palette.DangerDefault, palette => palette.DangerOnDefault, palette => palette.DangerContainer, palette => palette.DangerOnContainer);
         AddStatus(rules, "success", palette => palette.SuccessDefault, palette => palette.SuccessOnDefault, palette => palette.SuccessContainer, palette => palette.SuccessOnContainer);

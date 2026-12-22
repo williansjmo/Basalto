@@ -73,14 +73,57 @@
                                 GridCell cell = new(capturedRow, capturedCol);
                                 bool cellSelected = IsCellSelected(cell);
                                 <td role="gridcell"
-                                    class="@CellClass(column, cellSelected)"
+                                    class="@CellClass(column, cell, cellSelected)"
                                     tabindex="@(RovingCell == cell ? "0" : "-1")"
                                     data-row="@capturedRow"
                                     data-col="@capturedCol"
                                     aria-selected="@CellAriaSelected(cellSelected)"
+                                    aria-invalid="@CellAriaInvalid(cell)"
+                                    aria-describedby="@CellAriaDescribedBy(cell)"
+                                    title="@CellErrorTitle(cell)"
                                     @onclick="args => HandleCellClickAsync(cell, args)"
+                                    @ondblclick="args => HandleCellDoubleClickAsync(cell)"
                                     @onkeydown="args => HandleCellKeyDownAsync(cell, args)">
-                                    @if (column.CellTemplate is not null)
+                                    @if (IsEditingCell(cell))
+                                    {
+                                        @if (column.EditorKind == GridEditorKind.CheckBox)
+                                        {
+                                            <input type="checkbox"
+                                                   class="bsl-datagrid__editor bsl-datagrid__editor--checkbox"
+                                                   checked="@_editBool"
+                                                   aria-label="@column.Header"
+                                                   @ref="_editInputElement"
+                                                   @onchange="HandleEditorBoolChangedAsync"
+                                                   @onkeydown="HandleEditorKeyDownAsync"
+                                                   @onkeydown:stopPropagation
+                                                   @onblur="HandleEditorBlurAsync" />
+                                        }
+                                        else if (column.EditorKind == GridEditorKind.Multiline)
+                                        {
+                                            <textarea class="bsl-datagrid__editor bsl-datagrid__editor--multiline"
+                                                      rows="1"
+                                                      aria-label="@column.Header"
+                                                      @ref="_editInputElement"
+                                                      @oninput="HandleEditorTextInput"
+                                                      @onkeydown="HandleEditorKeyDownAsync"
+                                                      @onkeydown:stopPropagation
+                                                      @onblur="HandleEditorBlurAsync">@_editText</textarea>
+                                        }
+                                        else
+                                        {
+                                            <input type="@InputType(column)"
+                                                   class="bsl-datagrid__editor"
+                                                   value="@_editText"
+                                                   step="@InputStep(column)"
+                                                   aria-label="@column.Header"
+                                                   @ref="_editInputElement"
+                                                   @oninput="HandleEditorTextInput"
+                                                   @onkeydown="HandleEditorKeyDownAsync"
+                                                   @onkeydown:stopPropagation
+                                                   @onblur="HandleEditorBlurAsync" />
+                                        }
+                                    }
+                                    else if (column.CellTemplate is not null)
                                     {
                                         @column.CellTemplate(item)
                                     }
@@ -102,6 +145,10 @@
             </tbody>
         </table>
     </div>
+    @if (HasValidationAlert)
+    {
+        <div class="bsl-datagrid__validation" role="alert" id="@ValidationRegionId">@ValidationAlertText</div>
+    }
     @if (IsLoading && HasVisibleRows)
     {
         <div class="bsl-datagrid__status" role="status" aria-live="polite">@LoadingText</div>

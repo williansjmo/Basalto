@@ -18,6 +18,10 @@
     <Color x:Key="BasaltoColorAccentPressed">#1B378A</Color>
     <Color x:Key="BasaltoColorOnAccent">#FFFFFF</Color>
     <Color x:Key="BasaltoColorFocusRing">#2753D6</Color>
+    <Color x:Key="BasaltoColorGridCellEditingBorder">#2753D6</Color>
+    <Color x:Key="BasaltoColorGridCellEditingBackground">#EEF4FF</Color>
+    <Color x:Key="BasaltoColorGridCellErrorBorder">#D92D20</Color>
+    <Color x:Key="BasaltoColorGridCellErrorText">#B42318</Color>
     <Color x:Key="BasaltoColorDangerContainer">#FEF3F2</Color>
     <Color x:Key="BasaltoColorDangerOnContainer">#912018</Color>
     <Color x:Key="BasaltoColorDangerDefault">#D92D20</Color>

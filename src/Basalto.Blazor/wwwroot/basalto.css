@@ -172,6 +172,14 @@
 
     --bsl-color-focus-ring: var(--bsl-color-accent-600);
 
+    --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-600);
+
+    --bsl-color-grid-cell-editing-background: var(--bsl-color-accent-50);
+
+    --bsl-color-grid-cell-error-border: var(--bsl-color-danger-600);
+
+    --bsl-color-grid-cell-error-text: var(--bsl-color-danger-700);
+
     --bsl-color-danger-container: var(--bsl-color-danger-50);
 
     --bsl-color-danger-on-container: var(--bsl-color-danger-800);
@@ -388,6 +396,11 @@
     --bsl-grid-focus-ring-width: var(--bsl-focus-ring-width);
     --bsl-grid-error-text: var(--bsl-color-danger-default);
     --bsl-grid-error-surface: var(--bsl-color-danger-container);
+    --bsl-grid-edit-surface: var(--bsl-color-grid-cell-editing-background);
+    --bsl-grid-edit-border: var(--bsl-color-grid-cell-editing-border);
+    --bsl-grid-edit-error-surface: var(--bsl-color-danger-container);
+    --bsl-grid-edit-error-border: var(--bsl-color-grid-cell-error-border);
+    --bsl-grid-edit-error-text: var(--bsl-color-grid-cell-error-text);
     --bsl-grid-viewport-max-height: 22rem;
     --bsl-pagination-gap: var(--bsl-space-4);
     --bsl-pagination-padding-block: var(--bsl-space-8);
@@ -472,6 +485,14 @@
 
       --bsl-color-focus-ring: var(--bsl-color-accent-300);
 
+      --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-300);
+
+      --bsl-color-grid-cell-editing-background: var(--bsl-color-accent-950);
+
+      --bsl-color-grid-cell-error-border: var(--bsl-color-danger-400);
+
+      --bsl-color-grid-cell-error-text: var(--bsl-color-danger-400);
+
       --bsl-color-danger-container: var(--bsl-color-danger-950);
 
       --bsl-color-danger-on-container: var(--bsl-color-danger-100);
@@ -555,6 +576,14 @@
 
       --bsl-color-focus-ring: #00FFFF;
 
+      --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-default);
+
+      --bsl-color-grid-cell-editing-background: var(--bsl-color-surface-raised);
+
+      --bsl-color-grid-cell-error-border: var(--bsl-color-danger-default);
+
+      --bsl-color-grid-cell-error-text: var(--bsl-color-danger-default);
+
       --bsl-color-danger-container: #4D0000;
 
       --bsl-color-danger-on-container: #FFFFFF;
@@ -636,6 +665,14 @@
 
     --bsl-color-focus-ring: var(--bsl-color-accent-300);
 
+    --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-300);
+
+    --bsl-color-grid-cell-editing-background: var(--bsl-color-accent-950);
+
+    --bsl-color-grid-cell-error-border: var(--bsl-color-danger-400);
+
+    --bsl-color-grid-cell-error-text: var(--bsl-color-danger-400);
+
     --bsl-color-danger-container: var(--bsl-color-danger-950);
 
     --bsl-color-danger-on-container: var(--bsl-color-danger-100);
@@ -715,6 +752,14 @@
     --bsl-color-on-accent: #000000;
 
     --bsl-color-focus-ring: #00FFFF;
+
+    --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-default);
+
+    --bsl-color-grid-cell-editing-background: var(--bsl-color-surface-raised);
+
+    --bsl-color-grid-cell-error-border: var(--bsl-color-danger-default);
+
+    --bsl-color-grid-cell-error-text: var(--bsl-color-danger-default);
 
     --bsl-color-danger-container: #4D0000;
 
@@ -2072,6 +2117,58 @@
     outline-offset: -2px;
   }
 
+  :where(.bsl-datagrid__cell--editing) {
+    padding: 0;
+    background-color: var(--bsl-grid-edit-surface);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-edit-border);
+  }
+
+  :where(.bsl-datagrid__cell--error) {
+    background-color: var(--bsl-grid-edit-error-surface);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-edit-error-border);
+  }
+
+  :where(.bsl-datagrid__editor) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    padding: 0 var(--bsl-grid-cell-padding-inline);
+    font: inherit;
+    color: var(--bsl-grid-text);
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :where(.bsl-datagrid__editor):focus-visible {
+    outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
+    outline-offset: -2px;
+  }
+
+  :where(.bsl-datagrid__editor--multiline) {
+    padding-block: var(--bsl-space-4);
+    line-height: var(--bsl-font-line-height-tight);
+    resize: none;
+  }
+
+  :where(.bsl-datagrid__editor--checkbox) {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0 var(--bsl-grid-cell-padding-inline);
+    vertical-align: middle;
+    accent-color: var(--bsl-grid-edit-border);
+  }
+
+  :where(.bsl-datagrid__validation) {
+    padding: var(--bsl-space-8) var(--bsl-grid-cell-padding-inline);
+    font-size: var(--bsl-font-size-label);
+    color: var(--bsl-grid-edit-error-text);
+    background-color: var(--bsl-grid-edit-error-surface);
+    border-block-start: 1px solid var(--bsl-grid-edit-error-border);
+  }
+
   :where(.bsl-datagrid__message) {
     padding: var(--bsl-space-24) var(--bsl-grid-cell-padding-inline);
     color: var(--bsl-grid-muted-text);
@@ -2630,6 +2727,31 @@
   :where(.bsl-datagrid__cell):focus-visible,
   :where(.bsl-datagrid__retry):focus-visible {
     outline-color: Highlight;
+  }
+
+  :where(.bsl-datagrid__cell--editing) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    background-color: Canvas;
+  }
+
+  :where(.bsl-datagrid__cell--error) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  :where(.bsl-datagrid__editor) {
+    color: FieldText;
+    background-color: Field;
+    border-color: FieldText;
+  }
+
+  :where(.bsl-datagrid__validation) {
+    color: CanvasText;
+    background-color: Canvas;
+    border-color: CanvasText;
   }
 
   :where(.bsl-pagination) {

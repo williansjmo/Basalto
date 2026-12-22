@@ -1591,6 +1591,58 @@ internal static class CssGenerator
     outline-offset: -2px;
   }
 
+  :where(.bsl-datagrid__cell--editing) {
+    padding: 0;
+    background-color: var(--bsl-grid-edit-surface);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-edit-border);
+  }
+
+  :where(.bsl-datagrid__cell--error) {
+    background-color: var(--bsl-grid-edit-error-surface);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-edit-error-border);
+  }
+
+  :where(.bsl-datagrid__editor) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    padding: 0 var(--bsl-grid-cell-padding-inline);
+    font: inherit;
+    color: var(--bsl-grid-text);
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :where(.bsl-datagrid__editor):focus-visible {
+    outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
+    outline-offset: -2px;
+  }
+
+  :where(.bsl-datagrid__editor--multiline) {
+    padding-block: var(--bsl-space-4);
+    line-height: var(--bsl-font-line-height-tight);
+    resize: none;
+  }
+
+  :where(.bsl-datagrid__editor--checkbox) {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0 var(--bsl-grid-cell-padding-inline);
+    vertical-align: middle;
+    accent-color: var(--bsl-grid-edit-border);
+  }
+
+  :where(.bsl-datagrid__validation) {
+    padding: var(--bsl-space-8) var(--bsl-grid-cell-padding-inline);
+    font-size: var(--bsl-font-size-label);
+    color: var(--bsl-grid-edit-error-text);
+    background-color: var(--bsl-grid-edit-error-surface);
+    border-block-start: 1px solid var(--bsl-grid-edit-error-border);
+  }
+
   :where(.bsl-datagrid__message) {
     padding: var(--bsl-space-24) var(--bsl-grid-cell-padding-inline);
     color: var(--bsl-grid-muted-text);
@@ -1861,6 +1913,31 @@ internal static class CssGenerator
   :where(.bsl-datagrid__cell):focus-visible,
   :where(.bsl-datagrid__retry):focus-visible {
     outline-color: Highlight;
+  }
+
+  :where(.bsl-datagrid__cell--editing) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    background-color: Canvas;
+  }
+
+  :where(.bsl-datagrid__cell--error) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  :where(.bsl-datagrid__editor) {
+    color: FieldText;
+    background-color: Field;
+    border-color: FieldText;
+  }
+
+  :where(.bsl-datagrid__validation) {
+    color: CanvasText;
+    background-color: Canvas;
+    border-color: CanvasText;
   }
 
   :where(.bsl-pagination) {

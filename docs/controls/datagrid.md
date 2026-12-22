@@ -1,17 +1,18 @@
 # DataGrid y BasaltoPagination
 
-Tabla de datos de **solo lectura** con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV y virtualización opcional de filas fijas o variables.
+Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables y **edición opcional en celda con validación** (RFC 0001 en borrador, preview Blazor).
 
 - **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR.
+- **Edición en celda:** Preview en Blazor (`EditMode="GridEditMode.Cell"`, validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`); implementada en Core y web dentro del borrador de RFC 0001, pendiente de aprobación y de extenderla a WPF, WinForms, MAUI y Razor SSR.
 - **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, columnas explícitas (`DataGridColumn`/`Columns`) o inferidas, observación de `INotifyCollectionChanged` en `ItemsSource`, ordenación de una columna, selección de fila o celda, copia TSV, virtualización opcional con altura fija o variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `MaxVisibleRows`, `Overscan`) y estados Loading/Empty/Error con reintento y anuncios semánticos; teclado de rejilla y reciclaje de celdas quedan pendientes (ver `docs/maui.md`).
-- **Galería Blazor:** `/controls/data-grid` (interactiva)
+- **Galería Blazor:** `/controls/data-grid` (interactiva, incluye grid editable con validación)
 - **Galería Razor:** `/controls/data-grid` (SSR con `GridQueryString` y enlaces GET)
 - **Componentes:** `Basalto.Blazor.Components.DataGrid<TItem>`, `Basalto.Blazor.Components.BasaltoPagination`
 - **Columna:** `Basalto.Blazor.Components.GridColumn<TItem>`
-- **Enums:** `GridColumnAlignment` (`Start`, `Center`, `End`), `GridSelectionUnit` (`Row`, `Cell`)
-- **Núcleo:** `GridDataEngine<TItem>`, `IGridDataProvider<TItem>`, `CollectionDataProvider<TItem>`, `PaginationState`, `SortDescriptor`, `GridQueryString`, `SelectionModel`, `GridKeyboardNavigator`, `ClipboardFormatter`, `HeightIndex`, `VirtualWindow`
+- **Enums:** `GridColumnAlignment` (`Start`, `Center`, `End`), `GridSelectionUnit` (`Row`, `Cell`), `GridEditorKind` (`Text`, `Number`, `Date`, `CheckBox`, `Multiline`), `GridEditMode` (`None`, `Cell`)
+- **Núcleo:** `GridDataEngine<TItem>`, `IGridDataProvider<TItem>`, `CollectionDataProvider<TItem>`, `PaginationState`, `SortDescriptor`, `GridQueryString`, `SelectionModel`, `GridKeyboardNavigator`, `ClipboardFormatter`, `HeightIndex`, `VirtualWindow`, `DataGridCellEditContext<TItem, TValue>`, `DataGridCellEditRequestedEventArgs<TItem>`, `DataGridCellEditEndingEventArgs<TItem, TValue>`, `DataGridCellEditEndedEventArgs<TItem, TValue>`, `CellEditState`
 
-> **Alcance v1:** sin edición, filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección.
+> **Alcance v1:** `EditMode` es `None` por defecto, por lo que el grid v1 sigue siendo de solo lectura; sin filtrado, agrupación, agregados/pies, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, tree, arrastre de columnas ni selección con casillas. La persistencia de selección entre páginas está fuera de v1; al cambiar de página o tamaño de página se limpia la selección. La edición en celda (`GridEditMode.Cell`) es una adición v2 opcional (RFC 0001 en borrador) y no rompe el contrato v1.
 
 ## Controles avanzados planificados para v2
 
@@ -19,7 +20,7 @@ Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v
 
 | Grupo | Controles / servicios | RFC |
 |-------|----------------------|-----|
-| **DataGrid avanzado** | Edición en celda (RFC 0001 borrador), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico | RFC 0001 (editable); los demás pendientes |
+| **DataGrid avanzado** | Edición en celda (RFC 0001 borrador; preview Blazor), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico | RFC 0001 (editable, borrador); los demás pendientes |
 | **Nuevos controles** | Tabs, TreeView, DatePicker, TimePicker, ColorPicker, Slider, Rating, FileInput/Upload, Dialog, Notification/Toast, Tooltip, Skeleton | Pendientes |
 | **Gráficos avanzados** | Apilados, 100% apilados, combinados, radar, caja (box-plot), OHLC, waterfall, heatmap, treemap | Pendientes |
 | **Utilidades** | QRCode, Barcode, SignaturePad, HtmlEditor (básico) | Pendientes |
@@ -45,6 +46,11 @@ Todos requieren RFC aprobado y periodo mínimo de 7 días de comentarios antes d
 | `Sorted` | `EventCallback<IReadOnlyList<SortDescriptor>>` | - | Descriptores activos después de aplicar el clic. |
 | `PageChanged` | `EventCallback<GridPageChange>` | - | Índice de página (base 0), tamaño y total tras cambiar de página o de tamaño. |
 | `OnCopy` | `EventCallback<string>` | - | Recibe el TSV generado al pulsar Ctrl+C sobre una celda con selección. |
+| `EditMode` | `GridEditMode` | `None` | `None` mantiene la solo lectura v1; `Cell` permite editar una celda a la vez. |
+| `AutoCommitOnFocusLost` | `bool` | `true` | Al perder el foco del editor o activar otra celda, `true` valida y confirma la edición; `false` la cancela. |
+| `CellEditRequested` | `EventCallback<DataGridCellEditRequestedEventArgs<TItem>>` | - | Se invoca al iniciar la edición, tras activar la celda y antes de mostrar el editor. |
+| `CellEditEnding` | `EventCallback<DataGridCellEditEndingEventArgs<TItem, object?>>` | - | Se invoca antes de confirmar una edición válida; `Cancel = true` detiene la confirmación y mantiene el editor abierto. |
+| `CellEditEnded` | `EventCallback<DataGridCellEditEndedEventArgs<TItem, object?>>` | - | Se invoca al terminar la edición: confirmada (`Committed = true`), cancelada o con error de validación. |
 | `Virtualize` | `bool` | `true` | Activa la ventana virtual cuando hay un viewport medido; desactivado renderiza todas las filas. |
 | `RowHeight` | `double` | `36` | Altura fija de fila en píxeles para la virtualización. |
 | `RowHeightSelector` | `Func<TItem, double>?` | `null` | Altura por fila en píxeles (virtualización variable). |
@@ -54,7 +60,72 @@ Todos requieren RFC aprobado y periodo mínimo de 7 días de comentarios antes d
 
 Los atributos adicionales se renderizan sobre la raíz `.bsl-datagrid` (la clase se fusiona con `ClassMerge`).
 
-Propiedades de solo lectura: `Pagination` (`PaginationState`), `SortDescriptors` (`IReadOnlyList<SortDescriptor>`) y `Selection` (`GridSelectionChange`).
+Propiedades de solo lectura: `Pagination` (`PaginationState`), `SortDescriptors` (`IReadOnlyList<SortDescriptor>`), `Selection` (`GridSelectionChange`) y `EditingCells` (`IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<TItem, object?>>` con la celda en edición, vacío si no hay ninguna).
+
+Métodos públicos de edición: `BeginEditAsync(int rowIndex, int columnIndex)`, `CommitEditAsync()` y `CancelEditAsync()`. `BeginEditAsync` lanza `InvalidOperationException` si `EditMode` no es `Cell` o la columna no es editable, y `ArgumentOutOfRangeException` si algún índice está fuera de rango; si ya hay una celda en edición la finaliza antes (confirma o cancela según `AutoCommitOnFocusLost`) y no cambia de celda si `CellEditEnding` lo cancela o la validación falla.
+
+### Columnas editables (`GridColumn<TItem>`)
+
+| Propiedad | Tipo | Predeterminado | Descripción |
+|---|---|---|---|
+| `Editable` | `bool` | `false` | Habilita la edición de la columna cuando el grid usa `GridEditMode.Cell`. Exige `EditValueSelector` (si no, `ArgumentException` al renderizar). |
+| `EditorKind` | `GridEditorKind` | `Text` | Editor renderizado: `Text` (`<input type="text">`), `Number` (`type="number" step="any"`), `Date` (`type="date"`), `CheckBox` (`<input type="checkbox">`) o `Multiline` (`<textarea>`). |
+| `EditValueSelector` | `Func<TItem, object?>?` | `null` | Obtiene el valor actual de la celda al iniciar la edición. |
+| `EditValueSetter` | `Action<TItem, object?>?` | `null` | Aplica el valor confirmado al elemento de fila. Si se omite, el consumidor persiste el valor en `CellEditEnding`/`CellEditEnded` o en `CellEditRequested`/fuente. |
+| `EditValueType` | `Type?` | `null` | Tipo destino del parser de texto por defecto cuando el valor actual es `null` o se necesita un tipo concreto. Si se omite se usa el tipo del valor actual o `double`/`DateOnly`/`bool`/`string` según `EditorKind`. |
+| `EditValueFormatter` | `Func<object?, string?>?` | `null` | Convierte el valor actual en texto del editor. Por defecto `Date` usa `yyyy-MM-dd` y el resto `IFormattable` con cultura invariante. |
+| `EditValueParser` | `Func<string?, object?>?` | `null` | Convierte el texto en valor. Las excepciones `FormatException`, `ArgumentException`, `InvalidCastException` y `OverflowException` se reportan como error de validación. |
+| `EditValidator` | `Func<object?, IReadOnlyList<string>>?` | `null` | Valida el valor propuesto y devuelve mensajes de error (los mensajes vacíos se ignoran). Suele combinarse con `ValidationRules` o reglas propias. |
+
+### Edición en celda
+
+- **Inicio:** doble clic sobre una celda editable, `Enter` o `F2` con la celda enfocada, o `BeginEditAsync`. Solo se edita una celda a la vez; la celda activa pasa a ser la celda en edición y se emite `CellEditRequested`.
+- **Editores:** `Text`, `Number` y `Date` usan `<input>` con `value` enlazado mediante `@oninput`; `Multiline` usa `<textarea>`; `CheckBox` confirma inmediatamente al cambiar.
+- **Confirmación:** `Enter` confirma en editores de una línea; en `Multiline`, `Enter` inserta salto de línea y `Ctrl+Enter`/`Meta+Enter` confirma. Al perder el foco del editor (o al activar otra celda) se confirma si `AutoCommitOnFocusLost` es `true`, o se cancela si es `false`. `CommitEditAsync()` confirma por programación.
+- **Cancelación:** `Escape` o `CancelEditAsync()` descartan el valor propuesto, limpian el error de la celda y emiten `CellEditEnded` con `Committed = false` y `State = Cancelled`.
+- **Validación:** antes de confirmar se convierte el texto con `EditValueParser` o el parser integrado y se llama a `EditValidator`. Si hay errores o el texto no se puede convertir, la edición termina en `CellEditState.Error`, el valor no se aplica, la celda expone `aria-invalid="true"`, `title` y la clase `bsl-datagrid__cell--error`, y se muestra la región `role="alert"` enlazada con `aria-describedby`. Volver a editar la celda limpia su error.
+- **Eventos y contexto:** `CellEditEnding` recibe `DataGridCellEditContext<TItem, object?>` con `CurrentValue`, `ProposedValue`, `CurrentItem`, `RowIndex`, `ColumnIndex`, `ColumnKey` y `State = Editing`; modificando `ProposedValue` se cambia el valor aplicado y `Cancel = true` reabre el editor. `CellEditEnded` recibe el contexto final (`Committed`, `Cancelled` o `Error`), `Errors` y `Committed`.
+- **Descartes:** cambiar de página o de tamaño, ordenar, refrescar o sustituir los datos descarta la edición activa emitiendo `CellEditEnded` con estado `Cancelled` y limpia los errores de celda. Cambiar `EditMode` a `None` también descarta el estado de edición.
+- **Persistencia:** el grid no persiste cambios por sí mismo; con `EditValueSetter` actualiza la fila en memoria y el consumidor debe guardar en su repositorio dentro de `CellEditEnding`/`CellEditEnded` (por ejemplo, si usa `DataProvider` remoto, llamar a su servicio y después a `RefreshAsync()`).
+- **Restricciones de datos:** `EditValueSetter` no se invoca si la validación falla o `CellEditEnding.Cancel` es `true`. Si la columna usa `EditValueSetter`, el valor actualizado se ve en la celda al confirmar; si se omite, la celda vuelve a mostrar el valor del origen.
+
+```csharp
+private static readonly ValidationRule<string> CustomerRequired =
+    ValidationRules.Required("El cliente es obligatorio.", "required");
+
+private static readonly GridColumn<OrderRow>[] Columns =
+[
+    new GridColumn<OrderRow>
+    {
+        Key = "customer",
+        Header = "Cliente",
+        TextSelector = order => order.Customer,
+        SortKeySelector = order => order.Customer,
+        Editable = true,
+        EditorKind = GridEditorKind.Text,
+        EditValueSelector = order => order.Customer,
+        EditValueSetter = (order, value) => order.Customer = value as string ?? string.Empty,
+        EditValidator = value => value is string customer && CustomerRequired.IsValid(customer)
+            ? []
+            : [CustomerRequired.Message],
+    },
+    new GridColumn<OrderRow>
+    {
+        Key = "amount",
+        Header = "Importe",
+        TextSelector = order => order.Amount.ToString("N0", CultureInfo.InvariantCulture),
+        SortKeySelector = order => order.Amount,
+        Alignment = GridColumnAlignment.End,
+        Editable = true,
+        EditorKind = GridEditorKind.Number,
+        EditValueType = typeof(int),
+        EditValueSelector = order => order.Amount,
+        EditValueSetter = (order, value) => order.Amount = Convert.ToInt32(value, CultureInfo.InvariantCulture),
+    },
+];
+```
+
+Para validaciones de formulario más amplias, `ValidationEngine` de `Basalto.Core` coordina reglas `ValidationRule<T>` por campo; el grid delega en `EditValidator` por columna, por lo que puede adaptarse el resultado de `ValidationEngine` (o usar las mismas reglas de `ValidationRules`) sin acoplar el control al formulario.
 
 ## DataGrid: comportamiento
 
@@ -84,6 +155,8 @@ El pie del grid es el componente público reutilizable `BasaltoPagination`: prim
 
 `GridKeyboardNavigator` mueve la celda activa con flechas, `Inicio`/`Fin` (con `Ctrl` a los extremos de la tabla), `RePág`/`AvPág` (según el alto del viewport), `Tab`/`Mayús+Tab` dentro de la rejilla y extensión de selección con `Mayús`. La celda activa usa tabindex móvil (`0`/`-1`). En modo virtual, si el destino queda fuera de la ventana visible, el módulo JS `basalto.js` desplaza el viewport y enfoca la celda destino (`scrollViewportTo`, `focusCell`).
 
+Con edición activa, `Enter` confirma (salvo en `Multiline`, que usa `Ctrl+Enter`) y `Escape` cancela; el foco vuelve a la celda tras confirmar, cancelar o fallar la validación. La celda enfocada inicia edición con `Enter` o `F2` sobre columnas editables.
+
 ### Virtualización
 
 Con `Virtualize="true"` y un viewport medido (el módulo JS llama a `OnViewportMetrics(scrollTop, viewportHeight)`), solo se renderizan las filas de la ventana visible más `Overscan`, con filas espaciadoras superior e inferior (`HeightIndex`/`VirtualWindow`). `RowHeightSelector` habilita alturas variables por fila. La virtualización solo aplica en hosts interactivos; en Razor SSR se pagina con enlaces GET. El componente libera el módulo y el `DotNetObjectReference` en `DisposeAsync` (idempotente).
@@ -110,11 +183,14 @@ string nextUrl = GridQueryString.Create(pagination, request.SortDescriptors);
           PageSize="10"
           PageSizeOptions="_pageSizes"
           SelectionMode="SelectionMode.Multiple"
+          EditMode="GridEditMode.Cell"
+          AutoCommitOnFocusLost="true"
           AriaLabel="Pedidos"
           SelectionChanged="HandleSelection"
           Sorted="HandleSorted"
           PageChanged="HandlePage"
-          OnCopy="HandleCopy" />
+          OnCopy="HandleCopy"
+          CellEditEnded="HandleEditEnded" />
 
 @code {
     private static readonly IReadOnlyList<GridColumn<OrderRow>> _columns =
@@ -133,8 +209,21 @@ string nextUrl = GridQueryString.Create(pagination, request.SortDescriptors);
             TextSelector = order => order.Amount.ToString("N0"),
             SortKeySelector = order => order.Amount,
             Alignment = GridColumnAlignment.End,
+            Editable = true,
+            EditorKind = GridEditorKind.Number,
+            EditValueType = typeof(int),
+            EditValueSelector = order => order.Amount,
+            EditValueSetter = (order, value) => order.Amount = Convert.ToInt32(value),
         },
     ];
+
+    private void HandleEditEnded(DataGridCellEditEndedEventArgs<OrderRow, object?> args)
+    {
+        if (args.Committed)
+        {
+            // Persistir args.Context.CurrentItem / ProposedValue en el repositorio.
+        }
+    }
 }
 ```
 
@@ -145,9 +234,10 @@ string nextUrl = GridQueryString.Create(pagination, request.SortDescriptors);
 - Mensajes de estado y error en regiones vivas (`aria-live="polite"` / `role="alert"`); botón de reintento enfocable.
 - Paginación en `<nav aria-label="Paginación">`, página actual como `span` con `aria-current="page"`, botones deshabilitados con `disabled` nativo y resumen con `aria-live="polite"`.
 - Iconos decorativos con `aria-hidden="true"`, foco visible con tokens y bloques `forced-colors` para Alto Contraste; movimiento reducido respetado por las transiciones.
+- En edición, cada editor lleva `aria-label` con el encabezado de la columna; una celda con error expone `aria-invalid="true"`, `title` con los mensajes y `aria-describedby` hacia la región `role="alert"` de validación. Tras confirmar, cancelar o fallar la validación, el foco se restaura a la celda editada.
 
 ## CSS y tokens
 
-Clases: `.bsl-datagrid`, `.bsl-datagrid__viewport`, `.bsl-datagrid__viewport--virtual`, `.bsl-datagrid__table`, `.bsl-datagrid__table--variable`, `.bsl-datagrid__header` (`--center`, `--end`), `.bsl-datagrid__sort`, `.bsl-datagrid__sort-label`, `.bsl-datagrid__sort-icon`, `.bsl-datagrid__row` (`--selected`), `.bsl-datagrid__cell` (`--center`, `--end`, `--selected`), `.bsl-datagrid__message`, `.bsl-datagrid__spacer`, `.bsl-datagrid__status`, `.bsl-datagrid__error`, `.bsl-datagrid__error-text`, `.bsl-datagrid__retry`, `.bsl-pagination`, `.bsl-pagination__summary`, `.bsl-pagination__controls`, `.bsl-pagination__size`, `.bsl-pagination__size-label`, `.bsl-pagination__select`, `.bsl-pagination__pages`, `.bsl-pagination__item`, `.bsl-pagination__page` (`--current`), `.bsl-pagination__nav`, `.bsl-pagination__nav-icon` (`--double`), `.bsl-pagination__ellipsis`.
+Clases: `.bsl-datagrid`, `.bsl-datagrid__viewport`, `.bsl-datagrid__viewport--virtual`, `.bsl-datagrid__table`, `.bsl-datagrid__table--variable`, `.bsl-datagrid__header` (`--center`, `--end`), `.bsl-datagrid__sort`, `.bsl-datagrid__sort-label`, `.bsl-datagrid__sort-icon`, `.bsl-datagrid__row` (`--selected`), `.bsl-datagrid__cell` (`--center`, `--end`, `--selected`, `--editing`, `--error`), `.bsl-datagrid__editor` (`--multiline`, `--checkbox`), `.bsl-datagrid__validation`, `.bsl-datagrid__message`, `.bsl-datagrid__spacer`, `.bsl-datagrid__status`, `.bsl-datagrid__error`, `.bsl-datagrid__error-text`, `.bsl-datagrid__retry`, `.bsl-pagination`, `.bsl-pagination__summary`, `.bsl-pagination__controls`, `.bsl-pagination__size`, `.bsl-pagination__size-label`, `.bsl-pagination__select`, `.bsl-pagination__pages`, `.bsl-pagination__item`, `.bsl-pagination__page` (`--current`), `.bsl-pagination__nav`, `.bsl-pagination__nav-icon` (`--double`), `.bsl-pagination__ellipsis`.
 
-Tokens en `themes/components.json`: `grid.*` (`rowHeight`, `headerHeight`, `cellPaddingInline`, `radius`, `surface`, `headerSurface`, `headerText`, `text`, `mutedText`, `border`, `rowHover`, `rowSelected`, `rowSelectedText`, `focusRing`, `focusRingWidth`, `errorText`, `errorSurface`, `viewportMaxHeight`) y `pagination.*` (`gap`, `paddingBlock`, `paddingInline`, `radius`, `buttonRadius`, `buttonSize`, `surface`, `text`, `mutedText`, `border`, `buttonHoverSurface`, `currentSurface`, `currentText`, `disabledText`, `focusRing`, `focusRingWidth`, `selectRadius`). La altura de fila se pasa a CSS con la variable local `--_bsl-datagrid-row-height`.
+Tokens en `themes/components.json`: `grid.*` (`rowHeight`, `headerHeight`, `cellPaddingInline`, `radius`, `surface`, `headerSurface`, `headerText`, `text`, `mutedText`, `border`, `rowHover`, `rowSelected`, `rowSelectedText`, `focusRing`, `focusRingWidth`, `errorText`, `errorSurface`, `edit.*` (`surface`, `border`, `errorSurface`, `errorBorder`, `errorText`), `viewportMaxHeight`) y `pagination.*` (`gap`, `paddingBlock`, `paddingInline`, `radius`, `buttonRadius`, `buttonSize`, `surface`, `text`, `mutedText`, `border`, `buttonHoverSurface`, `currentSurface`, `currentText`, `disabledText`, `focusRing`, `focusRingWidth`, `selectRadius`). La edición y validación usan además los tokens semánticos auditados `color.gridCellEditingBorder`, `color.gridCellEditingBackground`, `color.gridCellErrorBorder` y `color.gridCellErrorText` (48 pares de `ContrastAudit` por tema). La altura de fila se pasa a CSS con la variable local `--_bsl-datagrid-row-height`.

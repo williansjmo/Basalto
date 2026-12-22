@@ -23,6 +23,10 @@
     "focus": {
       "ring": "{color.accent.600}"
     },
+    "gridCellEditingBorder": "{color.accent.600}",
+    "gridCellEditingBackground": "{color.accent.50}",
+    "gridCellErrorBorder": "{color.danger.600}",
+    "gridCellErrorText": "{color.danger.700}",
     "danger": {
       "container": "{color.danger.50}",
       "onContainer": "{color.danger.800}",

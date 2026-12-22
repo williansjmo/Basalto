@@ -45,6 +45,18 @@ public sealed record SemanticPalette
     /// <summary>Gets the focus ring color.</summary>
     public required BasaltoColor FocusRing { get; init; }
 
+    /// <summary>Gets the border color of a grid cell in edit mode.</summary>
+    public required BasaltoColor GridCellEditingBorder { get; init; }
+
+    /// <summary>Gets the background color of a grid cell in edit mode.</summary>
+    public required BasaltoColor GridCellEditingBackground { get; init; }
+
+    /// <summary>Gets the border color of a grid cell with a validation error.</summary>
+    public required BasaltoColor GridCellErrorBorder { get; init; }
+
+    /// <summary>Gets the text color of a grid cell validation error.</summary>
+    public required BasaltoColor GridCellErrorText { get; init; }
+
     /// <summary>Gets the danger container background color.</summary>
     public required BasaltoColor DangerContainer { get; init; }
 
