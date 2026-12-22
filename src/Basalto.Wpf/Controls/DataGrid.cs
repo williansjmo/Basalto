@@ -156,6 +156,22 @@ public class DataGrid : System.Windows.Controls.DataGrid
         DependencyProperty.Register(nameof(AutoCommitOnFocusLost), typeof(bool), typeof(DataGrid),
             new FrameworkPropertyMetadata(true));
 
+    /// <summary>Gets or sets the active column/global filter descriptors.</summary>
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors
+    {
+        get => _filterDescriptors;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _filterDescriptors = value;
+            FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private IReadOnlyList<FilterDescriptor> _filterDescriptors = [];
+
+    /// <summary>Raised when the active filter descriptors change.</summary>
+    public event EventHandler? FilterDescriptorsChanged;
+
     /// <summary>Gets the cells currently in edit state (empty when no cell is being edited).</summary>
     public IReadOnlyDictionary<(int Row, int Column), DataGridCellEditContext<object, object?>> EditingCells
     {
@@ -416,6 +432,20 @@ public class DataGrid : System.Windows.Controls.DataGrid
         });
 
         base.CancelEdit();
+    }
+
+    /// <summary>Replaces the active filter descriptors and refreshes the view.</summary>
+    /// <param name="filterDescriptors">Ordered descriptors, primary first.</param>
+    public void SetFilter(IReadOnlyList<FilterDescriptor> filterDescriptors)
+    {
+        ArgumentNullException.ThrowIfNull(filterDescriptors);
+        FilterDescriptors = filterDescriptors;
+    }
+
+    /// <summary>Removes all active filters and refreshes the view.</summary>
+    public void ClearFilter()
+    {
+        FilterDescriptors = [];
     }
 
     #region Native WPF edit event handlers
