@@ -977,6 +977,10 @@ public class DataGrid : ContentView
                     }
                 }
 
+                // Apply column/global filters before paging
+                IEnumerable<object?> filtered = ApplyMauiFilters(ordered);
+                int filteredTotal = filtered.Count();
+
                 _pageItems.Clear();
                 if (remotePage)
                 {
@@ -984,12 +988,12 @@ public class DataGrid : ContentView
                 }
                 else
                 {
-                    _pageItems.AddRange(ordered.Skip(page * pageSize).Take(pageSize));
+                    _pageItems.AddRange(filtered.Skip(page * pageSize).Take(pageSize));
                 }
 
-                totalCount = total;
-                showFooter = total > 0;
-                footerState = new PaginationState(page, pageSize, total, MaxVisiblePages);
+                totalCount = filteredTotal;
+                showFooter = totalCount > 0;
+                footerState = new PaginationState(page, pageSize, totalCount, MaxVisiblePages);
             }
 
             string context = string.Create(
@@ -2696,9 +2700,168 @@ public class DataGrid : ContentView
         _cellErrors.Clear();
     }
 
+    #region MAUI filtering
+
+    private IEnumerable<object?> ApplyMauiFilters(IEnumerable<object?> items)
+    {
+        if (FilterDescriptors.Count == 0)
+        {
+            return items;
+        }
+
+        var result = new List<object?>();
+        foreach (object? item in items)
+        {
+            if (MatchesMauiAllFilters(item, FilterDescriptors))
+            {
+                result.Add(item);
+            }
+        }
+        return result;
+    }
+
+    private static bool MatchesMauiAllFilters(object? item, IReadOnlyList<FilterDescriptor> filters)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        foreach (FilterDescriptor filter in filters)
+        {
+            if (!MatchesMauiFilter(item, filter))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool MatchesMauiFilter(object? item, FilterDescriptor filter)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        if (filter.IsGlobal)
+        {
+            return MatchesMauiGlobalFilter(item, filter);
+        }
+
+        var property = item.GetType().GetProperty(filter.Key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        if (property is null)
+        {
+            return false;
+        }
+
+        object? cellValue = property.GetValue(item);
+        return MatchesMauiOperator(cellValue, filter.Operator, filter.Value);
+    }
+
+    private static bool MatchesMauiGlobalFilter(object? item, FilterDescriptor filter)
+    {
+        if (item is null || filter.Value is null)
+        {
+            return false;
+        }
+
+        string? valueText = filter.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(valueText))
+        {
+            return true;
+        }
+
+        string searchText = valueText!;
+
+        foreach (PropertyInfo property in item.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                object? value = property.GetValue(item);
+                if (value is not null && MatchesMauiOperator(value, FilterOperator.Contains, searchText))
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                // Ignore properties that cannot be read.
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchesMauiOperator(object? cellValue, FilterOperator op, object? filterValue)
+    {
+        string? cellText = cellValue is null ? null : cellValue.ToString();
+        string filterText = filterValue is null ? string.Empty : filterValue.ToString() ?? string.Empty;
+
+        switch (op)
+        {
+            case FilterOperator.Equals:
+                return Equals(cellValue, filterValue);
+
+            case FilterOperator.NotEquals:
+                return !Equals(cellValue, filterValue);
+
+            case FilterOperator.GreaterThan:
+                return CompareMauiValues(cellValue, filterValue) > 0;
+
+            case FilterOperator.LessThan:
+                return CompareMauiValues(cellValue, filterValue) < 0;
+
+            case FilterOperator.Contains:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+            case FilterOperator.StartsWith:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.StartsWith(filterText, StringComparison.OrdinalIgnoreCase);
+
+            default:
+                return false;
+        }
+    }
+
+    private static int CompareMauiValues(object? left, object? right)
+    {
+        if (left is null && right is null)
+        {
+            return 0;
+        }
+
+        if (left is null)
+        {
+            return -1;
+        }
+
+        if (right is null)
+        {
+            return 1;
+        }
+
+        if (left is IComparable comparable && left.GetType() == right.GetType())
+        {
+            return comparable.CompareTo(right);
+        }
+
+        return string.Compare(
+            left.ToString() ?? string.Empty,
+            right.ToString() ?? string.Empty,
+            CultureInfo.InvariantCulture,
+            CompareOptions.IgnoreCase);
+    }
+
+    #endregion
     #endregion
 }
-
 /// <summary>
 /// Event data raised after the <see cref="DataGrid"/> sort state changes.
 /// </summary>
