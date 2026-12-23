@@ -304,6 +304,7 @@ public sealed class MainPage : ContentPage
             "time-picker" => CreateTimePickerDemo(),
             "color-picker" => CreateColorPickerDemo(),
             "slider" => CreateSliderDemo(),
+            "rating" => CreateRatingDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -855,6 +856,23 @@ public sealed class MainPage : ContentPage
         slider.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F2}"; };
 
         return Column(14, slider, status);
+    }
+
+    private View CreateRatingDemo()
+    {
+        var rating = new Basalto.Maui.Controls.Rating
+        {
+            Value = 3.5,
+            WidthRequest = 200,
+        };
+        var status = new Label
+        {
+            Text = "Valor: 3.5",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        rating.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F1}"; };
+
+        return Column(14, rating, status);
     }
 
     private View CreateTabsDemo()

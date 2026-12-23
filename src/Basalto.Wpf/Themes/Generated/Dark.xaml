@@ -475,6 +475,26 @@
     <SolidColorBrush x:Key="BasaltoBrushSliderValueColor" Color="{StaticResource BasaltoColorSliderValueColor}" />
     <Color x:Key="BasaltoColorSliderTickColor">#FFC6CED9</Color>
     <SolidColorBrush x:Key="BasaltoBrushSliderTickColor" Color="{StaticResource BasaltoColorSliderTickColor}" />
+    <Color x:Key="BasaltoColorRatingSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingSurface" Color="{StaticResource BasaltoColorRatingSurface}" />
+    <Color x:Key="BasaltoColorRatingBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingBorder" Color="{StaticResource BasaltoColorRatingBorder}" />
+    <Color x:Key="BasaltoColorRatingText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingText" Color="{StaticResource BasaltoColorRatingText}" />
+    <Color x:Key="BasaltoColorRatingMutedText">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingMutedText" Color="{StaticResource BasaltoColorRatingMutedText}" />
+    <Color x:Key="BasaltoColorRatingDisabledText">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingDisabledText" Color="{StaticResource BasaltoColorRatingDisabledText}" />
+    <Color x:Key="BasaltoColorRatingFocusRing">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingFocusRing" Color="{StaticResource BasaltoColorRatingFocusRing}" />
+    <Color x:Key="BasaltoColorRatingValueColor">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingValueColor" Color="{StaticResource BasaltoColorRatingValueColor}" />
+    <Color x:Key="BasaltoColorRatingValueText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingValueText" Color="{StaticResource BasaltoColorRatingValueText}" />
+    <Color x:Key="BasaltoColorRatingEmptyColor">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingEmptyColor" Color="{StaticResource BasaltoColorRatingEmptyColor}" />
+    <Color x:Key="BasaltoColorRatingHoverColor">#FFBFD0FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushRatingHoverColor" Color="{StaticResource BasaltoColorRatingHoverColor}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF67E8F9</Color>
@@ -602,6 +622,9 @@
     <sys:Double x:Key="BasaltoSliderThumbSize">16</sys:Double>
     <sys:Double x:Key="BasaltoSliderThumbRadius">8</sys:Double>
     <sys:Double x:Key="BasaltoSliderTickSize">4</sys:Double>
+    <sys:Double x:Key="BasaltoRatingStarSize">24</sys:Double>
+    <sys:Double x:Key="BasaltoRatingStarRadius">4</sys:Double>
+    <sys:Double x:Key="BasaltoRatingStarGap">4</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

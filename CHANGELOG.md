@@ -56,6 +56,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (estilo sobre `Slider` nativo en `Themes/Controls.xaml`), Windows Forms (wrapper sobre `TrackBar` nativo) y .NET MAUI (envuelve el `Slider` nativo + `ThemeColors`), todos consumiendo tokens `slider.*`.
   - Galería y documentación: demos en Blazor (`/controls/slider`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/slider.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-slider*`.
 
+- **Rating (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Core.Controls`: enum `RatingSize` (Small/Medium/Large) con XML docs.
+  - `Basalto.Blazor.Components.Rating`: componente SSR-ready con enlace bidireccional (`Value`/`ValueChanged`), estrellas con relleno completo/mitad/vacío, interacción por clic y teclado, `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-rating*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/Rating.cs` + plantilla en `Themes/Controls.xaml` con ItemsControl de estrellas), Windows Forms (control owner-draw GDI+ con estrellas vectoriales) y .NET MAUI (etiquetas con `TapGestureRecognizer` + `ThemeColors`), todos consumiendo tokens `rating.*`.
+  - Galería y documentación: demos en Blazor (`/controls/rating`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/rating.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-rating*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.

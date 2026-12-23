@@ -678,7 +678,7 @@
                                                              Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                              Background="Transparent"
                                                              BorderThickness="0"
-                                                             Foreground="{TemplateBinding Foreground}"
+                                                             Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
                                                              FontSize="{DynamicResource BasaltoFontSizeBody}"
                                                              Padding="{TemplateBinding Padding}"
                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -2048,7 +2048,7 @@
                                                Text="{TemplateBinding Label}"
                                                FontSize="{DynamicResource BasaltoFontSizeLabel}"
                                                FontWeight="SemiBold"
-                                               Foreground="{TemplateBinding Foreground}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
                                                Margin="0,0,0,8" />
                                     <Grid x:Name="PART_DaysGrid" />
                                 </StackPanel>
@@ -2391,6 +2391,50 @@
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rating -->
+    <Style TargetType="{x:Type controls:Rating}" BasedOn="{StaticResource {x:Type Control}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Rating}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ItemsControl x:Name="PART_StarsPanel">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="★"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Focusable="False"
+                                            Cursor="Hand" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                         </Trigger>

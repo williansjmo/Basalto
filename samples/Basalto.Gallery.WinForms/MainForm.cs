@@ -223,6 +223,7 @@ public class MainForm : Form
             "time-picker" => CreateTimePickerDemo(),
             "color-picker" => CreateColorPickerDemo(),
             "slider" => CreateSliderDemo(),
+            "rating" => CreateRatingDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -595,6 +596,20 @@ public class MainForm : Form
         var disabled = new Basalto.WinForms.Controls.Slider { Value = 75, Enabled = false };
 
         panel.Controls.AddRange([normal, ranged, disabled]);
+        return panel;
+    }
+
+    private Control CreateRatingDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.Rating { Value = 3.5 };
+        var small = new Basalto.WinForms.Controls.Rating { Value = 4, SizeMode = Basalto.Core.Controls.RatingSize.Small };
+        var large = new Basalto.WinForms.Controls.Rating { Value = 2, SizeMode = Basalto.Core.Controls.RatingSize.Large };
+        var readOnly = new Basalto.WinForms.Controls.Rating { Value = 5, ReadOnly = true };
+        var disabled = new Basalto.WinForms.Controls.Rating { Value = 2, Enabled = false };
+
+        panel.Controls.AddRange([normal, small, large, readOnly, disabled]);
         return panel;
     }
 

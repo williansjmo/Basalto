@@ -1,0 +1,33 @@
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass" role="slider"
+     aria-valuemin="0" aria-valuemax="@Max" aria-valuenow="@Value"
+     tabindex="0" @onkeydown="OnKeyDown">
+    @for (int i = 1; i <= Max; i++)
+    {
+        var starIndex = i;
+        var filled = IsStarFilled(i);
+        var half = IsStarHalf(i);
+        var starClass = $"bsl-rating__star{(filled ? " bsl-rating__star--filled" : "")}{(half ? " bsl-rating__star--half" : "")}";
+
+        <button type="button" class="@starClass"
+                aria-label="@($"{starIndex} de {Max}")"
+                tabindex="@(IsInteractive ? 0 : -1)"
+                disabled="@Disabled"
+                @onclick="() => OnStarClick(starIndex)"
+                @onmouseover="() => OnStarHoverEnter(starIndex)"
+                @onmouseout="OnStarHoverLeave">
+            @if (filled)
+            {
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            }
+            else if (half)
+            {
+                <span class="bsl-rating__star-half" aria-hidden="true">★</span>
+            }
+            else
+            {
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            }
+        </button>
+    }
+    <div class="bsl-rating__value">@Value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)</div>
+</div>

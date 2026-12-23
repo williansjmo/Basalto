@@ -1,0 +1,30 @@
+@page "/controls/rating"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="rating-basic">
+        <h2 id="rating-basic">Valoración básica</h2>
+        <Basalto.Blazor.Components.Rating @bind-Value="_value" Max="5" />
+        <p class="gallery-demo__status">Valor: @_value.ToString("F1")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="rating-readonly">
+        <h2 id="rating-solo-lectura">Solo lectura y desactivado</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Rating Value="4.5" Max="5" ReadOnly="true" />
+            <Basalto.Blazor.Components.Rating Value="3" Max="5" Disabled="true" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="rating-sizes">
+        <h2 id="rating-tamanos">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.Rating Value="3" Size="Basalto.Core.Controls.RatingSize.Small" />
+            <Basalto.Blazor.Components.Rating Value="3" Size="Basalto.Core.Controls.RatingSize.Medium" />
+            <Basalto.Blazor.Components.Rating Value="3" Size="Basalto.Core.Controls.RatingSize.Large" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private double _value = 3.5;
+}

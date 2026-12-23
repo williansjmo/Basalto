@@ -1,0 +1,129 @@
+@page "/controls/rating"
+@model Basalto.Gallery.Razor.Pages.RatingModel
+@{
+    ViewData["Title"] = "Rating - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 24</p>
+<h1>Rating</h1>
+<p>Valoración con estrellas y selección de valor numérico.</p>
+
+<section class="gallery-demo" aria-labelledby="rating-basic">
+    <h2 id="rating-basic">Valoración básica</h2>
+    <div class="bsl-rating" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3.5" tabindex="0">
+        <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="0">
+            <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+        </button>
+        <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1">
+            <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+        </button>
+        <button type="button" class="bsl-rating__star bsl-rating__star--half" aria-label="3 de 5" tabindex="-1">
+            <span class="bsl-rating__star-half" aria-hidden="true">★</span>
+        </button>
+        <button type="button" class="bsl-rating__star" aria-label="4 de 5" tabindex="-1">
+            <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+        </button>
+        <button type="button" class="bsl-rating__star" aria-label="5 de 5" tabindex="-1">
+            <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+        </button>
+        <div class="bsl-rating__value">3.5</div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="rating-readonly">
+    <h2 id="rating-solo-lectura">Solo lectura y desactivado</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-rating" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4.5" tabindex="0">
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="0">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="3 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="4 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--half" aria-label="5 de 5" tabindex="-1">
+                <span class="bsl-rating__star-half" aria-hidden="true">★</span>
+            </button>
+        </div>
+        <div class="bsl-rating bsl-rating--disabled" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" tabindex="-1">
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="-1" disabled>
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1" disabled>
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="3 de 5" tabindex="-1" disabled>
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="4 de 5" tabindex="-1" disabled>
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="5 de 5" tabindex="-1" disabled>
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="rating-sizes">
+    <h2 id="rating-tamanos">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-rating bsl-rating--sm" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" tabindex="0">
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="0">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="3 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="4 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="5 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+        </div>
+        <div class="bsl-rating" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" tabindex="0">
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="0">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="3 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="4 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="5 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+        </div>
+        <div class="bsl-rating bsl-rating--lg" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" tabindex="0">
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="1 de 5" tabindex="0">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="2 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star bsl-rating__star--filled" aria-label="3 de 5" tabindex="-1">
+                <span class="bsl-rating__star-fill" aria-hidden="true">★</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="4 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+            <button type="button" class="bsl-rating__star" aria-label="5 de 5" tabindex="-1">
+                <span class="bsl-rating__star-empty" aria-hidden="true">☆</span>
+            </button>
+        </div>
+    </div>
+</section>

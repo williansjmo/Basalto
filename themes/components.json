@@ -373,6 +373,23 @@
     "tickSize": 4,
     "tickColor": "{color.onSurface.secondary}"
   },
+  "rating": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.hairline}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "starSize": 24,
+    "starRadius": 4,
+    "starGap": 4,
+    "valueColor": "{color.selection.indicator}",
+    "valueText": "{color.onSurface.primary}",
+    "emptyColor": "{color.border.hairline}",
+    "hoverColor": "{color.accent.hover}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

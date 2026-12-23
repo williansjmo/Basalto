@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         "time-picker" => new TimePickerDemo(),
         "color-picker" => new ColorPickerDemo(),
         "slider" => new SliderDemo(),
+        "rating" => new RatingDemo(),
         _ => new PlaceholderDemo(),
     };
 
