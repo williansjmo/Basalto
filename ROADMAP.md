@@ -42,6 +42,15 @@ Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, 
 - [ ] Publicación de la política DCO y verificación de marca/dominio antes de aceptar PR externos.
 - [x] `Basalto.WinForms` (M3) y `Basalto.Maui` (M4) entregados en Preview sobre el núcleo estable.
 
+## Rediseño visual «Obsidiana + Cobalto» (preview, no publicado)
+
+Aplicado en las siete tecnologías sobre los tokens regenerados por `ThemeCompiler` (sin editar salidas generadas a mano):
+
+- **Tokens y jerarquía:** `surface.overlay`, `border.hairline` (decorativo/contenedor), `border.control` (interactivo), `accent.container`/`accent.onContainer`, `focus.halo`, `selection.container`/`selection.onContainer`/`selection.indicator`, `gridCellEditing*` y `gridCellError*`; auditoría de contraste ampliada a 55 pares (ADR 0006).
+- **Escalas:** radios sm 6 / md 10 / lg 14 / xl 16 / full 999; tipografía display 32 / title 24 / subtitle 18 / body 14 / label 12 / caption 11; movimiento fast 120 / normal 180 / slow 260 / emphasized 360 ms.
+- **Componentes y DataGrid:** contenedores con borde `hairline` y superficie `raised`; campos y botones secundarios/outline con borde `control`; deshabilitados en borde `hairline`; foco con halo; DataGrid con fila 42 / cabecera 44, radio `lg`, borde `hairline` y selección como tinte `selection.container` + texto `selection.onContainer` + indicador de 3 px `selection.indicator`; paginación y tarjetas actualizadas.
+- **Hosts:** Blazor Server/WASM/Hybrid, Razor SSR, WPF (`Controls.xaml`), WinForms (pintura owner-drawn) y .NET MAUI consumen los tokens nuevos; galerías actualizadas a superficies oscuras primero con selector de tema y demos de selección/edición de DataGrid.
+
 ## Progreso M1 — Ola web (Slices 1–6 completados)
 
 - [x] **Button** — `Basalto.Core.Controls` enums + `Basalto.Blazor.Components.Button` (variantes, tamaños, icono, loading, disabled, type, click, merge class) + CSS + tests bUnit (12) + galerías Blazor/Razor + snapshot actualizado.

@@ -21,13 +21,13 @@ public sealed class AnimationSpecTests
     [Fact]
     public void Presets_MatchMotionDurationTokens()
     {
-        Assert.Equal(TimeSpan.FromMilliseconds(100), AnimationSpec.Fast.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(120), AnimationSpec.Fast.Duration);
         Assert.Equal(Easing.Standard, AnimationSpec.Fast.Easing);
-        Assert.Equal(TimeSpan.FromMilliseconds(150), AnimationSpec.Normal.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(180), AnimationSpec.Normal.Duration);
         Assert.Equal(Easing.Standard, AnimationSpec.Normal.Easing);
-        Assert.Equal(TimeSpan.FromMilliseconds(250), AnimationSpec.Slow.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(260), AnimationSpec.Slow.Duration);
         Assert.Equal(Easing.Standard, AnimationSpec.Slow.Easing);
-        Assert.Equal(TimeSpan.FromMilliseconds(400), AnimationSpec.Emphasized.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(360), AnimationSpec.Emphasized.Duration);
         Assert.Equal(Easing.Emphasized, AnimationSpec.Emphasized.Easing);
         Assert.Equal(TimeSpan.Zero, AnimationSpec.Instant.Duration);
         Assert.Equal(TimeSpan.Zero, AnimationSpec.Fast.Delay);

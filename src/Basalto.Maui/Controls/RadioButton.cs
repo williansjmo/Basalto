@@ -55,7 +55,7 @@ public class RadioButton : Microsoft.Maui.Controls.RadioButton
             _ => 14,
         };
         TextColor = IsEnabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
-        BorderColor = ThemeColors.BorderStrong;
+        BorderColor = ThemeColors.BorderControl;
         SemanticProperties.SetDescription(this, Label ?? string.Empty);
     }
 

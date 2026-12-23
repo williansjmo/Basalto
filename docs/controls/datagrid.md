@@ -52,7 +52,7 @@ Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v
 | `CellEditEnded` | `EventCallback<DataGridCellEditEndedEventArgs<TItem, object?>>` | - | Se invoca al terminar la edición: confirmada (`Committed = true`), cancelada o con error de validación. |
 | `Virtualize` | `bool` | `true` | Activa la ventana virtual cuando hay un viewport medido; desactivado renderiza todas las filas. |
 | `FilterDescriptors` | `IReadOnlyList<FilterDescriptor>` | vacío | Filtros de columna aplicados antes de ordenar y paginar. Cada descriptor tiene clave de columna, operador y valor. Usa clave `*` para filtro global sobre cualquier propiedad de texto. |
-| `RowHeight` | `double` | `36` | Altura fija de fila en píxeles para la virtualización. |
+| `RowHeight` | `double` | `42` | Altura fija de fila en píxeles para la virtualización. |
 | `RowHeightSelector` | `Func<TItem, double>?` | `null` | Altura por fila en píxeles (virtualización variable). |
 | `Overscan` | `int` | `2` | Filas extra renderizadas antes y después del viewport. |
 | `AriaLabel` | `string?` | `null` | Nombre accesible de la tabla (`aria-label`). |

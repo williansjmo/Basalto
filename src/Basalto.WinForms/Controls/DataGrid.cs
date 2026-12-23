@@ -78,15 +78,15 @@ public class DataGrid : DataGridView
         AutoGenerateColumns = true;
         AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         BorderStyle = BorderStyle.None;
-        BackgroundColor = BasaltoTheme.SurfaceBase;
-        GridColor = BasaltoTheme.BorderSubtle;
+        BackgroundColor = BasaltoTheme.SurfaceRaised;
+        GridColor = BasaltoTheme.BorderHairline;
         ColumnHeadersDefaultCellStyle.BackColor = BasaltoTheme.SurfaceSunken;
-        ColumnHeadersDefaultCellStyle.ForeColor = BasaltoTheme.OnSurfacePrimary;
+        ColumnHeadersDefaultCellStyle.ForeColor = BasaltoTheme.OnSurfaceSecondary;
         ColumnHeadersDefaultCellStyle.Font = new Font(Font, FontStyle.Bold);
-        DefaultCellStyle.BackColor = BasaltoTheme.SurfaceBase;
+        DefaultCellStyle.BackColor = BasaltoTheme.SurfaceRaised;
         DefaultCellStyle.ForeColor = BasaltoTheme.OnSurfacePrimary;
-        DefaultCellStyle.SelectionBackColor = BasaltoTheme.AccentDefault;
-        DefaultCellStyle.SelectionForeColor = BasaltoTheme.OnAccent;
+        DefaultCellStyle.SelectionBackColor = BasaltoTheme.SelectionContainer;
+        DefaultCellStyle.SelectionForeColor = BasaltoTheme.SelectionOnContainer;
         EnableHeadersVisualStyles = false;
         RowHeadersVisible = false;
 
@@ -95,6 +95,7 @@ public class DataGrid : DataGridView
         CellValidating += OnCellValidating;
         EditingControlShowing += OnEditingControlShowing;
         Leave += OnGridLeave;
+        RowPostPaint += OnRowPostPaint;
     }
 
     /// <summary>Gets or sets the page size.</summary>
@@ -812,6 +813,35 @@ public class DataGrid : DataGridView
         {
             InvalidateCell(columnIndex, rowIndex);
         }
+    }
+
+    private void OnRowPostPaint(object? sender, DataGridViewRowPostPaintEventArgs e)
+    {
+        // 3px selection indicator on the first cell of selected rows.
+        if (e.RowIndex < 0 || e.RowIndex >= Rows.Count)
+        {
+            return;
+        }
+
+        DataGridViewRow row = Rows[e.RowIndex];
+        if (!row.Selected)
+        {
+            return;
+        }
+
+        DataGridViewCell? firstCell = row.Cells.Count > 0 ? row.Cells[0] : null;
+        if (firstCell is null)
+        {
+            return;
+        }
+
+        Rectangle indicator = new(
+            firstCell.ContentBounds.Left,
+            firstCell.ContentBounds.Top,
+            3,
+            firstCell.ContentBounds.Height);
+        using var brush = new SolidBrush(BasaltoTheme.SelectionIndicator);
+        e.Graphics.FillRectangle(brush, indicator);
     }
 
     private void ApplyCellErrorVisual(int row, int column, IReadOnlyList<ValidationError> errors)

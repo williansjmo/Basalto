@@ -10,6 +10,11 @@
     { "foreground": "color.onAccent", "background": "color.accent.default", "minimum": "text" },
     { "foreground": "color.onAccent", "background": "color.accent.hover", "minimum": "text" },
     { "foreground": "color.onAccent", "background": "color.accent.pressed", "minimum": "text" },
+    { "foreground": "color.accent.onContainer", "background": "color.accent.container", "minimum": "text" },
+
+    { "foreground": "color.selection.onContainer", "background": "color.selection.container", "minimum": "text" },
+    { "foreground": "color.selection.indicator", "background": "color.surface.raised", "minimum": "nonText" },
+    { "foreground": "color.selection.indicator", "background": "color.selection.container", "minimum": "nonText" },
 
     { "foreground": "color.focus.ring", "background": "color.surface.base", "minimum": "nonText" },
     { "foreground": "color.focus.ring", "background": "color.surface.raised", "minimum": "nonText" },
@@ -18,6 +23,9 @@
     { "foreground": "color.border.subtle", "background": "color.surface.base", "minimum": "nonText" },
     { "foreground": "color.border.subtle", "background": "color.surface.raised", "minimum": "nonText" },
     { "foreground": "color.border.subtle", "background": "color.surface.sunken", "minimum": "nonText" },
+    { "foreground": "color.border.control", "background": "color.surface.base", "minimum": "nonText" },
+    { "foreground": "color.border.control", "background": "color.surface.raised", "minimum": "nonText" },
+    { "foreground": "color.border.control", "background": "color.surface.sunken", "minimum": "nonText" },
     { "foreground": "color.border.strong", "background": "color.surface.base", "minimum": "nonText" },
     { "foreground": "color.border.strong", "background": "color.surface.raised", "minimum": "nonText" },
 

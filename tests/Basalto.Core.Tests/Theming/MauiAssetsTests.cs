@@ -47,7 +47,7 @@ public sealed class MauiAssetsTests
             string.Equals((string?)element.Attribute(Xaml + "Key"), "BasaltoRadiusMd", StringComparison.Ordinal));
         Assert.Equal("Double", radius.Name.LocalName);
         Assert.True(double.TryParse(radius.Value, System.Globalization.CultureInfo.InvariantCulture, out double parsed));
-        Assert.Equal(8, parsed);
+        Assert.Equal(10, parsed);
 
         string codeBehindPath = path + ".cs";
         Assert.True(File.Exists(codeBehindPath), $"Missing generated MAUI code-behind: {codeBehindPath}");

@@ -167,6 +167,7 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-focusable):focus-visible {\n");
         builder.Append("    outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);\n");
         builder.Append("    outline-offset: var(--bsl-focus-ring-offset);\n");
+        builder.Append("    box-shadow: 0 0 0 calc(var(--bsl-focus-ring-width) + 2px) var(--bsl-color-focus-halo);\n");
         builder.Append("  }\n");
 
         AppendButtons(builder);
@@ -244,6 +245,7 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-button):focus-visible {\n");
         builder.Append("    outline: var(--bsl-button-focus-ring-width) solid var(--bsl-color-focus-ring);\n");
         builder.Append("    outline-offset: var(--bsl-focus-ring-offset);\n");
+        builder.Append("    box-shadow: 0 0 0 calc(var(--bsl-focus-ring-width) + 2px) var(--bsl-color-focus-halo);\n");
         builder.Append("  }\n\n");
 
         builder.Append("  :where(.bsl-button--primary) {\n");
@@ -253,11 +255,11 @@ internal static class CssGenerator
 
         builder.Append("  :where(.bsl-button--secondary) {\n");
         builder.Append("    --_bsl-button-container: var(--bsl-color-surface-raised);\n");
-        builder.Append("    --_bsl-button-border: var(--bsl-color-border-subtle);\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-hairline);\n");
         builder.Append("  }\n\n");
 
         builder.Append("  :where(.bsl-button--outline) {\n");
-        builder.Append("    --_bsl-button-border: var(--bsl-color-border-strong);\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-control);\n");
         builder.Append("  }\n\n");
 
         builder.Append("  :where(.bsl-button--ghost) {\n");
@@ -325,7 +327,7 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-button)[aria-disabled=\"true\"] {\n");
         builder.Append("    --_bsl-button-container: var(--bsl-color-surface-sunken);\n");
         builder.Append("    --_bsl-button-label: var(--bsl-color-on-surface-disabled);\n");
-        builder.Append("    --_bsl-button-border: var(--bsl-color-border-subtle);\n");
+        builder.Append("    --_bsl-button-border: var(--bsl-color-border-hairline);\n");
         builder.Append("    cursor: not-allowed;\n");
         builder.Append("  }\n\n");
 
@@ -428,7 +430,7 @@ internal static class CssGenerator
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-textbox):focus-visible {\n");
         builder.Append("    --_bsl-textbox-border: var(--bsl-textbox-border-focus);\n");
-        builder.Append("    box-shadow: 0 0 0 var(--bsl-textbox-focus-ring-width) var(--bsl-textbox-border-focus);\n");
+        builder.Append("    box-shadow: 0 0 0 calc(var(--bsl-textbox-focus-ring-width) + 1px) var(--bsl-color-focus-halo);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-textbox--sm) {\n");
         builder.Append("    block-size: var(--bsl-textbox-height-sm);\n");
@@ -516,7 +518,7 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-combobox):focus-visible {\n");
         builder.Append("    --_bsl-combobox-border: var(--bsl-combobox-border-focus);\n");
         builder.Append("    outline: none;\n");
-        builder.Append("    box-shadow: 0 0 0 var(--bsl-combobox-focus-ring-width) var(--bsl-combobox-border-focus);\n");
+        builder.Append("    box-shadow: 0 0 0 calc(var(--bsl-combobox-focus-ring-width) + 1px) var(--bsl-color-focus-halo);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-combobox--sm) {\n");
         builder.Append("    block-size: var(--bsl-combobox-height-sm);\n");
@@ -1485,6 +1487,7 @@ internal static class CssGenerator
     padding: 0 var(--bsl-grid-cell-padding-inline);
     font-size: var(--bsl-font-size-label);
     font-weight: var(--bsl-font-weight-semibold);
+    letter-spacing: 0.02em;
     color: var(--bsl-grid-header-text);
     text-align: start;
     white-space: nowrap;
@@ -1525,6 +1528,10 @@ internal static class CssGenerator
     color: var(--bsl-color-accent-default);
   }
 
+  :where(.bsl-datagrid__sort):hover .bsl-datagrid__sort-icon {
+    color: inherit;
+  }
+
   :where(.bsl-datagrid__sort):focus-visible {
     outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
     outline-offset: 2px;
@@ -1538,6 +1545,7 @@ internal static class CssGenerator
 
   :where(.bsl-datagrid__row) {
     block-size: var(--_bsl-datagrid-row-height);
+    transition: background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
   }
 
   :where(.bsl-datagrid__row:hover) {
@@ -1548,6 +1556,10 @@ internal static class CssGenerator
   :where(.bsl-datagrid__row--selected:hover) {
     color: var(--bsl-grid-row-selected-text);
     background-color: var(--bsl-grid-row-selected);
+  }
+
+  :where(.bsl-datagrid__row--selected .bsl-datagrid__cell:first-child:not(.bsl-datagrid__cell--editing):not(.bsl-datagrid__cell--error)) {
+    box-shadow: inset 3px 0 0 0 var(--bsl-grid-row-selected-indicator);
   }
 
   :where(.bsl-datagrid__cell) {
@@ -1584,6 +1596,7 @@ internal static class CssGenerator
   :where(.bsl-datagrid__cell--selected) {
     color: var(--bsl-grid-row-selected-text);
     background-color: var(--bsl-grid-row-selected);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-row-selected-indicator);
   }
 
   :where(.bsl-datagrid__cell:focus-visible) {
@@ -1802,6 +1815,9 @@ internal static class CssGenerator
     border: 1px solid transparent;
     border-radius: var(--bsl-pagination-button-radius);
     cursor: pointer;
+    transition:
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
   }
 
   :where(.bsl-pagination__nav) {
@@ -1850,6 +1866,20 @@ internal static class CssGenerator
 
   :where(.bsl-pagination__nav-icon--double > :last-child) {
     margin-inline-start: -10px;
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-datagrid__row,
+                                       .bsl-pagination__page,
+                                       .bsl-pagination__nav) {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-datagrid__row,
+           .bsl-pagination__page,
+           .bsl-pagination__nav) {
+      transition: none;
+    }
   }
 
 """);
@@ -1996,9 +2026,9 @@ internal static class CssGenerator
   :where(.bsl-chart) {
     font-family: var(--bsl-font-family-base);
     color: var(--bsl-chart-text);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
-    border-radius: var(--bsl-radius-md);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
+    border-radius: var(--bsl-radius-lg);
     overflow: hidden;
   }
 
@@ -2016,9 +2046,9 @@ internal static class CssGenerator
   :where(.bsl-donutchart) {
     font-family: var(--bsl-font-family-base);
     color: var(--bsl-donutchart-text);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
-    border-radius: var(--bsl-radius-md);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
+    border-radius: var(--bsl-radius-lg);
     overflow: hidden;
   }
 
@@ -2035,8 +2065,8 @@ internal static class CssGenerator
   /* Sparkline */
   :where(.bsl-sparkline) {
     font-family: var(--bsl-font-family-base);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
     border-radius: var(--bsl-radius-md);
     overflow: hidden;
   }

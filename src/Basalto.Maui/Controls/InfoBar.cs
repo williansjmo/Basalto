@@ -52,7 +52,7 @@ public class InfoBar : ContentView
 
     private readonly Border _border = new()
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 8 },
+        StrokeShape = new RoundRectangle { CornerRadius = 10 },
         StrokeThickness = 1,
         Padding = new Thickness(12),
     };

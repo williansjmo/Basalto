@@ -81,10 +81,11 @@ public class ToggleSwitch : ContentView
             ToggleSwitchSize.Large => 16,
             _ => 14,
         };
-        _label.TextColor = IsEnabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
+        bool enabled = IsEnabled;
+        _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
         _switch.OnColor = ThemeColors.AccentDefault;
-        _switch.OffColor = ThemeColors.BorderSubtle;
-        _switch.ThumbColor = ThemeColors.SurfaceRaised;
+        _switch.OffColor = enabled ? ThemeColors.BorderControl : ThemeColors.BorderHairline;
+        _switch.ThumbColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
         SemanticProperties.SetDescription(_switch, string.IsNullOrEmpty(Label) ? string.Empty : Label);
         SemanticProperties.SetHint(_switch, IsChecked ? "On" : "Off");
     }

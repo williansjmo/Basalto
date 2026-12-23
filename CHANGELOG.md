@@ -160,6 +160,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Gobernanza: `CONTRIBUTING.md` (DCO 1.1), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, ADR 0001–0004 y archivos de `.github/`.
 - CI: workflow `ci.yml` (build con warnings como errores, tests, verificación de temas generados). Los ocho proyectos empaquetables se empaquetan en CI (`Basalto.Core`, `Basalto.Blazor`, `Basalto.Blazor.Hybrid`, `Basalto.Razor`, `Basalto.Wpf`, `Basalto.WinForms`, `Basalto.Maui` y `Basalto.Templates`) y se comprueba que cada paquete incluya una carpeta `lib/` por framework objetivo.
 
+### Changed
+
+- **Rediseño visual «Obsidiana + Cobalto» en las siete tecnologías:**
+  - Tokens renovados: `surface.overlay`, `border.hairline`, `border.control`, `accent.container`/`accent.onContainer`, `focus.halo`, `selection.container`/`selection.onContainer`/`selection.indicator`, `gridCellEditing*` y `gridCellError*`; jerarquía de bordes (decorativo `hairline`, contenedor `subtle`, interactivo `control`, énfasis `strong`).
+  - Escalas renovadas: radios sm 6 / md 10 / lg 14 / xl 16 / full 999; tipografía display 32 / title 24 / subtitle 18 / body 14 / label 12 / caption 11; movimiento fast 120 / normal 180 / slow 260 / emphasized 360 ms; elevación re-entonada en azul profundo (`rgba(8, 15, 30, …)`).
+  - DataGrid: fila 42 / cabecera 44, radio `lg`, borde `hairline`, cabecera sobre `surface.sunken` con texto secundario, y selección con tinte `selection.container` + texto `selection.onContainer` + indicador lateral de 3 px `selection.indicator` (sustituye al relleno sólido de acento); edición y error de celda con sus propios pares de tokens auditados.
+  - Componentes: contenedores con borde `hairline` y superficie `raised`; campos y botones secundarios/outline con borde `control`; estados deshabilitados en borde `hairline`; foco con halo en inputs y botones; tarjetas, gráficos y paginación con borde `hairline` y radio `lg`; paginación actual a `accent.container`/`accent.onContainer`.
+  - Aplicado en Blazor Server/WASM/Hybrid, Razor SSR, WPF, Windows Forms y .NET MAUI a través de `ThemeCompiler` (15 archivos regenerados a partir de `themes/*.json`, sin edición manual de salidas); auditoría de contraste ampliada a 55 pares; galerías y demos actualizadas a superficies oscuras primero; `docs/adr/0006-sistema-visual-obsidiana-cobalto.md` registra la decisión.
+
 ### Fixed
 
 - **Temas WPF: la galería `Basalto.Gallery.Wpf` arranca de nuevo.**

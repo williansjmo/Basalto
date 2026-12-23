@@ -65,11 +65,11 @@ public class Badge : Label
         (Color back, Color fore) = tone switch
         {
             BadgeTone.Neutral => (BasaltoTheme.SurfaceSunken, BasaltoTheme.OnSurfaceSecondary),
-            BadgeTone.Accent => (BasaltoTheme.AccentDefault, BasaltoTheme.OnAccent),
-            BadgeTone.Success => (Color.FromArgb(236, 253, 243), Color.FromArgb(2, 122, 72)),
-            BadgeTone.Warning => (Color.FromArgb(255, 250, 235), Color.FromArgb(122, 46, 14)),
-            BadgeTone.Danger => (Color.FromArgb(254, 243, 242), Color.FromArgb(145, 32, 24)),
-            BadgeTone.Info => (Color.FromArgb(240, 249, 255), Color.FromArgb(7, 89, 133)),
+            BadgeTone.Accent => (BasaltoTheme.AccentContainer, BasaltoTheme.AccentOnContainer),
+            BadgeTone.Success => (BasaltoTheme.SuccessContainer, BasaltoTheme.SuccessOnContainer),
+            BadgeTone.Warning => (BasaltoTheme.WarningContainer, BasaltoTheme.WarningOnContainer),
+            BadgeTone.Danger => (BasaltoTheme.DangerContainer, BasaltoTheme.DangerOnContainer),
+            BadgeTone.Info => (BasaltoTheme.InfoContainer, BasaltoTheme.InfoOnContainer),
             _ => (BasaltoTheme.SurfaceSunken, BasaltoTheme.OnSurfaceSecondary),
         };
         BackColor = back;

@@ -69,8 +69,15 @@ public class RadioButton : System.Windows.Forms.RadioButton
 
         Rectangle boxRect = new(0, (Height - boxSize) / 2, boxSize, boxSize);
 
-        Color backColor = Checked ? BasaltoTheme.AccentDefault : BasaltoTheme.SurfaceBase;
-        Color borderColor = Checked ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderStrong;
+        bool enabled = Enabled;
+        Color backColor = Checked ? BasaltoTheme.AccentDefault : BasaltoTheme.SurfaceRaised;
+        Color borderColor = Checked ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderControl;
+
+        if (!enabled)
+        {
+            backColor = BasaltoTheme.SurfaceSunken;
+            borderColor = BasaltoTheme.BorderHairline;
+        }
 
         using (var brush = new SolidBrush(backColor))
         using (var pen = new Pen(borderColor, 2))
@@ -88,7 +95,7 @@ public class RadioButton : System.Windows.Forms.RadioButton
                 boxRect.Y + (boxSize - dotSize) / 2,
                 dotSize,
                 dotSize);
-            using var brush = new SolidBrush(BasaltoTheme.OnAccent);
+            using var brush = new SolidBrush(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled);
             graphics.FillEllipse(brush, dotRect);
         }
 
@@ -100,7 +107,7 @@ public class RadioButton : System.Windows.Forms.RadioButton
                 Text,
                 Font,
                 new Rectangle(boxSize + 8, 0, Width - boxSize - 8, Height),
-                ForeColor,
+                enabled ? ForeColor : BasaltoTheme.OnSurfaceDisabled,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
         }
     }

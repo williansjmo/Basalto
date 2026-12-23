@@ -166,7 +166,7 @@ public class DataGrid : ContentView
         nameof(RowHeight),
         typeof(double),
         typeof(DataGrid),
-        40d,
+        42d,
         propertyChanged: OnRowHeightChanged);
 
     /// <summary>Identifies the <see cref="RowHeightSelector"/> bindable property.</summary>
@@ -253,7 +253,7 @@ public class DataGrid : ContentView
 
     private readonly Border _border = new()
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 8 },
+        StrokeShape = new RoundRectangle { CornerRadius = 14 },
         StrokeThickness = 1,
     };
 
@@ -933,7 +933,7 @@ public class DataGrid : ContentView
     private void ApplyTheme()
     {
         _border.BackgroundColor = ThemeColors.SurfaceRaised;
-        _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
+        _border.Stroke = new SolidColorBrush(ThemeColors.BorderHairline);
         _footer.BackgroundColor = ThemeColors.SurfaceSunken;
         SemanticProperties.SetDescription(this, string.IsNullOrEmpty(AriaLabel) ? "Data grid" : AriaLabel);
         Refresh();
@@ -1209,7 +1209,7 @@ public class DataGrid : ContentView
 
         var host = new VerticalStackLayout { Spacing = 0 };
         host.Children.Add(grid);
-        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
+        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderHairline });
         return host;
     }
 
@@ -1384,7 +1384,7 @@ public class DataGrid : ContentView
             },
         };
         root.Add(grid, 0, 0);
-        root.Add(new BoxView { Color = ThemeColors.BorderSubtle }, 0, 1);
+        root.Add(new BoxView { Color = ThemeColors.BorderHairline }, 0, 1);
         return root;
     }
 
@@ -1393,7 +1393,7 @@ public class DataGrid : ContentView
         Grid grid = BuildRowGrid(item, pageIndex);
         var host = new VerticalStackLayout { Spacing = 0 };
         host.Children.Add(grid);
-        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderSubtle });
+        host.Children.Add(new BoxView { HeightRequest = 1, Color = ThemeColors.BorderHairline });
         return host;
     }
 
@@ -1404,7 +1404,7 @@ public class DataGrid : ContentView
         {
             ColumnSpacing = 12,
             Padding = new Thickness(12, 8),
-            BackgroundColor = rowSelected ? ThemeColors.SurfaceSunken : ThemeColors.SurfaceRaised,
+            BackgroundColor = rowSelected ? ThemeColors.SelectionContainer : ThemeColors.SurfaceRaised,
         };
 
         for (int i = 0; i < _columns.Count; i++)
@@ -1427,7 +1427,7 @@ public class DataGrid : ContentView
             }
             else
             {
-                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected);
+                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected, rowSelected);
             }
 
             if (hasCellError)
@@ -1456,14 +1456,14 @@ public class DataGrid : ContentView
         return grid;
     }
 
-    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected)
+    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected, bool rowSelected)
     {
         var label = new Label
         {
             Text = column.Value(item),
             FontSize = 13,
-            TextColor = cellSelected ? ThemeColors.OnAccent : ThemeColors.OnSurfacePrimary,
-            BackgroundColor = cellSelected ? ThemeColors.AccentDefault : Colors.Transparent,
+            TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary,
+            BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
             LineBreakMode = LineBreakMode.TailTruncation,
             HorizontalOptions = LayoutOptions.Fill,
             Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),

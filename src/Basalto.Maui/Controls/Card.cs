@@ -36,7 +36,7 @@ public class Card : ContentView
 
     private readonly Border _border = new()
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 12 },
+        StrokeShape = new RoundRectangle { CornerRadius = 14 },
         StrokeThickness = 1,
         Padding = 16,
     };
@@ -89,7 +89,7 @@ public class Card : ContentView
     {
         bool enabled = IsEnabled;
         _border.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
-        _border.Stroke = new SolidColorBrush(ThemeColors.BorderSubtle);
+        _border.Stroke = new SolidColorBrush(ThemeColors.BorderHairline);
         _titleLabel.Text = Title;
         _titleLabel.IsVisible = !string.IsNullOrEmpty(Title);
         _titleLabel.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;

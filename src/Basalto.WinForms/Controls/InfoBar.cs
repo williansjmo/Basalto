@@ -124,14 +124,14 @@ public class InfoBar : Control
 
         (Color back, Color fore) = severity switch
         {
-            InfoBarSeverity.Informational => (Color.FromArgb(240, 249, 255), Color.FromArgb(7, 89, 133)),
-            InfoBarSeverity.Success => (Color.FromArgb(236, 253, 243), Color.FromArgb(2, 122, 72)),
-            InfoBarSeverity.Warning => (Color.FromArgb(255, 250, 235), Color.FromArgb(122, 46, 14)),
-            InfoBarSeverity.Error => (Color.FromArgb(254, 243, 242), Color.FromArgb(145, 32, 24)),
-            _ => (Color.FromArgb(240, 249, 255), Color.FromArgb(7, 89, 133)),
+            InfoBarSeverity.Informational => (BasaltoTheme.InfoContainer, BasaltoTheme.InfoOnContainer),
+            InfoBarSeverity.Success => (BasaltoTheme.SuccessContainer, BasaltoTheme.SuccessOnContainer),
+            InfoBarSeverity.Warning => (BasaltoTheme.WarningContainer, BasaltoTheme.WarningOnContainer),
+            InfoBarSeverity.Error => (BasaltoTheme.DangerContainer, BasaltoTheme.DangerOnContainer),
+            _ => (BasaltoTheme.InfoContainer, BasaltoTheme.InfoOnContainer),
         };
 
-        using (var path = CreateRoundedRectanglePath(bounds, 8))
+        using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var brush = new SolidBrush(back))
         {
             graphics.FillPath(brush, path);

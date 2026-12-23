@@ -19,30 +19,30 @@
 
     /* Primitives */
     --bsl-color-neutral-0: #FFFFFF;
-    --bsl-color-neutral-50: #F8FAFC;
-    --bsl-color-neutral-100: #F1F5F9;
-    --bsl-color-neutral-200: #E2E8F0;
-    --bsl-color-neutral-300: #CBD5E1;
-    --bsl-color-neutral-400: #94A3B8;
-    --bsl-color-neutral-500: #64748B;
-    --bsl-color-neutral-600: #475569;
-    --bsl-color-neutral-700: #334155;
-    --bsl-color-neutral-800: #1E293B;
-    --bsl-color-neutral-900: #0F172A;
-    --bsl-color-neutral-950: #080D1A;
-    --bsl-color-neutral-1000: #020617;
-    --bsl-color-accent-50: #EEF4FF;
-    --bsl-color-accent-100: #DCE8FF;
-    --bsl-color-accent-200: #BFD3FF;
-    --bsl-color-accent-300: #93B4FF;
-    --bsl-color-accent-400: #6090FA;
-    --bsl-color-accent-500: #3B6EF0;
-    --bsl-color-accent-600: #2753D6;
-    --bsl-color-accent-700: #1F42AE;
-    --bsl-color-accent-800: #1B378A;
-    --bsl-color-accent-900: #182E6E;
-    --bsl-color-accent-950: #101E48;
-    --bsl-color-accent-1000: #0A132E;
+    --bsl-color-neutral-50: #F5F6F8;
+    --bsl-color-neutral-100: #EEF1F5;
+    --bsl-color-neutral-200: #DFE4EB;
+    --bsl-color-neutral-300: #C6CED9;
+    --bsl-color-neutral-400: #98A2B3;
+    --bsl-color-neutral-500: #7A8598;
+    --bsl-color-neutral-600: #566173;
+    --bsl-color-neutral-700: #3C4759;
+    --bsl-color-neutral-800: #273142;
+    --bsl-color-neutral-900: #151C27;
+    --bsl-color-neutral-950: #0B0F17;
+    --bsl-color-neutral-1000: #06080C;
+    --bsl-color-accent-50: #EEF2FF;
+    --bsl-color-accent-100: #DCE5FF;
+    --bsl-color-accent-200: #BFD0FF;
+    --bsl-color-accent-300: #9DB4FF;
+    --bsl-color-accent-400: #7C97FF;
+    --bsl-color-accent-500: #5A7AFF;
+    --bsl-color-accent-600: #2D5BFF;
+    --bsl-color-accent-700: #1E46E0;
+    --bsl-color-accent-800: #1736B8;
+    --bsl-color-accent-900: #142C8C;
+    --bsl-color-accent-950: #0F1F5E;
+    --bsl-color-accent-1000: #0A1540;
     --bsl-color-success-50: #ECFDF3;
     --bsl-color-success-100: #D1FADF;
     --bsl-color-success-200: #A6F4C5;
@@ -98,16 +98,16 @@
     --bsl-space-48: 3rem;
     --bsl-space-64: 4rem;
     --bsl-radius-none: 0;
-    --bsl-radius-sm: 4px;
-    --bsl-radius-md: 8px;
-    --bsl-radius-lg: 12px;
+    --bsl-radius-sm: 6px;
+    --bsl-radius-md: 10px;
+    --bsl-radius-lg: 14px;
     --bsl-radius-xl: 16px;
     --bsl-radius-full: 999px;
     --bsl-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --bsl-font-family-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
-    --bsl-font-size-display: 1.75rem;
-    --bsl-font-size-title: 1.25rem;
-    --bsl-font-size-subtitle: 1rem;
+    --bsl-font-size-display: 2rem;
+    --bsl-font-size-title: 1.5rem;
+    --bsl-font-size-subtitle: 1.125rem;
     --bsl-font-size-body: 0.875rem;
     --bsl-font-size-label: 0.75rem;
     --bsl-font-size-caption: 0.6875rem;
@@ -119,10 +119,10 @@
     --bsl-font-line-height-normal: 1.45;
     --bsl-font-line-height-relaxed: 1.6;
     --bsl-motion-duration-instant: 0ms;
-    --bsl-motion-duration-fast: 100ms;
-    --bsl-motion-duration-normal: 150ms;
-    --bsl-motion-duration-slow: 250ms;
-    --bsl-motion-duration-emphasized: 400ms;
+    --bsl-motion-duration-fast: 120ms;
+    --bsl-motion-duration-normal: 180ms;
+    --bsl-motion-duration-slow: 260ms;
+    --bsl-motion-duration-emphasized: 360ms;
     --bsl-motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --bsl-motion-ease-decelerate: cubic-bezier(0, 0, 0, 1);
     --bsl-motion-ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
@@ -131,11 +131,11 @@
     --bsl-motion-spring-damping: 30;
     --bsl-motion-spring-mass: 1;
     --bsl-elevation-0: none;
-    --bsl-elevation-1: 0 1px 2px rgba(2, 6, 23, 0.08), 0 1px 3px rgba(2, 6, 23, 0.06);
-    --bsl-elevation-2: 0 2px 4px rgba(2, 6, 23, 0.08), 0 4px 8px rgba(2, 6, 23, 0.06);
-    --bsl-elevation-3: 0 4px 8px rgba(2, 6, 23, 0.10), 0 8px 16px rgba(2, 6, 23, 0.08);
-    --bsl-elevation-4: 0 8px 16px rgba(2, 6, 23, 0.12), 0 16px 32px rgba(2, 6, 23, 0.10);
-    --bsl-elevation-5: 0 16px 32px rgba(2, 6, 23, 0.16), 0 32px 64px rgba(2, 6, 23, 0.12);
+    --bsl-elevation-1: 0 1px 2px rgba(8, 15, 30, 0.06), 0 1px 3px rgba(8, 15, 30, 0.08);
+    --bsl-elevation-2: 0 2px 4px rgba(8, 15, 30, 0.06), 0 4px 10px rgba(8, 15, 30, 0.08);
+    --bsl-elevation-3: 0 6px 12px rgba(8, 15, 30, 0.08), 0 10px 24px rgba(8, 15, 30, 0.10);
+    --bsl-elevation-4: 0 10px 20px rgba(8, 15, 30, 0.10), 0 18px 40px rgba(8, 15, 30, 0.12);
+    --bsl-elevation-5: 0 18px 36px rgba(8, 15, 30, 0.14), 0 32px 64px rgba(8, 15, 30, 0.16);
     --bsl-opacity-state-hover: 0.08;
     --bsl-opacity-state-focus: 0.1;
     --bsl-opacity-state-pressed: 0.12;
@@ -152,15 +152,21 @@
 
     --bsl-color-surface-sunken: var(--bsl-color-neutral-100);
 
+    --bsl-color-surface-overlay: var(--bsl-color-neutral-0);
+
     --bsl-color-on-surface-primary: var(--bsl-color-neutral-900);
 
     --bsl-color-on-surface-secondary: var(--bsl-color-neutral-700);
 
     --bsl-color-on-surface-disabled: var(--bsl-color-neutral-400);
 
+    --bsl-color-border-hairline: var(--bsl-color-neutral-200);
+
     --bsl-color-border-subtle: var(--bsl-color-neutral-500);
 
     --bsl-color-border-strong: var(--bsl-color-neutral-700);
+
+    --bsl-color-border-control: var(--bsl-color-neutral-500);
 
     --bsl-color-accent-default: var(--bsl-color-accent-600);
 
@@ -168,9 +174,21 @@
 
     --bsl-color-accent-pressed: var(--bsl-color-accent-800);
 
+    --bsl-color-accent-container: var(--bsl-color-accent-50);
+
+    --bsl-color-accent-on-container: var(--bsl-color-accent-800);
+
     --bsl-color-on-accent: var(--bsl-color-neutral-0);
 
     --bsl-color-focus-ring: var(--bsl-color-accent-600);
+
+    --bsl-color-focus-halo: #2D5BFF33;
+
+    --bsl-color-selection-container: var(--bsl-color-accent-50);
+
+    --bsl-color-selection-on-container: var(--bsl-color-neutral-900);
+
+    --bsl-color-selection-indicator: var(--bsl-color-accent-600);
 
     --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-600);
 
@@ -212,9 +230,9 @@
 
     --bsl-color-info-on-default: var(--bsl-color-neutral-0);
 
-    --bsl-color-overlay-scrim: #0206177A;
+    --bsl-color-overlay-scrim: #06080C66;
 
-    --bsl-color-data-series-1: #2753D6;
+    --bsl-color-data-series-1: #2D5BFF;
 
     --bsl-color-data-series-2: #0E7490;
 
@@ -251,14 +269,14 @@
     --bsl-textbox-padding-inline-lg: 1rem;
     --bsl-textbox-radius: var(--bsl-radius-md);
     --bsl-textbox-focus-ring-width: var(--bsl-focus-ring-width);
-    --bsl-textbox-surface: var(--bsl-color-surface-base);
-    --bsl-textbox-border: var(--bsl-color-border-subtle);
+    --bsl-textbox-surface: var(--bsl-color-surface-raised);
+    --bsl-textbox-border: var(--bsl-color-border-control);
     --bsl-textbox-border-hover: var(--bsl-color-border-strong);
     --bsl-textbox-border-focus: var(--bsl-color-focus-ring);
     --bsl-textbox-label: var(--bsl-color-on-surface-primary);
     --bsl-textbox-placeholder: var(--bsl-color-on-surface-secondary);
     --bsl-textbox-disabled-surface: var(--bsl-color-surface-sunken);
-    --bsl-textbox-disabled-border: var(--bsl-color-border-subtle);
+    --bsl-textbox-disabled-border: var(--bsl-color-border-hairline);
     --bsl-textbox-disabled-label: var(--bsl-color-on-surface-disabled);
     --bsl-textbox-error-border: var(--bsl-color-danger-default);
     --bsl-textbox-error-focus: var(--bsl-color-danger-default);
@@ -270,15 +288,15 @@
     --bsl-combobox-padding-inline-lg: 1rem;
     --bsl-combobox-radius: var(--bsl-radius-md);
     --bsl-combobox-focus-ring-width: var(--bsl-focus-ring-width);
-    --bsl-combobox-surface: var(--bsl-color-surface-base);
-    --bsl-combobox-border: var(--bsl-color-border-subtle);
+    --bsl-combobox-surface: var(--bsl-color-surface-raised);
+    --bsl-combobox-border: var(--bsl-color-border-control);
     --bsl-combobox-border-hover: var(--bsl-color-border-strong);
     --bsl-combobox-border-focus: var(--bsl-color-focus-ring);
     --bsl-combobox-label: var(--bsl-color-on-surface-primary);
     --bsl-combobox-placeholder: var(--bsl-color-on-surface-secondary);
     --bsl-combobox-icon: var(--bsl-color-on-surface-secondary);
     --bsl-combobox-disabled-surface: var(--bsl-color-surface-sunken);
-    --bsl-combobox-disabled-border: var(--bsl-color-border-subtle);
+    --bsl-combobox-disabled-border: var(--bsl-color-border-hairline);
     --bsl-combobox-disabled-label: var(--bsl-color-on-surface-disabled);
     --bsl-combobox-error-border: var(--bsl-color-danger-default);
     --bsl-combobox-error-focus: var(--bsl-color-danger-default);
@@ -287,11 +305,11 @@
     --bsl-checkbox-size-lg: 1.5rem;
     --bsl-checkbox-radius: var(--bsl-radius-sm);
     --bsl-checkbox-focus-ring-width: var(--bsl-focus-ring-width);
-    --bsl-checkbox-border: var(--bsl-color-border-strong);
+    --bsl-checkbox-border: var(--bsl-color-border-control);
     --bsl-checkbox-border-hover: var(--bsl-color-accent-default);
     --bsl-checkbox-border-focus: var(--bsl-color-focus-ring);
     --bsl-checkbox-checkmark: var(--bsl-color-on-accent);
-    --bsl-checkbox-disabled-border: var(--bsl-color-border-subtle);
+    --bsl-checkbox-disabled-border: var(--bsl-color-border-hairline);
     --bsl-checkbox-disabled-checkmark: var(--bsl-color-on-surface-disabled);
     --bsl-checkbox-indeterminate-border: var(--bsl-color-accent-default);
     --bsl-checkbox-indeterminate-checkmark: var(--bsl-color-on-accent);
@@ -300,11 +318,11 @@
     --bsl-radiobutton-size-lg: 1.5rem;
     --bsl-radiobutton-radius: var(--bsl-radius-full);
     --bsl-radiobutton-focus-ring-width: var(--bsl-focus-ring-width);
-    --bsl-radiobutton-border: var(--bsl-color-border-strong);
+    --bsl-radiobutton-border: var(--bsl-color-border-control);
     --bsl-radiobutton-border-hover: var(--bsl-color-accent-default);
     --bsl-radiobutton-border-focus: var(--bsl-color-focus-ring);
     --bsl-radiobutton-dot: var(--bsl-color-on-accent);
-    --bsl-radiobutton-disabled-border: var(--bsl-color-border-subtle);
+    --bsl-radiobutton-disabled-border: var(--bsl-color-border-hairline);
     --bsl-radiobutton-disabled-dot: var(--bsl-color-on-surface-disabled);
     --bsl-toggleswitch-track-width-sm: 1.75rem;
     --bsl-toggleswitch-track-width-md: 2.25rem;
@@ -317,11 +335,11 @@
     --bsl-toggleswitch-thumb-size-lg: 1.25rem;
     --bsl-toggleswitch-radius: var(--bsl-radius-full);
     --bsl-toggleswitch-focus-ring-width: var(--bsl-focus-ring-width);
-    --bsl-toggleswitch-track-off: var(--bsl-color-border-strong);
+    --bsl-toggleswitch-track-off: var(--bsl-color-border-control);
     --bsl-toggleswitch-track-on: var(--bsl-color-accent-default);
-    --bsl-toggleswitch-track-off-hover: var(--bsl-color-border-subtle);
+    --bsl-toggleswitch-track-off-hover: var(--bsl-color-border-strong);
     --bsl-toggleswitch-track-on-hover: var(--bsl-color-accent-hover);
-    --bsl-toggleswitch-track-disabled: var(--bsl-color-border-subtle);
+    --bsl-toggleswitch-track-disabled: var(--bsl-color-border-hairline);
     --bsl-toggleswitch-thumb: var(--bsl-color-surface-raised);
     --bsl-toggleswitch-thumb-disabled: var(--bsl-color-surface-sunken);
     --bsl-toggleswitch-label: var(--bsl-color-on-surface-primary);
@@ -329,7 +347,7 @@
     --bsl-card-radius: var(--bsl-radius-lg);
     --bsl-card-padding: var(--bsl-space-16);
     --bsl-card-surface: var(--bsl-color-surface-raised);
-    --bsl-card-border: var(--bsl-color-border-subtle);
+    --bsl-card-border: var(--bsl-color-border-hairline);
     --bsl-card-elevation: var(--bsl-elevation-1);
     --bsl-badge-radius: var(--bsl-radius-full);
     --bsl-badge-padding-block: 0.125rem;
@@ -341,8 +359,8 @@
     --bsl-badge-font-size-lg: var(--bsl-font-size-body);
     --bsl-badge-neutral-container: var(--bsl-color-surface-sunken);
     --bsl-badge-neutral-content: var(--bsl-color-on-surface-secondary);
-    --bsl-badge-accent-container: var(--bsl-color-accent-default);
-    --bsl-badge-accent-content: var(--bsl-color-on-accent);
+    --bsl-badge-accent-container: var(--bsl-color-accent-container);
+    --bsl-badge-accent-content: var(--bsl-color-accent-on-container);
     --bsl-badge-success-container: var(--bsl-color-success-container);
     --bsl-badge-success-content: var(--bsl-color-success-on-container);
     --bsl-badge-warning-container: var(--bsl-color-warning-container);
@@ -362,7 +380,7 @@
     --bsl-progressring-size-md: 3rem;
     --bsl-progressring-size-lg: 4rem;
     --bsl-progressring-stroke-width: 2.5;
-    --bsl-progressring-track: var(--bsl-color-border-subtle);
+    --bsl-progressring-track: var(--bsl-color-surface-sunken);
     --bsl-progressring-indicator: var(--bsl-color-accent-default);
     --bsl-infobar-radius: var(--bsl-radius-md);
     --bsl-infobar-padding: var(--bsl-space-12);
@@ -379,19 +397,20 @@
     --bsl-infobar-error-container: var(--bsl-color-danger-container);
     --bsl-infobar-error-content: var(--bsl-color-danger-on-container);
     --bsl-infobar-error-accent: var(--bsl-color-danger-default);
-    --bsl-grid-row-height: 2.25rem;
-    --bsl-grid-header-height: 2.5rem;
+    --bsl-grid-row-height: 2.625rem;
+    --bsl-grid-header-height: 2.75rem;
     --bsl-grid-cell-padding-inline: 0.75rem;
-    --bsl-grid-radius: var(--bsl-radius-md);
+    --bsl-grid-radius: var(--bsl-radius-lg);
     --bsl-grid-surface: var(--bsl-color-surface-raised);
     --bsl-grid-header-surface: var(--bsl-color-surface-sunken);
-    --bsl-grid-header-text: var(--bsl-color-on-surface-primary);
+    --bsl-grid-header-text: var(--bsl-color-on-surface-secondary);
     --bsl-grid-text: var(--bsl-color-on-surface-primary);
     --bsl-grid-muted-text: var(--bsl-color-on-surface-secondary);
-    --bsl-grid-border: var(--bsl-color-border-subtle);
+    --bsl-grid-border: var(--bsl-color-border-hairline);
     --bsl-grid-row-hover: var(--bsl-color-surface-sunken);
-    --bsl-grid-row-selected: var(--bsl-color-accent-default);
-    --bsl-grid-row-selected-text: var(--bsl-color-on-accent);
+    --bsl-grid-row-selected: var(--bsl-color-selection-container);
+    --bsl-grid-row-selected-text: var(--bsl-color-selection-on-container);
+    --bsl-grid-row-selected-indicator: var(--bsl-color-selection-indicator);
     --bsl-grid-focus-ring: var(--bsl-color-focus-ring);
     --bsl-grid-focus-ring-width: var(--bsl-focus-ring-width);
     --bsl-grid-error-text: var(--bsl-color-danger-default);
@@ -406,15 +425,15 @@
     --bsl-pagination-padding-block: var(--bsl-space-8);
     --bsl-pagination-padding-inline: var(--bsl-space-12);
     --bsl-pagination-radius: var(--bsl-radius-md);
-    --bsl-pagination-button-radius: var(--bsl-radius-md);
+    --bsl-pagination-button-radius: var(--bsl-radius-sm);
     --bsl-pagination-button-size: 2rem;
     --bsl-pagination-surface: var(--bsl-color-surface-raised);
     --bsl-pagination-text: var(--bsl-color-on-surface-primary);
     --bsl-pagination-muted-text: var(--bsl-color-on-surface-secondary);
-    --bsl-pagination-border: var(--bsl-color-border-subtle);
+    --bsl-pagination-border: var(--bsl-color-border-hairline);
     --bsl-pagination-button-hover-surface: var(--bsl-color-surface-sunken);
-    --bsl-pagination-current-surface: var(--bsl-color-accent-default);
-    --bsl-pagination-current-text: var(--bsl-color-on-accent);
+    --bsl-pagination-current-surface: var(--bsl-color-accent-container);
+    --bsl-pagination-current-text: var(--bsl-color-accent-on-container);
     --bsl-pagination-disabled-text: var(--bsl-color-on-surface-disabled);
     --bsl-pagination-focus-ring: var(--bsl-color-focus-ring);
     --bsl-pagination-focus-ring-width: var(--bsl-focus-ring-width);
@@ -427,7 +446,7 @@
     --bsl-chart-series-6: var(--bsl-color-data-series-6);
     --bsl-chart-series-7: var(--bsl-color-data-series-7);
     --bsl-chart-series-8: var(--bsl-color-data-series-8);
-    --bsl-chart-grid: var(--bsl-color-border-subtle);
+    --bsl-chart-grid: var(--bsl-color-border-hairline);
     --bsl-chart-axis: var(--bsl-color-border-strong);
     --bsl-chart-tick-label: var(--bsl-color-on-surface-secondary);
     --bsl-chart-text: var(--bsl-color-on-surface-primary);
@@ -465,15 +484,21 @@
 
       --bsl-color-surface-sunken: var(--bsl-color-neutral-1000);
 
+      --bsl-color-surface-overlay: var(--bsl-color-neutral-800);
+
       --bsl-color-on-surface-primary: var(--bsl-color-neutral-0);
 
       --bsl-color-on-surface-secondary: var(--bsl-color-neutral-300);
 
-      --bsl-color-on-surface-disabled: var(--bsl-color-neutral-600);
+      --bsl-color-on-surface-disabled: var(--bsl-color-neutral-500);
+
+      --bsl-color-border-hairline: var(--bsl-color-neutral-800);
 
       --bsl-color-border-subtle: var(--bsl-color-neutral-500);
 
       --bsl-color-border-strong: var(--bsl-color-neutral-300);
+
+      --bsl-color-border-control: var(--bsl-color-neutral-500);
 
       --bsl-color-accent-default: var(--bsl-color-accent-300);
 
@@ -481,9 +506,21 @@
 
       --bsl-color-accent-pressed: var(--bsl-color-accent-100);
 
+      --bsl-color-accent-container: var(--bsl-color-accent-950);
+
+      --bsl-color-accent-on-container: var(--bsl-color-accent-100);
+
       --bsl-color-on-accent: var(--bsl-color-neutral-1000);
 
       --bsl-color-focus-ring: var(--bsl-color-accent-300);
+
+      --bsl-color-focus-halo: #9DB4FF33;
+
+      --bsl-color-selection-container: var(--bsl-color-accent-950);
+
+      --bsl-color-selection-on-container: var(--bsl-color-neutral-0);
+
+      --bsl-color-selection-indicator: var(--bsl-color-accent-300);
 
       --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-300);
 
@@ -525,9 +562,9 @@
 
       --bsl-color-info-on-default: var(--bsl-color-neutral-1000);
 
-      --bsl-color-overlay-scrim: #020617A6;
+      --bsl-color-overlay-scrim: #06080CB3;
 
-      --bsl-color-data-series-1: #93B4FF;
+      --bsl-color-data-series-1: #9DB4FF;
 
       --bsl-color-data-series-2: #67E8F9;
 
@@ -556,15 +593,21 @@
 
       --bsl-color-surface-sunken: #000000;
 
+      --bsl-color-surface-overlay: #000000;
+
       --bsl-color-on-surface-primary: #FFFFFF;
 
       --bsl-color-on-surface-secondary: #FFFFFF;
 
       --bsl-color-on-surface-disabled: #A6A6A6;
 
+      --bsl-color-border-hairline: #FFFFFF;
+
       --bsl-color-border-subtle: #FFFFFF;
 
       --bsl-color-border-strong: #FFFFFF;
+
+      --bsl-color-border-control: #FFFFFF;
 
       --bsl-color-accent-default: #FFE600;
 
@@ -572,9 +615,21 @@
 
       --bsl-color-accent-pressed: #FFF999;
 
+      --bsl-color-accent-container: #332D00;
+
+      --bsl-color-accent-on-container: #FFFFFF;
+
       --bsl-color-on-accent: #000000;
 
       --bsl-color-focus-ring: #00FFFF;
+
+      --bsl-color-focus-halo: #00FFFF66;
+
+      --bsl-color-selection-container: #141400;
+
+      --bsl-color-selection-on-container: #FFFFFF;
+
+      --bsl-color-selection-indicator: #FFE600;
 
       --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-default);
 
@@ -645,15 +700,21 @@
 
     --bsl-color-surface-sunken: var(--bsl-color-neutral-1000);
 
+    --bsl-color-surface-overlay: var(--bsl-color-neutral-800);
+
     --bsl-color-on-surface-primary: var(--bsl-color-neutral-0);
 
     --bsl-color-on-surface-secondary: var(--bsl-color-neutral-300);
 
-    --bsl-color-on-surface-disabled: var(--bsl-color-neutral-600);
+    --bsl-color-on-surface-disabled: var(--bsl-color-neutral-500);
+
+    --bsl-color-border-hairline: var(--bsl-color-neutral-800);
 
     --bsl-color-border-subtle: var(--bsl-color-neutral-500);
 
     --bsl-color-border-strong: var(--bsl-color-neutral-300);
+
+    --bsl-color-border-control: var(--bsl-color-neutral-500);
 
     --bsl-color-accent-default: var(--bsl-color-accent-300);
 
@@ -661,9 +722,21 @@
 
     --bsl-color-accent-pressed: var(--bsl-color-accent-100);
 
+    --bsl-color-accent-container: var(--bsl-color-accent-950);
+
+    --bsl-color-accent-on-container: var(--bsl-color-accent-100);
+
     --bsl-color-on-accent: var(--bsl-color-neutral-1000);
 
     --bsl-color-focus-ring: var(--bsl-color-accent-300);
+
+    --bsl-color-focus-halo: #9DB4FF33;
+
+    --bsl-color-selection-container: var(--bsl-color-accent-950);
+
+    --bsl-color-selection-on-container: var(--bsl-color-neutral-0);
+
+    --bsl-color-selection-indicator: var(--bsl-color-accent-300);
 
     --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-300);
 
@@ -705,9 +778,9 @@
 
     --bsl-color-info-on-default: var(--bsl-color-neutral-1000);
 
-    --bsl-color-overlay-scrim: #020617A6;
+    --bsl-color-overlay-scrim: #06080CB3;
 
-    --bsl-color-data-series-1: #93B4FF;
+    --bsl-color-data-series-1: #9DB4FF;
 
     --bsl-color-data-series-2: #67E8F9;
 
@@ -733,15 +806,21 @@
 
     --bsl-color-surface-sunken: #000000;
 
+    --bsl-color-surface-overlay: #000000;
+
     --bsl-color-on-surface-primary: #FFFFFF;
 
     --bsl-color-on-surface-secondary: #FFFFFF;
 
     --bsl-color-on-surface-disabled: #A6A6A6;
 
+    --bsl-color-border-hairline: #FFFFFF;
+
     --bsl-color-border-subtle: #FFFFFF;
 
     --bsl-color-border-strong: #FFFFFF;
+
+    --bsl-color-border-control: #FFFFFF;
 
     --bsl-color-accent-default: #FFE600;
 
@@ -749,9 +828,21 @@
 
     --bsl-color-accent-pressed: #FFF999;
 
+    --bsl-color-accent-container: #332D00;
+
+    --bsl-color-accent-on-container: #FFFFFF;
+
     --bsl-color-on-accent: #000000;
 
     --bsl-color-focus-ring: #00FFFF;
+
+    --bsl-color-focus-halo: #00FFFF66;
+
+    --bsl-color-selection-container: #141400;
+
+    --bsl-color-selection-on-container: #FFFFFF;
+
+    --bsl-color-selection-indicator: #FFE600;
 
     --bsl-color-grid-cell-editing-border: var(--bsl-color-accent-default);
 
@@ -849,6 +940,7 @@
   :where(.bsl-focusable):focus-visible {
     outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
     outline-offset: var(--bsl-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--bsl-focus-ring-width) + 2px) var(--bsl-color-focus-halo);
   }
 
   :where(.bsl-button) {
@@ -905,6 +997,7 @@
   :where(.bsl-button):focus-visible {
     outline: var(--bsl-button-focus-ring-width) solid var(--bsl-color-focus-ring);
     outline-offset: var(--bsl-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--bsl-focus-ring-width) + 2px) var(--bsl-color-focus-halo);
   }
 
   :where(.bsl-button--primary) {
@@ -914,11 +1007,11 @@
 
   :where(.bsl-button--secondary) {
     --_bsl-button-container: var(--bsl-color-surface-raised);
-    --_bsl-button-border: var(--bsl-color-border-subtle);
+    --_bsl-button-border: var(--bsl-color-border-hairline);
   }
 
   :where(.bsl-button--outline) {
-    --_bsl-button-border: var(--bsl-color-border-strong);
+    --_bsl-button-border: var(--bsl-color-border-control);
   }
 
   :where(.bsl-button--ghost) {
@@ -986,7 +1079,7 @@
   :where(.bsl-button)[aria-disabled="true"] {
     --_bsl-button-container: var(--bsl-color-surface-sunken);
     --_bsl-button-label: var(--bsl-color-on-surface-disabled);
-    --_bsl-button-border: var(--bsl-color-border-subtle);
+    --_bsl-button-border: var(--bsl-color-border-hairline);
     cursor: not-allowed;
   }
 
@@ -1062,7 +1155,7 @@
 
   :where(.bsl-textbox):focus-visible {
     --_bsl-textbox-border: var(--bsl-textbox-border-focus);
-    box-shadow: 0 0 0 var(--bsl-textbox-focus-ring-width) var(--bsl-textbox-border-focus);
+    box-shadow: 0 0 0 calc(var(--bsl-textbox-focus-ring-width) + 1px) var(--bsl-color-focus-halo);
   }
 
   :where(.bsl-textbox--sm) {
@@ -1164,7 +1257,7 @@
   :where(.bsl-combobox):focus-visible {
     --_bsl-combobox-border: var(--bsl-combobox-border-focus);
     outline: none;
-    box-shadow: 0 0 0 var(--bsl-combobox-focus-ring-width) var(--bsl-combobox-border-focus);
+    box-shadow: 0 0 0 calc(var(--bsl-combobox-focus-ring-width) + 1px) var(--bsl-color-focus-halo);
   }
 
   :where(.bsl-combobox--sm) {
@@ -2011,6 +2104,7 @@
     padding: 0 var(--bsl-grid-cell-padding-inline);
     font-size: var(--bsl-font-size-label);
     font-weight: var(--bsl-font-weight-semibold);
+    letter-spacing: 0.02em;
     color: var(--bsl-grid-header-text);
     text-align: start;
     white-space: nowrap;
@@ -2051,6 +2145,10 @@
     color: var(--bsl-color-accent-default);
   }
 
+  :where(.bsl-datagrid__sort):hover .bsl-datagrid__sort-icon {
+    color: inherit;
+  }
+
   :where(.bsl-datagrid__sort):focus-visible {
     outline: var(--bsl-grid-focus-ring-width) solid var(--bsl-grid-focus-ring);
     outline-offset: 2px;
@@ -2064,6 +2162,7 @@
 
   :where(.bsl-datagrid__row) {
     block-size: var(--_bsl-datagrid-row-height);
+    transition: background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
   }
 
   :where(.bsl-datagrid__row:hover) {
@@ -2074,6 +2173,10 @@
   :where(.bsl-datagrid__row--selected:hover) {
     color: var(--bsl-grid-row-selected-text);
     background-color: var(--bsl-grid-row-selected);
+  }
+
+  :where(.bsl-datagrid__row--selected .bsl-datagrid__cell:first-child:not(.bsl-datagrid__cell--editing):not(.bsl-datagrid__cell--error)) {
+    box-shadow: inset 3px 0 0 0 var(--bsl-grid-row-selected-indicator);
   }
 
   :where(.bsl-datagrid__cell) {
@@ -2110,6 +2213,7 @@
   :where(.bsl-datagrid__cell--selected) {
     color: var(--bsl-grid-row-selected-text);
     background-color: var(--bsl-grid-row-selected);
+    box-shadow: inset 0 0 0 2px var(--bsl-grid-row-selected-indicator);
   }
 
   :where(.bsl-datagrid__cell:focus-visible) {
@@ -2328,6 +2432,9 @@
     border: 1px solid transparent;
     border-radius: var(--bsl-pagination-button-radius);
     cursor: pointer;
+    transition:
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
   }
 
   :where(.bsl-pagination__nav) {
@@ -2378,13 +2485,27 @@
     margin-inline-start: -10px;
   }
 
+  [data-bsl-motion="reduced"] :where(.bsl-datagrid__row,
+                                       .bsl-pagination__page,
+                                       .bsl-pagination__nav) {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-datagrid__row,
+           .bsl-pagination__page,
+           .bsl-pagination__nav) {
+      transition: none;
+    }
+  }
+
   /* Chart */
   :where(.bsl-chart) {
     font-family: var(--bsl-font-family-base);
     color: var(--bsl-chart-text);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
-    border-radius: var(--bsl-radius-md);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
+    border-radius: var(--bsl-radius-lg);
     overflow: hidden;
   }
 
@@ -2402,9 +2523,9 @@
   :where(.bsl-donutchart) {
     font-family: var(--bsl-font-family-base);
     color: var(--bsl-donutchart-text);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
-    border-radius: var(--bsl-radius-md);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
+    border-radius: var(--bsl-radius-lg);
     overflow: hidden;
   }
 
@@ -2421,8 +2542,8 @@
   /* Sparkline */
   :where(.bsl-sparkline) {
     font-family: var(--bsl-font-family-base);
-    background-color: var(--bsl-color-surface-base);
-    border: 1px solid var(--bsl-color-border-subtle);
+    background-color: var(--bsl-color-surface-raised);
+    border: 1px solid var(--bsl-color-border-hairline);
     border-radius: var(--bsl-radius-md);
     overflow: hidden;
   }

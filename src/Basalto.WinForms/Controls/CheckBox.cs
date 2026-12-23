@@ -90,10 +90,17 @@ public class CheckBox : System.Windows.Forms.CheckBox
 
         Rectangle boxRect = new(0, (Height - boxSize) / 2, boxSize, boxSize);
 
-        Color backColor = Checked || isIndeterminate ? BasaltoTheme.AccentDefault : BasaltoTheme.SurfaceBase;
-        Color borderColor = Checked || isIndeterminate ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderStrong;
+        bool enabled = Enabled;
+        Color backColor = Checked || isIndeterminate ? BasaltoTheme.AccentDefault : BasaltoTheme.SurfaceRaised;
+        Color borderColor = Checked || isIndeterminate ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderControl;
 
-        using (var path = CreateRoundedRectanglePath(boxRect, 4))
+        if (!enabled)
+        {
+            backColor = BasaltoTheme.SurfaceSunken;
+            borderColor = BasaltoTheme.BorderHairline;
+        }
+
+        using (var path = CreateRoundedRectanglePath(boxRect, 6))
         using (var brush = new SolidBrush(backColor))
         using (var pen = new Pen(borderColor, 2))
         {
@@ -104,7 +111,7 @@ public class CheckBox : System.Windows.Forms.CheckBox
         if (Checked)
         {
             // Draw checkmark
-            using var pen = new Pen(BasaltoTheme.OnAccent, 2);
+            using var pen = new Pen(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled, 2);
             pen.StartCap = LineCap.Round;
             pen.EndCap = LineCap.Round;
             int checkX = boxRect.X + boxSize / 4;
@@ -115,7 +122,7 @@ public class CheckBox : System.Windows.Forms.CheckBox
         else if (isIndeterminate)
         {
             // Draw indeterminate dash
-            using var pen = new Pen(BasaltoTheme.OnAccent, 2);
+            using var pen = new Pen(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled, 2);
             pen.StartCap = LineCap.Round;
             pen.EndCap = LineCap.Round;
             int dashY = boxRect.Y + boxSize / 2;
@@ -130,7 +137,7 @@ public class CheckBox : System.Windows.Forms.CheckBox
                 Text,
                 Font,
                 new Rectangle(boxSize + 8, 0, Width - boxSize - 8, Height),
-                ForeColor,
+                enabled ? ForeColor : BasaltoTheme.OnSurfaceDisabled,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
         }
     }

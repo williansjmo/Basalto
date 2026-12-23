@@ -175,8 +175,8 @@ public class TextBox : System.Windows.Forms.TextBox
     /// <summary>Initializes a new instance of the <see cref="TextBox"/> class.</summary>
     public TextBox()
     {
-        BorderStyle = BorderStyle.FixedSingle;
-        BackColor = BasaltoTheme.SurfaceBase;
+        BorderStyle = BorderStyle.None;
+        BackColor = BasaltoTheme.SurfaceRaised;
         ForeColor = BasaltoTheme.OnSurfacePrimary;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         UpdateSize();
@@ -207,16 +207,16 @@ public class TextBox : System.Windows.Forms.TextBox
         bounds.Inflate(-1, -1);
 
         bool enabled = Enabled;
-        Color backColor = enabled ? BasaltoTheme.SurfaceBase : BasaltoTheme.SurfaceSunken;
-        Color borderColor = !enabled ? BasaltoTheme.BorderSubtle
-            : hasError ? BasaltoTheme.AccentPressed
+        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color borderColor = !enabled ? BasaltoTheme.BorderHairline
+            : hasError ? BasaltoTheme.DangerDefault
             : focused ? BasaltoTheme.FocusRing
-            : BasaltoTheme.BorderStrong;
+            : BasaltoTheme.BorderControl;
         Color textColor = !enabled ? BasaltoTheme.OnSurfaceDisabled
             : isReadOnly ? BasaltoTheme.OnSurfaceSecondary
             : BasaltoTheme.OnSurfacePrimary;
 
-        using (var path = CreateRoundedRectanglePath(bounds, 8))
+        using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var brush = new SolidBrush(backColor))
         using (var pen = new Pen(borderColor, focused || hasError ? 2 : 1))
         {

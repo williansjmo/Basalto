@@ -55,7 +55,7 @@ public sealed class WpfAssetsTests
 
         XElement cornerRadius = FindByKey(elements, "BasaltoCornerRadiusMd");
         Assert.Equal("CornerRadius", cornerRadius.Name.LocalName);
-        Assert.Equal(8d, double.Parse(cornerRadius.Value, CultureInfo.InvariantCulture));
+        Assert.Equal(10d, double.Parse(cornerRadius.Value, CultureInfo.InvariantCulture));
     }
 
     [Fact]

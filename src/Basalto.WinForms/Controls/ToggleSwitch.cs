@@ -110,7 +110,13 @@ public class ToggleSwitch : Control
 
         Rectangle trackRect = new(0, (Height - trackHeight) / 2, trackWidth, trackHeight);
 
-        Color trackColor = IsChecked ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderStrong;
+        bool enabled = Enabled;
+        Color trackColor = IsChecked ? BasaltoTheme.AccentDefault : BasaltoTheme.BorderControl;
+
+        if (!enabled)
+        {
+            trackColor = BasaltoTheme.BorderHairline;
+        }
 
         using (var path = CreateRoundedRectanglePath(trackRect, trackHeight / 2))
         using (var brush = new SolidBrush(trackColor))
@@ -121,7 +127,7 @@ public class ToggleSwitch : Control
         // Draw thumb
         int thumbX = IsChecked ? trackRect.Right - thumbSize - 2 : 2;
         Rectangle thumbRect = new(thumbX, trackRect.Y + (trackHeight - thumbSize) / 2, thumbSize, thumbSize);
-        using (var brush = new SolidBrush(BasaltoTheme.SurfaceRaised))
+        using (var brush = new SolidBrush(enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken))
         {
             graphics.FillEllipse(brush, thumbRect);
         }
@@ -134,7 +140,7 @@ public class ToggleSwitch : Control
                 Label,
                 Font,
                 new Rectangle(trackWidth + 8, 0, Width - trackWidth - 8, Height),
-                ForeColor,
+                enabled ? ForeColor : BasaltoTheme.OnSurfaceDisabled,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
         }
     }

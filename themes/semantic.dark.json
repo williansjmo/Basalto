@@ -3,25 +3,36 @@
     "surface": {
       "base": "{color.neutral.950}",
       "raised": "{color.neutral.900}",
-      "sunken": "{color.neutral.1000}"
+      "sunken": "{color.neutral.1000}",
+      "overlay": "{color.neutral.800}"
     },
     "onSurface": {
       "primary": "{color.neutral.0}",
       "secondary": "{color.neutral.300}",
-      "disabled": "{color.neutral.600}"
+      "disabled": "{color.neutral.500}"
     },
     "border": {
+      "hairline": "{color.neutral.800}",
       "subtle": "{color.neutral.500}",
-      "strong": "{color.neutral.300}"
+      "strong": "{color.neutral.300}",
+      "control": "{color.neutral.500}"
     },
     "accent": {
       "default": "{color.accent.300}",
       "hover": "{color.accent.200}",
-      "pressed": "{color.accent.100}"
+      "pressed": "{color.accent.100}",
+      "container": "{color.accent.950}",
+      "onContainer": "{color.accent.100}"
     },
     "onAccent": "{color.neutral.1000}",
     "focus": {
-      "ring": "{color.accent.300}"
+      "ring": "{color.accent.300}",
+      "halo": "#9DB4FF33"
+    },
+    "selection": {
+      "container": "{color.accent.950}",
+      "onContainer": "{color.neutral.0}",
+      "indicator": "{color.accent.300}"
     },
     "gridCellEditingBorder": "{color.accent.300}",
     "gridCellEditingBackground": "{color.accent.950}",
@@ -52,11 +63,11 @@
       "onDefault": "{color.neutral.1000}"
     },
     "overlay": {
-      "scrim": "#020617A6"
+      "scrim": "#06080CB3"
     },
     "data": {
       "series": {
-        "1": "#93B4FF",
+        "1": "#9DB4FF",
         "2": "#67E8F9",
         "3": "#6EE7B7",
         "4": "#FCD34D",

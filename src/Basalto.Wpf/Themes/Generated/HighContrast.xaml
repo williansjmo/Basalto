@@ -11,26 +11,44 @@
     <SolidColorBrush x:Key="BasaltoBrushSurfaceRaised" Color="{StaticResource BasaltoColorSurfaceRaised}" />
     <Color x:Key="BasaltoColorSurfaceSunken">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushSurfaceSunken" Color="{StaticResource BasaltoColorSurfaceSunken}" />
+    <Color x:Key="BasaltoColorSurfaceOverlay">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSurfaceOverlay" Color="{StaticResource BasaltoColorSurfaceOverlay}" />
     <Color x:Key="BasaltoColorOnSurfacePrimary">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushOnSurfacePrimary" Color="{StaticResource BasaltoColorOnSurfacePrimary}" />
     <Color x:Key="BasaltoColorOnSurfaceSecondary">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushOnSurfaceSecondary" Color="{StaticResource BasaltoColorOnSurfaceSecondary}" />
     <Color x:Key="BasaltoColorOnSurfaceDisabled">#FFA6A6A6</Color>
     <SolidColorBrush x:Key="BasaltoBrushOnSurfaceDisabled" Color="{StaticResource BasaltoColorOnSurfaceDisabled}" />
+    <Color x:Key="BasaltoColorBorderHairline">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBorderHairline" Color="{StaticResource BasaltoColorBorderHairline}" />
     <Color x:Key="BasaltoColorBorderSubtle">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushBorderSubtle" Color="{StaticResource BasaltoColorBorderSubtle}" />
     <Color x:Key="BasaltoColorBorderStrong">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushBorderStrong" Color="{StaticResource BasaltoColorBorderStrong}" />
+    <Color x:Key="BasaltoColorBorderControl">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushBorderControl" Color="{StaticResource BasaltoColorBorderControl}" />
     <Color x:Key="BasaltoColorAccentDefault">#FFFFE600</Color>
     <SolidColorBrush x:Key="BasaltoBrushAccentDefault" Color="{StaticResource BasaltoColorAccentDefault}" />
     <Color x:Key="BasaltoColorAccentHover">#FFFFF34D</Color>
     <SolidColorBrush x:Key="BasaltoBrushAccentHover" Color="{StaticResource BasaltoColorAccentHover}" />
     <Color x:Key="BasaltoColorAccentPressed">#FFFFF999</Color>
     <SolidColorBrush x:Key="BasaltoBrushAccentPressed" Color="{StaticResource BasaltoColorAccentPressed}" />
+    <Color x:Key="BasaltoColorAccentContainer">#FF332D00</Color>
+    <SolidColorBrush x:Key="BasaltoBrushAccentContainer" Color="{StaticResource BasaltoColorAccentContainer}" />
+    <Color x:Key="BasaltoColorAccentOnContainer">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushAccentOnContainer" Color="{StaticResource BasaltoColorAccentOnContainer}" />
     <Color x:Key="BasaltoColorOnAccent">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushOnAccent" Color="{StaticResource BasaltoColorOnAccent}" />
     <Color x:Key="BasaltoColorFocusRing">#FF00FFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushFocusRing" Color="{StaticResource BasaltoColorFocusRing}" />
+    <Color x:Key="BasaltoColorFocusHalo">#6600FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFocusHalo" Color="{StaticResource BasaltoColorFocusHalo}" />
+    <Color x:Key="BasaltoColorSelectionContainer">#FF141400</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSelectionContainer" Color="{StaticResource BasaltoColorSelectionContainer}" />
+    <Color x:Key="BasaltoColorSelectionOnContainer">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSelectionOnContainer" Color="{StaticResource BasaltoColorSelectionOnContainer}" />
+    <Color x:Key="BasaltoColorSelectionIndicator">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSelectionIndicator" Color="{StaticResource BasaltoColorSelectionIndicator}" />
     <Color x:Key="BasaltoColorGridCellEditingBorder">#FFFFE600</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridCellEditingBorder" Color="{StaticResource BasaltoColorGridCellEditingBorder}" />
     <Color x:Key="BasaltoColorGridCellEditingBackground">#FF000000</Color>
@@ -197,9 +215,9 @@
     <SolidColorBrush x:Key="BasaltoBrushBadgeNeutralContainer" Color="{StaticResource BasaltoColorBadgeNeutralContainer}" />
     <Color x:Key="BasaltoColorBadgeNeutralContent">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushBadgeNeutralContent" Color="{StaticResource BasaltoColorBadgeNeutralContent}" />
-    <Color x:Key="BasaltoColorBadgeAccentContainer">#FFFFE600</Color>
+    <Color x:Key="BasaltoColorBadgeAccentContainer">#FF332D00</Color>
     <SolidColorBrush x:Key="BasaltoBrushBadgeAccentContainer" Color="{StaticResource BasaltoColorBadgeAccentContainer}" />
-    <Color x:Key="BasaltoColorBadgeAccentContent">#FF000000</Color>
+    <Color x:Key="BasaltoColorBadgeAccentContent">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushBadgeAccentContent" Color="{StaticResource BasaltoColorBadgeAccentContent}" />
     <Color x:Key="BasaltoColorBadgeSuccessContainer">#FF003300</Color>
     <SolidColorBrush x:Key="BasaltoBrushBadgeSuccessContainer" Color="{StaticResource BasaltoColorBadgeSuccessContainer}" />
@@ -223,7 +241,7 @@
     <SolidColorBrush x:Key="BasaltoBrushProgressbarIndicator" Color="{StaticResource BasaltoColorProgressbarIndicator}" />
     <Color x:Key="BasaltoColorProgressbarLabel">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushProgressbarLabel" Color="{StaticResource BasaltoColorProgressbarLabel}" />
-    <Color x:Key="BasaltoColorProgressringTrack">#FFFFFFFF</Color>
+    <Color x:Key="BasaltoColorProgressringTrack">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushProgressringTrack" Color="{StaticResource BasaltoColorProgressringTrack}" />
     <Color x:Key="BasaltoColorProgressringIndicator">#FFFFE600</Color>
     <SolidColorBrush x:Key="BasaltoBrushProgressringIndicator" Color="{StaticResource BasaltoColorProgressringIndicator}" />
@@ -265,10 +283,12 @@
     <SolidColorBrush x:Key="BasaltoBrushGridBorder" Color="{StaticResource BasaltoColorGridBorder}" />
     <Color x:Key="BasaltoColorGridRowHover">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridRowHover" Color="{StaticResource BasaltoColorGridRowHover}" />
-    <Color x:Key="BasaltoColorGridRowSelected">#FFFFE600</Color>
+    <Color x:Key="BasaltoColorGridRowSelected">#FF141400</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridRowSelected" Color="{StaticResource BasaltoColorGridRowSelected}" />
-    <Color x:Key="BasaltoColorGridRowSelectedText">#FF000000</Color>
+    <Color x:Key="BasaltoColorGridRowSelectedText">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridRowSelectedText" Color="{StaticResource BasaltoColorGridRowSelectedText}" />
+    <Color x:Key="BasaltoColorGridRowSelectedIndicator">#FFFFE600</Color>
+    <SolidColorBrush x:Key="BasaltoBrushGridRowSelectedIndicator" Color="{StaticResource BasaltoColorGridRowSelectedIndicator}" />
     <Color x:Key="BasaltoColorGridFocusRing">#FF00FFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushGridFocusRing" Color="{StaticResource BasaltoColorGridFocusRing}" />
     <Color x:Key="BasaltoColorGridErrorText">#FFFF6B6B</Color>
@@ -295,9 +315,9 @@
     <SolidColorBrush x:Key="BasaltoBrushPaginationBorder" Color="{StaticResource BasaltoColorPaginationBorder}" />
     <Color x:Key="BasaltoColorPaginationButtonHoverSurface">#FF000000</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationButtonHoverSurface" Color="{StaticResource BasaltoColorPaginationButtonHoverSurface}" />
-    <Color x:Key="BasaltoColorPaginationCurrentSurface">#FFFFE600</Color>
+    <Color x:Key="BasaltoColorPaginationCurrentSurface">#FF332D00</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationCurrentSurface" Color="{StaticResource BasaltoColorPaginationCurrentSurface}" />
-    <Color x:Key="BasaltoColorPaginationCurrentText">#FF000000</Color>
+    <Color x:Key="BasaltoColorPaginationCurrentText">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationCurrentText" Color="{StaticResource BasaltoColorPaginationCurrentText}" />
     <Color x:Key="BasaltoColorPaginationDisabledText">#FFA6A6A6</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationDisabledText" Color="{StaticResource BasaltoColorPaginationDisabledText}" />
@@ -346,14 +366,14 @@
     <Thickness x:Key="BasaltoBadgePaddingLg" Left="10" Top="0" Right="10" Bottom="0" />
 
     <sys:Double x:Key="BasaltoRadiusNone">0</sys:Double>
-    <sys:Double x:Key="BasaltoRadiusSm">4</sys:Double>
-    <sys:Double x:Key="BasaltoRadiusMd">8</sys:Double>
-    <sys:Double x:Key="BasaltoRadiusLg">12</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusSm">6</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusMd">10</sys:Double>
+    <sys:Double x:Key="BasaltoRadiusLg">14</sys:Double>
     <sys:Double x:Key="BasaltoRadiusXl">16</sys:Double>
     <sys:Double x:Key="BasaltoRadiusFull">999</sys:Double>
-    <sys:Double x:Key="BasaltoFontSizeDisplay">28</sys:Double>
-    <sys:Double x:Key="BasaltoFontSizeTitle">20</sys:Double>
-    <sys:Double x:Key="BasaltoFontSizeSubtitle">16</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeDisplay">32</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeTitle">24</sys:Double>
+    <sys:Double x:Key="BasaltoFontSizeSubtitle">18</sys:Double>
     <sys:Double x:Key="BasaltoFontSizeBody">14</sys:Double>
     <sys:Double x:Key="BasaltoFontSizeLabel">12</sys:Double>
     <sys:Double x:Key="BasaltoFontSizeCaption">11</sys:Double>
@@ -408,8 +428,8 @@
     <sys:Double x:Key="BasaltoProgressringSizeSm">32</sys:Double>
     <sys:Double x:Key="BasaltoProgressringSizeMd">48</sys:Double>
     <sys:Double x:Key="BasaltoProgressringSizeLg">64</sys:Double>
-    <sys:Double x:Key="BasaltoGridRowHeight">36</sys:Double>
-    <sys:Double x:Key="BasaltoGridHeaderHeight">40</sys:Double>
+    <sys:Double x:Key="BasaltoGridRowHeight">42</sys:Double>
+    <sys:Double x:Key="BasaltoGridHeaderHeight">44</sys:Double>
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>
     <sys:Double x:Key="BasaltoPaginationButtonSize">32</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
@@ -429,9 +449,9 @@
     <sys:Double x:Key="BasaltoSparklineMargins">2</sys:Double>
 
     <CornerRadius x:Key="BasaltoCornerRadiusNone">0</CornerRadius>
-    <CornerRadius x:Key="BasaltoCornerRadiusSm">4</CornerRadius>
-    <CornerRadius x:Key="BasaltoCornerRadiusMd">8</CornerRadius>
-    <CornerRadius x:Key="BasaltoCornerRadiusLg">12</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusMd">10</CornerRadius>
+    <CornerRadius x:Key="BasaltoCornerRadiusLg">14</CornerRadius>
     <CornerRadius x:Key="BasaltoCornerRadiusXl">16</CornerRadius>
     <CornerRadius x:Key="BasaltoCornerRadiusFull">999</CornerRadius>
 </ResourceDictionary>

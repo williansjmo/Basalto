@@ -50,7 +50,7 @@ public class Card : Panel
     /// <summary>Initializes a new instance of the <see cref="Card"/> class.</summary>
     public Card()
     {
-        BackColor = BasaltoTheme.SurfaceBase;
+        BackColor = BasaltoTheme.SurfaceRaised;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Padding = new Padding(16);
         EnabledChanged += (_, _) => Invalidate();
@@ -79,9 +79,9 @@ public class Card : Panel
         }
 
         // Draw card background
-        Color backColor = enabled ? BasaltoTheme.SurfaceBase : BasaltoTheme.SurfaceSunken;
-        Color borderColor = BasaltoTheme.BorderSubtle;
-        using (var path = CreateRoundedRectanglePath(bounds, 12))
+        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color borderColor = BasaltoTheme.BorderHairline;
+        using (var path = CreateRoundedRectanglePath(bounds, 14))
         using (var brush = new SolidBrush(backColor))
         using (var pen = new Pen(borderColor, 1))
         {

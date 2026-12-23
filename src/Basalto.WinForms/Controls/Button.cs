@@ -141,7 +141,7 @@ public class Button : System.Windows.Forms.Button
         Color foreColor = GetForeColor();
         Color borderColor = GetBorderColor();
 
-        using (var path = CreateRoundedRectanglePath(bounds, 8))
+        using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var brush = new SolidBrush(backColor))
         using (var pen = new Pen(borderColor, 1))
         {
@@ -168,7 +168,7 @@ public class Button : System.Windows.Forms.Button
         return variant switch
         {
             ButtonVariant.Primary => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
-            ButtonVariant.Secondary => BasaltoTheme.SurfaceSunken,
+            ButtonVariant.Secondary => BasaltoTheme.SurfaceRaised,
             ButtonVariant.Outline => Color.Transparent,
             ButtonVariant.Ghost => Color.Transparent,
             ButtonVariant.Danger => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
@@ -198,14 +198,14 @@ public class Button : System.Windows.Forms.Button
     {
         if (!Enabled)
         {
-            return Color.Transparent;
+            return BasaltoTheme.BorderHairline;
         }
 
         return variant switch
         {
             ButtonVariant.Primary => Color.Transparent,
             ButtonVariant.Secondary => Color.Transparent,
-            ButtonVariant.Outline => BasaltoTheme.BorderStrong,
+            ButtonVariant.Outline => BasaltoTheme.BorderControl,
             ButtonVariant.Ghost => Color.Transparent,
             ButtonVariant.Danger => Color.Transparent,
             _ => Color.Transparent,

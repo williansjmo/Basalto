@@ -37,7 +37,7 @@ select:focus-visible {
 .gallery-sidebar {
   padding: var(--bsl-space-24);
   background: var(--bsl-color-surface-raised);
-  border-right: 1px solid var(--bsl-color-border-subtle);
+  border-right: 1px solid var(--bsl-color-border-hairline);
 }
 
 .gallery-brand {
@@ -91,7 +91,7 @@ select:focus-visible {
   gap: var(--bsl-space-16);
   margin-bottom: var(--bsl-space-24);
   padding-bottom: var(--bsl-space-16);
-  border-bottom: 1px solid var(--bsl-color-border-subtle);
+  border-bottom: 1px solid var(--bsl-color-border-hairline);
 }
 
 .gallery-header p {
@@ -109,7 +109,7 @@ select:focus-visible {
   font: inherit;
   color: var(--bsl-color-on-surface-primary);
   background: var(--bsl-color-surface-raised);
-  border: 1px solid var(--bsl-color-border-subtle);
+  border: 1px solid var(--bsl-color-border-control);
   border-radius: var(--bsl-radius-sm);
   padding: var(--bsl-space-4) var(--bsl-space-8);
 }
@@ -131,7 +131,7 @@ select:focus-visible {
 .gallery-theme a[aria-current="true"] {
   color: var(--bsl-color-on-surface-primary);
   background: var(--bsl-color-surface-sunken);
-  border-color: var(--bsl-color-border-subtle);
+  border-color: var(--bsl-color-border-control);
   font-weight: var(--bsl-font-weight-semibold);
 }
 
@@ -153,13 +153,13 @@ select:focus-visible {
   color: inherit;
   text-decoration: none;
   background: var(--bsl-color-surface-raised);
-  border: 1px solid var(--bsl-color-border-subtle);
+  border: 1px solid var(--bsl-color-border-hairline);
   border-radius: var(--bsl-radius-md);
   box-shadow: var(--bsl-elevation-1);
 }
 
 .gallery-card:hover {
-  border-color: var(--bsl-color-border-strong);
+  border-color: var(--bsl-color-border-control);
   box-shadow: var(--bsl-elevation-2);
 }
 
@@ -177,7 +177,7 @@ select:focus-visible {
   margin-top: var(--bsl-space-24);
   padding: var(--bsl-space-24);
   background: var(--bsl-color-surface-sunken);
-  border: 1px dashed var(--bsl-color-border-subtle);
+  border: 1px dashed var(--bsl-color-border-hairline);
   border-radius: var(--bsl-radius-md);
 }
 
@@ -193,7 +193,7 @@ select:focus-visible {
 
   .gallery-sidebar {
     border-right: 0;
-    border-bottom: 1px solid var(--bsl-color-border-subtle);
+    border-bottom: 1px solid var(--bsl-color-border-hairline);
   }
 
   .gallery-nav {

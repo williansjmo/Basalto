@@ -88,12 +88,12 @@ public class Badge : ContentView
 
         (MauiColor background, MauiColor foreground) = Tone switch
         {
-            BadgeTone.Accent => (ThemeColors.AccentDefault, ThemeColors.OnAccent),
+            BadgeTone.Accent => (ThemeColors.AccentContainer, ThemeColors.AccentOnContainer),
             BadgeTone.Success => (ThemeColors.SuccessContainer, ThemeColors.SuccessOnContainer),
             BadgeTone.Warning => (ThemeColors.WarningContainer, ThemeColors.WarningOnContainer),
             BadgeTone.Danger => (ThemeColors.DangerContainer, ThemeColors.DangerOnContainer),
             BadgeTone.Info => (ThemeColors.InfoContainer, ThemeColors.InfoOnContainer),
-            _ => (ThemeColors.SurfaceSunken, ThemeColors.OnSurfacePrimary),
+            _ => (ThemeColors.SurfaceSunken, ThemeColors.OnSurfaceSecondary),
         };
 
         bool enabled = IsEnabled;

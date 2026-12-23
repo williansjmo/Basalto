@@ -113,8 +113,8 @@ public class Button : Microsoft.Maui.Controls.Button
         CornerRadius = Size switch
         {
             ButtonSize.Small => 6,
-            ButtonSize.Large => 10,
-            _ => 8,
+            ButtonSize.Large => 14,
+            _ => 10,
         };
 
         bool enabled = IsEnabled && !IsLoading;
@@ -122,8 +122,8 @@ public class Button : Microsoft.Maui.Controls.Button
 
         (MauiColor background, MauiColor text, MauiColor border, double borderWidth) = Variant switch
         {
-            ButtonVariant.Secondary => (ThemeColors.SurfaceSunken, ThemeColors.OnSurfacePrimary, ThemeColors.Transparent, 0),
-            ButtonVariant.Outline => (ThemeColors.Transparent, ThemeColors.OnSurfacePrimary, ThemeColors.BorderStrong, 1),
+            ButtonVariant.Secondary => (ThemeColors.SurfaceRaised, ThemeColors.OnSurfacePrimary, ThemeColors.BorderControl, 1),
+            ButtonVariant.Outline => (ThemeColors.Transparent, ThemeColors.OnSurfacePrimary, ThemeColors.BorderControl, 1),
             ButtonVariant.Ghost => (ThemeColors.Transparent, ThemeColors.OnSurfacePrimary, ThemeColors.Transparent, 0),
             ButtonVariant.Danger => (ThemeColors.DangerDefault, ThemeColors.DangerOnDefault, ThemeColors.Transparent, 0),
             _ => (ThemeColors.AccentDefault, ThemeColors.OnAccent, ThemeColors.Transparent, 0),
@@ -133,8 +133,8 @@ public class Button : Microsoft.Maui.Controls.Button
         {
             background = ThemeColors.SurfaceSunken;
             text = ThemeColors.OnSurfaceDisabled;
-            border = ThemeColors.Transparent;
-            borderWidth = 0;
+            border = ThemeColors.BorderHairline;
+            borderWidth = 1;
         }
         else if (_pressed && interactive)
         {

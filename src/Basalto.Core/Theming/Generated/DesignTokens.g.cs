@@ -44,13 +44,13 @@ public static partial class DesignTokens
     public const double RadiusNone = 0;
 
     /// <summary>Primitive token <c>radius.sm</c>.</summary>
-    public const double RadiusSm = 4;
+    public const double RadiusSm = 6;
 
     /// <summary>Primitive token <c>radius.md</c>.</summary>
-    public const double RadiusMd = 8;
+    public const double RadiusMd = 10;
 
     /// <summary>Primitive token <c>radius.lg</c>.</summary>
-    public const double RadiusLg = 12;
+    public const double RadiusLg = 14;
 
     /// <summary>Primitive token <c>radius.xl</c>.</summary>
     public const double RadiusXl = 16;
@@ -65,13 +65,13 @@ public static partial class DesignTokens
     public const string FontFamilyMono = "ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace";
 
     /// <summary>Primitive token <c>font.size.display</c>.</summary>
-    public const double FontSizeDisplay = 28;
+    public const double FontSizeDisplay = 32;
 
     /// <summary>Primitive token <c>font.size.title</c>.</summary>
-    public const double FontSizeTitle = 20;
+    public const double FontSizeTitle = 24;
 
     /// <summary>Primitive token <c>font.size.subtitle</c>.</summary>
-    public const double FontSizeSubtitle = 16;
+    public const double FontSizeSubtitle = 18;
 
     /// <summary>Primitive token <c>font.size.body</c>.</summary>
     public const double FontSizeBody = 14;
@@ -107,16 +107,16 @@ public static partial class DesignTokens
     public const double DurationInstant = 0;
 
     /// <summary>Primitive token <c>motion.duration.fast</c>.</summary>
-    public const double DurationFast = 100;
+    public const double DurationFast = 120;
 
     /// <summary>Primitive token <c>motion.duration.normal</c>.</summary>
-    public const double DurationNormal = 150;
+    public const double DurationNormal = 180;
 
     /// <summary>Primitive token <c>motion.duration.slow</c>.</summary>
-    public const double DurationSlow = 250;
+    public const double DurationSlow = 260;
 
     /// <summary>Primitive token <c>motion.duration.emphasized</c>.</summary>
-    public const double DurationEmphasized = 400;
+    public const double DurationEmphasized = 360;
 
     /// <summary>Primitive token <c>motion.ease.standard</c>.</summary>
     public const string EaseStandard = "cubic-bezier(0.2, 0, 0, 1)";

@@ -15,6 +15,9 @@ public sealed record SemanticPalette
     /// <summary>Gets the sunken surface used behind grouped content.</summary>
     public required BasaltoColor SurfaceSunken { get; init; }
 
+    /// <summary>Gets the overlay surface used by elevated menus, popovers and dialogs.</summary>
+    public required BasaltoColor SurfaceOverlay { get; init; }
+
     /// <summary>Gets the primary content color on surfaces.</summary>
     public required BasaltoColor OnSurfacePrimary { get; init; }
 
@@ -24,11 +27,17 @@ public sealed record SemanticPalette
     /// <summary>Gets the disabled content color (WCAG exempts inactive controls from contrast minimums).</summary>
     public required BasaltoColor OnSurfaceDisabled { get; init; }
 
+    /// <summary>Gets the decorative hairline border color for containers and separators.</summary>
+    public required BasaltoColor BorderHairline { get; init; }
+
     /// <summary>Gets the subtle border color for containers and separators.</summary>
     public required BasaltoColor BorderSubtle { get; init; }
 
     /// <summary>Gets the strong border color for emphasized boundaries.</summary>
     public required BasaltoColor BorderStrong { get; init; }
+
+    /// <summary>Gets the border color of interactive controls (meets 3:1 against surfaces).</summary>
+    public required BasaltoColor BorderControl { get; init; }
 
     /// <summary>Gets the accent color in its rest state.</summary>
     public required BasaltoColor AccentDefault { get; init; }
@@ -39,11 +48,29 @@ public sealed record SemanticPalette
     /// <summary>Gets the accent color in its pressed state.</summary>
     public required BasaltoColor AccentPressed { get; init; }
 
+    /// <summary>Gets the tonal accent container background color.</summary>
+    public required BasaltoColor AccentContainer { get; init; }
+
+    /// <summary>Gets the content color on accent containers.</summary>
+    public required BasaltoColor AccentOnContainer { get; init; }
+
     /// <summary>Gets the content color drawn on top of accent fills.</summary>
     public required BasaltoColor OnAccent { get; init; }
 
     /// <summary>Gets the focus ring color.</summary>
     public required BasaltoColor FocusRing { get; init; }
+
+    /// <summary>Gets the translucent focus halo color drawn around focused controls.</summary>
+    public required BasaltoColor FocusHalo { get; init; }
+
+    /// <summary>Gets the background color of selected rows and items.</summary>
+    public required BasaltoColor SelectionContainer { get; init; }
+
+    /// <summary>Gets the content color on selected containers.</summary>
+    public required BasaltoColor SelectionOnContainer { get; init; }
+
+    /// <summary>Gets the accent indicator color that marks selected rows and items.</summary>
+    public required BasaltoColor SelectionIndicator { get; init; }
 
     /// <summary>Gets the border color of a grid cell in edit mode.</summary>
     public required BasaltoColor GridCellEditingBorder { get; init; }

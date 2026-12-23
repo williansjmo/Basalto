@@ -397,7 +397,7 @@ public class BasaltoPagination : ContentView
         string text = (pageIndex + 1).ToString(CultureInfo.InvariantCulture);
         var current = new Border
         {
-            BackgroundColor = ThemeColors.AccentDefault,
+            BackgroundColor = ThemeColors.AccentContainer,
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 6 },
             Padding = new Thickness(10, 6),
@@ -405,7 +405,7 @@ public class BasaltoPagination : ContentView
             Content = new Label
             {
                 Text = text,
-                TextColor = ThemeColors.OnAccent,
+                TextColor = ThemeColors.AccentOnContainer,
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
                 VerticalTextAlignment = TextAlignment.Center,

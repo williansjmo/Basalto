@@ -134,17 +134,25 @@ public static class ContrastAudit
             }
         }
 
-        // Text on accent fills.
+        // Text on accent fills and tonal accent containers.
         foreach (var (backgroundName, backgroundSelect) in AccentFills)
         {
             rules.Add(new Rule("color.onAccent", backgroundName, ContrastRequirement.Text, palette => palette.OnAccent, backgroundSelect));
         }
+
+        rules.Add(new Rule("color.accent.onContainer", "color.accent.container", ContrastRequirement.Text, palette => palette.AccentOnContainer, palette => palette.AccentContainer));
+
+        // Selection surface and indicator.
+        rules.Add(new Rule("color.selection.onContainer", "color.selection.container", ContrastRequirement.Text, palette => palette.SelectionOnContainer, palette => palette.SelectionContainer));
+        rules.Add(new Rule("color.selection.indicator", "color.surface.raised", ContrastRequirement.NonText, palette => palette.SelectionIndicator, palette => palette.SurfaceRaised));
+        rules.Add(new Rule("color.selection.indicator", "color.selection.container", ContrastRequirement.NonText, palette => palette.SelectionIndicator, palette => palette.SelectionContainer));
 
         // Non-text contrast of focus ring and borders against surfaces.
         foreach (var (backgroundName, backgroundSelect) in SurfaceForegrounds)
         {
             rules.Add(new Rule("color.focus.ring", backgroundName, ContrastRequirement.NonText, palette => palette.FocusRing, backgroundSelect));
             rules.Add(new Rule("color.border.subtle", backgroundName, ContrastRequirement.NonText, palette => palette.BorderSubtle, backgroundSelect));
+            rules.Add(new Rule("color.border.control", backgroundName, ContrastRequirement.NonText, palette => palette.BorderControl, backgroundSelect));
         }
 
         rules.Add(new Rule("color.border.strong", "color.surface.base", ContrastRequirement.NonText, palette => palette.BorderStrong, palette => palette.SurfaceBase));

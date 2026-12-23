@@ -106,7 +106,7 @@ public class ComboBox : System.Windows.Forms.ComboBox
         DrawMode = DrawMode.OwnerDrawFixed;
         DropDownStyle = ComboBoxStyle.DropDownList;
         FlatStyle = FlatStyle.Flat;
-        BackColor = BasaltoTheme.SurfaceBase;
+        BackColor = BasaltoTheme.SurfaceRaised;
         ForeColor = BasaltoTheme.OnSurfacePrimary;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         UpdateSize();
@@ -134,10 +134,10 @@ public class ComboBox : System.Windows.Forms.ComboBox
         e.DrawBackground();
 
         Color backColor = (e.State & DrawItemState.Selected) != 0
-            ? BasaltoTheme.AccentDefault
-            : BasaltoTheme.SurfaceBase;
+            ? BasaltoTheme.SelectionContainer
+            : BasaltoTheme.SurfaceRaised;
         Color foreColor = (e.State & DrawItemState.Selected) != 0
-            ? BasaltoTheme.OnAccent
+            ? BasaltoTheme.SelectionOnContainer
             : BasaltoTheme.OnSurfacePrimary;
 
         using (var brush = new SolidBrush(backColor))
@@ -172,11 +172,13 @@ public class ComboBox : System.Windows.Forms.ComboBox
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
-        Color borderColor = !string.IsNullOrEmpty(errorText)
-            ? BasaltoTheme.AccentPressed
-            : BasaltoTheme.BorderSubtle;
+        bool enabled = Enabled;
+        Color borderColor = !enabled ? BasaltoTheme.BorderHairline
+            : !string.IsNullOrEmpty(errorText)
+                ? BasaltoTheme.DangerDefault
+                : BasaltoTheme.BorderControl;
 
-        using (var path = CreateRoundedRectanglePath(bounds, 8))
+        using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var pen = new Pen(borderColor, 1))
         {
             graphics.DrawPath(pen, path);
@@ -185,7 +187,7 @@ public class ComboBox : System.Windows.Forms.ComboBox
         // Draw chevron
         int chevronX = Width - 20;
         int chevronY = Height / 2;
-        using var chevronPen = new Pen(BasaltoTheme.OnSurfaceSecondary, 2)
+        using var chevronPen = new Pen(enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled, 2)
         {
             StartCap = LineCap.Round,
             EndCap = LineCap.Round,

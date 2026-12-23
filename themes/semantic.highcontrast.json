@@ -3,7 +3,8 @@
     "surface": {
       "base": "#000000",
       "raised": "#000000",
-      "sunken": "#000000"
+      "sunken": "#000000",
+      "overlay": "#000000"
     },
     "onSurface": {
       "primary": "#FFFFFF",
@@ -11,17 +12,27 @@
       "disabled": "#A6A6A6"
     },
     "border": {
+      "hairline": "#FFFFFF",
       "subtle": "#FFFFFF",
-      "strong": "#FFFFFF"
+      "strong": "#FFFFFF",
+      "control": "#FFFFFF"
     },
     "accent": {
       "default": "#FFE600",
       "hover": "#FFF34D",
-      "pressed": "#FFF999"
+      "pressed": "#FFF999",
+      "container": "#332D00",
+      "onContainer": "#FFFFFF"
     },
     "onAccent": "#000000",
     "focus": {
-      "ring": "#00FFFF"
+      "ring": "#00FFFF",
+      "halo": "#00FFFF66"
+    },
+    "selection": {
+      "container": "#141400",
+      "onContainer": "#FFFFFF",
+      "indicator": "#FFE600"
     },
     "gridCellEditingBorder": "{color.accent.default}",
     "gridCellEditingBackground": "{color.surface.raised}",

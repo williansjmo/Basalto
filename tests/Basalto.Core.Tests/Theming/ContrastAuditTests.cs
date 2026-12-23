@@ -22,9 +22,10 @@ public sealed class ContrastAuditTests
     [Fact]
     public void AuditedPairCount_MatchesDocumentedMatrix()
     {
-        // 6 text-on-surface + 3 on-accent + 3 focus + 3 subtle border + 2 strong border + 8 status
-        // + 16 data series + 7 grid editing/validation = 48 audited pairs per theme.
-        Assert.Equal(48, ContrastAudit.PairCount);
+        // 6 text-on-surface + 3 on-accent + 1 accent container + 3 selection + 3 focus + 3 subtle border
+        // + 3 control border + 2 strong border + 8 status + 16 data series + 7 grid editing/validation
+        // = 55 audited pairs per theme.
+        Assert.Equal(55, ContrastAudit.PairCount);
         Assert.Equal(3, ThemeCatalog.All.Count);
     }
 
@@ -35,7 +36,7 @@ public sealed class ContrastAuditTests
 
         var ratio = Contrast.Ratio(palette.OnSurfacePrimary, palette.SurfaceBase);
 
-        Assert.Equal(17.06, ratio, 2);
+        Assert.Equal(15.82, ratio, 2);
     }
 
     [Fact]

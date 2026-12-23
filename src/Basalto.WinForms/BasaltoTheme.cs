@@ -61,11 +61,20 @@ public static class BasaltoTheme
     /// <summary>Gets the disabled text color of the active theme.</summary>
     public static System.Drawing.Color OnSurfaceDisabled => ToColor(Palette.OnSurfaceDisabled);
 
+    /// <summary>Gets the surface overlay color of the active theme.</summary>
+    public static System.Drawing.Color SurfaceOverlay => ToColor(Palette.SurfaceOverlay);
+
+    /// <summary>Gets the decorative hairline border color of the active theme.</summary>
+    public static System.Drawing.Color BorderHairline => ToColor(Palette.BorderHairline);
+
     /// <summary>Gets the subtle border color of the active theme.</summary>
     public static System.Drawing.Color BorderSubtle => ToColor(Palette.BorderSubtle);
 
     /// <summary>Gets the strong border color of the active theme.</summary>
     public static System.Drawing.Color BorderStrong => ToColor(Palette.BorderStrong);
+
+    /// <summary>Gets the control border color of the active theme.</summary>
+    public static System.Drawing.Color BorderControl => ToColor(Palette.BorderControl);
 
     /// <summary>Gets the accent color of the active theme.</summary>
     public static System.Drawing.Color AccentDefault => ToColor(Palette.AccentDefault);
@@ -76,9 +85,54 @@ public static class BasaltoTheme
     /// <summary>Gets the accent pressed color of the active theme.</summary>
     public static System.Drawing.Color AccentPressed => ToColor(Palette.AccentPressed);
 
+    /// <summary>Gets the tonal accent container color of the active theme.</summary>
+    public static System.Drawing.Color AccentContainer => ToColor(Palette.AccentContainer);
+
+    /// <summary>Gets the content color on accent containers of the active theme.</summary>
+    public static System.Drawing.Color AccentOnContainer => ToColor(Palette.AccentOnContainer);
+
     /// <summary>Gets the on-accent text color of the active theme.</summary>
     public static System.Drawing.Color OnAccent => ToColor(Palette.OnAccent);
 
     /// <summary>Gets the focus ring color of the active theme.</summary>
     public static System.Drawing.Color FocusRing => ToColor(Palette.FocusRing);
+
+    /// <summary>Gets the focus halo color of the active theme.</summary>
+    public static System.Drawing.Color FocusHalo => ToColor(Palette.FocusHalo);
+
+    /// <summary>Gets the selection container background color of the active theme.</summary>
+    public static System.Drawing.Color SelectionContainer => ToColor(Palette.SelectionContainer);
+
+    /// <summary>Gets the selection content color of the active theme.</summary>
+    public static System.Drawing.Color SelectionOnContainer => ToColor(Palette.SelectionOnContainer);
+
+    /// <summary>Gets the selection indicator color of the active theme.</summary>
+    public static System.Drawing.Color SelectionIndicator => ToColor(Palette.SelectionIndicator);
+
+    /// <summary>Gets the success container color of the active theme.</summary>
+    public static System.Drawing.Color SuccessContainer => ToColor(Palette.SuccessContainer);
+
+    /// <summary>Gets the success content color of the active theme.</summary>
+    public static System.Drawing.Color SuccessOnContainer => ToColor(Palette.SuccessOnContainer);
+
+    /// <summary>Gets the warning container color of the active theme.</summary>
+    public static System.Drawing.Color WarningContainer => ToColor(Palette.WarningContainer);
+
+    /// <summary>Gets the warning content color of the active theme.</summary>
+    public static System.Drawing.Color WarningOnContainer => ToColor(Palette.WarningOnContainer);
+
+    /// <summary>Gets the danger container color of the active theme.</summary>
+    public static System.Drawing.Color DangerContainer => ToColor(Palette.DangerContainer);
+
+    /// <summary>Gets the danger content color of the active theme.</summary>
+    public static System.Drawing.Color DangerOnContainer => ToColor(Palette.DangerOnContainer);
+
+    /// <summary>Gets the info container color of the active theme.</summary>
+    public static System.Drawing.Color InfoContainer => ToColor(Palette.InfoContainer);
+
+    /// <summary>Gets the info content color of the active theme.</summary>
+    public static System.Drawing.Color InfoOnContainer => ToColor(Palette.InfoOnContainer);
+
+    /// <summary>Gets the danger default color of the active theme.</summary>
+    public static System.Drawing.Color DangerDefault => ToColor(Palette.DangerDefault);
 }

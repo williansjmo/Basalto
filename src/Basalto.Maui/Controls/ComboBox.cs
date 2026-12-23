@@ -95,7 +95,7 @@ public class ComboBox : ContentView
     private readonly Label _label = new() { IsVisible = false, FontAttributes = FontAttributes.Bold };
     private readonly Border _border = new()
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 8 },
+        StrokeShape = new RoundRectangle { CornerRadius = 10 },
         StrokeThickness = 1,
         Padding = new Thickness(8, 0),
     };
@@ -227,14 +227,14 @@ public class ComboBox : ContentView
         if (!enabled)
         {
             _border.BackgroundColor = ThemeColors.SurfaceSunken;
-            _border.Stroke = new SolidColorBrush(ThemeColors.Transparent);
+            _border.Stroke = new SolidColorBrush(ThemeColors.BorderHairline);
             _border.StrokeThickness = 1;
         }
         else
         {
-            _border.BackgroundColor = ThemeColors.SurfaceBase;
+            _border.BackgroundColor = ThemeColors.SurfaceRaised;
             _border.Stroke = new SolidColorBrush(
-                HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderStrong);
+                HasError ? ThemeColors.DangerDefault : _focused ? ThemeColors.FocusRing : ThemeColors.BorderControl);
             _border.StrokeThickness = _focused || HasError ? 2 : 1;
         }
 

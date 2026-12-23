@@ -11,13 +11,13 @@ public sealed class DesignTokensTests
         Assert.Equal(4, DesignTokens.Spacing4);
         Assert.Equal(16, DesignTokens.Spacing16);
         Assert.Equal(64, DesignTokens.Spacing64);
-        Assert.Equal(8, DesignTokens.RadiusMd);
+        Assert.Equal(10, DesignTokens.RadiusMd);
         Assert.Equal(16, DesignTokens.RadiusXl);
         Assert.Equal(999, DesignTokens.RadiusFull);
         Assert.Equal(14, DesignTokens.FontSizeBody);
-        Assert.Equal(28, DesignTokens.FontSizeDisplay);
+        Assert.Equal(32, DesignTokens.FontSizeDisplay);
         Assert.Equal(600, DesignTokens.FontWeightSemibold);
-        Assert.Equal(150, DesignTokens.DurationNormal);
+        Assert.Equal(180, DesignTokens.DurationNormal);
         Assert.Equal(2, DesignTokens.FocusRingWidth);
         Assert.Equal(2, DesignTokens.FocusRingOffset);
         Assert.Equal(0.08, DesignTokens.StateHover);

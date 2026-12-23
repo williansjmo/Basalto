@@ -13,15 +13,21 @@ internal static class ThemeColors
 
     public static MauiColor SurfaceSunken => BasaltoTheme.ToColor(BasaltoTheme.Palette.SurfaceSunken);
 
+    public static MauiColor SurfaceOverlay => BasaltoTheme.ToColor(BasaltoTheme.Palette.SurfaceOverlay);
+
     public static MauiColor OnSurfacePrimary => BasaltoTheme.ToColor(BasaltoTheme.Palette.OnSurfacePrimary);
 
     public static MauiColor OnSurfaceSecondary => BasaltoTheme.ToColor(BasaltoTheme.Palette.OnSurfaceSecondary);
 
     public static MauiColor OnSurfaceDisabled => BasaltoTheme.ToColor(BasaltoTheme.Palette.OnSurfaceDisabled);
 
+    public static MauiColor BorderHairline => BasaltoTheme.ToColor(BasaltoTheme.Palette.BorderHairline);
+
     public static MauiColor BorderSubtle => BasaltoTheme.ToColor(BasaltoTheme.Palette.BorderSubtle);
 
     public static MauiColor BorderStrong => BasaltoTheme.ToColor(BasaltoTheme.Palette.BorderStrong);
+
+    public static MauiColor BorderControl => BasaltoTheme.ToColor(BasaltoTheme.Palette.BorderControl);
 
     public static MauiColor AccentDefault => BasaltoTheme.ToColor(BasaltoTheme.Palette.AccentDefault);
 
@@ -29,9 +35,21 @@ internal static class ThemeColors
 
     public static MauiColor AccentPressed => BasaltoTheme.ToColor(BasaltoTheme.Palette.AccentPressed);
 
+    public static MauiColor AccentContainer => BasaltoTheme.ToColor(BasaltoTheme.Palette.AccentContainer);
+
+    public static MauiColor AccentOnContainer => BasaltoTheme.ToColor(BasaltoTheme.Palette.AccentOnContainer);
+
     public static MauiColor OnAccent => BasaltoTheme.ToColor(BasaltoTheme.Palette.OnAccent);
 
     public static MauiColor FocusRing => BasaltoTheme.ToColor(BasaltoTheme.Palette.FocusRing);
+
+    public static MauiColor FocusHalo => BasaltoTheme.ToColor(BasaltoTheme.Palette.FocusHalo);
+
+    public static MauiColor SelectionContainer => BasaltoTheme.ToColor(BasaltoTheme.Palette.SelectionContainer);
+
+    public static MauiColor SelectionOnContainer => BasaltoTheme.ToColor(BasaltoTheme.Palette.SelectionOnContainer);
+
+    public static MauiColor SelectionIndicator => BasaltoTheme.ToColor(BasaltoTheme.Palette.SelectionIndicator);
 
     public static MauiColor DangerContainer => BasaltoTheme.ToColor(BasaltoTheme.Palette.DangerContainer);
 
