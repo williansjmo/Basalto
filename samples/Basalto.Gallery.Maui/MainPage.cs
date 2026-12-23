@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Basalto.Core.Charts;
@@ -298,6 +299,7 @@ public sealed class MainPage : ContentPage
             "sparkline" => CreateSparklineDemo(),
             "date-picker" => CreateDatePickerDemo(),
             "tabs" => CreateTabsDemo(),
+            "tree-view" => CreateTreeViewDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -763,6 +765,35 @@ public sealed class MainPage : ContentPage
             IsEnabled = false,
             WidthRequest = 360,
         });
+
+    private View CreateTreeViewDemo()
+    {
+        var root = new TreeNode<string> { Key = "root", Label = "Raíz", IsExpanded = true };
+        var childA = root.AddChild("child-1", "Proyecto A");
+        childA.AddChild("child-1-1", "Diseño");
+        childA.AddChild("child-1-2", "Desarrollo");
+        var childB = root.AddChild("child-2", "Proyecto B");
+        childB.AddChild("child-2-1", "Pruebas");
+        childB.AddChild("child-2-2", "Despliegue");
+
+        var tree = new Basalto.Maui.Controls.TreeView
+        {
+            Items = new List<TreeNode<string>> { root },
+            WidthRequest = 320,
+        };
+
+        var status = new Label
+        {
+            Text = "Nodo seleccionado: ninguno",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        tree.SelectedKeyChanged += (_, key) =>
+        {
+            status.Text = $"Nodo seleccionado: {key ?? "ninguno"}";
+        };
+
+        return Column(14, tree, status);
+    }
 
     private View CreateTabsDemo()
     {

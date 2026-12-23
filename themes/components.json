@@ -289,6 +289,25 @@
     "tabPaddingInline": "{space.16}",
     "tabGap": "{space.4}"
   },
+  "treeview": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.hairline}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledText": "{color.onSurface.disabled}",
+    "activeText": "{color.onSurface.primary}",
+    "activeSurface": "{color.selection.container}",
+    "activeTextColor": "{color.selection.onContainer}",
+    "hoverSurface": "{color.surface.sunken}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "indent": 16,
+    "nodeHeight": 32,
+    "expanderSize": 16,
+    "selectionIndicator": "{color.selection.indicator}",
+    "selectionIndicatorWidth": 3
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

@@ -219,6 +219,7 @@ public class MainForm : Form
             "sparkline" => CreateSparklineDemo(),
             "date-picker" => CreateDatePickerDemo(),
             "tabs" => CreateTabsDemo(),
+            "tree-view" => CreateTreeViewDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -533,6 +534,24 @@ public class MainForm : Form
         };
 
         panel.Controls.AddRange([tabs, _tabsStatusLabel]);
+        return panel;
+    }
+
+    private Control CreateTreeViewDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var tree = new Basalto.WinForms.Controls.TreeView { Size = new Size(300, 220) };
+        var root = tree.AddRoot("Raíz");
+        var childA = root.Nodes.Add("Proyecto A");
+        childA.Nodes.Add("Diseño");
+        childA.Nodes.Add("Desarrollo");
+        var childB = root.Nodes.Add("Proyecto B");
+        childB.Nodes.Add("Pruebas");
+        childB.Nodes.Add("Despliegue");
+        root.Expand();
+
+        panel.Controls.Add(tree);
         return panel;
     }
 

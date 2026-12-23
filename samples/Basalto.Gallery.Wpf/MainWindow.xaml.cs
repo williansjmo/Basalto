@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         "sparkline" => new SparklineDemo(),
         "date-picker" => new DatePickerDemo(),
         "tabs" => new TabsDemo(),
+        "tree-view" => new TreeViewDemo(),
         _ => new PlaceholderDemo(),
     };
 

@@ -373,6 +373,28 @@
     <SolidColorBrush x:Key="BasaltoBrushTabsIndicator" Color="{StaticResource BasaltoColorTabsIndicator}" />
     <Color x:Key="BasaltoColorTabsFocusRing">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushTabsFocusRing" Color="{StaticResource BasaltoColorTabsFocusRing}" />
+    <Color x:Key="BasaltoColorTreeviewSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewSurface" Color="{StaticResource BasaltoColorTreeviewSurface}" />
+    <Color x:Key="BasaltoColorTreeviewBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewBorder" Color="{StaticResource BasaltoColorTreeviewBorder}" />
+    <Color x:Key="BasaltoColorTreeviewText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewText" Color="{StaticResource BasaltoColorTreeviewText}" />
+    <Color x:Key="BasaltoColorTreeviewMutedText">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewMutedText" Color="{StaticResource BasaltoColorTreeviewMutedText}" />
+    <Color x:Key="BasaltoColorTreeviewDisabledText">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewDisabledText" Color="{StaticResource BasaltoColorTreeviewDisabledText}" />
+    <Color x:Key="BasaltoColorTreeviewActiveText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewActiveText" Color="{StaticResource BasaltoColorTreeviewActiveText}" />
+    <Color x:Key="BasaltoColorTreeviewActiveSurface">#FF0F1F5E</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewActiveSurface" Color="{StaticResource BasaltoColorTreeviewActiveSurface}" />
+    <Color x:Key="BasaltoColorTreeviewActiveTextColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewActiveTextColor" Color="{StaticResource BasaltoColorTreeviewActiveTextColor}" />
+    <Color x:Key="BasaltoColorTreeviewHoverSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewHoverSurface" Color="{StaticResource BasaltoColorTreeviewHoverSurface}" />
+    <Color x:Key="BasaltoColorTreeviewFocusRing">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewFocusRing" Color="{StaticResource BasaltoColorTreeviewFocusRing}" />
+    <Color x:Key="BasaltoColorTreeviewSelectionIndicator">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTreeviewSelectionIndicator" Color="{StaticResource BasaltoColorTreeviewSelectionIndicator}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF67E8F9</Color>
@@ -485,6 +507,10 @@
     <sys:Double x:Key="BasaltoDatepickerDaySize">32</sys:Double>
     <sys:Double x:Key="BasaltoTabsIndicatorHeight">3</sys:Double>
     <sys:Double x:Key="BasaltoTabsTabHeight">40</sys:Double>
+    <sys:Double x:Key="BasaltoTreeviewIndent">16</sys:Double>
+    <sys:Double x:Key="BasaltoTreeviewNodeHeight">32</sys:Double>
+    <sys:Double x:Key="BasaltoTreeviewExpanderSize">16</sys:Double>
+    <sys:Double x:Key="BasaltoTreeviewSelectionIndicatorWidth">3</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

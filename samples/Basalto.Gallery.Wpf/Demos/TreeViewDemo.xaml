@@ -1,0 +1,39 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.TreeViewDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Árbol navegable" />
+        <controls:TreeView x:Name="BasicTree" Margin="0,8,0,0">
+            <TreeViewItem Header="Raíz" IsExpanded="True">
+                <TreeViewItem Header="Proyecto A" IsExpanded="True">
+                    <TreeViewItem Header="Diseño" />
+                    <TreeViewItem Header="Desarrollo" />
+                </TreeViewItem>
+                <TreeViewItem Header="Proyecto B">
+                    <TreeViewItem Header="Pruebas" />
+                    <TreeViewItem Header="Despliegue" />
+                </TreeViewItem>
+            </TreeViewItem>
+        </controls:TreeView>
+        <TextBlock FontSize="12"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   Margin="0,4,0,0"
+                   Text="{Binding ElementName=BasicTree, Path=SelectedValue, StringFormat='Nodo seleccionado: {0}', TargetNullValue='Nodo seleccionado: ninguno'}" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Desactivado"
+                   Margin="0,24,0,0" />
+        <controls:TreeView IsEnabled="False" Margin="0,8,0,0">
+            <TreeViewItem Header="Raíz" IsExpanded="True">
+                <TreeViewItem Header="Proyecto A" />
+            </TreeViewItem>
+        </controls:TreeView>
+    </StackPanel>
+</UserControl>

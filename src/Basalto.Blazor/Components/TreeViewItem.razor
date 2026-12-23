@@ -1,0 +1,61 @@
+@using Basalto.Core.Controls
+
+<div role="treeitem"
+     aria-expanded="@(_hasChildren ? _isExpanded.ToString().ToLower() : "false")"
+     aria-selected="@_isSelected.ToString().ToLower()"
+     aria-level="@Level"
+     class="@NodeCssClass"
+     tabindex="@(_isSelected ? 0 : -1)"
+     @onclick="() => OnNodeSelected.InvokeAsync(Node)">
+    <div class="bsl-treeview__node-indent" style="margin-left:@(Level * 16)px">
+        @if (_hasChildren && Node.CanExpand)
+        {
+            <button type="button" class="bsl-treeview__expander"
+                    aria-label="@(_isExpanded ? "Contraer" : "Expandir")"
+                    @onclick="ToggleNode">
+                <span class="bsl-treeview__expander-icon" aria-hidden="true">@(_isExpanded ? "▾" : "▸")</span>
+            </button>
+        }
+        else
+        {
+            <span class="bsl-treeview__expander-placeholder" />
+        }
+
+        <span class="bsl-treeview__label">@Node.Label</span>
+    </div>
+
+    @if (_hasChildren && _isExpanded)
+    {
+        <div class="bsl-treeview__children" role="group">
+            @foreach (var child in Node.Children)
+            {
+                <TreeViewItem Node="child" Level="@(Level + 1)"
+                              SelectedKey="SelectedKey"
+                              Disabled="Disabled" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public TreeNode<string> Node { get; set; } = default!;
+    [Parameter] public int Level { get; set; }
+    [Parameter] public string? SelectedKey { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<TreeNode<string>> OnNodeSelected { get; set; }
+
+    private bool _isExpanded;
+    private bool _isSelected => string.Equals(Node.Key, SelectedKey, StringComparison.Ordinal);
+    private bool _hasChildren => Node.HasChildren;
+
+    private string NodeCssClass =>
+        $"bsl-treeview__node" + (_isSelected ? " bsl-treeview__node--selected" : "") + (Disabled ? " bsl-treeview__node--disabled" : "");
+
+    private void ToggleNode()
+    {
+        if (!Disabled && Node.CanExpand && Node.HasChildren)
+        {
+            _isExpanded = !_isExpanded;
+        }
+    }
+}

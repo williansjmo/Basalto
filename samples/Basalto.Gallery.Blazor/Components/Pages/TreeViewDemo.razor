@@ -1,0 +1,45 @@
+@page "/controls/tree-view"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="treeview-basic">
+        <h2 id="treeview-basic">Árbol navegable</h2>
+        <Basalto.Blazor.Components.TreeView Items="_rootNodes"
+                                            @bind-SelectedKey="_selectedKey" />
+        <p class="gallery-demo__status">Nodo seleccionado: @(_selectedNode?.Label ?? "ninguno")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="treeview-disabled">
+        <h2 id="treeview-desactivado">Desactivado</h2>
+        <Basalto.Blazor.Components.TreeView Items="_rootNodes" Disabled="true" />
+    </section>
+</div>
+
+@code {
+    private readonly List<TreeNode<string>> _rootNodes = BuildTree();
+    private string? _selectedKey;
+    private TreeNode<string>? _selectedNode => _rootNodes.SelectMany(AllNodes).FirstOrDefault(n => n.Key == _selectedKey);
+
+    private static List<TreeNode<string>> BuildTree()
+    {
+        var root = new TreeNode<string> { Key = "root", Label = "Raíz", IsExpanded = true };
+        var child1 = root.AddChild("child-1", "Proyecto A");
+        child1.AddChild("child-1-1", "Diseño");
+        child1.AddChild("child-1-2", "Desarrollo");
+        var child2 = root.AddChild("child-2", "Proyecto B");
+        child2.AddChild("child-2-1", "Pruebas");
+        child2.AddChild("child-2-2", "Despliegue");
+        return [root];
+    }
+
+    private static IEnumerable<TreeNode<string>> AllNodes(TreeNode<string> node)
+    {
+        yield return node;
+        foreach (var child in node.Children)
+        {
+            foreach (var descendant in AllNodes(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+}

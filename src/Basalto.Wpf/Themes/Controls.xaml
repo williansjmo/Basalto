@@ -2146,4 +2146,41 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- TreeView -->
+    <Style TargetType="{x:Type controls:TreeView}" BasedOn="{StaticResource {x:Type TreeView}}">
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderHairline}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    </Style>
+
+    <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,0,0,0" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type TreeView}}, Path=Foreground}" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource BasaltoBrushSelectionContainer}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderControl}" />
+                <Setter Property="BorderThickness" Value="0,0,3,0" />
+                <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushSelectionOnContainer}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="IsSelectionActive" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderHairline}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 </ResourceDictionary>

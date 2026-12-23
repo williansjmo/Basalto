@@ -1,0 +1,14 @@
+@using Basalto.Core.Controls
+
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass" role="tree">
+    @foreach (var node in Items)
+    {
+        <TreeViewItem Node="node" Level="1"
+                      SelectedKey="SelectedKey"
+                      Disabled="Disabled"
+                      OnNodeSelected="HandleNodeSelected" />
+    }
+</div>
+
+@code {
+}
