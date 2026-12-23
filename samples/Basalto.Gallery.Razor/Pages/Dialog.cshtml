@@ -1,0 +1,50 @@
+@page "/controls/dialog"
+@model Basalto.Gallery.Razor.Pages.DialogModel
+@{
+    ViewData["Title"] = "Dialog - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 26</p>
+<h1>Dialog</h1>
+<p>Diálogo modal con título, contenido y acciones de confirmar/cancelar.</p>
+
+<section class="gallery-demo" aria-labelledby="dialog-basic">
+    <h2 id="dialog-basic">Diálogo básico</h2>
+    <div class="bsl-dialog-wrapper">
+        <div class="bsl-dialog__overlay" aria-hidden="true"></div>
+        <div class="bsl-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-basic-title" tabindex="-1">
+            <div class="bsl-dialog__header">
+                <h2 class="bsl-dialog__title" id="dialog-basic-title">Confirmar acción</h2>
+                <button type="button" class="bsl-dialog__close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="bsl-dialog__content">
+                ¿Está seguro de que desea realizar esta acción?
+            </div>
+            <div class="bsl-dialog__actions">
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel">Cancelar</button>
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--action">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="dialog-closable">
+    <h2 id="dialog-closable">Diálogo con cierre por clic fuera</h2>
+    <div class="bsl-dialog-wrapper">
+        <div class="bsl-dialog__overlay" aria-hidden="true"></div>
+        <div class="bsl-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-closable-title" tabindex="-1">
+            <div class="bsl-dialog__header">
+                <h2 class="bsl-dialog__title" id="dialog-closable-title">Diálogo cerrarable</h2>
+                <button type="button" class="bsl-dialog__close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="bsl-dialog__content">
+                Puede cerrar este diálogo haciendo clic fuera del área de contenido o pulsando Escape.
+            </div>
+            <div class="bsl-dialog__actions">
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel">Cancelar</button>
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--action">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</section>

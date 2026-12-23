@@ -420,6 +420,29 @@
     "errorText": "{color.danger.default}",
     "successText": "{color.success.container}"
   },
+  "dialog": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "radius": "{radius.lg}",
+    "overlay": "{color.surface.overlay}",
+    "overlayOpacity": 0.5,
+    "title": "{color.onSurface.primary}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "closeButton": "{color.onSurface.primary}",
+    "action": "{color.accent.container}",
+    "actionText": "{color.accent.onContainer}",
+    "cancelButton": "{color.border.control}",
+    "cancelText": "{color.onSurface.primary}",
+    "buttonSize": 32,
+    "buttonRadius": "{radius.md}",
+    "padding": "{space.16}",
+    "maxWidth": "560px",
+    "maxHeight": "80vh"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

@@ -306,6 +306,7 @@ public sealed class MainPage : ContentPage
             "slider" => CreateSliderDemo(),
             "rating" => CreateRatingDemo(),
             "file-input" => CreateFileInputDemo(),
+            "dialog" => CreateDialogDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -892,6 +893,28 @@ public sealed class MainPage : ContentPage
         rating.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F1}"; };
 
         return Column(14, rating, status);
+    }
+
+    private View CreateDialogDemo()
+    {
+        var dialog = new Basalto.Maui.Controls.Dialog
+        {
+            Title = "Diálogo de prueba",
+            Content = new Label { Text = "¿Está seguro de que desea continuar?", TextColor = Token("color.onSurface.primary") },
+            ConfirmText = "Aceptar",
+            CancelText = "Cancelar",
+            IsOpen = false,
+        };
+        var status = new Label
+        {
+            Text = "Resultado: ninguno",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        dialog.ValueChanged += (_, v) => { status.Text = $"Resultado: {v}"; };
+        var openButton = new Microsoft.Maui.Controls.Button { Text = "Abrir diálogo", WidthRequest = 200 };
+        openButton.Clicked += (_, _) => { dialog.IsOpen = true; };
+
+        return Column(14, dialog, status, openButton);
     }
 
     private View CreateTabsDemo()

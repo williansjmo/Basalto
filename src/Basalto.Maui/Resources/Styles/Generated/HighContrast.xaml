@@ -143,6 +143,8 @@
     <x:Double x:Key="BasaltoFileinputTrackRadius">3</x:Double>
     <x:Double x:Key="BasaltoFileinputButtonSize">32</x:Double>
     <x:Double x:Key="BasaltoFileinputIconSize">16</x:Double>
+    <x:Double x:Key="BasaltoDialogOverlayOpacity">0.5</x:Double>
+    <x:Double x:Key="BasaltoDialogButtonSize">32</x:Double>
     <x:Double x:Key="BasaltoChartAreaFillOpacity">0.18</x:Double>
     <x:Double x:Key="BasaltoChartStrokeWidth">2</x:Double>
     <x:Double x:Key="BasaltoChartPointRadius">2.5</x:Double>

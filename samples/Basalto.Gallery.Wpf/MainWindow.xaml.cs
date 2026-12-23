@@ -81,6 +81,7 @@ public partial class MainWindow : Window
         "slider" => new SliderDemo(),
         "rating" => new RatingDemo(),
         "file-input" => new FileInputDemo(),
+        "dialog" => new DialogDemo(),
         _ => new PlaceholderDemo(),
     };
 

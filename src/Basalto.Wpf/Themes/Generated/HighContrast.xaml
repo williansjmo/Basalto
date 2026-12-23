@@ -535,6 +535,32 @@
     <SolidColorBrush x:Key="BasaltoBrushFileinputErrorText" Color="{StaticResource BasaltoColorFileinputErrorText}" />
     <Color x:Key="BasaltoColorFileinputSuccessText">#FF003300</Color>
     <SolidColorBrush x:Key="BasaltoBrushFileinputSuccessText" Color="{StaticResource BasaltoColorFileinputSuccessText}" />
+    <Color x:Key="BasaltoColorDialogSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogSurface" Color="{StaticResource BasaltoColorDialogSurface}" />
+    <Color x:Key="BasaltoColorDialogBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogBorder" Color="{StaticResource BasaltoColorDialogBorder}" />
+    <Color x:Key="BasaltoColorDialogOverlay">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogOverlay" Color="{StaticResource BasaltoColorDialogOverlay}" />
+    <Color x:Key="BasaltoColorDialogTitle">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogTitle" Color="{StaticResource BasaltoColorDialogTitle}" />
+    <Color x:Key="BasaltoColorDialogText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogText" Color="{StaticResource BasaltoColorDialogText}" />
+    <Color x:Key="BasaltoColorDialogMutedText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogMutedText" Color="{StaticResource BasaltoColorDialogMutedText}" />
+    <Color x:Key="BasaltoColorDialogDisabledText">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogDisabledText" Color="{StaticResource BasaltoColorDialogDisabledText}" />
+    <Color x:Key="BasaltoColorDialogFocusRing">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogFocusRing" Color="{StaticResource BasaltoColorDialogFocusRing}" />
+    <Color x:Key="BasaltoColorDialogCloseButton">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogCloseButton" Color="{StaticResource BasaltoColorDialogCloseButton}" />
+    <Color x:Key="BasaltoColorDialogAction">#FF332D00</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogAction" Color="{StaticResource BasaltoColorDialogAction}" />
+    <Color x:Key="BasaltoColorDialogActionText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogActionText" Color="{StaticResource BasaltoColorDialogActionText}" />
+    <Color x:Key="BasaltoColorDialogCancelButton">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogCancelButton" Color="{StaticResource BasaltoColorDialogCancelButton}" />
+    <Color x:Key="BasaltoColorDialogCancelText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDialogCancelText" Color="{StaticResource BasaltoColorDialogCancelText}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF00FFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FFFFFF00</Color>
@@ -669,6 +695,8 @@
     <sys:Double x:Key="BasaltoFileinputTrackRadius">3</sys:Double>
     <sys:Double x:Key="BasaltoFileinputButtonSize">32</sys:Double>
     <sys:Double x:Key="BasaltoFileinputIconSize">16</sys:Double>
+    <sys:Double x:Key="BasaltoDialogOverlayOpacity">0.5</sys:Double>
+    <sys:Double x:Key="BasaltoDialogButtonSize">32</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

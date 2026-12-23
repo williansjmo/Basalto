@@ -62,6 +62,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (`Controls/Rating.cs` + plantilla en `Themes/Controls.xaml` con ItemsControl de estrellas), Windows Forms (control owner-draw GDI+ con estrellas vectoriales) y .NET MAUI (etiquetas con `TapGestureRecognizer` + `ThemeColors`), todos consumiendo tokens `rating.*`.
   - Galería y documentación: demos en Blazor (`/controls/rating`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/rating.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-rating*`.
 
+- **Dialog (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Blazor.Components.Dialog`: componente SSR-ready con enlace bidireccional (`IsOpen`/`IsOpenChanged`), título, contenido, botones de confirmar/cancelar y cierre por clic fuera o Escape, `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-dialog*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/Dialog.cs` + estilo en `Themes/Controls.xaml` con ventana modal), Windows Forms (control owner-draw GDI+) y .NET MAUI (contenedores nativos + `ThemeColors`), todos consumiendo tokens `dialog.*`.
+  - Galería y documentación: demos en Blazor (`/controls/dialog`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/dialog.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-dialog*`.
+
 - **FileInput (preview Core + Blazor + WPF + WinForms + MAUI):**
   - `Basalto.Blazor.Components.FileInput`: componente SSR-ready con enlace bidireccional (`Value`/`ValueChanged`), zona de drop, botón de examinar y entrada `<input type="file">` oculto; CSS `.bsl-fileinput*` generado desde `themes/components.json`.
   - Hosts nativos: WPF (`Controls/FileInput.cs` + plantilla en `Themes/Controls.xaml` con botón "Examinar..."), Windows Forms (control owner-draw GDI+ con botón de examinar) y .NET MAUI (envuelve `FilePicker` nativo + `ThemeColors`), todos consumiendo tokens `fileinput.*`.
