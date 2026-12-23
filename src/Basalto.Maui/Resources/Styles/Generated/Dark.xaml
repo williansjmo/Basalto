@@ -119,6 +119,8 @@
     <x:Double x:Key="BasaltoGridCellPaddingInline">12</x:Double>
     <x:Double x:Key="BasaltoPaginationButtonSize">32</x:Double>
     <x:Double x:Key="BasaltoDatepickerDaySize">32</x:Double>
+    <x:Double x:Key="BasaltoTabsIndicatorHeight">3</x:Double>
+    <x:Double x:Key="BasaltoTabsTabHeight">40</x:Double>
     <x:Double x:Key="BasaltoChartAreaFillOpacity">0.18</x:Double>
     <x:Double x:Key="BasaltoChartStrokeWidth">2</x:Double>
     <x:Double x:Key="BasaltoChartPointRadius">2.5</x:Double>

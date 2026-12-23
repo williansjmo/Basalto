@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         "donut-chart" => new DonutChartDemo(),
         "sparkline" => new SparklineDemo(),
         "date-picker" => new DatePickerDemo(),
+        "tabs" => new TabsDemo(),
         _ => new PlaceholderDemo(),
     };
 

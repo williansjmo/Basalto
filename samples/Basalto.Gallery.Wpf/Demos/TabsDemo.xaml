@@ -1,0 +1,69 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.TabsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Pestañas básicas" />
+        <controls:Tabs x:Name="BasicTabs" Margin="0,8,0,0">
+            <controls:Tabs.Items>
+                <x:Array Type="sys:String">
+                    <sys:String>Perfil</sys:String>
+                    <sys:String>Configuración</sys:String>
+                    <sys:String>Facturación</sys:String>
+                </x:Array>
+            </controls:Tabs.Items>
+        </controls:Tabs>
+        <ContentControl Content="{Binding ElementName=BasicTabs, Path=SelectedValue}"
+                        Margin="0,12,0,0">
+            <ContentControl.ContentTemplate>
+                <DataTemplate>
+                    <TextBlock>
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Contenido de la pestaña '{0}'.">
+                                <Binding />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con contenido personalizado"
+                   Margin="0,24,0,0" />
+        <controls:Tabs x:Name="CustomTabs" Margin="0,8,0,0">
+            <controls:Tabs.Items>
+                <x:Array Type="sys:String">
+                    <sys:String>Perfil</sys:String>
+                    <sys:String>Configuración</sys:String>
+                    <sys:String>Facturación</sys:String>
+                </x:Array>
+            </controls:Tabs.Items>
+            <controls:Tabs.Content>
+                <TextBlock Text="Contenido personalizado de la pestaña activa."
+                           FontSize="14"
+                           Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}" />
+            </controls:Tabs.Content>
+        </controls:Tabs>
+        <ContentControl Content="{Binding ElementName=CustomTabs, Path=SelectedValue}"
+                        Margin="0,12,0,0">
+            <ContentControl.ContentTemplate>
+                <DataTemplate>
+                    <TextBlock>
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Contenido de la pestaña '{0}'.">
+                                <Binding />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+    </StackPanel>
+</UserControl>

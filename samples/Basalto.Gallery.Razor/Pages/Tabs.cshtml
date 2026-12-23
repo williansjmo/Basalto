@@ -1,0 +1,51 @@
+@page "/controls/tabs"
+@model Basalto.Gallery.Razor.Pages.TabsModel
+@{
+    ViewData["Title"] = "Tabs - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 19</p>
+<h1>Tabs</h1>
+<p>Barra de pestañas con indicador activo y contenido por pestaña.</p>
+
+<section class="gallery-demo" aria-labelledby="tabs-basic">
+    <h2 id="tabs-basic">Pestañas básicas</h2>
+    <div class="bsl-tabs bsl-tabs--horizontal">
+        <div class="bsl-tabs__list" role="tablist" aria-orientation="horizontal">
+            <button type="button" role="tab" aria-selected="true" tabindex="0" class="bsl-tabs__tab bsl-tabs__tab--active">Perfil</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab">Configuración</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab">Facturación</button>
+        </div>
+        <div class="bsl-tabs__content">
+            <p>Contenido de la pestaña <strong>Perfil</strong>.</p>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="tabs-vertical">
+    <h2 id="tabs-vertical">Pestañas verticales</h2>
+    <div style="display:flex; gap:2rem; align-items:flex-start">
+        <div class="bsl-tabs bsl-tabs--vertical">
+            <div class="bsl-tabs__list bsl-tabs__list--vertical" role="tablist" aria-orientation="vertical">
+                <button type="button" role="tab" aria-selected="true" tabindex="0" class="bsl-tabs__tab bsl-tabs__tab--active">Perfil</button>
+                <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab">Configuración</button>
+                <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab">Facturación</button>
+            </div>
+            <div class="bsl-tabs__content">
+                <p>Contenido vertical: <strong>Perfil</strong>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="tabs-disabled">
+    <h2 id="tabs-desactivadas">Desactivadas</h2>
+    <div class="bsl-tabs bsl-tabs--horizontal">
+        <div class="bsl-tabs__list" role="tablist" aria-orientation="horizontal">
+            <button type="button" role="tab" aria-selected="true" tabindex="0" class="bsl-tabs__tab bsl-tabs__tab--active bsl-tabs__tab--disabled" disabled>Perfil</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab bsl-tabs__tab--disabled" disabled>Configuración</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="bsl-tabs__tab bsl-tabs__tab--disabled" disabled>Facturación</button>
+        </div>
+    </div>
+</section>

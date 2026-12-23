@@ -31,6 +31,7 @@ public static class GalleryCatalog
         new(16, "DonutChart", "donut-chart", "Gráfico de anillo con leyenda, porcentajes y resumen accesible.", "M1"),
         new(17, "Sparkline", "sparkline", "Mini gráfico de líneas, áreas o columnas sin ejes.", "M1"),
         new(18, "DatePicker", "date-picker", "Selector de fecha con calendario mensual, enlace bidireccional y validación.", "v2"),
+        new(19, "Tabs", "tabs", "Barra de pestañas con indicador activo y contenido por pestaña.", "v2"),
     ];
 
     public static IReadOnlyList<GalleryTheme> Themes { get; } =

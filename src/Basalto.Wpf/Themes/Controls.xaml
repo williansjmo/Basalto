@@ -2071,4 +2071,79 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Tabs -->
+    <Style TargetType="{x:Type controls:Tabs}">
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderHairline}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Tabs}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <ItemsControl x:Name="PART_TabList"
+                                      Grid.Row="0"
+                                      ItemsSource="{TemplateBinding Items}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="0,0,0,1"
+                                      SnapsToDevicePixels="True">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding}"
+                                            Padding="12,8"
+                                            BorderBrush="Transparent"
+                                            BorderThickness="0"
+                                            Background="Transparent"
+                                            Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Cursor="Hand"
+                                            FocusVisualStyle="{x:Null}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.SelectedValue, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" Value="{Binding}">
+                                                        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderControl}" />
+                                                        <Setter Property="BorderThickness" Value="0,0,3,0" />
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ContentPresenter x:Name="PART_Content"
+                                          Grid.Row="1"
+                                          Content="{TemplateBinding Content}"
+                                          Margin="0,12,0,0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

@@ -29,6 +29,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (`Controls/DatePicker.cs` + plantilla en `Themes/Controls.xaml` con popup de calendario), Windows Forms (control owner-draw GDI+ con popup `MonthCalendar`) y .NET MAUI (envuelve el `DatePicker` nativo con `Border` y `ThemeColors`), todos consumiendo tokens `datepicker.*`.
   - Galería y documentación: demos en Blazor (`/controls/date-picker`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/date-picker.md` (pendiente), `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-datepicker*`.
 
+- **Tabs (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Blazor.Components.Tabs`: barra de pestañas con enlace bidireccional (`Value`/`ValueChanged`), contenido por pestaña (`RenderFragment<string>`), orientación horizontal/vertical, estados activo/desactivado y `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-tabs*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/Tabs.cs` + plantilla en `Themes/Controls.xaml` con ItemsControl de botones), Windows Forms (control owner-draw GDI+) y .NET MAUI (botones apilados + `ThemeColors`), todos consumiendo tokens `tabs.*`.
+  - Galería y documentación: demos en Blazor (`/controls/tabs`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/tabs.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-tabs*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.

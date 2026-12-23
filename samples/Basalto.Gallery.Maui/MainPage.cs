@@ -297,6 +297,7 @@ public sealed class MainPage : ContentPage
             "donut-chart" => CreateDonutChartDemo(),
             "sparkline" => CreateSparklineDemo(),
             "date-picker" => CreateDatePickerDemo(),
+            "tabs" => CreateTabsDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -762,6 +763,27 @@ public sealed class MainPage : ContentPage
             IsEnabled = false,
             WidthRequest = 360,
         });
+
+    private View CreateTabsDemo()
+    {
+        var tabs = new Basalto.Maui.Controls.Tabs
+        {
+            Items = new List<string> { "Perfil", "Configuración", "Facturación" },
+            SelectedValue = "Perfil",
+            WidthRequest = 340,
+        };
+        var status = new Label
+        {
+            Text = "Pestaña activa: Perfil",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        tabs.SelectionChanged += (_, _) =>
+        {
+            status.Text = $"Pestaña activa: {tabs.SelectedValue}";
+        };
+
+        return Column(14, tabs, status);
+    }
 
     private sealed record OrderRow(string Id, string Customer, string Region, decimal Amount);
 }

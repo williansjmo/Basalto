@@ -272,6 +272,23 @@
     "weekdayFontSize": "{font.size.caption}",
     "dayFontSize": "{font.size.body}"
   },
+  "tabs": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.hairline}",
+    "borderActive": "{color.border.control}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledText": "{color.onSurface.disabled}",
+    "activeText": "{color.onSurface.primary}",
+    "indicator": "{color.selection.indicator}",
+    "indicatorHeight": 3,
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "tabHeight": 40,
+    "tabPaddingInline": "{space.16}",
+    "tabGap": "{space.4}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

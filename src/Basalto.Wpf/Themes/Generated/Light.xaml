@@ -355,6 +355,24 @@
     <SolidColorBrush x:Key="BasaltoBrushDatepickerHoverSurface" Color="{StaticResource BasaltoColorDatepickerHoverSurface}" />
     <Color x:Key="BasaltoColorDatepickerNavigationIcon">#FF151C27</Color>
     <SolidColorBrush x:Key="BasaltoBrushDatepickerNavigationIcon" Color="{StaticResource BasaltoColorDatepickerNavigationIcon}" />
+    <Color x:Key="BasaltoColorTabsSurface">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsSurface" Color="{StaticResource BasaltoColorTabsSurface}" />
+    <Color x:Key="BasaltoColorTabsBorder">#FFDFE4EB</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsBorder" Color="{StaticResource BasaltoColorTabsBorder}" />
+    <Color x:Key="BasaltoColorTabsBorderActive">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsBorderActive" Color="{StaticResource BasaltoColorTabsBorderActive}" />
+    <Color x:Key="BasaltoColorTabsText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsText" Color="{StaticResource BasaltoColorTabsText}" />
+    <Color x:Key="BasaltoColorTabsMutedText">#FF3C4759</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsMutedText" Color="{StaticResource BasaltoColorTabsMutedText}" />
+    <Color x:Key="BasaltoColorTabsDisabledText">#FF98A2B3</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsDisabledText" Color="{StaticResource BasaltoColorTabsDisabledText}" />
+    <Color x:Key="BasaltoColorTabsActiveText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsActiveText" Color="{StaticResource BasaltoColorTabsActiveText}" />
+    <Color x:Key="BasaltoColorTabsIndicator">#FF2D5BFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsIndicator" Color="{StaticResource BasaltoColorTabsIndicator}" />
+    <Color x:Key="BasaltoColorTabsFocusRing">#FF2D5BFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTabsFocusRing" Color="{StaticResource BasaltoColorTabsFocusRing}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF2D5BFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF0E7490</Color>
@@ -465,6 +483,8 @@
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>
     <sys:Double x:Key="BasaltoPaginationButtonSize">32</sys:Double>
     <sys:Double x:Key="BasaltoDatepickerDaySize">32</sys:Double>
+    <sys:Double x:Key="BasaltoTabsIndicatorHeight">3</sys:Double>
+    <sys:Double x:Key="BasaltoTabsTabHeight">40</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

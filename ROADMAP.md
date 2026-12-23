@@ -21,7 +21,7 @@ Total estimado hasta cubrir las siete tecnologías: **≈ 74–98 persona-semana
 
 \* ComboBox es candidato a deslizarse a 1.1 si el coste de accesibilidad/virtualización lo exige.
 
-Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, agregados, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, selección persistente, scroll infinito remoto, Tabs, TreeView, etc. Ver `docs/PROPUESTA-TECNICA.md` §7.3 y §7.4. `DatePicker` se entrega como preview en las siete tecnologías sobre `Basalto.Core`.
+Fuera de v1 (previsto para 1.3+/2.0): edición en celda, filtrado, agrupación, agregados, exportación, detalle maestro, columnas congeladas/reordenables/ocultables, selección persistente, scroll infinito remoto, TreeView, etc. Ver `docs/PROPUESTA-TECNICA.md` §7.3 y §7.4. `DatePicker` y `Tabs` se entregan como preview en las siete tecnologías sobre `Basalto.Core`.
 
 ## Próximos hitos técnicos inmediatos (M0)
 

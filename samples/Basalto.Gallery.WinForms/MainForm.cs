@@ -15,6 +15,7 @@ public class MainForm : Form
     private readonly Panel _demoPanel;
     private readonly Label _titleLabel;
     private readonly Label _summaryLabel;
+    private Label _tabsStatusLabel = new();
     private readonly System.Windows.Forms.ComboBox _themeSelector;
 
     /// <summary>Initializes a new instance of the <see cref="MainForm"/> class.</summary>
@@ -217,6 +218,7 @@ public class MainForm : Form
             "donut-chart" => CreateDonutChartDemo(),
             "sparkline" => CreateSparklineDemo(),
             "date-picker" => CreateDatePickerDemo(),
+            "tabs" => CreateTabsDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -503,6 +505,34 @@ public class MainForm : Form
         var disabled = new Basalto.WinForms.Controls.DatePicker { Label = "Desactivado", Enabled = false };
 
         panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
+        return panel;
+    }
+
+    private Control CreateTabsDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var tabs = new Basalto.WinForms.Controls.Tabs
+        {
+            Size = new Size(300, 44),
+        };
+        tabs.Items.Add("Perfil");
+        tabs.Items.Add("Configuración");
+        tabs.Items.Add("Facturación");
+        tabs.SelectedValue = "Perfil";
+        tabs.SelectionChanged += (_, _) =>
+        {
+            _tabsStatusLabel.Text = $"Pestaña activa: {tabs.SelectedValue}";
+        };
+
+        _tabsStatusLabel = new Label
+        {
+            Text = "Pestaña activa: Perfil",
+            ForeColor = BasaltoTheme.OnSurfaceSecondary,
+            AutoSize = true,
+        };
+
+        panel.Controls.AddRange([tabs, _tabsStatusLabel]);
         return panel;
     }
 

@@ -1,0 +1,26 @@
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass">
+    <div class="@ListCssClass" role="tablist" aria-orientation="@(Vertical ? "vertical" : "horizontal")">
+        @foreach (var tab in Items)
+        {
+            var key = tab.Key;
+            var isActive = Equals(key, ActiveValue);
+            <button
+                type="button"
+                role="tab"
+                aria-selected="@isActive.ToString().ToLower()"
+                tabindex="@(isActive ? 0 : -1)"
+                class="@TabCssClass(key)"
+                disabled="@Disabled"
+                @onclick="() => SelectAsync(key)">
+                @tab.Label
+            </button>
+        }
+    </div>
+
+    @if (Content is not null && ActiveValue is not null)
+    {
+        <div class="bsl-tabs__content">
+            @Content(ActiveValue)
+        </div>
+    }
+</div>

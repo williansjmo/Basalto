@@ -1,0 +1,68 @@
+@page "/controls/tabs"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="tabs-basic">
+        <h2 id="tabs-basic">Pestañas básicas</h2>
+        <Basalto.Blazor.Components.Tabs Items="_tabs" Value="@_active" ValueChanged="@HandleTabChanged">
+            <Content>
+                @switch (context)
+                {
+                    case "perfil":
+                        <p>Contenido de la pestaña <strong>Perfil</strong>.</p>
+                        break;
+                    case "configuracion":
+                        <p>Contenido de la pestaña <strong>Configuración</strong>.</p>
+                        break;
+                    case "facturacion":
+                        <p>Contenido de la pestaña <strong>Facturación</strong>.</p>
+                        break;
+                }
+            </Content>
+        </Basalto.Blazor.Components.Tabs>
+        <p class="gallery-demo__status">Pestaña activa: @_active</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="tabs-vertical">
+        <h2 id="tabs-vertical">Pestañas verticales</h2>
+        <div style="display:flex; gap:var(--bsl-space-24); align-items:flex-start">
+            <Basalto.Blazor.Components.Tabs Items="_tabs" Value="@_activeV" ValueChanged="@HandleVerticalTabChanged" Vertical="true">
+                <Content>
+                    @switch (context)
+                    {
+                        case "perfil": <p>Vertical: Perfil</p>; break;
+                        case "configuracion": <p>Vertical: Configuración</p>; break;
+                        case "facturacion": <p>Vertical: Facturación</p>; break;
+                    }
+                </Content>
+            </Basalto.Blazor.Components.Tabs>
+            <div style="min-width:260px">
+                @switch (_activeV)
+                {
+                    case "perfil": <p>Contenido vertical: Perfil</p>; break;
+                    case "configuracion": <p>Contenido vertical: Configuración</p>; break;
+                    case "facturacion": <p>Contenido vertical: Facturación</p>; break;
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="tabs-disabled">
+        <h2 id="tabs-desactivadas">Desactivadas</h2>
+        <Basalto.Blazor.Components.Tabs Items="_tabs" Value="_active" Disabled="true" />
+    </section>
+</div>
+
+@code {
+    private readonly (string Key, string Label)[] _tabs =
+    [
+        ("perfil", "Perfil"),
+        ("configuracion", "Configuración"),
+        ("facturacion", "Facturación"),
+    ];
+
+    private string? _active = "perfil";
+    private string? _activeV = "configuracion";
+
+    private void HandleTabChanged(string? key) => _active = key;
+    private void HandleVerticalTabChanged(string? key) => _activeV = key;
+}
