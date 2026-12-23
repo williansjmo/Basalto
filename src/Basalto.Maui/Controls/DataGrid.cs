@@ -198,7 +198,16 @@ public class DataGrid : ContentView
         nameof(EditMode),
         typeof(GridEditMode),
         typeof(DataGrid),
-        GridEditMode.None);
+        GridEditMode.None,
+        propertyChanged: OnEditModeChanged);
+
+    private static void OnEditModeChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is DataGrid grid && grid.EditMode == GridEditMode.None && grid.IsEditing)
+        {
+            grid.CancelEdit();
+        }
+    }
 
     /// <summary>Identifies the <see cref="AutoCommitOnFocusLost"/> bindable property.</summary>
     public static readonly BindableProperty AutoCommitOnFocusLostProperty = BindableProperty.Create(
@@ -2381,10 +2390,10 @@ public class DataGrid : ContentView
         }
 
         object? finalValue = endingArgs.Context.ProposedValue ?? proposed;
-        metadata.EditValueSetter?.Invoke(context.CurrentItem, finalValue);
-
         int committedRow = _editingRow;
         int committedColumn = _editingColumn;
+        SetCurrentValue(context.CurrentItem, committedRow, committedColumn, finalValue);
+
         ClearActiveEditState();
         ClearCellError(committedRow, committedColumn);
 
@@ -2497,8 +2506,28 @@ public class DataGrid : ContentView
         }
 
         var columnKey = GetColumnKey(columnIndex);
-        var property = item.GetType().GetProperty(columnKey);
+        var property = item.GetType().GetProperty(columnKey, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
         return property is null ? null : property.GetValue(item);
+    }
+
+    private void SetCurrentValue(object? item, int rowIndex, int columnIndex, object? value)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        if (_columnMetadata.TryGetValue(columnIndex, out var metadata) && metadata.EditValueSetter is not null)
+        {
+            metadata.EditValueSetter(item, value);
+            return;
+        }
+
+        var property = item.GetType().GetProperty(GetColumnKey(columnIndex), BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        if (property?.CanWrite == true)
+        {
+            property.SetValue(item, value);
+        }
     }
 
     private DataGridCellEditContext<object, object?> BuildEditContext()

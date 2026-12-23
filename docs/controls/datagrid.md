@@ -71,7 +71,7 @@ Métodos públicos de edición: `BeginEditAsync(int rowIndex, int columnIndex)`,
 | `Editable` | `bool` | `false` | Habilita la edición de la columna cuando el grid usa `GridEditMode.Cell`. Exige `EditValueSelector` (si no, `ArgumentException` al renderizar). |
 | `EditorKind` | `GridEditorKind` | `Text` | Editor renderizado: `Text` (`<input type="text">`), `Number` (`type="number" step="any"`), `Date` (`type="date"`), `CheckBox` (`<input type="checkbox">`) o `Multiline` (`<textarea>`). |
 | `EditValueSelector` | `Func<TItem, object?>?` | `null` | Obtiene el valor actual de la celda al iniciar la edición. |
-| `EditValueSetter` | `Action<TItem, object?>?` | `null` | Aplica el valor confirmado al elemento de fila. Si se omite, el consumidor persiste el valor en `CellEditEnding`/`CellEditEnded` o en `CellEditRequested`/fuente. |
+| `EditValueSetter` | `Action<TItem, object?>?` | `null` | Aplica el valor confirmado al elemento de fila. Si se omite en Blazor, el consumidor persiste el valor en `CellEditEnding`/`CellEditEnded` o en `CellEditRequested`/fuente. En WPF, WinForms y MAUI, si se omite, se intenta escribir la propiedad pública escribible cuyo nombre coincida con la clave/encabezado de la columna (y en WinForms, el valor de la celda en modo sin enlace). |
 | `EditValueType` | `Type?` | `null` | Tipo destino del parser de texto por defecto cuando el valor actual es `null` o se necesita un tipo concreto. Si se omite se usa el tipo del valor actual o `double`/`DateOnly`/`bool`/`string` según `EditorKind`. |
 | `EditValueFormatter` | `Func<object?, string?>?` | `null` | Convierte el valor actual en texto del editor. Por defecto `Date` usa `yyyy-MM-dd` y el resto `IFormattable` con cultura invariante. |
 | `EditValueParser` | `Func<string?, object?>?` | `null` | Convierte el texto en valor. Las excepciones `FormatException`, `ArgumentException`, `InvalidCastException` y `OverflowException` se reportan como error de validación. |
@@ -87,7 +87,19 @@ Métodos públicos de edición: `BeginEditAsync(int rowIndex, int columnIndex)`,
 - **Eventos y contexto:** `CellEditEnding` recibe `DataGridCellEditContext<TItem, object?>` con `CurrentValue`, `ProposedValue`, `CurrentItem`, `RowIndex`, `ColumnIndex`, `ColumnKey` y `State = Editing`; modificando `ProposedValue` se cambia el valor aplicado y `Cancel = true` reabre el editor. `CellEditEnded` recibe el contexto final (`Committed`, `Cancelled` o `Error`), `Errors` y `Committed`.
 - **Descartes:** cambiar de página o de tamaño, ordenar, refrescar o sustituir los datos descarta la edición activa emitiendo `CellEditEnded` con estado `Cancelled` y limpia los errores de celda. Cambiar `EditMode` a `None` también descarta el estado de edición.
 - **Persistencia:** el grid no persiste cambios por sí mismo; con `EditValueSetter` actualiza la fila en memoria y el consumidor debe guardar en su repositorio dentro de `CellEditEnding`/`CellEditEnded` (por ejemplo, si usa `DataProvider` remoto, llamar a su servicio y después a `RefreshAsync()`).
-- **Restricciones de datos:** `EditValueSetter` no se invoca si la validación falla o `CellEditEnding.Cancel` es `true`. Si la columna usa `EditValueSetter`, el valor actualizado se ve en la celda al confirmar; si se omite, la celda vuelve a mostrar el valor del origen.
+- **Restricciones de datos:** `EditValueSetter` no se invoca si la validación falla o `CellEditEnding.Cancel` es `true`. Si la columna usa `EditValueSetter`, el valor actualizado se ve en la celda al confirmar; si se omite, Blazor vuelve a mostrar el valor del origen y los hosts nativos intentan escribir la propiedad/celda correspondiente como se indica en la tabla de columnas.
+
+### Edición en hosts nativos (WPF, WinForms y MAUI)
+
+Los hosts nativos reutilizan los contratos de `Basalto.Core` (`GridEditMode`, `GridColumnEditMetadata`, `DataGridCellEditContext<object, object?>`, `DataGridCellEditRequestedEventArgs<object>`, `DataGridCellEditEndingEventArgs<object, object?>` y `DataGridCellEditEndedEventArgs<object, object?>`), no `GridColumn<TItem>`:
+
+- **Metadata:** `RegisterColumnEditMetadata(columnIndex, new GridColumnEditMetadata { ... })` con las mismas opciones (`Editable`, `EditorKind`, `EditValueSelector`, `EditValueSetter`, `EditValueType`, `EditValueFormatter`, `EditValueParser`, `EditValidator`). `CanEditCell(rowIndex, columnIndex)` indica si la celda es editable.
+- **Estado y eventos:** `EditMode` (`None` por defecto; `Cell` habilita la edición y ajusta el modo solo lectura nativo), `AutoCommitOnFocusLost`, `EditingCells`, `CellEditRequested`, `CellEditCommitting` (con `Cancel = true` para mantener el editor abierto) y `CellEditEnded`.
+- **Métodos:** `BeginEditAsync`/`CommitEditAsync`/`CancelEditAsync` en WPF y `BeginEdit`/`CommitEdit`/`CancelEdit` en WinForms y MAUI. En WinForms `EditMode` y `CancelEdit` ocultan (`new`) los miembros de `DataGridView`.
+- **Editores nativos:** WPF usa los editores de columna de `DataGrid` (`TextBox`, `CheckBox`, etc.) aplicando el formateador al entrar en edición; WinForms usa los editores de `DataGridView` (`TextBoxBase`, `CheckBox`, etc.) con `EditingControlShowing`; MAUI construye `Entry`, `Editor` y `Switch` en la celda.
+- **Confirmar y cancelar:** en WPF y WinForms `Enter`/pérdida de foco valida y confirma, y `Escape` cancela; en MAUI se confirma con `Entry.Completed`, al alternar `Switch` o al perder el foco según `AutoCommitOnFocusLost`.
+- **Errores de validación:** el valor no se aplica y la celda queda marcada. WPF resalta el borde con `BasaltoBrushGridCellErrorBorder` y muestra los mensajes en el `ToolTip`; WinForms asigna `DataGridViewCell.ErrorText` y usa los colores `DangerContainer`/`GridCellErrorText`; MAUI pinta la celda con los colores de error del tema.
+- **Cambiar `EditMode` a `None`:** cierra el editor nativo y descarta la edición y los errores.
 
 ```csharp
 private static readonly ValidationRule<string> CustomerRequired =

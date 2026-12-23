@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 using Basalto.Core.Data;
@@ -56,6 +57,8 @@ public class DataGrid : DataGridView
     private object? _editingProposedValue;
     private string _editingText = string.Empty;
     private bool _editingBool;
+    private bool _closingNativeEdit;
+    private GridEditMode editMode = GridEditMode.None;
 
     private int pageSize = 25;
     private int currentPage;
@@ -90,6 +93,8 @@ public class DataGrid : DataGridView
         CellBeginEdit += OnCellBeginEdit;
         CellEndEdit += OnCellEndEdit;
         CellValidating += OnCellValidating;
+        EditingControlShowing += OnEditingControlShowing;
+        Leave += OnGridLeave;
     }
 
     /// <summary>Gets or sets the page size.</summary>
@@ -146,7 +151,25 @@ public class DataGrid : DataGridView
     /// <see cref="GridEditMode.Cell"/> allows editing one cell at a time.</summary>
     [Description("Gets or sets the editing mode.")]
     [DefaultValue(GridEditMode.None)]
-    public new GridEditMode EditMode { get; set; } = GridEditMode.None;
+    public new GridEditMode EditMode
+    {
+        get => editMode;
+        set
+        {
+            if (editMode == value)
+            {
+                return;
+            }
+
+            editMode = value;
+            ReadOnly = value == GridEditMode.None;
+            if (value == GridEditMode.None)
+            {
+                CloseNativeEditQuietly();
+                DiscardEditingState();
+            }
+        }
+    }
 
     /// <summary>Gets or sets whether to auto-commit when focus is lost or another cell is activated.</summary>
     [Description("Gets or sets whether to auto-commit when focus is lost.")]
@@ -308,9 +331,71 @@ public class DataGrid : DataGridView
             return;
         }
 
-        if (!_columnMetadata.TryGetValue(_editingColumn, out var metadata))
+        if (!_columnMetadata.ContainsKey(_editingColumn))
         {
             return;
+        }
+
+        CapturePendingValue();
+        bool hadNativeEditor = IsCurrentCellInEditMode;
+        EditCompletion completion = CompleteEditCore();
+        if (completion != EditCompletion.KeepEditing && hadNativeEditor)
+        {
+            CloseNativeEditQuietly();
+        }
+    }
+
+    /// <summary>Cancels the active edit, discarding the proposed value.</summary>
+    public new void CancelEdit()
+    {
+        CancelEditCore(closeNative: true);
+    }
+
+    private void CancelEditCore(bool closeNative)
+    {
+        if (_editingRow < 0 || _editingColumn < 0)
+        {
+            return;
+        }
+
+        var context = BuildEditContext();
+        bool hadNativeEditor = closeNative && IsCurrentCellInEditMode;
+        ClearActiveEditState();
+        ClearCellError(context.RowIndex, context.ColumnIndex);
+
+        var cancelled = new DataGridCellEditContext<object, object?>
+        {
+            RowIndex = context.RowIndex,
+            ColumnIndex = context.ColumnIndex,
+            ColumnKey = context.ColumnKey,
+            CurrentItem = context.CurrentItem,
+            CurrentValue = context.CurrentValue,
+            ProposedValue = context.CurrentValue,
+            State = CellEditState.Cancelled,
+            Errors = [],
+        };
+        CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
+        {
+            Context = cancelled,
+            Committed = false,
+        });
+
+        if (hadNativeEditor)
+        {
+            CloseNativeEditQuietly();
+        }
+    }
+
+    private EditCompletion CompleteEditCore()
+    {
+        if (_editingRow < 0 || _editingColumn < 0)
+        {
+            return EditCompletion.KeepEditing;
+        }
+
+        if (!_columnMetadata.TryGetValue(_editingColumn, out var metadata))
+        {
+            return EditCompletion.KeepEditing;
         }
 
         var context = BuildEditContext();
@@ -339,7 +424,7 @@ public class DataGrid : DataGridView
         if (errors.Count > 0)
         {
             CompleteEditWithValidationError(context, proposed, errors);
-            return;
+            return EditCompletion.Error;
         }
 
         var candidate = new DataGridCellEditContext<object, object?>
@@ -362,20 +447,23 @@ public class DataGrid : DataGridView
         if (endingArgs.Cancel)
         {
             _editingProposedValue = endingArgs.Context.ProposedValue;
-            return;
+            return EditCompletion.KeepEditing;
         }
 
         object? finalValue = endingArgs.Context.ProposedValue ?? proposed;
-        metadata.EditValueSetter?.Invoke(context.CurrentItem, finalValue);
+        int committedRow = _editingRow;
+        int committedColumn = _editingColumn;
+        SetCurrentValue(context.CurrentItem, committedRow, committedColumn, finalValue);
 
         ClearActiveEditState();
-        ClearCellError(_editingRow, _editingColumn);
+        ClearCellError(committedRow, committedColumn);
+        InvalidateCellSafe(committedRow, committedColumn);
 
         var committed = new DataGridCellEditContext<object, object?>
         {
-            RowIndex = _editingRow,
-            ColumnIndex = _editingColumn,
-            ColumnKey = GetColumnKey(_editingColumn),
+            RowIndex = committedRow,
+            ColumnIndex = committedColumn,
+            ColumnKey = context.ColumnKey,
             CurrentItem = context.CurrentItem,
             CurrentValue = finalValue,
             ProposedValue = finalValue,
@@ -388,39 +476,28 @@ public class DataGrid : DataGridView
             Committed = true,
         });
 
-        base.EndEdit();
+        return EditCompletion.Committed;
     }
 
-    /// <summary>Cancels the active edit, discarding the proposed value.</summary>
-    public new void CancelEdit()
+    private void CloseNativeEditQuietly()
     {
-        if (_editingRow < 0 || _editingColumn < 0)
+        if (_closingNativeEdit)
         {
             return;
         }
 
-        var context = BuildEditContext();
-        ClearActiveEditState();
-        ClearCellError(_editingRow, _editingColumn);
-
-        var cancelled = new DataGridCellEditContext<object, object?>
+        _closingNativeEdit = true;
+        try
         {
-            RowIndex = context.RowIndex,
-            ColumnIndex = context.ColumnIndex,
-            ColumnKey = context.ColumnKey,
-            CurrentItem = context.CurrentItem,
-            CurrentValue = context.CurrentValue,
-            ProposedValue = context.CurrentValue,
-            State = CellEditState.Cancelled,
-            Errors = [],
-        };
-        CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
+            if (IsCurrentCellInEditMode)
+            {
+                base.CancelEdit();
+            }
+        }
+        finally
         {
-            Context = cancelled,
-            Committed = false,
-        });
-
-        base.CancelEdit();
+            _closingNativeEdit = false;
+        }
     }
 
     /// <summary>Replaces the active filter descriptors and refreshes the view.</summary>
@@ -506,20 +583,126 @@ public class DataGrid : DataGridView
         }
     }
 
+    private void OnEditingControlShowing(object? sender, DataGridViewEditingControlShowingEventArgs e)
+    {
+        if (EditMode != GridEditMode.Cell || !IsEditing)
+        {
+            return;
+        }
+
+        if (e.Control is TextBoxBase textBox)
+        {
+            textBox.Text = _editingText;
+            textBox.SelectAll();
+            textBox.KeyDown -= OnEditingControlKeyDown;
+            textBox.KeyDown += OnEditingControlKeyDown;
+        }
+        else if (e.Control is CheckBox checkBox)
+        {
+            checkBox.Checked = _editingBool;
+            checkBox.KeyDown -= OnEditingControlKeyDown;
+            checkBox.KeyDown += OnEditingControlKeyDown;
+        }
+    }
+
+    private void OnEditingControlKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Escape || EditMode != GridEditMode.Cell || !IsEditing)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        e.SuppressKeyPress = true;
+        if (IsHandleCreated)
+        {
+            BeginInvoke(new Action(CancelEdit));
+        }
+        else
+        {
+            CancelEdit();
+        }
+    }
+
     private void OnCellEndEdit(object? sender, DataGridViewCellEventArgs e)
     {
+        if (_closingNativeEdit)
+        {
+            return;
+        }
+
         if (EditMode != GridEditMode.Cell || _editingRow < 0 || _editingColumn < 0)
         {
             return;
         }
 
-        // Let the custom CommitEdit/CancelEdit logic handle the commit.
-        // The native edit is cancelled; we will re-commit or cancel explicitly.
+        if (e.RowIndex != _editingRow || e.ColumnIndex != _editingColumn)
+        {
+            return;
+        }
+
+        // The native edit ended without going through CellValidating (for example Escape):
+        // treat it as a cancellation.
+        CancelEditCore(closeNative: false);
     }
 
     private void OnCellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
     {
-        // Validation is handled by CommitEdit; the native validating event is informational.
+        if (_closingNativeEdit)
+        {
+            return;
+        }
+
+        if (EditMode != GridEditMode.Cell || _editingRow < 0 || _editingColumn < 0)
+        {
+            return;
+        }
+
+        if (e.RowIndex != _editingRow || e.ColumnIndex != _editingColumn)
+        {
+            return;
+        }
+
+        CaptureValidatingValue(e.FormattedValue);
+        EditCompletion completion = CompleteEditCore();
+        e.Cancel = true;
+        if (completion == EditCompletion.KeepEditing)
+        {
+            return;
+        }
+
+        if (!IsHandleCreated)
+        {
+            CloseNativeEditQuietly();
+            return;
+        }
+
+        BeginInvoke(new Action(CloseNativeEditQuietly));
+    }
+
+    private void OnGridLeave(object? sender, EventArgs e)
+    {
+        if (EditMode == GridEditMode.Cell && IsEditing && !AutoCommitOnFocusLost)
+        {
+            CancelEdit();
+        }
+    }
+
+    private void CaptureValidatingValue(object? formattedValue)
+    {
+        if (_columnMetadata.TryGetValue(_editingColumn, out var metadata)
+            && metadata.EditorKind == GridEditorKind.CheckBox)
+        {
+            _editingBool = formattedValue switch
+            {
+                bool flag => flag,
+                string text when bool.TryParse(text, out bool parsed) => parsed,
+                _ => _editingBool,
+            };
+            return;
+        }
+
+        _editingText = formattedValue?.ToString() ?? string.Empty;
     }
 
     #endregion
@@ -552,10 +735,11 @@ public class DataGrid : DataGridView
 
     private object? GetCurrentValue(int rowIndex, int columnIndex)
     {
-        var item = Rows[rowIndex].DataBoundItem;
+        DataGridViewRow row = Rows[rowIndex];
+        object? item = row.DataBoundItem;
         if (item is null)
         {
-            return null;
+            return row.Cells[columnIndex].Value;
         }
 
         if (_columnMetadata.TryGetValue(columnIndex, out var metadata) && metadata.EditValueSelector is not null)
@@ -565,8 +749,95 @@ public class DataGrid : DataGridView
 
         // Fallback: use reflection against the column header as property name
         var columnKey = GetColumnKey(columnIndex);
-        var property = item.GetType().GetProperty(columnKey);
-        return property is null ? null : property.GetValue(item);
+        var property = item.GetType().GetProperty(columnKey, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        return property is null ? row.Cells[columnIndex].Value : property.GetValue(item);
+    }
+
+    private void SetCurrentValue(object? item, int rowIndex, int columnIndex, object? value)
+    {
+        if (_columnMetadata.TryGetValue(columnIndex, out var metadata) && metadata.EditValueSetter is not null)
+        {
+            if (item is not null)
+            {
+                metadata.EditValueSetter(item, value);
+            }
+            else if (rowIndex >= 0 && rowIndex < Rows.Count && columnIndex >= 0 && columnIndex < Columns.Count)
+            {
+                Rows[rowIndex].Cells[columnIndex].Value = value;
+            }
+            return;
+        }
+
+        if (item is null)
+        {
+            if (rowIndex >= 0 && rowIndex < Rows.Count && columnIndex >= 0 && columnIndex < Columns.Count)
+            {
+                Rows[rowIndex].Cells[columnIndex].Value = value;
+            }
+            return;
+        }
+
+        var property = item.GetType().GetProperty(GetColumnKey(columnIndex), BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        if (property?.CanWrite == true)
+        {
+            property.SetValue(item, value);
+        }
+    }
+
+    private void CapturePendingValue()
+    {
+        if (!IsCurrentCellInEditMode)
+        {
+            return;
+        }
+
+        if (EditingControl is TextBoxBase textBox)
+        {
+            _editingText = textBox.Text;
+            return;
+        }
+
+        if (EditingControl is CheckBox checkBox)
+        {
+            _editingBool = checkBox.Checked;
+            return;
+        }
+
+        CaptureValidatingValue(CurrentCell?.EditedFormattedValue);
+    }
+
+    private void InvalidateCellSafe(int rowIndex, int columnIndex)
+    {
+        if (rowIndex >= 0 && rowIndex < Rows.Count && columnIndex >= 0 && columnIndex < Columns.Count)
+        {
+            InvalidateCell(columnIndex, rowIndex);
+        }
+    }
+
+    private void ApplyCellErrorVisual(int row, int column, IReadOnlyList<ValidationError> errors)
+    {
+        if (row < 0 || row >= Rows.Count || column < 0 || column >= Columns.Count)
+        {
+            return;
+        }
+
+        DataGridViewCell cell = Rows[row].Cells[column];
+        cell.ErrorText = string.Join(Environment.NewLine, errors.Select(static error => error.Message));
+        cell.Style.BackColor = BasaltoTheme.ToColor(BasaltoTheme.Palette.DangerContainer);
+        cell.Style.ForeColor = BasaltoTheme.ToColor(BasaltoTheme.Palette.GridCellErrorText);
+    }
+
+    private void ClearCellErrorVisual(int row, int column)
+    {
+        if (row < 0 || row >= Rows.Count || column < 0 || column >= Columns.Count)
+        {
+            return;
+        }
+
+        DataGridViewCell cell = Rows[row].Cells[column];
+        cell.ErrorText = string.Empty;
+        cell.Style.BackColor = Color.Empty;
+        cell.Style.ForeColor = Color.Empty;
     }
 
     private DataGridCellEditContext<object, object?> BuildEditContext()
@@ -773,7 +1044,10 @@ public class DataGrid : DataGridView
 
     private void ClearCellError(int row, int col)
     {
-        _cellErrors.Remove((row, col));
+        if (_cellErrors.Remove((row, col)))
+        {
+            ClearCellErrorVisual(row, col);
+        }
     }
 
     private void CompleteEditWithValidationError(
@@ -781,8 +1055,10 @@ public class DataGrid : DataGridView
         object? proposed,
         IReadOnlyList<ValidationError> errors)
     {
+        int row = _editingRow;
+        int column = _editingColumn;
         ClearActiveEditState();
-        _cellErrors[(_editingRow, _editingColumn)] = errors;
+        _cellErrors[(row, column)] = errors;
 
         var errorContext = new DataGridCellEditContext<object, object?>
         {
@@ -795,6 +1071,7 @@ public class DataGrid : DataGridView
             State = CellEditState.Error,
             Errors = errors,
         };
+        ApplyCellErrorVisual(row, column, errors);
         CellEditEnded?.Invoke(this, new DataGridCellEditEndedEventArgs<object, object?>
         {
             Context = errorContext,
@@ -805,7 +1082,24 @@ public class DataGrid : DataGridView
     private void DiscardEditingState()
     {
         ClearActiveEditState();
+        if (_cellErrors.Count == 0)
+        {
+            return;
+        }
+
+        (int Row, int Column)[] cells = [.. _cellErrors.Keys];
         _cellErrors.Clear();
+        foreach ((int row, int column) in cells)
+        {
+            ClearCellErrorVisual(row, column);
+        }
+    }
+
+    private enum EditCompletion
+    {
+        KeepEditing,
+        Committed,
+        Error,
     }
 
     #region Filtering
@@ -822,7 +1116,15 @@ public class DataGrid : DataGridView
             CancelEdit();
         }
 
-        _cellErrors.Clear();
+        if (_cellErrors.Count > 0)
+        {
+            (int Row, int Column)[] errorCells = [.. _cellErrors.Keys];
+            _cellErrors.Clear();
+            foreach ((int row, int column) in errorCells)
+            {
+                ClearCellErrorVisual(row, column);
+            }
+        }
 
         if (_filterDescriptors.Count == 0)
         {
