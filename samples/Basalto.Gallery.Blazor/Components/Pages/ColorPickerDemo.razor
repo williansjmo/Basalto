@@ -1,0 +1,40 @@
+@page "/controls/color-picker"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="colorpicker-basic">
+        <h2 id="colorpicker-basic">Selector de color</h2>
+        <Basalto.Blazor.Components.ColorPicker @bind-Value="_color" />
+        <p class="gallery-demo__status">Valor: @(_color ?? "ninguno")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="colorpicker-label">
+        <h2 id="colorpicker-label">Con etiqueta, ayuda y estado obligatorio</h2>
+        <Basalto.Blazor.Components.ColorPicker
+            Label="Color principal"
+            HelperText="Formato hexadecimal #RRGGBB"
+            Required="true"
+            @bind-Value="_primaryColor" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="colorpicker-error">
+        <h2 id="colorpicker-error">Estado de error</h2>
+        <Basalto.Blazor.Components.ColorPicker
+            Label="Color de acento"
+            ErrorText="Selecciona un color válido."
+            @bind-Value="_accentColor" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="colorpicker-disabled">
+        <h2 id="colorpicker-desactivado">Desactivado y solo lectura</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.ColorPicker Label="Desactivado" Value="#2D5BFF" Disabled="true" />
+            <Basalto.Blazor.Components.ColorPicker Label="Solo lectura" Value="#1E46E0" IsReadOnly="true" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private string? _color;
+    private string? _primaryColor = "#2D5BFF";
+    private string? _accentColor;
+}

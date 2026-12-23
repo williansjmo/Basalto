@@ -1,0 +1,60 @@
+<div @attributes="AdditionalAttributes" class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label id="@($"{ResolvedInputId}-label")" class="bsl-colorpicker__label">
+            @Label
+        </label>
+    }
+
+    <div class="bsl-colorpicker__body">
+        <div class="bsl-colorpicker__preview" style="@PreviewStyle" aria-label="Vista previa del color"></div>
+
+        <div class="bsl-colorpicker__controls">
+            <div class="bsl-colorpicker__hue">
+                <input type="range" min="0" max="360" step="1"
+                       value="@_hue.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                       disabled="@Disabled"
+                       aria-label="Matiz"
+                       @oninput="OnHueInput" />
+            </div>
+
+            <div class="bsl-colorpicker__swatches">
+                @foreach (var swatch in DefaultSwatches)
+                {
+                    <button type="button" class="bsl-colorpicker__swatch"
+                            style="background-color:@swatch"
+                            aria-label="@swatch"
+                            disabled="@Disabled"
+                            @onclick="() => SetSwatchAsync(swatch)" />
+                }
+            </div>
+
+            <div class="bsl-colorpicker__input">
+                <input type="text" maxlength="7"
+                       value="@_hex"
+                       placeholder="#2D5BFF"
+                       disabled="@Disabled"
+                       aria-label="Color hexadecimal"
+                       @oninput="OnHexInput" />
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorText))
+    {
+        <span id="@($"{ResolvedInputId}-error")" class="bsl-colorpicker__error" role="alert">@ErrorText</span>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span id="@($"{ResolvedInputId}-helper")" class="bsl-colorpicker__helper">@HelperText</span>
+    }
+</div>
+
+@code {
+    private static readonly string[] DefaultSwatches =
+    [
+        "#000000", "#FFFFFF", "#2D5BFF", "#1E46E0", "#0F1F5E",
+        "#9DB4FF", "#EEF2FF", "#0B0F17", "#7A8598", "#F5F6F8",
+        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27",
+    ];
+}

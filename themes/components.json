@@ -330,6 +330,26 @@
     "headerFontSize": "{font.size.label}",
     "timeFontSize": "{font.size.body}"
   },
+  "colorpicker": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.hairline}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "swatchSize": 24,
+    "swatchRadius": 4,
+    "hueSliderHeight": 12,
+    "previewSize": 32,
+    "textInputRadius": 4,
+    "dataSeries": "{color.data.series.1}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

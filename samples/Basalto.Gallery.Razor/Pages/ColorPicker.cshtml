@@ -1,0 +1,117 @@
+@page "/controls/color-picker"
+@model Basalto.Gallery.Razor.Pages.ColorPickerModel
+@{
+    ViewData["Title"] = "ColorPicker - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 22</p>
+<h1>ColorPicker</h1>
+<p>Selector de color con paleta, matiz y entrada hexadecimal.</p>
+
+<section class="gallery-demo" aria-labelledby="colorpicker-basic">
+    <h2 id="colorpicker-basic">Selector de color</h2>
+    <div class="bsl-colorpicker-wrapper">
+        <div class="bsl-colorpicker__body">
+            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__controls">
+                <div class="bsl-colorpicker__hue">
+                    <input type="range" min="0" max="360" step="1" value="46" aria-label="Matiz" />
+                </div>
+                <div class="bsl-colorpicker__swatches">
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" />
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#1E46E0" aria-label="#1E46E0" />
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#0F1F5E" aria-label="#0F1F5E" />
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#9DB4FF" aria-label="#9DB4FF" />
+                </div>
+                <div class="bsl-colorpicker__input">
+                    <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="colorpicker-label">
+    <h2 id="colorpicker-label">Con etiqueta y ayuda</h2>
+    <div class="bsl-colorpicker-wrapper">
+        <label class="bsl-colorpicker__label">Color principal</label>
+        <div class="bsl-colorpicker__body">
+            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__controls">
+                <div class="bsl-colorpicker__hue">
+                    <input type="range" min="0" max="360" step="1" value="46" aria-label="Matiz" />
+                </div>
+                <div class="bsl-colorpicker__swatches">
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" />
+                </div>
+                <div class="bsl-colorpicker__input">
+                    <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
+                </div>
+            </div>
+        </div>
+        <span class="bsl-colorpicker__helper">Formato hexadecimal #RRGGBB</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="colorpicker-error">
+    <h2 id="colorpicker-error">Estado de error</h2>
+    <div class="bsl-colorpicker-wrapper">
+        <label class="bsl-colorpicker__label">Color de acento</label>
+        <div class="bsl-colorpicker__body">
+            <div class="bsl-colorpicker__preview" style="background-color:#FFFFFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__controls">
+                <div class="bsl-colorpicker__hue">
+                    <input type="range" min="0" max="360" step="1" value="0" aria-label="Matiz" />
+                </div>
+                <div class="bsl-colorpicker__swatches">
+                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#FFFFFF" aria-label="#FFFFFF" />
+                </div>
+                <div class="bsl-colorpicker__input">
+                    <input type="text" maxlength="7" value="" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
+                </div>
+            </div>
+        </div>
+        <span class="bsl-colorpicker__error" role="alert">Selecciona un color válido.</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="colorpicker-desactivado">
+    <h2 id="colorpicker-desactivado">Desactivado y solo lectura</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-colorpicker-wrapper">
+            <label class="bsl-colorpicker__label">Desactivado</label>
+            <div class="bsl-colorpicker__body">
+                <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+                <div class="bsl-colorpicker__controls">
+                    <div class="bsl-colorpicker__hue">
+                        <input type="range" min="0" max="360" step="1" value="46" disabled aria-label="Matiz" />
+                    </div>
+                    <div class="bsl-colorpicker__swatches">
+                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" disabled />
+                    </div>
+                    <div class="bsl-colorpicker__input">
+                        <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" disabled />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bsl-colorpicker-wrapper">
+            <label class="bsl-colorpicker__label">Solo lectura</label>
+            <div class="bsl-colorpicker__body">
+                <div class="bsl-colorpicker__preview" style="background-color:#1E46E0" aria-label="Vista previa del color"></div>
+                <div class="bsl-colorpicker__controls">
+                    <div class="bsl-colorpicker__hue">
+                        <input type="range" min="0" max="360" step="1" value="225" disabled aria-label="Matiz" />
+                    </div>
+                    <div class="bsl-colorpicker__swatches">
+                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:#1E46E0" aria-label="#1E46E0" disabled />
+                    </div>
+                    <div class="bsl-colorpicker__input">
+                        <input type="text" maxlength="7" value="#1E46E0" placeholder="#2D5BFF" aria-label="Color hexadecimal" disabled />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

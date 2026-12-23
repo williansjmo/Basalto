@@ -425,6 +425,28 @@
     <SolidColorBrush x:Key="BasaltoBrushTimepickerIncrementIcon" Color="{StaticResource BasaltoColorTimepickerIncrementIcon}" />
     <Color x:Key="BasaltoColorTimepickerDecrementIcon">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushTimepickerDecrementIcon" Color="{StaticResource BasaltoColorTimepickerDecrementIcon}" />
+    <Color x:Key="BasaltoColorColorpickerSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerSurface" Color="{StaticResource BasaltoColorColorpickerSurface}" />
+    <Color x:Key="BasaltoColorColorpickerBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerBorder" Color="{StaticResource BasaltoColorColorpickerBorder}" />
+    <Color x:Key="BasaltoColorColorpickerBorderHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerBorderHover" Color="{StaticResource BasaltoColorColorpickerBorderHover}" />
+    <Color x:Key="BasaltoColorColorpickerBorderFocus">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerBorderFocus" Color="{StaticResource BasaltoColorColorpickerBorderFocus}" />
+    <Color x:Key="BasaltoColorColorpickerText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerText" Color="{StaticResource BasaltoColorColorpickerText}" />
+    <Color x:Key="BasaltoColorColorpickerMutedText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerMutedText" Color="{StaticResource BasaltoColorColorpickerMutedText}" />
+    <Color x:Key="BasaltoColorColorpickerDisabledSurface">#FF000000</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerDisabledSurface" Color="{StaticResource BasaltoColorColorpickerDisabledSurface}" />
+    <Color x:Key="BasaltoColorColorpickerDisabledBorder">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerDisabledBorder" Color="{StaticResource BasaltoColorColorpickerDisabledBorder}" />
+    <Color x:Key="BasaltoColorColorpickerDisabledText">#FFA6A6A6</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerDisabledText" Color="{StaticResource BasaltoColorColorpickerDisabledText}" />
+    <Color x:Key="BasaltoColorColorpickerFocusRing">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerFocusRing" Color="{StaticResource BasaltoColorColorpickerFocusRing}" />
+    <Color x:Key="BasaltoColorColorpickerDataSeries">#FF00FFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushColorpickerDataSeries" Color="{StaticResource BasaltoColorColorpickerDataSeries}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF00FFFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FFFFFF00</Color>
@@ -542,6 +564,11 @@
     <sys:Double x:Key="BasaltoTreeviewExpanderSize">16</sys:Double>
     <sys:Double x:Key="BasaltoTreeviewSelectionIndicatorWidth">3</sys:Double>
     <sys:Double x:Key="BasaltoTimepickerTimeSize">40</sys:Double>
+    <sys:Double x:Key="BasaltoColorpickerSwatchSize">24</sys:Double>
+    <sys:Double x:Key="BasaltoColorpickerSwatchRadius">4</sys:Double>
+    <sys:Double x:Key="BasaltoColorpickerHueSliderHeight">12</sys:Double>
+    <sys:Double x:Key="BasaltoColorpickerPreviewSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoColorpickerTextInputRadius">4</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

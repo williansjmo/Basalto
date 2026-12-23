@@ -117,6 +117,10 @@ else
                 builder.OpenComponent<TimePickerDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "color-picker":
+                builder.OpenComponent<ColorPickerDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

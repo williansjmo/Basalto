@@ -1,0 +1,40 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.ColorPickerDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Selector de color" />
+        <controls:ColorPicker x:Name="BasicColorPicker" Margin="0,8,0,0" />
+        <TextBlock FontSize="12"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   Margin="0,4,0,0"
+                   Text="{Binding ElementName=BasicColorPicker, Path=Value, TargetNullValue='Valor: ninguno'}" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con etiqueta y error"
+                   Margin="0,24,0,0" />
+        <controls:ColorPicker Label="Color de acento"
+                              ErrorText="Selecciona un color válido."
+                              Margin="0,8,0,0" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Desactivado y solo lectura"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <controls:ColorPicker Label="Desactivado"
+                                  Value="#2D5BFF"
+                                  IsEnabled="False"
+                                  Margin="0,0,12,0" />
+            <controls:ColorPicker Label="Solo lectura"
+                                  Value="#1E46E0"
+                                  IsReadOnly="True" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

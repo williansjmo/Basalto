@@ -34,6 +34,7 @@ public static class GalleryCatalog
         new(19, "Tabs", "tabs", "Barra de pestañas con indicador activo y contenido por pestaña.", "v2"),
         new(20, "TreeView", "tree-view", "Árbol navegable con expansión de nodos y selección única.", "v2"),
         new(21, "TimePicker", "time-picker", "Selector de hora con controles de incremento y selección única.", "v2"),
+        new(22, "ColorPicker", "color-picker", "Selector de color con paleta, matiz y entrada hexadecimal.", "v2"),
     ];
 
     public static IReadOnlyList<GalleryTheme> Themes { get; } =

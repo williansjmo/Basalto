@@ -302,6 +302,7 @@ public sealed class MainPage : ContentPage
             "tabs" => CreateTabsDemo(),
             "tree-view" => CreateTreeViewDemo(),
             "time-picker" => CreateTimePickerDemo(),
+            "color-picker" => CreateColorPickerDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -767,6 +768,24 @@ public sealed class MainPage : ContentPage
             IsEnabled = false,
             WidthRequest = 360,
         });
+
+    private View CreateColorPickerDemo()
+    {
+        var cp = new Basalto.Maui.Controls.ColorPicker
+        {
+            Color = "#2D5BFF",
+            Label = "Color",
+            WidthRequest = 340,
+        };
+        var status = new Label
+        {
+            Text = "Color: #2D5BFF",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        cp.ColorChanged += (_, c) => { status.Text = $"Color: {c ?? "ninguno"}"; };
+
+        return Column(14, cp, status);
+    }
 
     private View CreateTreeViewDemo()
     {

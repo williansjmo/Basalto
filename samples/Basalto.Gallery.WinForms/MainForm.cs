@@ -221,6 +221,7 @@ public class MainForm : Form
             "tabs" => CreateTabsDemo(),
             "tree-view" => CreateTreeViewDemo(),
             "time-picker" => CreateTimePickerDemo(),
+            "color-picker" => CreateColorPickerDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -565,6 +566,20 @@ public class MainForm : Form
         var error = new Basalto.WinForms.Controls.TimePicker { Label = "Entrega", ErrorText = "Selecciona una hora válida." };
         var readOnly = new Basalto.WinForms.Controls.TimePicker { Label = "Solo lectura", IsReadOnly = true, Value = new TimeSpan(9, 0, 0) };
         var disabled = new Basalto.WinForms.Controls.TimePicker { Label = "Desactivado", Enabled = false };
+
+        panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
+        return panel;
+    }
+
+    private Control CreateColorPickerDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.ColorPicker { Label = "Color", Value = "#2D5BFF" };
+        var withHelper = new Basalto.WinForms.Controls.ColorPicker { Label = "Acento", HelperText = "Formato #RRGGBB", Value = "#1E46E0" };
+        var error = new Basalto.WinForms.Controls.ColorPicker { Label = "Error", ErrorText = "Color no válido." };
+        var readOnly = new Basalto.WinForms.Controls.ColorPicker { Label = "Solo lectura", Value = "#0F1F5E", IsReadOnly = true };
+        var disabled = new Basalto.WinForms.Controls.ColorPicker { Label = "Desactivado", Value = "#9DB4FF", Enabled = false };
 
         panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
         return panel;
