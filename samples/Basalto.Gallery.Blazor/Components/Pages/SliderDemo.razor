@@ -1,0 +1,38 @@
+@page "/controls/slider"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="slider-basic">
+        <h2 id="slider-basic">Deslizador básico</h2>
+        <Basalto.Blazor.Components.Slider @bind-Value="_value" Min="0" Max="100" Step="1" />
+        <p class="gallery-demo__status">Valor: @_value</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="slider-rango">
+        <h2 id="slider-rango">Rango y paso personalizados</h2>
+        <Basalto.Blazor.Components.Slider @bind-Value="_temp" Min="-20" Max="50" Step="0.5" />
+        <p class="gallery-demo__status">Temperatura: @_temp.ToString("F1") °C</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="slider-vertical">
+        <h2 id="slider-vertical">Deslizador vertical</h2>
+        <div style="display:flex; align-items:flex-end; gap:2rem; height:200px">
+            <Basalto.Blazor.Components.Slider @bind-Value="_v1" Min="0" Max="100" Vertical="true" />
+            <Basalto.Blazor.Components.Slider @bind-Value="_v2" Min="0" Max="100" Vertical="true" />
+            <Basalto.Blazor.Components.Slider @bind-Value="_v3" Min="0" Max="100" Vertical="true" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="slider-desactivado">
+        <h2 id="slider-desactivado">Desactivado</h2>
+        <Basalto.Blazor.Components.Slider @bind-Value="_disabledValue" Min="0" Max="100" Disabled="true" />
+    </section>
+</div>
+
+@code {
+    private double _value = 50;
+    private double _temp = 21.5;
+    private double _v1 = 30;
+    private double _v2 = 60;
+    private double _v3 = 90;
+    private double _disabledValue = 25;
+}

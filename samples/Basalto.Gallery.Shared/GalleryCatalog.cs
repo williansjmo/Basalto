@@ -35,6 +35,7 @@ public static class GalleryCatalog
         new(20, "TreeView", "tree-view", "Árbol navegable con expansión de nodos y selección única.", "v2"),
         new(21, "TimePicker", "time-picker", "Selector de hora con controles de incremento y selección única.", "v2"),
         new(22, "ColorPicker", "color-picker", "Selector de color con paleta, matiz y entrada hexadecimal.", "v2"),
+        new(23, "Slider", "slider", "Deslizador de valor numérico con rango, paso y orientación.", "v2"),
     ];
 
     public static IReadOnlyList<GalleryTheme> Themes { get; } =

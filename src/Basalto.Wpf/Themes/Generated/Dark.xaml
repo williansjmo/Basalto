@@ -447,6 +447,34 @@
     <SolidColorBrush x:Key="BasaltoBrushColorpickerFocusRing" Color="{StaticResource BasaltoColorColorpickerFocusRing}" />
     <Color x:Key="BasaltoColorColorpickerDataSeries">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushColorpickerDataSeries" Color="{StaticResource BasaltoColorColorpickerDataSeries}" />
+    <Color x:Key="BasaltoColorSliderSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderSurface" Color="{StaticResource BasaltoColorSliderSurface}" />
+    <Color x:Key="BasaltoColorSliderBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderBorder" Color="{StaticResource BasaltoColorSliderBorder}" />
+    <Color x:Key="BasaltoColorSliderBorderHover">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderBorderHover" Color="{StaticResource BasaltoColorSliderBorderHover}" />
+    <Color x:Key="BasaltoColorSliderBorderFocus">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderBorderFocus" Color="{StaticResource BasaltoColorSliderBorderFocus}" />
+    <Color x:Key="BasaltoColorSliderText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderText" Color="{StaticResource BasaltoColorSliderText}" />
+    <Color x:Key="BasaltoColorSliderMutedText">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderMutedText" Color="{StaticResource BasaltoColorSliderMutedText}" />
+    <Color x:Key="BasaltoColorSliderDisabledSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderDisabledSurface" Color="{StaticResource BasaltoColorSliderDisabledSurface}" />
+    <Color x:Key="BasaltoColorSliderDisabledBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderDisabledBorder" Color="{StaticResource BasaltoColorSliderDisabledBorder}" />
+    <Color x:Key="BasaltoColorSliderDisabledText">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderDisabledText" Color="{StaticResource BasaltoColorSliderDisabledText}" />
+    <Color x:Key="BasaltoColorSliderFocusRing">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderFocusRing" Color="{StaticResource BasaltoColorSliderFocusRing}" />
+    <Color x:Key="BasaltoColorSliderTrackColor">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderTrackColor" Color="{StaticResource BasaltoColorSliderTrackColor}" />
+    <Color x:Key="BasaltoColorSliderThumbColor">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderThumbColor" Color="{StaticResource BasaltoColorSliderThumbColor}" />
+    <Color x:Key="BasaltoColorSliderValueColor">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderValueColor" Color="{StaticResource BasaltoColorSliderValueColor}" />
+    <Color x:Key="BasaltoColorSliderTickColor">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushSliderTickColor" Color="{StaticResource BasaltoColorSliderTickColor}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF67E8F9</Color>
@@ -569,6 +597,11 @@
     <sys:Double x:Key="BasaltoColorpickerHueSliderHeight">12</sys:Double>
     <sys:Double x:Key="BasaltoColorpickerPreviewSize">32</sys:Double>
     <sys:Double x:Key="BasaltoColorpickerTextInputRadius">4</sys:Double>
+    <sys:Double x:Key="BasaltoSliderTrackHeight">6</sys:Double>
+    <sys:Double x:Key="BasaltoSliderTrackRadius">3</sys:Double>
+    <sys:Double x:Key="BasaltoSliderThumbSize">16</sys:Double>
+    <sys:Double x:Key="BasaltoSliderThumbRadius">8</sys:Double>
+    <sys:Double x:Key="BasaltoSliderTickSize">4</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

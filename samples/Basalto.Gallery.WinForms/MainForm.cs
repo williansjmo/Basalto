@@ -222,6 +222,7 @@ public class MainForm : Form
             "tree-view" => CreateTreeViewDemo(),
             "time-picker" => CreateTimePickerDemo(),
             "color-picker" => CreateColorPickerDemo(),
+            "slider" => CreateSliderDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -582,6 +583,18 @@ public class MainForm : Form
         var disabled = new Basalto.WinForms.Controls.ColorPicker { Label = "Desactivado", Value = "#9DB4FF", Enabled = false };
 
         panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
+        return panel;
+    }
+
+    private Control CreateSliderDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.Slider { Minimum = 0, Maximum = 100, Value = 50 };
+        var ranged = new Basalto.WinForms.Controls.Slider { Minimum = -20, Maximum = 50, Value = 21, Step = 1 };
+        var disabled = new Basalto.WinForms.Controls.Slider { Value = 75, Enabled = false };
+
+        panel.Controls.AddRange([normal, ranged, disabled]);
         return panel;
     }
 

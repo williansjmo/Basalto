@@ -69,7 +69,7 @@ public class ColorPicker : ContentView
     };
     private readonly BoxView _preview = new() { CornerRadius = 2, WidthRequest = 30, HeightRequest = 30 };
     private readonly Entry _hexInput = new() { Text = "#2D5BFF", IsReadOnly = true, WidthRequest = 70, HorizontalOptions = LayoutOptions.Center };
-    private readonly Slider _hueSlider = new() { Minimum = 0, Maximum = 360, Value = 0, WidthRequest = 160 };
+    private readonly Microsoft.Maui.Controls.Slider _hueSlider = new() { Minimum = 0, Maximum = 360, Value = 0, WidthRequest = 160 };
     private readonly StackLayout _swatches = new() { Orientation = StackOrientation.Horizontal, Spacing = 4 };
     private readonly Label _helperLabel = new() { IsVisible = false, FontSize = 12 };
     private readonly Label _errorLabel = new() { IsVisible = false, FontSize = 12 };

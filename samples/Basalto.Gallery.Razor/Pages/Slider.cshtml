@@ -1,0 +1,64 @@
+@page "/controls/slider"
+@model Basalto.Gallery.Razor.Pages.SliderModel
+@{
+    ViewData["Title"] = "Slider - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 23</p>
+<h1>Slider</h1>
+<p>Deslizador de valor numérico con rango, paso y orientación.</p>
+
+<section class="gallery-demo" aria-labelledby="slider-basic">
+    <h2 id="slider-basic">Deslizador básico</h2>
+    <div class="bsl-slider bsl-slider--horizontal">
+        <div class="bsl-slider__track" style="width:50%"></div>
+        <div class="bsl-slider__track--remaining" style="width:50%; right:0"></div>
+        <div class="bsl-slider__thumb" style="left:50%" tabindex="0"></div>
+        <div class="bsl-slider__value">50</div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="slider-rango">
+    <h2 id="slider-rango">Rango y paso personalizados</h2>
+    <div class="bsl-slider bsl-slider--horizontal">
+        <div class="bsl-slider__track" style="width:43%"></div>
+        <div class="bsl-slider__track--remaining" style="width:57%; right:0"></div>
+        <div class="bsl-slider__thumb" style="left:43%" tabindex="0"></div>
+        <div class="bsl-slider__value">21.5</div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="slider-vertical">
+    <h2 id="slider-vertical">Deslizador vertical</h2>
+    <div style="display:flex; align-items:flex-end; gap:2rem; height:200px">
+        <div class="bsl-slider bsl-slider--vertical" style="height:160px">
+            <div class="bsl-slider__track" style="height:30%"></div>
+            <div class="bsl-slider__track--remaining" style="height:70%; bottom:0"></div>
+            <div class="bsl-slider__thumb" style="bottom:30%" tabindex="0"></div>
+            <div class="bsl-slider__value">30</div>
+        </div>
+        <div class="bsl-slider bsl-slider--vertical" style="height:160px">
+            <div class="bsl-slider__track" style="height:60%"></div>
+            <div class="bsl-slider__track--remaining" style="height:40%; bottom:0"></div>
+            <div class="bsl-slider__thumb" style="bottom:60%" tabindex="0"></div>
+            <div class="bsl-slider__value">60</div>
+        </div>
+        <div class="bsl-slider bsl-slider--vertical" style="height:160px">
+            <div class="bsl-slider__track" style="height:90%"></div>
+            <div class="bsl-slider__track--remaining" style="height:10%; bottom:0"></div>
+            <div class="bsl-slider__thumb" style="bottom:90%" tabindex="0"></div>
+            <div class="bsl-slider__value">90</div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="slider-desactivado">
+    <h2 id="slider-desactivado">Desactivado</h2>
+    <div class="bsl-slider bsl-slider--horizontal bsl-slider--disabled">
+        <div class="bsl-slider__track" style="width:25%"></div>
+        <div class="bsl-slider__track--remaining" style="width:75%; right:0"></div>
+        <div class="bsl-slider__thumb" style="left:25%" tabindex="-1"></div>
+        <div class="bsl-slider__value">25</div>
+    </div>
+</section>

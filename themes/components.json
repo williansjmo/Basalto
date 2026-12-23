@@ -350,6 +350,29 @@
     "textInputRadius": 4,
     "dataSeries": "{color.data.series.1}"
   },
+  "slider": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.hairline}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "trackHeight": 6,
+    "trackRadius": 3,
+    "trackColor": "{color.border.hairline}",
+    "thumbSize": 16,
+    "thumbRadius": 8,
+    "thumbColor": "{color.surface.raised}",
+    "valueColor": "{color.selection.indicator}",
+    "tickSize": 4,
+    "tickColor": "{color.onSurface.secondary}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

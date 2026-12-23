@@ -121,6 +121,10 @@ else
                 builder.OpenComponent<ColorPickerDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "slider":
+                builder.OpenComponent<SliderDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         "tree-view" => new TreeViewDemo(),
         "time-picker" => new TimePickerDemo(),
         "color-picker" => new ColorPickerDemo(),
+        "slider" => new SliderDemo(),
         _ => new PlaceholderDemo(),
     };
 

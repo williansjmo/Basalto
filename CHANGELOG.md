@@ -51,6 +51,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (`Controls/ColorPicker.cs` + plantilla en `Themes/Controls.xaml` con deslizador de matiz), Windows Forms (control owner-draw GDI+ con spinners y muestras) y .NET MAUI (controles nativos + `ThemeColors`), todos consumiendo tokens `colorpicker.*`.
   - Galería y documentación: demos en Blazor (`/controls/color-picker`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/color-picker.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-colorpicker*`.
 
+- **Slider (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Blazor.Components.Slider`: componente SSR-ready con enlace bidireccional (`Value`/`ValueChanged`), mínimo/máximo/paso, orientación horizontal/vertical y `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-slider*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (estilo sobre `Slider` nativo en `Themes/Controls.xaml`), Windows Forms (wrapper sobre `TrackBar` nativo) y .NET MAUI (envuelve el `Slider` nativo + `ThemeColors`), todos consumiendo tokens `slider.*`.
+  - Galería y documentación: demos en Blazor (`/controls/slider`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/slider.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-slider*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.

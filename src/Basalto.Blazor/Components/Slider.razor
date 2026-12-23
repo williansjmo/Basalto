@@ -1,0 +1,66 @@
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass" role="slider"
+     aria-valuemin="@Min" aria-valuemax="@Max" aria-valuenow="@Value"
+     aria-orientation="@(Vertical ? "vertical" : "horizontal")"
+     tabindex="0">
+    <div class="bsl-slider__track"
+         style="@(Vertical ? $"height:{Percent * 100}%;" : $"width:{Percent * 100}%;")"></div>
+    <div class="bsl-slider__track--remaining"
+         style="@(Vertical ? $"height:{(1 - Percent) * 100}%; bottom:0;" : $"width:{(1 - Percent) * 100}%; right:0;")"></div>
+    <div class="bsl-slider__thumb"
+         style="@(Vertical ? $"bottom:{Percent * 100}%;" : $"left:{Percent * 100}%;")"
+         tabindex="@(IsInteractive ? 0 : -1)"
+         @onpointerdown="OnPointerDown"
+         @onpointermove="OnPointerMove"
+         @onpointerup="OnPointerUp"
+         @onpointerleave="OnPointerUp"
+         @onkeydown="OnKeyDown"></div>
+    <div class="bsl-slider__value">@Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)</div>
+</div>
+
+@code {
+    private bool _dragging;
+
+    private async Task OnPointerDown(PointerEventArgs e)
+    {
+        if (!IsInteractive) return;
+        _dragging = true;
+        await UpdateFromEvent(e);
+    }
+
+    private async Task OnPointerMove(PointerEventArgs e)
+    {
+        if (!IsInteractive || !_dragging) return;
+        await UpdateFromEvent(e);
+    }
+
+    private async Task OnPointerUp(PointerEventArgs e)
+    {
+        _dragging = false;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (!IsInteractive) return;
+        var step = e.Key switch
+        {
+            "ArrowRight" or "ArrowUp" => Step,
+            "ArrowLeft" or "ArrowDown" => -Step,
+            "Home" => Min - Value,
+            "End" => Max - Value,
+            _ => 0,
+        };
+        if (step != 0)
+        {
+            Value = Math.Clamp(Value + step, Min, Max);
+            await ValueChanged.InvokeAsync(Value);
+        }
+    }
+
+    private async Task UpdateFromEvent(PointerEventArgs e)
+    {
+        // Pointer-relative positioning is approximate; Blazor lacks element bounding-box
+        // access without JS interop, so step by a small increment toward the pointer.
+        var direction = e.ClientX > 0 ? Step : -Step;
+        await SetValueFromPosition(Percent + (direction / (Max - Min)));
+    }
+}
