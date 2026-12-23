@@ -1,0 +1,45 @@
+@using Microsoft.AspNetCore.Components.Forms
+<div @attributes="AdditionalAttributes" class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label id="@($"{ResolvedInputId}-label")" class="bsl-fileinput__label">
+            @Label
+            @if (Required)
+            {
+                <span class="bsl-fileinput__required" aria-hidden="true"> *</span>
+            }
+        </label>
+    }
+
+    <div class="bsl-fileinput__drop-zone"
+         aria-label="@Label ?? Placeholder ?? "Seleccionar archivo""
+         aria-disabled="@Disabled.ToString().ToLower()">
+        <InputFile id="@ResolvedInputId"
+                   accept="@Accept"
+                   multiple="@Multiple"
+                   disabled="@Disabled"
+                   style="display:none;"
+                   OnChange="OnFileChange" />
+        <label for="@ResolvedInputId" class="bsl-fileinput__browse-button">
+            <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+            <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
+        </label>
+        @if (!string.IsNullOrEmpty(Value))
+        {
+            <span class="bsl-fileinput__filename">@Value</span>
+        }
+        else
+        {
+            <span class="bsl-fileinput__placeholder">@Placeholder ?? "Ningún archivo seleccionado"</span>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorText))
+    {
+        <span id="@($"{ResolvedInputId}-error")" class="bsl-fileinput__error" role="alert">@ErrorText</span>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span id="@($"{ResolvedInputId}-helper")" class="bsl-fileinput__helper">@HelperText</span>
+    }
+</div>

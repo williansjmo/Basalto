@@ -129,6 +129,10 @@ else
                 builder.OpenComponent<RatingDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "file-input":
+                builder.OpenComponent<FileInputDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

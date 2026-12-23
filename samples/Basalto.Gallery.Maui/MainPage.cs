@@ -305,6 +305,7 @@ public sealed class MainPage : ContentPage
             "color-picker" => CreateColorPickerDemo(),
             "slider" => CreateSliderDemo(),
             "rating" => CreateRatingDemo(),
+            "file-input" => CreateFileInputDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -856,6 +857,24 @@ public sealed class MainPage : ContentPage
         slider.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F2}"; };
 
         return Column(14, slider, status);
+    }
+
+    private View CreateFileInputDemo()
+    {
+        var fileInput = new Basalto.Maui.Controls.FileInput
+        {
+            Value = "documento.pdf",
+            Label = "Archivo",
+            WidthRequest = 340,
+        };
+        var status = new Label
+        {
+            Text = "Archivo: documento.pdf",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        fileInput.ValueChanged += (_, v) => { status.Text = $"Archivo: {v ?? "ninguno"}"; };
+
+        return Column(14, fileInput, status);
     }
 
     private View CreateRatingDemo()

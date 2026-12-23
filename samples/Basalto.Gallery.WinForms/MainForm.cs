@@ -224,6 +224,7 @@ public class MainForm : Form
             "color-picker" => CreateColorPickerDemo(),
             "slider" => CreateSliderDemo(),
             "rating" => CreateRatingDemo(),
+            "file-input" => CreateFileInputDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -610,6 +611,20 @@ public class MainForm : Form
         var disabled = new Basalto.WinForms.Controls.Rating { Value = 2, Enabled = false };
 
         panel.Controls.AddRange([normal, small, large, readOnly, disabled]);
+        return panel;
+    }
+
+    private Control CreateFileInputDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.FileInput { Label = "Archivo", Placeholder = "Seleccionar archivo" };
+        var withHelper = new Basalto.WinForms.Controls.FileInput { Label = "Documento", HelperText = "Formatos admitidos: PDF, imagen" };
+        var error = new Basalto.WinForms.Controls.FileInput { Label = "Entrada", ErrorText = "Selecciona un archivo válido." };
+        var readOnly = new Basalto.WinForms.Controls.FileInput { Label = "Solo lectura", Value = "documento.pdf", IsReadOnly = true };
+        var disabled = new Basalto.WinForms.Controls.FileInput { Label = "Desactivado", Value = "archivo.pdf", Enabled = false };
+
+        panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
         return panel;
     }
 

@@ -495,6 +495,46 @@
     <SolidColorBrush x:Key="BasaltoBrushRatingEmptyColor" Color="{StaticResource BasaltoColorRatingEmptyColor}" />
     <Color x:Key="BasaltoColorRatingHoverColor">#FFBFD0FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushRatingHoverColor" Color="{StaticResource BasaltoColorRatingHoverColor}" />
+    <Color x:Key="BasaltoColorFileinputSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputSurface" Color="{StaticResource BasaltoColorFileinputSurface}" />
+    <Color x:Key="BasaltoColorFileinputBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputBorder" Color="{StaticResource BasaltoColorFileinputBorder}" />
+    <Color x:Key="BasaltoColorFileinputBorderHover">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputBorderHover" Color="{StaticResource BasaltoColorFileinputBorderHover}" />
+    <Color x:Key="BasaltoColorFileinputBorderFocus">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputBorderFocus" Color="{StaticResource BasaltoColorFileinputBorderFocus}" />
+    <Color x:Key="BasaltoColorFileinputText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputText" Color="{StaticResource BasaltoColorFileinputText}" />
+    <Color x:Key="BasaltoColorFileinputMutedText">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputMutedText" Color="{StaticResource BasaltoColorFileinputMutedText}" />
+    <Color x:Key="BasaltoColorFileinputDisabledSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputDisabledSurface" Color="{StaticResource BasaltoColorFileinputDisabledSurface}" />
+    <Color x:Key="BasaltoColorFileinputDisabledBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputDisabledBorder" Color="{StaticResource BasaltoColorFileinputDisabledBorder}" />
+    <Color x:Key="BasaltoColorFileinputDisabledText">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputDisabledText" Color="{StaticResource BasaltoColorFileinputDisabledText}" />
+    <Color x:Key="BasaltoColorFileinputFocusRing">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputFocusRing" Color="{StaticResource BasaltoColorFileinputFocusRing}" />
+    <Color x:Key="BasaltoColorFileinputTrackColor">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputTrackColor" Color="{StaticResource BasaltoColorFileinputTrackColor}" />
+    <Color x:Key="BasaltoColorFileinputValueColor">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputValueColor" Color="{StaticResource BasaltoColorFileinputValueColor}" />
+    <Color x:Key="BasaltoColorFileinputButtonSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputButtonSurface" Color="{StaticResource BasaltoColorFileinputButtonSurface}" />
+    <Color x:Key="BasaltoColorFileinputButtonBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputButtonBorder" Color="{StaticResource BasaltoColorFileinputButtonBorder}" />
+    <Color x:Key="BasaltoColorFileinputButtonHoverSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputButtonHoverSurface" Color="{StaticResource BasaltoColorFileinputButtonHoverSurface}" />
+    <Color x:Key="BasaltoColorFileinputDropZoneSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputDropZoneSurface" Color="{StaticResource BasaltoColorFileinputDropZoneSurface}" />
+    <Color x:Key="BasaltoColorFileinputDropZoneBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputDropZoneBorder" Color="{StaticResource BasaltoColorFileinputDropZoneBorder}" />
+    <Color x:Key="BasaltoColorFileinputPlaceholder">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputPlaceholder" Color="{StaticResource BasaltoColorFileinputPlaceholder}" />
+    <Color x:Key="BasaltoColorFileinputErrorText">#FFF97066</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputErrorText" Color="{StaticResource BasaltoColorFileinputErrorText}" />
+    <Color x:Key="BasaltoColorFileinputSuccessText">#FF032B1B</Color>
+    <SolidColorBrush x:Key="BasaltoBrushFileinputSuccessText" Color="{StaticResource BasaltoColorFileinputSuccessText}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF67E8F9</Color>
@@ -625,6 +665,10 @@
     <sys:Double x:Key="BasaltoRatingStarSize">24</sys:Double>
     <sys:Double x:Key="BasaltoRatingStarRadius">4</sys:Double>
     <sys:Double x:Key="BasaltoRatingStarGap">4</sys:Double>
+    <sys:Double x:Key="BasaltoFileinputTrackHeight">6</sys:Double>
+    <sys:Double x:Key="BasaltoFileinputTrackRadius">3</sys:Double>
+    <sys:Double x:Key="BasaltoFileinputButtonSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoFileinputIconSize">16</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

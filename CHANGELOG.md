@@ -62,6 +62,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (`Controls/Rating.cs` + plantilla en `Themes/Controls.xaml` con ItemsControl de estrellas), Windows Forms (control owner-draw GDI+ con estrellas vectoriales) y .NET MAUI (etiquetas con `TapGestureRecognizer` + `ThemeColors`), todos consumiendo tokens `rating.*`.
   - Galería y documentación: demos en Blazor (`/controls/rating`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/rating.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-rating*`.
 
+- **FileInput (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Blazor.Components.FileInput`: componente SSR-ready con enlace bidireccional (`Value`/`ValueChanged`), zona de drop, botón de examinar y entrada `<input type="file">` oculto; CSS `.bsl-fileinput*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/FileInput.cs` + plantilla en `Themes/Controls.xaml` con botón "Examinar..."), Windows Forms (control owner-draw GDI+ con botón de examinar) y .NET MAUI (envuelve `FilePicker` nativo + `ThemeColors`), todos consumiendo tokens `fileinput.*`.
+  - Galería y documentación: demos en Blazor (`/controls/file-input`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/file-input.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-fileinput*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.

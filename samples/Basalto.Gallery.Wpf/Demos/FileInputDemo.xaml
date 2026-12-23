@@ -1,0 +1,36 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.FileInputDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Selección de archivo" />
+        <controls:FileInput x:Name="BasicFileInput" Margin="0,8,0,0" />
+        <TextBlock FontSize="12"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   Margin="0,4,0,0"
+                   Text="{Binding ElementName=BasicFileInput, Path=Value, TargetNullValue='Ningún archivo seleccionado'}" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con etiqueta, ayuda y error"
+                   Margin="0,24,0,0" />
+        <controls:FileInput Label="Documento"
+                             HelperText="Formatos admitidos: PDF, imagen"
+                             ErrorText="Selecciona un archivo válido."
+                             Margin="0,8,0,0" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Desactivado y solo lectura"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <controls:FileInput Label="Desactivado" Placeholder="No disponible" IsEnabled="False" Margin="0,0,12,0" />
+            <controls:FileInput Label="Solo lectura" Placeholder="documento.pdf" IsReadOnly="True" Value="documento.pdf" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

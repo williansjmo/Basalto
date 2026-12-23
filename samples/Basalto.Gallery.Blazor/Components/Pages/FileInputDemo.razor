@@ -1,0 +1,41 @@
+@page "/controls/file-input"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="fileinput-basic">
+        <h2 id="fileinput-basic">Selección de archivo</h2>
+        <Basalto.Blazor.Components.FileInput @bind-Value="_file" Placeholder="Seleccionar archivo" />
+        <p class="gallery-demo__status">Archivo: @(_file ?? "ninguno")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="fileinput-label">
+        <h2 id="fileinput-label">Con etiqueta, ayuda y estado obligatorio</h2>
+        <Basalto.Blazor.Components.FileInput
+            Label="Documento"
+            HelperText="Formatos admitidos: PDF, imagen"
+            Accept=".pdf,.jpg,.png"
+            Required="true"
+            @bind-Value="_documentFile" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="fileinput-error">
+        <h2 id="fileinput-error">Estado de error</h2>
+        <Basalto.Blazor.Components.FileInput
+            Label="Archivo de entrada"
+            ErrorText="Selecciona un archivo válido."
+            @bind-Value="_inputFile" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="fileinput-disabled">
+        <h2 id="fileinput-desactivado">Desactivado y solo lectura</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.FileInput Label="Desactivado" Placeholder="No disponible" Disabled="true" />
+            <Basalto.Blazor.Components.FileInput Label="Solo lectura" Placeholder="archivo.txt" IsReadOnly="true" Value="archivo.txt" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private string? _file;
+    private string? _documentFile;
+    private string? _inputFile;
+}

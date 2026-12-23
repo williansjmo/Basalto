@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         "color-picker" => new ColorPickerDemo(),
         "slider" => new SliderDemo(),
         "rating" => new RatingDemo(),
+        "file-input" => new FileInputDemo(),
         _ => new PlaceholderDemo(),
     };
 
