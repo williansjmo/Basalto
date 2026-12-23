@@ -1771,6 +1771,94 @@ public sealed class DataGridTests
         Assert.Equal((1, 1), snapshot.Key);
     }
 
+    [Fact]
+    public void Filter_InMemorySource_AppliesColumnFiltersBeforePaging()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.PageSize, 2)
+            .Add(x => x.FilterDescriptors, new[]
+            {
+                new FilterDescriptor("name", FilterOperator.Contains, "a"),
+                new FilterDescriptor("amount", FilterOperator.GreaterThan, 15),
+            }));
+
+        Assert.Equal(["A"], ColumnTexts(cut, 1));
+        Assert.Equal("Mostrando 1–1 de 1", cut.Find(".bsl-pagination__summary").TextContent);
+    }
+
+    [Fact]
+    public void Filter_GlobalDescriptor_MatchesAcrossProperties()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.FilterDescriptors, new[]
+            {
+                new FilterDescriptor("*", FilterOperator.Contains, "b"),
+            }));
+
+        Assert.Equal(["B"], ColumnTexts(cut, 1));
+        Assert.Equal("Mostrando 1–1 de 1", cut.Find(".bsl-pagination__summary").TextContent);
+    }
+
+    [Fact]
+    public void Filter_InvalidDescriptors_Throw()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+
+        Assert.Throws<ArgumentException>(() => context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.FilterDescriptors, new[]
+            {
+                new FilterDescriptor("name", FilterOperator.Contains, "a"),
+                new FilterDescriptor("name", FilterOperator.Equals, "A"),
+            })));
+
+        Assert.Throws<ArgumentException>(() => context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.ItemsSource, SampleRows)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.FilterDescriptors, new FilterDescriptor[] { null! })));
+    }
+
+    [Fact]
+    public void Filter_RemoteProvider_ForwardsDescriptorsAndUpdatesWhenChanged()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var provider = new DeferredProvider();
+        FilterDescriptor first = new("name", FilterOperator.Contains, "a");
+        FilterDescriptor second = new("*", FilterOperator.StartsWith, "z");
+
+        var cut = context.Render<DataGrid<Row>>(p => p
+            .Add(x => x.DataProvider, provider)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.FilterDescriptors, new[] { first }));
+
+        DeferredCall initial = Assert.Single(provider.Calls);
+        Assert.Equal([first], initial.Request.FilterDescriptors);
+        initial.Complete([new Row(2, "A", 20)], totalCount: 1);
+        cut.WaitForAssertion(() => Assert.Equal(["A"], ColumnTexts(cut, 1)));
+
+        cut.Render(p => p
+            .Add(x => x.DataProvider, provider)
+            .Add(x => x.Columns, Columns())
+            .Add(x => x.FilterDescriptors, new[] { second }));
+        cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
+        DeferredCall updated = provider.Calls[^1];
+        Assert.Equal([second], updated.Request.FilterDescriptors);
+        Assert.Equal(0, updated.Request.PageIndex);
+    }
+
     public sealed record Row(int Id, string Name, int Amount);
 
     private sealed class EditableRow

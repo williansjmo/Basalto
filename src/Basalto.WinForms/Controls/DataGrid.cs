@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.Reflection;
 using System.Windows.Forms;
 using Basalto.Core.Data;
 using Basalto.Core.Validation;
@@ -154,6 +156,8 @@ public class DataGrid : DataGridView
     /// <summary>Gets the active column/global filter descriptors.</summary>
     public IReadOnlyList<FilterDescriptor> FilterDescriptors => _filterDescriptors;
     private IReadOnlyList<FilterDescriptor> _filterDescriptors = [];
+    private object? _sourceDataSource;
+    private bool _applyingFilterDataSource;
 
     /// <summary>Raised when the active filter descriptors change.</summary>
     public event EventHandler? FilterDescriptorsChanged;
@@ -425,6 +429,7 @@ public class DataGrid : DataGridView
     {
         ArgumentNullException.ThrowIfNull(filterDescriptors);
         _filterDescriptors = filterDescriptors;
+        ApplyFilters();
         FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -432,7 +437,25 @@ public class DataGrid : DataGridView
     public void ClearFilter()
     {
         _filterDescriptors = [];
+        ApplyFilters();
         FilterDescriptorsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Captures the original data source and reapplies active filters when it changes.</summary>
+    /// <param name="e">Event data.</param>
+    protected override void OnDataSourceChanged(EventArgs e)
+    {
+        base.OnDataSourceChanged(e);
+        if (_applyingFilterDataSource)
+        {
+            return;
+        }
+
+        _sourceDataSource = base.DataSource;
+        if (_filterDescriptors.Count > 0)
+        {
+            ApplyFilters();
+        }
     }
 
     #region Native DataGridView edit event handlers
@@ -784,6 +807,194 @@ public class DataGrid : DataGridView
         ClearActiveEditState();
         _cellErrors.Clear();
     }
+
+    #region Filtering
+
+    private void ApplyFilters()
+    {
+        if (_sourceDataSource is null)
+        {
+            return;
+        }
+
+        if (IsEditing)
+        {
+            CancelEdit();
+        }
+
+        _cellErrors.Clear();
+
+        if (_filterDescriptors.Count == 0)
+        {
+            SetFilteredDataSource(_sourceDataSource);
+            return;
+        }
+
+        if (_sourceDataSource is string || _sourceDataSource is not IEnumerable source)
+        {
+            return;
+        }
+
+        var filtered = new List<object>();
+        foreach (object? item in source)
+        {
+            if (item is not null && MatchesAllFilters(item, _filterDescriptors))
+            {
+                filtered.Add(item);
+            }
+        }
+
+        SetFilteredDataSource(new BindingList<object>(filtered));
+    }
+
+    private void SetFilteredDataSource(object? dataSource)
+    {
+        if (ReferenceEquals(base.DataSource, dataSource))
+        {
+            return;
+        }
+
+        _applyingFilterDataSource = true;
+        try
+        {
+            base.DataSource = dataSource;
+        }
+        finally
+        {
+            _applyingFilterDataSource = false;
+        }
+    }
+
+    private static bool MatchesAllFilters(object item, IReadOnlyList<FilterDescriptor> filters)
+    {
+        foreach (FilterDescriptor filter in filters)
+        {
+            if (!MatchesFilter(item, filter))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool MatchesFilter(object item, FilterDescriptor filter)
+    {
+        if (filter.IsGlobal)
+        {
+            return MatchesGlobalFilter(item, filter);
+        }
+
+        var property = item.GetType().GetProperty(filter.Key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        if (property is null)
+        {
+            return false;
+        }
+
+        object? cellValue = property.GetValue(item);
+        return MatchesOperator(cellValue, filter.Operator, filter.Value);
+    }
+
+    private static bool MatchesGlobalFilter(object item, FilterDescriptor filter)
+    {
+        if (filter.Value is null)
+        {
+            return true;
+        }
+
+        string? valueText = filter.Value.ToString();
+        if (string.IsNullOrWhiteSpace(valueText))
+        {
+            return true;
+        }
+
+        string searchText = valueText!;
+
+        foreach (PropertyInfo property in item.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                object? value = property.GetValue(item);
+                if (value is not null && MatchesOperator(value, FilterOperator.Contains, searchText))
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                // Ignore properties that cannot be read.
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchesOperator(object? cellValue, FilterOperator op, object? filterValue)
+    {
+        string? cellText = cellValue is null ? null : cellValue.ToString();
+        string filterText = filterValue is null ? string.Empty : filterValue.ToString() ?? string.Empty;
+
+        switch (op)
+        {
+            case FilterOperator.Equals:
+                return Equals(cellValue, filterValue);
+
+            case FilterOperator.NotEquals:
+                return !Equals(cellValue, filterValue);
+
+            case FilterOperator.GreaterThan:
+                return CompareValues(cellValue, filterValue) > 0;
+
+            case FilterOperator.LessThan:
+                return CompareValues(cellValue, filterValue) < 0;
+
+            case FilterOperator.Contains:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+            case FilterOperator.StartsWith:
+                return !string.IsNullOrEmpty(cellText)
+                    && cellText.StartsWith(filterText, StringComparison.OrdinalIgnoreCase);
+
+            default:
+                return false;
+        }
+    }
+
+    private static int CompareValues(object? left, object? right)
+    {
+        if (left is null && right is null)
+        {
+            return 0;
+        }
+
+        if (left is null)
+        {
+            return -1;
+        }
+
+        if (right is null)
+        {
+            return 1;
+        }
+
+        if (left is IComparable comparable && left.GetType() == right.GetType())
+        {
+            return comparable.CompareTo(right);
+        }
+
+        return string.Compare(
+            left.ToString() ?? string.Empty,
+            right.ToString() ?? string.Empty,
+            CultureInfo.InvariantCulture,
+            CompareOptions.IgnoreCase);
+    }
+
+    #endregion
 
     #endregion
 }

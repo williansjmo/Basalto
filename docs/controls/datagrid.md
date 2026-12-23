@@ -2,9 +2,9 @@
 
 Tabla de datos con binding en memoria o remoto, paginación, ordenación, selección de fila o celda, navegación completa por teclado, copia TSV, virtualización opcional de filas fijas o variables, **edición opcional en celda con validación** y **filtrado por columna o global**.
 
-- **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR.
-- **Edición en celda:** Implementada en Core + Blazor (`EditMode="GridEditMode.Cell"`), WPF, WinForms y MAUI (contratos, estado y render visual del editor). Validación con `ValidationRules`/`ValidationEngine`, eventos `CellEditRequested`/`CellEditEnding`/`CellEditEnded`.
-- **Filtrado:** Implementado en Core + WPF + WinForms + MAUI (`IGridDataFilter<TItem>`, `FilterDescriptor`, `FilterOperator` con operadores `=`, `!=`, `>`, `<`, `contains`, `startsWith`, filtro global con clave `*`); GridQueryString serializa filtros en URLs GET para Razor SSR.
+- **Estado:** Preview en Blazor (Server / WASM / Hybrid); estático con enlaces GET en Razor SSR; WPF, WinForms y MAUI con edición en celda y filtrado.
+- **Edición en celda:** Implementada en Core + Blazor (`EditMode="GridEditMode.Cell"`), WPF, WinForms y MAUI (contratos, estado y render visual del editor). Validación con `ValidationRules`/`ValidationEngine`; eventos `CellEditRequested`/`CellEditEnded` y `CellEditEnding` en Blazor (`CellEditCommitting` en WPF, WinForms y MAUI).
+- **Filtrado:** Implementado en Core + Blazor + WPF + WinForms + MAUI (`IGridDataFilter<TItem>`, `FilterDescriptor`, `FilterOperator` con operadores `=`, `!=`, `>`, `<`, `contains`, `startsWith`, filtro global con clave `*`); `GridQueryString` serializa filtros en URLs GET para Razor SSR.
 - **.NET MAUI:** `Basalto.Maui.Controls.DataGrid` cubre `ItemsSource`, `SetDataProvider<TItem>`, paginación cliente/remota con `BasaltoPagination` público e independiente, columnas explícitas (`DataGridColumn`/`Columns`) o inferidas, observación de `INotifyCollectionChanged` en `ItemsSource`, ordenación de una columna, selección de fila o celda, copia TSV, virtualización opcional con altura fija o variable (`Virtualize`, `RowHeight`, `RowHeightSelector`, `MaxVisibleRows`, `Overscan`) y estados Loading/Empty/Error con reintento y anuncios semánticos; teclado de rejilla y reciclaje de celdas quedan pendientes (ver `docs/maui.md`).
 - **Galería Blazor:** `/controls/data-grid` (interactiva, incluye grid editable con validación)
 - **Galería Razor:** `/controls/data-grid` (SSR con `GridQueryString` y enlaces GET)
@@ -21,7 +21,7 @@ Basalto v1 cubre los 17 controles de presentación y datos de solo lectura. En v
 
 | Grupo | Controles / servicios |
 |-------|----------------------|
-| **DataGrid avanzado** | Edición en celda (preview Blazor), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico |
+| **DataGrid avanzado** | Edición en celda (preview), filtrado por columna y global, agrupación con agregados, exportación CSV/TSV/XLSX/PDF, detalle maestro, columnas congeladas/reordenables/ocultables, árbol jerárquico |
 | **Nuevos controles** | Tabs, TreeView, DatePicker, TimePicker, ColorPicker, Slider, Rating, FileInput/Upload, Dialog, Notification/Toast, Tooltip, Skeleton |
 | **Gráficos avanzados** | Apilados, 100% apilados, combinados, radar, caja (box-plot), OHLC, waterfall, heatmap, treemap |
 | **Utilidades** | QRCode, Barcode, SignaturePad, HtmlEditor (básico) |
@@ -127,6 +127,60 @@ private static readonly GridColumn<OrderRow>[] Columns =
 
 Para validaciones de formulario más amplias, `ValidationEngine` de `Basalto.Core` coordina reglas `ValidationRule<T>` por campo; el grid delega en `EditValidator` por columna, por lo que puede adaptarse el resultado de `ValidationEngine` (o usar las mismas reglas de `ValidationRules`) sin acoplar el control al formulario.
 
+### Filtrado
+
+Un `FilterDescriptor` combina una clave de columna (`Key`), un operador (`Operator`) y un valor (`Value`, que puede ser `null`). Todos los descriptores activos se combinan con **Y lógico** y se evalúan **antes de ordenar y paginar**, por lo que `TotalCount` y la paginación reflejan solo las filas que cumplen los filtros.
+
+| Operador | Símbolo | Query (`fop`) | Semántica |
+|---|---|---|---|
+| `FilterOperator.Equals` | `=` | `eq` | Igualdad de valores (`Equals`); sensible al tipo y a mayúsculas en texto. |
+| `FilterOperator.NotEquals` | `!=` | `ne` | Negación de `Equals`. |
+| `FilterOperator.GreaterThan` | `>` | `gt` | Compara con `IComparable` si ambos valores tienen el mismo tipo; si no, compara el texto con cultura invariante sin distinguir mayúsculas. `null` es menor que cualquier valor. |
+| `FilterOperator.LessThan` | `<` | `lt` | Inverso de `GreaterThan`. |
+| `FilterOperator.Contains` | `contains` | `co` | Subcadena en el texto del valor, sin distinguir mayúsculas. |
+| `FilterOperator.StartsWith` | `startsWith` | `sw` | Prefijo del texto del valor, sin distinguir mayúsculas. |
+
+- **Columnas:** `Key` se resuelve por reflexión contra una propiedad pública de instancia cuyo nombre coincida sin distinguir mayúsculas; si la propiedad no existe, la fila no coincide.
+- **Filtro global (`Key = "*"`):** `IsGlobal` es `true`; el valor se busca con `Contains` (sin distinguir mayúsculas) en cualquier propiedad pública legible del elemento. Un valor `null` o vacío coincide con todas las filas.
+- **Validación:** el motor rechaza listas con entradas nulas o claves duplicadas (`ArgumentException`) y claves vacías en `FilterDescriptor` (`ArgumentException`).
+- **Motor y proveedores:** `GridDataEngine<TItem>` expone `FilterDescriptors`, `SetFilterAsync`, `ClearFilterAsync` y `ToggleFilterAsync(key, operator, value, resetPage: true)`; reemplazar filtros vuelve a la página 0 salvo `resetPage: false`. `CollectionDataProvider<TItem>` y `EditableCollectionDataProvider<TItem>` aplican los filtros en memoria; los proveedores remotos reciben `GridDataRequest.FilterDescriptors`.
+- **Blazor:** parámetro `FilterDescriptors` en `DataGrid<TItem>`; al cambiar los descriptores se descarta la edición activa, se limpia la selección y se vuelve a la página 0. En Razor SSR los filtros viajan en la URL GET (ver más abajo) y se pasan al proveedor mediante `GridDataRequest.FilterDescriptors`.
+- **WPF y MAUI:** propiedad `FilterDescriptors` (en MAUI es `BindableProperty`), métodos `SetFilter`/`ClearFilter` y evento `FilterDescriptorsChanged`. WPF filtra la vista mediante `ICollectionView.Filter`; MAUI filtra las filas antes de paginar en `Refresh()`.
+- **WinForms:** `FilterDescriptors` es de solo lectura; se actualiza con `SetFilter`/`ClearFilter`, que reasignan el `DataSource` a una lista filtrada y emiten `FilterDescriptorsChanged`. Al quitar los filtros se restaura el `DataSource` original (las instancias de fila se conservan, por lo que la edición sigue operando sobre los mismos objetos).
+
+```csharp
+private static readonly IReadOnlyList<FilterDescriptor> ActiveFilters =
+[
+    new FilterDescriptor("customer", FilterOperator.Contains, "ana"),
+    new FilterDescriptor("amount", FilterOperator.GreaterThan, 100),
+    new FilterDescriptor("*", FilterOperator.Contains, "urgente"),
+];
+
+// Blazor / Razor SSR
+var request = new GridDataRequest
+{
+    PageIndex = 0,
+    PageSize = 10,
+    FilterDescriptors = ActiveFilters,
+};
+
+// WPF / MAUI
+grid.SetFilter(ActiveFilters);
+grid.ClearFilter();
+
+// WinForms
+grid.SetFilter(ActiveFilters);
+grid.ClearFilter();
+```
+
+Para URLs GET, `GridQueryString.Create(pagination, sortDescriptors, filterDescriptors)` genera parámetros adyacentes `filter`, `fop` y `fval`:
+
+```text
+?page=1&pageSize=10&filter=customer&fop=co&fval=ana&filter=amount&fop=gt&fval=100&filter=*&fop=co&fval=urgente
+```
+
+`GridQueryString.TryParse` reconstruye `request.FilterDescriptors` (el operador omitido equivale a `eq` y el valor omitido a vacío); los filtros se conservan al crear enlaces de paginación u ordenación con la sobrecarga de tres argumentos de `GridQueryString.Create`.
+
 ## DataGrid: comportamiento
 
 ### Binding y estados
@@ -163,7 +217,7 @@ Con `Virtualize="true"` y un viewport medido (el módulo JS llama a `OnViewportM
 
 ## Razor SSR con `GridQueryString`
 
-En Razor Pages estáticas el grid se pagina y ordena con enlaces GET (`?page=2&pageSize=10&sort=amount&dir=desc`); `GridQueryString.TryParse` valida los parámetros (página 1, tamaño por defecto, orden con `dir`/`nulls`; `null`/valor inválido devuelve `false`) y `GridQueryString.Create` reconstruye la URL con página base 1. La galería Razor muestra el flujo completo con `DataGridModel` y enlaces para paginación, tamaño y orden, más una instancia independiente de `BasaltoPagination`.
+En Razor Pages estáticas el grid se pagina y ordena con enlaces GET (`?page=2&pageSize=10&sort=amount&dir=desc`), y los filtros se serializan con `filter`/`fop`/`fval` (`?filter=name&fop=co&fval=ana`); `GridQueryString.TryParse` valida los parámetros (página 1, tamaño por defecto, orden con `dir`/`nulls`, filtros con clave no vacía; `null`/valor inválido devuelve `false`) y `GridQueryString.Create` reconstruye la URL con página base 1. La galería Razor muestra el flujo completo con `DataGridModel` y enlaces para paginación, tamaño y orden, más una instancia independiente de `BasaltoPagination`.
 
 ```csharp
 if (!GridQueryString.TryParse(Request.QueryString.Value, out GridDataRequest? request, defaultPageSize: 10, maxPageSize: 100))

@@ -29,6 +29,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private IGridDataProvider<TItem>? _activeDataProvider;
     private IReadOnlyList<TItem>? _lastItemsSource;
     private SortComparer<TItem>? _lastUserComparer;
+    private IReadOnlyList<FilterDescriptor> _lastFilterDescriptors = [];
     private INotifyCollectionChanged? _notifier;
     private GridColumn<TItem>[] _validatedColumns = [];
     private IReadOnlyList<GridColumn<TItem>> _columns = [];
@@ -74,6 +75,13 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     /// </summary>
     [Parameter]
     public SortComparer<TItem>? SortComparer { get; set; }
+
+    /// <summary>
+    /// Gets or sets the active column and global filter descriptors applied before sorting and paging.
+    /// Use key <c>*</c> for a global contains filter across readable properties.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<FilterDescriptor> FilterDescriptors { get; set; } = [];
 
     /// <summary>Gets or sets the initial number of rows per page. Defaults to 25.</summary>
     [Parameter]
@@ -340,8 +348,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
 
         GridColumn<TItem>[] columns = ValidateColumns(Columns);
+        IReadOnlyList<FilterDescriptor> filterDescriptors = FilterDescriptors ?? [];
+        ValidateFilterDescriptors(filterDescriptors);
         bool columnsChanged = !ColumnsEqual(_validatedColumns, columns);
         bool selectionUnitChanged = _lastSelectionUnit != SelectionUnit;
+        bool filtersChanged = !FiltersEqual(_lastFilterDescriptors, filterDescriptors);
         if (columnsChanged)
         {
             _validatedColumns = columns;
@@ -368,23 +379,37 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         if (rebuildEngine)
         {
             DiscardEditingState();
-            RebuildEngine(itemsSource, dataProvider, columns);
+            RebuildEngine(itemsSource, dataProvider, columns, filterDescriptors);
         }
-        else if (PageSize != _lastPageSizeParameter)
+        else
         {
-            _lastPageSizeParameter = PageSize;
-            DiscardEditingState();
-            _selection.Reset();
-            _activeColumn = 0;
-            _pendingFocusCell = null;
-            _ = _engine!.SetPageSizeAsync(PageSize);
-        }
-        else if (selectionUnitChanged)
-        {
-            DiscardEditingState();
-            _selection.Reset();
-            _activeColumn = 0;
-            _pendingFocusCell = null;
+            if (PageSize != _lastPageSizeParameter)
+            {
+                _lastPageSizeParameter = PageSize;
+                DiscardEditingState();
+                _selection.Reset();
+                _activeColumn = 0;
+                _pendingFocusCell = null;
+                _ = _engine!.SetPageSizeAsync(PageSize);
+            }
+
+            if (filtersChanged)
+            {
+                _lastFilterDescriptors = Array.AsReadOnly(filterDescriptors.ToArray());
+                DiscardEditingState();
+                _selection.Reset();
+                _activeColumn = 0;
+                _pendingFocusCell = null;
+                _ = _engine!.SetFilterAsync(filterDescriptors);
+            }
+
+            if (selectionUnitChanged)
+            {
+                DiscardEditingState();
+                _selection.Reset();
+                _activeColumn = 0;
+                _pendingFocusCell = null;
+            }
         }
 
         if (EditMode == GridEditMode.None && (IsEditing || _cellErrors.Count > 0))
@@ -574,6 +599,41 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
     }
 
+    private static void ValidateFilterDescriptors(IReadOnlyList<FilterDescriptor> descriptors)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FilterDescriptor? descriptor in descriptors)
+        {
+            if (descriptor is null)
+            {
+                throw new ArgumentException("Filter descriptors cannot contain null entries.", nameof(descriptors));
+            }
+
+            if (!seen.Add(descriptor.Key))
+            {
+                throw new ArgumentException($"Duplicate filter key '{descriptor.Key}'.", nameof(descriptors));
+            }
+        }
+    }
+
+    private static bool FiltersEqual(IReadOnlyList<FilterDescriptor> left, IReadOnlyList<FilterDescriptor> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < left.Count; i++)
+        {
+            if (!left[i].Equals(right[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static GridColumn<TItem>[] ValidateColumns(IReadOnlyList<GridColumn<TItem>>? columns)
     {
         columns ??= [];
@@ -707,7 +767,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private void RebuildEngine(
         IReadOnlyList<TItem>? itemsSource,
         IGridDataProvider<TItem>? dataProvider,
-        IReadOnlyList<GridColumn<TItem>> columns)
+        IReadOnlyList<GridColumn<TItem>> columns,
+        IReadOnlyList<FilterDescriptor> filterDescriptors)
     {
         IGridDataProvider<TItem> provider;
         if (dataProvider is not null)
@@ -727,6 +788,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         _activeDataProvider = dataProvider;
         _lastItemsSource = itemsSource;
         _lastUserComparer = SortComparer;
+        _lastFilterDescriptors = Array.AsReadOnly(filterDescriptors.ToArray());
         _lastMaxVisiblePages = MaxVisiblePages;
         _lastPageSizeParameter = PageSize;
         _activeColumn = 0;
@@ -737,7 +799,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         _engine = new GridDataEngine<TItem>(provider, PageSize, MaxVisiblePages);
         _engine.StateChanged += HandleEngineStateChanged;
         UpdateRenderPlan();
-        _ = _engine.RefreshAsync();
+        _ = filterDescriptors.Count == 0 ? _engine.RefreshAsync() : _engine.SetFilterAsync(filterDescriptors);
     }
 
     private void HandleEngineStateChanged(object? sender, EventArgs e)
@@ -1403,32 +1465,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
             IReadOnlyList<TItem>? source = owner.ItemsSource;
             TItem[] snapshot = source is null ? [] : source.ToArray();
-            IReadOnlyList<TItem> ordered = request.SortDescriptors.Count == 0
-                ? snapshot
-                : comparer.Sort(snapshot, request.SortDescriptors);
-
-            long skip = (long)request.PageIndex * request.PageSize;
-            TItem[] pageItems;
-            if (skip >= ordered.Count)
-            {
-                pageItems = [];
-            }
-            else
-            {
-                int start = (int)skip;
-                int count = Math.Min(request.PageSize, ordered.Count - start);
-                pageItems = new TItem[count];
-                for (int i = 0; i < count; i++)
-                {
-                    pageItems[i] = ordered[start + i];
-                }
-            }
-
-            return ValueTask.FromResult(new GridDataResult<TItem>
-            {
-                Items = Array.AsReadOnly(pageItems),
-                TotalCount = ordered.Count,
-            });
+            var provider = new CollectionDataProvider<TItem>(snapshot, comparer);
+            return provider.GetPageAsync(request, cancellationToken);
         }
     }
 }
