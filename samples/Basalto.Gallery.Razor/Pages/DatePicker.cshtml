@@ -1,0 +1,104 @@
+@page "/controls/date-picker"
+@model Basalto.Gallery.Razor.Pages.DatePickerModel
+@{
+    ViewData["Title"] = "DatePicker - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 18</p>
+<h1>DatePicker</h1>
+<p>Selector de fecha con calendario mensual, enlace bidireccional y validación.</p>
+
+<section class="gallery-demo" aria-labelledby="datepicker-basic">
+    <h2 id="datepicker-basic">Fecha básica</h2>
+    <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+        <div class="bsl-datepicker__trigger">
+            <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
+                <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="datepicker-label">
+    <h2 id="datepicker-label">Con etiqueta y ayuda</h2>
+    <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+        <label class="bsl-datepicker__label">Fecha de nacimiento<span class="bsl-datepicker__required" aria-hidden="true"> *</span></label>
+        <div class="bsl-datepicker__trigger">
+            <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
+                <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+            </button>
+        </div>
+        <span class="bsl-datepicker__helper">Formato DD/MM/AAAA</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="datepicker-error">
+    <h2 id="datepicker-error">Estado de error</h2>
+    <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+        <label class="bsl-datepicker__label">Fecha de entrega</label>
+        <div class="bsl-datepicker__trigger">
+            <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false" aria-invalid="true">
+                <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+            </button>
+        </div>
+        <span class="bsl-datepicker__error" role="alert">Esta fecha es obligatoria.</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="datepicker-disabled">
+    <h2 id="datepicker-desactivado">Desactivado y solo lectura</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+            <label class="bsl-datepicker__label">Desactivado</label>
+            <div class="bsl-datepicker__trigger">
+                <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" disabled aria-haspopup="grid" aria-disabled="true">
+                    <span class="bsl-datepicker__value">No disponible</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                </button>
+            </div>
+        </div>
+        <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+            <label class="bsl-datepicker__label">Solo lectura</label>
+            <div class="bsl-datepicker__trigger">
+                <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" disabled aria-haspopup="grid" aria-disabled="true" aria-readonly="true">
+                    <span class="bsl-datepicker__value">24/12/2026</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="datepicker-sizes">
+    <h2 id="datepicker-sizes">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--sm">
+            <div class="bsl-datepicker__trigger">
+                <button type="button" class="bsl-datepicker__button bsl-datepicker__button--sm" aria-haspopup="grid" aria-expanded="false">
+                    <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                </button>
+            </div>
+        </div>
+        <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
+            <div class="bsl-datepicker__trigger">
+                <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
+                    <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                </button>
+            </div>
+        </div>
+        <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--lg">
+            <div class="bsl-datepicker__trigger">
+                <button type="button" class="bsl-datepicker__button bsl-datepicker__button--lg" aria-haspopup="grid" aria-expanded="false">
+                    <span class="bsl-datepicker__value">Seleccionar fecha</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

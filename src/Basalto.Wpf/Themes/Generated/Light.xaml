@@ -323,6 +323,38 @@
     <SolidColorBrush x:Key="BasaltoBrushPaginationDisabledText" Color="{StaticResource BasaltoColorPaginationDisabledText}" />
     <Color x:Key="BasaltoColorPaginationFocusRing">#FF2D5BFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushPaginationFocusRing" Color="{StaticResource BasaltoColorPaginationFocusRing}" />
+    <Color x:Key="BasaltoColorDatepickerSurface">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerSurface" Color="{StaticResource BasaltoColorDatepickerSurface}" />
+    <Color x:Key="BasaltoColorDatepickerBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerBorder" Color="{StaticResource BasaltoColorDatepickerBorder}" />
+    <Color x:Key="BasaltoColorDatepickerBorderHover">#FF3C4759</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerBorderHover" Color="{StaticResource BasaltoColorDatepickerBorderHover}" />
+    <Color x:Key="BasaltoColorDatepickerBorderFocus">#FF2D5BFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerBorderFocus" Color="{StaticResource BasaltoColorDatepickerBorderFocus}" />
+    <Color x:Key="BasaltoColorDatepickerText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerText" Color="{StaticResource BasaltoColorDatepickerText}" />
+    <Color x:Key="BasaltoColorDatepickerMutedText">#FF3C4759</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerMutedText" Color="{StaticResource BasaltoColorDatepickerMutedText}" />
+    <Color x:Key="BasaltoColorDatepickerDisabledSurface">#FFEEF1F5</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerDisabledSurface" Color="{StaticResource BasaltoColorDatepickerDisabledSurface}" />
+    <Color x:Key="BasaltoColorDatepickerDisabledBorder">#FFDFE4EB</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerDisabledBorder" Color="{StaticResource BasaltoColorDatepickerDisabledBorder}" />
+    <Color x:Key="BasaltoColorDatepickerDisabledText">#FF98A2B3</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerDisabledText" Color="{StaticResource BasaltoColorDatepickerDisabledText}" />
+    <Color x:Key="BasaltoColorDatepickerFocusRing">#FF2D5BFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerFocusRing" Color="{StaticResource BasaltoColorDatepickerFocusRing}" />
+    <Color x:Key="BasaltoColorDatepickerTodaySurface">#FFEEF2FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerTodaySurface" Color="{StaticResource BasaltoColorDatepickerTodaySurface}" />
+    <Color x:Key="BasaltoColorDatepickerTodayText">#FF1736B8</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerTodayText" Color="{StaticResource BasaltoColorDatepickerTodayText}" />
+    <Color x:Key="BasaltoColorDatepickerSelectedSurface">#FFEEF2FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerSelectedSurface" Color="{StaticResource BasaltoColorDatepickerSelectedSurface}" />
+    <Color x:Key="BasaltoColorDatepickerSelectedText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerSelectedText" Color="{StaticResource BasaltoColorDatepickerSelectedText}" />
+    <Color x:Key="BasaltoColorDatepickerHoverSurface">#FFEEF1F5</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerHoverSurface" Color="{StaticResource BasaltoColorDatepickerHoverSurface}" />
+    <Color x:Key="BasaltoColorDatepickerNavigationIcon">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushDatepickerNavigationIcon" Color="{StaticResource BasaltoColorDatepickerNavigationIcon}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF2D5BFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF0E7490</Color>
@@ -432,6 +464,7 @@
     <sys:Double x:Key="BasaltoGridHeaderHeight">44</sys:Double>
     <sys:Double x:Key="BasaltoGridCellPaddingInline">12</sys:Double>
     <sys:Double x:Key="BasaltoPaginationButtonSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoDatepickerDaySize">32</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

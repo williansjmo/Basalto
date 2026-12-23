@@ -248,6 +248,30 @@
     "focusRingWidth": "{focus.ringWidth}",
     "selectRadius": "{radius.sm}"
   },
+  "datepicker": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.hairline}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "todaySurface": "{color.accent.container}",
+    "todayText": "{color.accent.onContainer}",
+    "selectedSurface": "{color.selection.container}",
+    "selectedText": "{color.selection.onContainer}",
+    "hoverSurface": "{color.surface.sunken}",
+    "navigationIcon": "{color.onSurface.primary}",
+    "daySize": 32,
+    "headerFontSize": "{font.size.label}",
+    "weekdayFontSize": "{font.size.caption}",
+    "dayFontSize": "{font.size.body}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

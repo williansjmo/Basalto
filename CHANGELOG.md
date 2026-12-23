@@ -23,6 +23,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Tests: 15 pruebas Core (proveedores en memoria y `GridQueryString`) y 4 pruebas bUnit de filtrado en `DataGridTests` (columnas múltiples, filtro global, validación y reenvío/actualización en proveedor remoto).
   - Documentación: `docs/controls/datagrid.md` con tabla de operadores, semántica de filtros por columna/global, ejemplos por host y URL GET; `docs/roadmap-v2.md` y `ROADMAP.md` actualizados.
 
+- **DatePicker (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Core.Controls`: enum `DatePickerSize` (Small/Medium/Large) con XML docs.
+  - `Basalto.Blazor.Components.DatePicker`: componente nativo SSR-ready con enlace bidireccional (`Value`/`ValueChanged`), calendario mensual en línea, navegación de meses, resaltado de hoy y selección, etiqueta, ayuda, error (`aria-invalid`), placeholder, required, disabled, read-only, tamaños y `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-datepicker*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/DatePicker.cs` + plantilla en `Themes/Controls.xaml` con popup de calendario), Windows Forms (control owner-draw GDI+ con popup `MonthCalendar`) y .NET MAUI (envuelve el `DatePicker` nativo con `Border` y `ThemeColors`), todos consumiendo tokens `datepicker.*`.
+  - Galería y documentación: demos en Blazor (`/controls/date-picker`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/date-picker.md` (pendiente), `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-datepicker*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.

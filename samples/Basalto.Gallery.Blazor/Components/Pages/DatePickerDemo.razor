@@ -1,0 +1,50 @@
+@page "/controls/date-picker"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="datepicker-basic">
+        <h2 id="datepicker-basic">Fecha básica</h2>
+        <Basalto.Blazor.Components.DatePicker @bind-Value="_selectedDate" Placeholder="Seleccionar fecha" />
+        <p class="gallery-demo__status">Valor: @(_selectedDate?.ToString("d") ?? "ninguno")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datepicker-label">
+        <h2 id="datepicker-label">Con etiqueta, ayuda y estado obligatorio</h2>
+        <Basalto.Blazor.Components.DatePicker
+            Label="Fecha de nacimiento"
+            HelperText="Formato DD/MM/AAAA"
+            Required="true"
+            @bind-Value="_birthDate" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datepicker-error">
+        <h2 id="datepicker-error">Estado de error</h2>
+        <Basalto.Blazor.Components.DatePicker
+            Label="Fecha de entrega"
+            ErrorText="Esta fecha es obligatoria."
+            @bind-Value="_deliveryDate" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datepicker-disabled">
+        <h2 id="datepicker-desactivado">Desactivado y solo lectura</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.DatePicker Label="Desactivado" Placeholder="No disponible" Disabled="true" />
+            <Basalto.Blazor.Components.DatePicker Label="Solo lectura" Placeholder="24/12/2026" IsReadOnly="true" Value="_readOnlyDate" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="datepicker-sizes">
+        <h2 id="datepicker-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.DatePicker Label="Pequeño" Size="Basalto.Core.Controls.DatePickerSize.Small" />
+            <Basalto.Blazor.Components.DatePicker Label="Mediano" Size="Basalto.Core.Controls.DatePickerSize.Medium" />
+            <Basalto.Blazor.Components.DatePicker Label="Grande" Size="Basalto.Core.Controls.DatePickerSize.Large" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private DateTime? _selectedDate;
+    private DateTime? _birthDate;
+    private DateTime? _deliveryDate;
+    private DateTime? _readOnlyDate = new DateTime(2026, 12, 24);
+}

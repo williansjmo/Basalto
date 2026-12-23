@@ -296,6 +296,7 @@ public sealed class MainPage : ContentPage
             "chart" => CreateChartDemo(),
             "donut-chart" => CreateDonutChartDemo(),
             "sparkline" => CreateSparklineDemo(),
+            "date-picker" => CreateDatePickerDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -734,6 +735,32 @@ public sealed class MainPage : ContentPage
         {
             Kind = SparklineKind.Column,
             Values = [4, 7, 3, 9, 6, 8, 5, 10, 7, 4, 6, 8],
+        });
+
+    private View CreateDatePickerDemo() => Column(14,
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Fecha",
+            Placeholder = "Seleccionar fecha",
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Nacimiento",
+            HelperText = "Formato DD/MM/AAAA",
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Entrega",
+            ErrorText = "Esta fecha es obligatoria.",
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Desactivado",
+            IsEnabled = false,
+            WidthRequest = 360,
         });
 
     private sealed record OrderRow(string Id, string Customer, string Region, decimal Amount);

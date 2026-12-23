@@ -1,0 +1,101 @@
+@using System.Globalization
+@using Basalto.Core.Controls
+
+<div @attributes="AdditionalAttributes" class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label id="@($"{ResolvedInputId}-label")" class="bsl-datepicker__label">
+            @Label
+            @if (Required)
+            {
+                <span class="bsl-datepicker__required" aria-hidden="true"> *</span>
+            }
+        </label>
+    }
+
+    <div class="bsl-datepicker__trigger">
+        <button
+            id="@ResolvedInputId"
+            type="button"
+            class="bsl-datepicker__button bsl-datepicker__button--@(SizeModifier(Size))"
+            disabled="@Disabled"
+            aria-haspopup="grid"
+            aria-controls="@($"{ResolvedInputId}-calendar")"
+            aria-expanded="@_calendarOpen.ToString().ToLower()"
+            aria-invalid="@AriaInvalid"
+            aria-required="@AriaRequired"
+            aria-labelledby="@(!string.IsNullOrEmpty(Label) ? $"{ResolvedInputId}-label" : null)"
+            aria-describedby="@DescribedByIds"
+            @onclick="ToggleCalendarAsync">
+            <span class="bsl-datepicker__value">
+                @(Value.HasValue ? Value.Value.ToString("d", CultureInfo.CurrentCulture) : PlaceholderText)
+            </span>
+            <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+        </button>
+
+        @if (!string.IsNullOrEmpty(ErrorText))
+        {
+            <span id="@($"{ResolvedInputId}-error")" class="bsl-datepicker__error" role="alert">@ErrorText</span>
+        }
+        else if (!string.IsNullOrEmpty(HelperText))
+        {
+            <span id="@($"{ResolvedInputId}-helper")" class="bsl-datepicker__helper">@HelperText</span>
+        }
+    </div>
+
+    @if (_calendarOpen)
+    {
+        <div id="@($"{ResolvedInputId}-calendar")" class="bsl-datepicker__calendar" role="grid" aria-label="@Label" aria-readonly="@ReadOnly.ToString().ToLower()">
+            <div class="bsl-datepicker__calendar-header">
+                <button type="button" class="bsl-datepicker__nav bsl-datepicker__nav--prev" aria-label="Mes anterior" @onclick="PreviousMonthAsync">&#x25C4;</button>
+                <span class="bsl-datepicker__month">@CalendarHeader</span>
+                <button type="button" class="bsl-datepicker__nav bsl-datepicker__nav--next" aria-label="Mes siguiente" @onclick="NextMonthAsync">&#x25BA;</button>
+            </div>
+
+            <div class="bsl-datepicker__weekdays" role="row">
+                @foreach (var day in Enum.GetValues<DayOfWeek>())
+                {
+                    <span role="columnheader" class="bsl-datepicker__weekday">@DayName(day)</span>
+                }
+            </div>
+
+            <div class="bsl-datepicker__days" role="grid">
+                @for (var i = 0; i < LeadingEmptyCells; i++)
+                {
+                    <span class="bsl-datepicker__day bsl-datepicker__day--empty" aria-hidden="true"></span>
+                }
+
+                @for (var day = 1; day <= MonthEnd.Day; day++)
+                {
+                    var date = new DateTime(_displayDate.Year, _displayDate.Month, day);
+                    <button
+                        type="button"
+                        role="gridcell"
+                        class="@DayCssClass(date)"
+                        aria-selected="@IsSelected(date).ToString().ToLower()"
+                        @onclick="() => SelectDayAsync(day)">
+                        @day
+                    </button>
+                }
+
+                @for (var i = 0; i < TrailingEmptyCells; i++)
+                {
+                    <span class="bsl-datepicker__day bsl-datepicker__day--empty" aria-hidden="true"></span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string? PlaceholderText => string.IsNullOrWhiteSpace(Placeholder) ? "Seleccionar fecha" : Placeholder;
+
+    private string DayCssClass(DateTime date)
+    {
+        var classes = new List<string> { "bsl-datepicker__day" };
+        if (IsToday(date)) classes.Add("bsl-datepicker__day--today");
+        if (IsSelected(date)) classes.Add("bsl-datepicker__day--selected");
+        if (date.Month != _displayDate.Month) classes.Add("bsl-datepicker__day--muted");
+        return string.Join(" ", classes);
+    }
+}

@@ -216,6 +216,7 @@ public class MainForm : Form
             "chart" => CreateChartDemo(),
             "donut-chart" => CreateDonutChartDemo(),
             "sparkline" => CreateSparklineDemo(),
+            "date-picker" => CreateDatePickerDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -488,6 +489,20 @@ public class MainForm : Form
         };
 
         panel.Controls.AddRange([line, area, column]);
+        return panel;
+    }
+
+    private Control CreateDatePickerDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.DatePicker { Label = "Fecha", Placeholder = "Seleccionar fecha" };
+        var withHelper = new Basalto.WinForms.Controls.DatePicker { Label = "Nacimiento", HelperText = "Formato DD/MM/AAAA" };
+        var error = new Basalto.WinForms.Controls.DatePicker { Label = "Entrega", ErrorText = "Esta fecha es obligatoria." };
+        var readOnly = new Basalto.WinForms.Controls.DatePicker { Label = "Solo lectura", Enabled = false };
+        var disabled = new Basalto.WinForms.Controls.DatePicker { Label = "Desactivado", Enabled = false };
+
+        panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
         return panel;
     }
 

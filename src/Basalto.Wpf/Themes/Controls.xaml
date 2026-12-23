@@ -1961,4 +1961,114 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- DatePicker -->
+    <Style TargetType="{x:Type controls:DatePicker}">
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderControl}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:DatePicker}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Label -->
+                        <TextBlock x:Name="PART_Label"
+                                   Grid.Row="0"
+                                   Text="{TemplateBinding Label}"
+                                   FontSize="{DynamicResource BasaltoFontSizeLabel}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="0,0,0,4"
+                                   Visibility="Collapsed" />
+
+                        <!-- Input + button -->
+                        <Border x:Name="Border"
+                                Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock x:Name="PART_Display"
+                                           Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           TextTrimming="CharacterEllipsis" />
+
+                                <Button x:Name="PART_Button"
+                                        Grid.Column="1"
+                                        Background="Transparent"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        Padding="4"
+                                        Focusable="False">
+                                    <Path Data="M 4 6 L 8 10 L 12 6"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Calendar popup -->
+                        <Popup x:Name="PART_Popup"
+                               PlacementTarget="{Binding ElementName=Border}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True"
+                               PopupAnimation="Fade">
+                            <Border x:Name="PopupBorder"
+                                    Background="{DynamicResource BasaltoBrushSurfaceRaised}"
+                                    BorderBrush="{DynamicResource BasaltoBrushBorderHairline}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusLg}"
+                                    Padding="12"
+                                    SnapsToDevicePixels="True">
+                                <StackPanel>
+                                    <TextBlock x:Name="PART_MonthHeader"
+                                               Text="{TemplateBinding Label}"
+                                               FontSize="{DynamicResource BasaltoFontSizeLabel}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               Margin="0,0,0,8" />
+                                    <Grid x:Name="PART_DaysGrid" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

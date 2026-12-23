@@ -1369,6 +1369,264 @@ internal static class CssGenerator
     }
   }
 
+  /* DatePicker */
+  :where(.bsl-datepicker-wrapper) {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+    font: inherit;
+    font-size: var(--bsl-font-size-body);
+    color: var(--bsl-datepicker-text);
+  }
+
+  :where(.bsl-datepicker__label) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--bsl-space-2);
+    font-size: var(--bsl-datepicker-header-font-size);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-datepicker-text);
+  }
+
+  :where(.bsl-datepicker__required) {
+    color: var(--bsl-color-danger-default);
+  }
+
+  :where(.bsl-datepicker__trigger) {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+  }
+
+  :where(.bsl-datepicker__button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-inline-size: 0;
+    padding-inline: var(--bsl-space-12);
+    padding-block: var(--bsl-space-8);
+    font: inherit;
+    font-size: var(--bsl-datepicker-day-font-size);
+    color: var(--bsl-datepicker-text);
+    text-align: start;
+    background-color: var(--bsl-datepicker-surface);
+    border: 1px solid var(--bsl-datepicker-border);
+    border-radius: var(--bsl-datepicker-radius);
+    cursor: pointer;
+    transition:
+      border-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      box-shadow var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-datepicker__button--sm) {
+    padding-block: var(--bsl-space-6);
+    min-inline-size: calc(var(--bsl-datepicker-day-size) * 1.5);
+  }
+
+  :where(.bsl-datepicker__button--md) {
+    min-inline-size: calc(var(--bsl-datepicker-day-size) * 2.25);
+  }
+
+  :where(.bsl-datepicker__button--lg) {
+    padding-block: var(--bsl-space-10);
+    min-inline-size: calc(var(--bsl-datepicker-day-size) * 3);
+  }
+
+  :where(.bsl-datepicker__button:hover:not(:disabled):not([aria-disabled="true"])) {
+    border-color: var(--bsl-datepicker-border-hover);
+    background-color: var(--bsl-datepicker-hover-surface);
+  }
+
+  :where(.bsl-datepicker__button:focus-visible) {
+    outline: var(--bsl-datepicker-focus-ring-width) solid var(--bsl-datepicker-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--bsl-datepicker-focus-ring-width) + 2px) var(--bsl-color-focus-halo);
+  }
+
+  :where(.bsl-datepicker__button:disabled),
+  :where(.bsl-datepicker__button[aria-disabled="true"]) {
+    color: var(--bsl-datepicker-disabled-text);
+    background-color: var(--bsl-datepicker-disabled-surface);
+    border-color: var(--bsl-datepicker-disabled-border);
+    cursor: not-allowed;
+  }
+
+  :where(.bsl-datepicker__value) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(.bsl-datepicker__icon) {
+    flex: none;
+    margin-inline-start: var(--bsl-space-8);
+    font-size: var(--bsl-datepicker-day-font-size);
+    color: var(--bsl-datepicker-navigation-icon);
+  }
+
+  :where(.bsl-datepicker__error),
+  :where(.bsl-datepicker__helper) {
+    display: block;
+    font-size: var(--bsl-font-size-caption);
+    line-height: var(--bsl-font-line-height-tight);
+  }
+
+  :where(.bsl-datepicker__error) {
+    color: var(--bsl-color-danger-default);
+  }
+
+  :where(.bsl-datepicker__helper) {
+    color: var(--bsl-datepicker-muted-text);
+  }
+
+  :where(.bsl-datepicker__calendar) {
+    display: inline-block;
+    width: calc(var(--bsl-datepicker-day-size) * 8.5);
+    padding: var(--bsl-space-12);
+    gap: var(--bsl-space-4);
+    font: inherit;
+    font-size: var(--bsl-datepicker-day-font-size);
+    color: var(--bsl-datepicker-text);
+    background-color: var(--bsl-datepicker-surface);
+    border: 1px solid var(--bsl-datepicker-border);
+    border-radius: var(--bsl-datepicker-radius);
+    box-shadow: var(--bsl-elevation-2);
+    animation: bsl-datepicker-fade-in var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  [data-bsl-motion="reduced"] :where(.bsl-datepicker__calendar),
+  @media (prefers-reduced-motion: reduce) {
+    :where(.bsl-datepicker__calendar) {
+      animation: none;
+    }
+  }
+
+  :where(.bsl-datepicker__calendar-header) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--bsl-space-8);
+  }
+
+  :where(.bsl-datepicker__month) {
+    flex: none;
+    font-size: var(--bsl-datepicker-header-font-size);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-datepicker-text);
+  }
+
+  :where(.bsl-datepicker__nav) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bsl-datepicker-day-size);
+    block-size: var(--bsl-datepicker-day-size);
+    padding: 0;
+    font: inherit;
+    font-size: var(--bsl-datepicker-day-font-size);
+    color: var(--bsl-datepicker-navigation-icon);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--bsl-radius-sm);
+    cursor: pointer;
+    transition:
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-datepicker__nav:hover:not(:disabled):not([aria-disabled="true"])) {
+    background-color: var(--bsl-datepicker-hover-surface);
+  }
+
+  :where(.bsl-datepicker__nav:focus-visible) {
+    outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(.bsl-datepicker__weekdays) {
+    display: grid;
+    grid-template-columns: repeat(7, var(--bsl-datepicker-day-size));
+    gap: 0;
+    margin-bottom: var(--bsl-space-4);
+  }
+
+  :where(.bsl-datepicker__weekday) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--bsl-datepicker-day-size);
+    font-size: var(--bsl-datepicker-weekday-font-size);
+    font-weight: var(--bsl-font-weight-medium);
+    color: var(--bsl-datepicker-muted-text);
+  }
+
+  :where(.bsl-datepicker__days) {
+    display: grid;
+    grid-template-columns: repeat(7, var(--bsl-datepicker-day-size));
+    gap: var(--bsl-space-1);
+  }
+
+  :where(.bsl-datepicker__day) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bsl-datepicker-day-size);
+    block-size: var(--bsl-datepicker-day-size);
+    font-size: var(--bsl-datepicker-day-font-size);
+    color: var(--bsl-datepicker-text);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--bsl-radius-md);
+    cursor: pointer;
+    transition:
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-datepicker__day--empty) {
+    visibility: hidden;
+  }
+
+  :where(.bsl-datepicker__day--muted) {
+    color: var(--bsl-datepicker-muted-text);
+  }
+
+  :where(.bsl-datepicker__day--today) {
+    font-weight: var(--bsl-font-weight-semibold);
+  }
+
+  :where(.bsl-datepicker__day--today:not(.bsl-datepicker__day--selected)) {
+    border: 1px solid var(--bsl-datepicker-navigation-icon);
+  }
+
+  :where(.bsl-datepicker__day--selected) {
+    color: var(--bsl-datepicker-selected-text);
+    background-color: var(--bsl-datepicker-selected-surface);
+  }
+
+  :where(.bsl-datepicker__day:hover:not(.bsl-datepicker__day--empty):not(:disabled):not([aria-disabled="true"])) {
+    background-color: var(--bsl-datepicker-hover-surface);
+  }
+
+  :where(.bsl-datepicker__day:focus-visible) {
+    outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @keyframes bsl-datepicker-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
 """);
     }
 
@@ -1437,6 +1695,27 @@ internal static class CssGenerator
   :where(.bsl-infobar__action):focus-visible,
   :where(.bsl-infobar__dismiss):focus-visible {
     outline-color: Highlight;
+  }
+
+  :where(.bsl-datepicker__button) {
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datepicker__button):focus-visible {
+    outline-color: Highlight;
+  }
+
+  :where(.bsl-datepicker__calendar) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  :where(.bsl-datepicker__nav) {
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-datepicker__day) {
+    border-color: CanvasText;
   }
 
 """);
