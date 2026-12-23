@@ -1,0 +1,50 @@
+@page "/controls/time-picker"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="timepicker-basic">
+        <h2 id="timepicker-basic">Hora básica</h2>
+        <Basalto.Blazor.Components.TimePicker @bind-Value="_selectedTime" Placeholder="Seleccionar hora" />
+        <p class="gallery-demo__status">Valor: @(_selectedTime?.ToString(@"hh\:mm") ?? "ninguno")</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="timepicker-label">
+        <h2 id="timepicker-label">Con etiqueta, ayuda y estado obligatorio</h2>
+        <Basalto.Blazor.Components.TimePicker
+            Label="Hora de entrega"
+            HelperText="Formato HH:mm"
+            Required="true"
+            @bind-Value="_deliveryTime" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="timepicker-error">
+        <h2 id="timepicker-error">Estado de error</h2>
+        <Basalto.Blazor.Components.TimePicker
+            Label="Hora de cita"
+            ErrorText="Selecciona una hora válida."
+            @bind-Value="_appointmentTime" />
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="timepicker-disabled">
+        <h2 id="timepicker-desactivado">Desactivado y solo lectura</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TimePicker Label="Desactivado" Placeholder="No disponible" Disabled="true" />
+            <Basalto.Blazor.Components.TimePicker Label="Solo lectura" Placeholder="09:00" IsReadOnly="true" Value="@(_readOnlyTime)" />
+        </div>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="timepicker-sizes">
+        <h2 id="timepicker-sizes">Tamaños</h2>
+        <div class="gallery-demo__row">
+            <Basalto.Blazor.Components.TimePicker Label="Pequeño" Size="Basalto.Core.Controls.TimePickerSize.Small" />
+            <Basalto.Blazor.Components.TimePicker Label="Mediano" Size="Basalto.Core.Controls.TimePickerSize.Medium" />
+            <Basalto.Blazor.Components.TimePicker Label="Grande" Size="Basalto.Core.Controls.TimePickerSize.Large" />
+        </div>
+    </section>
+</div>
+
+@code {
+    private TimeSpan? _selectedTime;
+    private TimeSpan? _deliveryTime;
+    private TimeSpan? _appointmentTime;
+    private TimeSpan? _readOnlyTime = new TimeSpan(9, 0, 0);
+}

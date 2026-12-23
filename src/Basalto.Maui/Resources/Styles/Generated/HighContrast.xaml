@@ -125,6 +125,7 @@
     <x:Double x:Key="BasaltoTreeviewNodeHeight">32</x:Double>
     <x:Double x:Key="BasaltoTreeviewExpanderSize">16</x:Double>
     <x:Double x:Key="BasaltoTreeviewSelectionIndicatorWidth">3</x:Double>
+    <x:Double x:Key="BasaltoTimepickerTimeSize">40</x:Double>
     <x:Double x:Key="BasaltoChartAreaFillOpacity">0.18</x:Double>
     <x:Double x:Key="BasaltoChartStrokeWidth">2</x:Double>
     <x:Double x:Key="BasaltoChartPointRadius">2.5</x:Double>

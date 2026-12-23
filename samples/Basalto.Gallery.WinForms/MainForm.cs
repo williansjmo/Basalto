@@ -220,6 +220,7 @@ public class MainForm : Form
             "date-picker" => CreateDatePickerDemo(),
             "tabs" => CreateTabsDemo(),
             "tree-view" => CreateTreeViewDemo(),
+            "time-picker" => CreateTimePickerDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -552,6 +553,20 @@ public class MainForm : Form
         root.Expand();
 
         panel.Controls.Add(tree);
+        return panel;
+    }
+
+    private Control CreateTimePickerDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var normal = new Basalto.WinForms.Controls.TimePicker { Label = "Hora", SizeMode = Basalto.Core.Controls.TimePickerSize.Medium };
+        var withHelper = new Basalto.WinForms.Controls.TimePicker { Label = "Cita", HelperText = "Formato HH:mm" };
+        var error = new Basalto.WinForms.Controls.TimePicker { Label = "Entrega", ErrorText = "Selecciona una hora válida." };
+        var readOnly = new Basalto.WinForms.Controls.TimePicker { Label = "Solo lectura", IsReadOnly = true, Value = new TimeSpan(9, 0, 0) };
+        var disabled = new Basalto.WinForms.Controls.TimePicker { Label = "Desactivado", Enabled = false };
+
+        panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
         return panel;
     }
 

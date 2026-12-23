@@ -113,6 +113,10 @@ else
                 builder.OpenComponent<TreeViewDemo>(0);
                 builder.CloseComponent();
                 break;
+            case "time-picker":
+                builder.OpenComponent<TimePickerDemo>(0);
+                builder.CloseComponent();
+                break;
             default:
                 builder.OpenElement(0, "section");
                 builder.AddAttribute(1, "class", "gallery-placeholder");

@@ -2183,4 +2183,82 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+
+    <!-- TimePicker -->
+    <Style TargetType="{x:Type controls:TimePicker}" BasedOn="{StaticResource {x:Type Control}}">
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderControl}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoTextboxPaddingMd}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TimePicker}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Label -->
+                        <TextBlock x:Name="PART_Label"
+                                   Grid.Row="0"
+                                   Text="{TemplateBinding Label}"
+                                   FontSize="{DynamicResource BasaltoFontSizeLabel}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="0,0,0,4"
+                                   Visibility="Collapsed" />
+
+                        <!-- Input + spins -->
+                        <Border x:Name="Border"
+                                Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource BasaltoCornerRadiusMd}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock x:Name="PART_Display"
+                                           Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           TextTrimming="CharacterEllipsis" />
+
+                                <StackPanel Grid.Column="1" Orientation="Vertical">
+                                    <Button x:Name="PART_UpHour" Content="▲" Padding="2" Focusable="False" />
+                                    <Button x:Name="PART_DownHour" Content="▼" Padding="2" Focusable="False" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Vertical">
+                                    <Button x:Name="PART_UpMinute" Content="▲" Padding="2" Focusable="False" />
+                                    <Button x:Name="PART_DownMinute" Content="▼" Padding="2" Focusable="False" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

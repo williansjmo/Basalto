@@ -308,6 +308,28 @@
     "selectionIndicator": "{color.selection.indicator}",
     "selectionIndicatorWidth": 3
   },
+  "timepicker": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "borderHover": "{color.border.strong}",
+    "borderFocus": "{color.focus.ring}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledSurface": "{color.surface.sunken}",
+    "disabledBorder": "{color.border.hairline}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "hourSurface": "{color.selection.container}",
+    "hourText": "{color.selection.onContainer}",
+    "hoverSurface": "{color.surface.sunken}",
+    "incrementIcon": "{color.onSurface.primary}",
+    "decrementIcon": "{color.onSurface.primary}",
+    "timeSize": 40,
+    "headerFontSize": "{font.size.label}",
+    "timeFontSize": "{font.size.body}"
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

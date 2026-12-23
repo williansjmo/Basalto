@@ -395,6 +395,36 @@
     <SolidColorBrush x:Key="BasaltoBrushTreeviewFocusRing" Color="{StaticResource BasaltoColorTreeviewFocusRing}" />
     <Color x:Key="BasaltoColorTreeviewSelectionIndicator">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushTreeviewSelectionIndicator" Color="{StaticResource BasaltoColorTreeviewSelectionIndicator}" />
+    <Color x:Key="BasaltoColorTimepickerSurface">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerSurface" Color="{StaticResource BasaltoColorTimepickerSurface}" />
+    <Color x:Key="BasaltoColorTimepickerBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerBorder" Color="{StaticResource BasaltoColorTimepickerBorder}" />
+    <Color x:Key="BasaltoColorTimepickerBorderHover">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerBorderHover" Color="{StaticResource BasaltoColorTimepickerBorderHover}" />
+    <Color x:Key="BasaltoColorTimepickerBorderFocus">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerBorderFocus" Color="{StaticResource BasaltoColorTimepickerBorderFocus}" />
+    <Color x:Key="BasaltoColorTimepickerText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerText" Color="{StaticResource BasaltoColorTimepickerText}" />
+    <Color x:Key="BasaltoColorTimepickerMutedText">#FFC6CED9</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerMutedText" Color="{StaticResource BasaltoColorTimepickerMutedText}" />
+    <Color x:Key="BasaltoColorTimepickerDisabledSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerDisabledSurface" Color="{StaticResource BasaltoColorTimepickerDisabledSurface}" />
+    <Color x:Key="BasaltoColorTimepickerDisabledBorder">#FF273142</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerDisabledBorder" Color="{StaticResource BasaltoColorTimepickerDisabledBorder}" />
+    <Color x:Key="BasaltoColorTimepickerDisabledText">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerDisabledText" Color="{StaticResource BasaltoColorTimepickerDisabledText}" />
+    <Color x:Key="BasaltoColorTimepickerFocusRing">#FF9DB4FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerFocusRing" Color="{StaticResource BasaltoColorTimepickerFocusRing}" />
+    <Color x:Key="BasaltoColorTimepickerHourSurface">#FF0F1F5E</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerHourSurface" Color="{StaticResource BasaltoColorTimepickerHourSurface}" />
+    <Color x:Key="BasaltoColorTimepickerHourText">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerHourText" Color="{StaticResource BasaltoColorTimepickerHourText}" />
+    <Color x:Key="BasaltoColorTimepickerHoverSurface">#FF06080C</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerHoverSurface" Color="{StaticResource BasaltoColorTimepickerHoverSurface}" />
+    <Color x:Key="BasaltoColorTimepickerIncrementIcon">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerIncrementIcon" Color="{StaticResource BasaltoColorTimepickerIncrementIcon}" />
+    <Color x:Key="BasaltoColorTimepickerDecrementIcon">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushTimepickerDecrementIcon" Color="{StaticResource BasaltoColorTimepickerDecrementIcon}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF9DB4FF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF67E8F9</Color>
@@ -511,6 +541,7 @@
     <sys:Double x:Key="BasaltoTreeviewNodeHeight">32</sys:Double>
     <sys:Double x:Key="BasaltoTreeviewExpanderSize">16</sys:Double>
     <sys:Double x:Key="BasaltoTreeviewSelectionIndicatorWidth">3</sys:Double>
+    <sys:Double x:Key="BasaltoTimepickerTimeSize">40</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>

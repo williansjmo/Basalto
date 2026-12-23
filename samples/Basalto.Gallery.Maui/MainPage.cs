@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -300,6 +301,7 @@ public sealed class MainPage : ContentPage
             "date-picker" => CreateDatePickerDemo(),
             "tabs" => CreateTabsDemo(),
             "tree-view" => CreateTreeViewDemo(),
+            "time-picker" => CreateTimePickerDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -793,6 +795,27 @@ public sealed class MainPage : ContentPage
         };
 
         return Column(14, tree, status);
+    }
+
+    private View CreateTimePickerDemo()
+    {
+        var timePicker = new Basalto.Maui.Controls.TimePicker
+        {
+            Time = new TimeSpan(9, 0, 0),
+            Label = "Hora",
+            WidthRequest = 340,
+        };
+        var status = new Label
+        {
+            Text = "Hora: 09:00",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        timePicker.TimeChanged += (_, time) =>
+        {
+            status.Text = $"Hora: {time?.ToString(@"hh\:mm") ?? "ninguno"}";
+        };
+
+        return Column(14, timePicker, status);
     }
 
     private View CreateTabsDemo()

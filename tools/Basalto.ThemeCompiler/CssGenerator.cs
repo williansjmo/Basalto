@@ -1833,6 +1833,123 @@ internal static class CssGenerator
     }
   }
 
+  /* TimePicker */
+  :where(.bsl-timepicker-wrapper) {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+    font: inherit;
+    font-size: var(--bsl-font-size-body);
+    color: var(--bsl-timepicker-text);
+  }
+
+  :where(.bsl-timepicker__label) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--bsl-space-2);
+    font-size: var(--bsl-timepicker-header-font-size);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-timepicker-text);
+  }
+
+  :where(.bsl-timepicker__required) {
+    color: var(--bsl-color-danger-default);
+  }
+
+  :where(.bsl-timepicker__trigger) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bsl-space-8);
+  }
+
+  :where(.bsl-timepicker__value-group) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where(.bsl-timepicker__spin) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bsl-timepicker-time-size);
+    block-size: var(--bsl-timepicker-time-size);
+    padding: 0;
+    font: inherit;
+    font-size: var(--bsl-font-size-body);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-timepicker-text);
+    background-color: var(--bsl-timepicker-surface);
+    border: 1px solid var(--bsl-timepicker-border);
+    border-radius: var(--bsl-timepicker-radius);
+    cursor: pointer;
+    transition:
+      background-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      border-color var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),
+      box-shadow var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
+  }
+
+  :where(.bsl-timepicker__spin:hover:not(:disabled):not([aria-disabled="true"])) {
+    border-color: var(--bsl-timepicker-border-hover);
+    background-color: var(--bsl-timepicker-hover-surface);
+  }
+
+  :where(.bsl-timepicker__spin:focus-visible) {
+    outline: var(--bsl-timepicker-focus-ring-width) solid var(--bsl-timepicker-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--bsl-timepicker-focus-ring-width) + 2px) var(--bsl-color-focus-halo);
+  }
+
+  :where(.bsl-timepicker__spin:disabled),
+  :where(.bsl-timepicker__spin[aria-disabled="true"]) {
+    color: var(--bsl-timepicker-disabled-text);
+    background-color: var(--bsl-timepicker-disabled-surface);
+    border-color: var(--bsl-timepicker-disabled-border);
+    cursor: not-allowed;
+  }
+
+  :where(.bsl-timepicker__value) {
+    display: inline-flex;
+    align-items: center;
+    inline-size: var(--bsl-timepicker-time-size);
+    block-size: var(--bsl-timepicker-time-size);
+    padding: 0;
+    font: inherit;
+    font-size: var(--bsl-timepicker-time-font-size);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-timepicker-text);
+    background-color: var(--bsl-timepicker-hour-surface);
+    border: 1px solid var(--bsl-timepicker-border);
+    border-radius: var(--bsl-timepicker-radius);
+    text-align: center;
+  }
+
+  :where(.bsl-timepicker__separator) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bsl-space-4);
+    block-size: var(--bsl-timepicker-time-size);
+    font: inherit;
+    font-size: var(--bsl-timepicker-time-font-size);
+    font-weight: var(--bsl-font-weight-semibold);
+    color: var(--bsl-timepicker-muted-text);
+  }
+
+  :where(.bsl-timepicker__error),
+  :where(.bsl-timepicker__helper) {
+    display: block;
+    font-size: var(--bsl-font-size-caption);
+    line-height: var(--bsl-font-line-height-tight);
+  }
+
+  :where(.bsl-timepicker__error) {
+    color: var(--bsl-color-danger-default);
+  }
+
+  :where(.bsl-timepicker__helper) {
+    color: var(--bsl-timepicker-muted-text);
+  }
+
 """);
     }
 
@@ -1955,6 +2072,18 @@ internal static class CssGenerator
 
   :where(.bsl-treeview__node):focus-visible {
     outline-color: Highlight;
+  }
+
+  :where(.bsl-timepicker__spin) {
+    border-color: CanvasText;
+  }
+
+  :where(.bsl-timepicker__spin):focus-visible {
+    outline-color: Highlight;
+  }
+
+  :where(.bsl-timepicker__value) {
+    border-color: CanvasText;
   }
 
 """);

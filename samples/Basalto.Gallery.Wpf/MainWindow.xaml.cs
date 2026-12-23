@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         "date-picker" => new DatePickerDemo(),
         "tabs" => new TabsDemo(),
         "tree-view" => new TreeViewDemo(),
+        "time-picker" => new TimePickerDemo(),
         _ => new PlaceholderDemo(),
     };
 

@@ -1,0 +1,53 @@
+@using System.Globalization
+@using Basalto.Core.Controls
+
+<div @attributes="AdditionalAttributes" class="@CssWrapperClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label id="@($"{ResolvedInputId}-label")" class="bsl-timepicker__label">
+            @Label
+            @if (Required)
+            {
+                <span class="bsl-timepicker__required" aria-hidden="true"> *</span>
+            }
+        </label>
+    }
+
+    <div class="bsl-timepicker__trigger">
+        <div class="bsl-timepicker__value-group">
+            <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up"
+                    aria-label="Incrementar hora"
+                    disabled="@Disabled"
+                    @onclick="IncrementHourAsync">▲</button>
+            <span class="bsl-timepicker__value">
+                @Hours.ToString("D2", CultureInfo.InvariantCulture):@Minutes.ToString("D2", CultureInfo.InvariantCulture)
+            </span>
+            <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down"
+                    aria-label="Decrementar hora"
+                    disabled="@Disabled"
+                    @onclick="DecrementHourAsync">▼</button>
+        </div>
+
+        <div class="bsl-timepicker__value-group">
+            <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up"
+                    aria-label="Incrementar minutos"
+                    disabled="@Disabled"
+                    @onclick="IncrementMinuteAsync">▲</button>
+            <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+            <span class="bsl-timepicker__value" aria-hidden="true">@Minutes.ToString("D2", CultureInfo.InvariantCulture)</span>
+            <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down"
+                    aria-label="Decrementar minutos"
+                    disabled="@Disabled"
+                    @onclick="DecrementMinuteAsync">▼</button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorText))
+    {
+        <span id="@($"{ResolvedInputId}-error")" class="bsl-timepicker__error" role="alert">@ErrorText</span>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span id="@($"{ResolvedInputId}-helper")" class="bsl-timepicker__helper">@HelperText</span>
+    }
+</div>

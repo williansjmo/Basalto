@@ -1,0 +1,63 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.TimePickerDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel>
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Hora básica" />
+        <controls:TimePicker x:Name="BasicTimePicker" Margin="0,8,0,0" />
+        <TextBlock FontSize="12"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   Margin="0,4,0,0"
+                   Text="{Binding ElementName=BasicTimePicker, Path=Value, StringFormat='Valor: {0:hh\:mm}', TargetNullValue='Valor: ninguno'}" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Con etiqueta y ayuda"
+                   Margin="0,24,0,0" />
+        <controls:TimePicker Label="Hora de entrega"
+                             HelperText="Formato HH:mm"
+                             Margin="0,8,0,0" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Estado de error"
+                   Margin="0,24,0,0" />
+        <controls:TimePicker Label="Hora de cita"
+                             ErrorText="Selecciona una hora válida."
+                             Margin="0,8,0,0" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Desactivado y solo lectura"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <controls:TimePicker Label="Desactivado"
+                                 IsEnabled="False"
+                                 Margin="0,0,12,0" />
+            <controls:TimePicker Label="Solo lectura"
+                                 IsReadOnly="True" />
+        </StackPanel>
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Tamaños"
+                   Margin="0,24,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <controls:TimePicker Label="Pequeño"
+                                 Size="Small"
+                                 Margin="0,0,12,0" />
+            <controls:TimePicker Label="Mediano"
+                                 Size="Medium"
+                                 Margin="0,0,12,0" />
+            <controls:TimePicker Label="Grande"
+                                 Size="Large" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

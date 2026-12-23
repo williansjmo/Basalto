@@ -1,0 +1,160 @@
+@page "/controls/time-picker"
+@model Basalto.Gallery.Razor.Pages.TimePickerModel
+@{
+    ViewData["Title"] = "TimePicker - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 21</p>
+<h1>TimePicker</h1>
+<p>Selector de hora con controles de incremento y selección única.</p>
+
+<section class="gallery-demo" aria-labelledby="timepicker-basic">
+    <h2 id="timepicker-basic">Hora básica</h2>
+    <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+        <div class="bsl-timepicker__trigger">
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                <span class="bsl-timepicker__value">09:00</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+            </div>
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                <span class="bsl-timepicker__value" aria-hidden="true">00</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="timepicker-label">
+    <h2 id="timepicker-label">Con etiqueta y ayuda</h2>
+    <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+        <label class="bsl-timepicker__label">Hora de entrega<span class="bsl-timepicker__required" aria-hidden="true"> *</span></label>
+        <div class="bsl-timepicker__trigger">
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                <span class="bsl-timepicker__value">14:30</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+            </div>
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                <span class="bsl-timepicker__value" aria-hidden="true">30</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+            </div>
+        </div>
+        <span class="bsl-timepicker__helper">Formato HH:mm</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="timepicker-error">
+    <h2 id="timepicker-error">Estado de error</h2>
+    <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+        <label class="bsl-timepicker__label">Hora de cita</label>
+        <div class="bsl-timepicker__trigger">
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                <span class="bsl-timepicker__value">--:--</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+            </div>
+            <div class="bsl-timepicker__value-group">
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                <span class="bsl-timepicker__value" aria-hidden="true">--</span>
+                <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+            </div>
+        </div>
+        <span class="bsl-timepicker__error" role="alert">Selecciona una hora válida.</span>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="timepicker-desactivado">
+    <h2 id="timepicker-desactivado">Desactivado y solo lectura</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+            <label class="bsl-timepicker__label">Desactivado</label>
+            <div class="bsl-timepicker__trigger">
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" disabled aria-disabled="true" aria-label="Incrementar hora">▲</button>
+                    <span class="bsl-timepicker__value">--:--</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" disabled aria-disabled="true" aria-label="Decrementar hora">▼</button>
+                </div>
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" disabled aria-disabled="true" aria-label="Incrementar minutos">▲</button>
+                    <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                    <span class="bsl-timepicker__value" aria-hidden="true">--</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" disabled aria-disabled="true" aria-label="Decrementar minutos">▼</button>
+                </div>
+            </div>
+        </div>
+        <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+            <label class="bsl-timepicker__label">Solo lectura</label>
+            <div class="bsl-timepicker__trigger">
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" disabled aria-disabled="true" aria-label="Incrementar hora">▲</button>
+                    <span class="bsl-timepicker__value">09:00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" disabled aria-disabled="true" aria-label="Decrementar hora">▼</button>
+                </div>
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" disabled aria-disabled="true" aria-label="Incrementar minutos">▲</button>
+                    <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                    <span class="bsl-timepicker__value" aria-hidden="true">00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" disabled aria-disabled="true" aria-label="Decrementar minutos">▼</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="timepicker-sizes">
+    <h2 id="timepicker-sizes">Tamaños</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--sm">
+            <div class="bsl-timepicker__trigger">
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                    <span class="bsl-timepicker__value">09:00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+                </div>
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                    <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                    <span class="bsl-timepicker__value" aria-hidden="true">00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+                </div>
+            </div>
+        </div>
+        <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--md">
+            <div class="bsl-timepicker__trigger">
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                    <span class="bsl-timepicker__value">09:00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+                </div>
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                    <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                    <span class="bsl-timepicker__value" aria-hidden="true">00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+                </div>
+            </div>
+        </div>
+        <div class="bsl-timepicker-wrapper bsl-timepicker-wrapper--lg">
+            <div class="bsl-timepicker__trigger">
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar hora">▲</button>
+                    <span class="bsl-timepicker__value">09:00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar hora">▼</button>
+                </div>
+                <div class="bsl-timepicker__value-group">
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up" aria-label="Incrementar minutos">▲</button>
+                    <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+                    <span class="bsl-timepicker__value" aria-hidden="true">00</span>
+                    <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down" aria-label="Decrementar minutos">▼</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

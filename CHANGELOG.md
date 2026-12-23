@@ -40,6 +40,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Hosts nativos: WPF (estilo sobre `TreeView` nativo en `Themes/Controls.xaml`), Windows Forms (wrapper sobre `TreeView` nativo con colores Basalto) y .NET MAUI (nodos apilados recursivos + `ThemeColors`), todos consumiendo tokens `treeview.*`.
   - Galería y documentación: demos en Blazor (`/controls/tree-view`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/tree-view.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-treeview*`.
 
+- **TimePicker (preview Core + Blazor + WPF + WinForms + MAUI):**
+  - `Basalto.Core.Controls`: enum `TimePickerSize` (Small/Medium/Large) con XML docs.
+  - `Basalto.Blazor.Components.TimePicker`: componente SSR-ready con enlace bidireccional (`Time`/`TimeChanged`), controles de incremento/decremento de hora y minuto, etiqueta, ayuda, error (`aria-invalid`), placeholder, required, disabled, read-only, tamaños y `forced-colors`/`prefers-reduced-motion`; CSS `.bsl-timepicker*` generado desde `themes/components.json`.
+  - Hosts nativos: WPF (`Controls/TimePicker.cs` + plantilla en `Themes/Controls.xaml` con botones de incremento), Windows Forms (control owner-draw GDI+ con spinners) y .NET MAUI (envuelve el `TimePicker` nativo con `ThemeColors`), todos consumiendo tokens `timepicker.*`.
+  - Galería y documentación: demos en Blazor (`/controls/time-picker`), Razor SSR, WPF, WinForms y .NET MAUI; `docs/controls/time-picker.md`, `ROADMAP.md` y `gallery.md` actualizados. Alcance: las siete tecnologías; Razor SSR renderiza el marcado estático con las clases `bsl-timepicker*`.
+
 - **M1 Slice 1 - Primeros controles web (Button, IconButton, ToggleButton):**
   - `Basalto.Core.Controls`: enums compartidos `ButtonVariant` (Primary/Secondary/Outline/Ghost/Danger), `ButtonSize` (Small/Medium/Large), `ButtonIconPlacement` (Start/End) con XML docs.
   - `Basalto.Blazor.Components`: componentes nativos `<button>` SSR-ready con variantes, tamaños, icono (inline SVG via `IconData`), `Loading` (spinner + `aria-busy`), `Disabled`, `Type` (button/submit/reset), `IconPlacement`, `ChildContent`, `OnClick`, atributos adicionales y merge de `class`.
