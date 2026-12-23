@@ -218,6 +218,25 @@ public class DataGrid : ContentView
     {
         if (bindable is DataGrid grid)
         {
+            IReadOnlyList<FilterDescriptor> filters = newValue as IReadOnlyList<FilterDescriptor> ?? [];
+            ValidateMauiFilterDescriptors(filters);
+            grid.DiscardEditingState();
+            grid._selectedIndices.Clear();
+            grid._selectedCells.Clear();
+            if (grid._backend is { } backend)
+            {
+                _ = grid.LoadBackendAsync(() => backend.SetFilterAsync(filters));
+            }
+            else
+            {
+                if (grid.CurrentPage != 0)
+                {
+                    grid.CurrentPage = 0;
+                }
+
+                grid.Refresh();
+            }
+
             grid.FilterDescriptorsChanged?.Invoke(grid, EventArgs.Empty);
         }
     }
@@ -977,21 +996,21 @@ public class DataGrid : ContentView
                     }
                 }
 
-                // Apply column/global filters before paging
-                IEnumerable<object?> filtered = ApplyMauiFilters(ordered);
-                int filteredTotal = filtered.Count();
-
+                // Apply column/global filters before paging when the source is in-memory.
                 _pageItems.Clear();
                 if (remotePage)
                 {
-                    _pageItems.AddRange(_items);
+                    _pageItems.AddRange(ordered);
+                    totalCount = Math.Max(0, TotalCount ?? ordered.Count());
                 }
                 else
                 {
+                    List<object?> filtered = ApplyMauiFilters(ordered).Where(static item => item is not null).ToList();
+                    int filteredTotal = filtered.Count;
                     _pageItems.AddRange(filtered.Skip(page * pageSize).Take(pageSize));
+                    totalCount = filteredTotal;
                 }
 
-                totalCount = filteredTotal;
                 showFooter = totalCount > 0;
                 footerState = new PaginationState(page, pageSize, totalCount, MaxVisiblePages);
             }
@@ -1441,12 +1460,21 @@ public class DataGrid : ContentView
             VerticalTextAlignment = TextAlignment.Center,
         };
 
-        if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+        bool canStartEdit = EditMode == GridEditMode.Cell && CanEditCell(pageIndex, columnIndex);
+        bool canSelectCell = SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None;
+        if (canStartEdit || canSelectCell)
         {
             var cellTap = new TapGestureRecognizer();
             cellTap.Tapped += (_, _) => OnCellTapped(pageIndex, columnIndex);
             label.GestureRecognizers.Add(cellTap);
-            SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+            if (canSelectCell)
+            {
+                SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+            }
+            else
+            {
+                SemanticProperties.SetHint(label, "Toca para editar");
+            }
         }
 
         return label;
@@ -1454,7 +1482,6 @@ public class DataGrid : ContentView
 
     private View BuildEditor(ColumnDefinitionModel column, int pageIndex, int columnIndex)
     {
-        var item = _pageItems[pageIndex];
         object? currentValue = GetCurrentValue(pageIndex, columnIndex);
 
         var metadata = _columnMetadata.TryGetValue(columnIndex, out var m) ? m : null;
@@ -1464,7 +1491,7 @@ public class DataGrid : ContentView
         {
             GridEditorKind.CheckBox => BuildCheckBoxEditor(currentValue, pageIndex, columnIndex),
             GridEditorKind.Multiline => BuildMultilineEditor(column, currentValue, pageIndex, columnIndex),
-            _ => BuildTextEditor(column, currentValue, pageIndex, columnIndex),
+            _ => BuildTextEditor(column, metadata, currentValue, pageIndex, columnIndex),
         };
 
         editor.BackgroundColor = ThemeColors.SurfaceRaised;
@@ -1474,19 +1501,26 @@ public class DataGrid : ContentView
 
         SemanticProperties.SetHint(editor, $"Editar {column.Header}");
         SemanticProperties.SetDescription(editor, $"Valor actual: {currentValue}");
+        editor.Loaded += (_, _) => editor.Focus();
 
         return editor;
     }
 
-    private Entry BuildTextEditor(ColumnDefinitionModel column, object? currentValue, int pageIndex, int columnIndex)
+    private Entry BuildTextEditor(
+        ColumnDefinitionModel column,
+        GridColumnEditMetadata? metadata,
+        object? currentValue,
+        int pageIndex,
+        int columnIndex)
     {
-        string text = FormatEditValue(currentValue);
+        string text = _editingText;
         var entry = new Entry
         {
             Text = text,
             FontSize = 13,
             TextColor = ThemeColors.OnSurfacePrimary,
             BackgroundColor = ThemeColors.SurfaceRaised,
+            Keyboard = metadata?.EditorKind == GridEditorKind.Number ? Keyboard.Numeric : Keyboard.Default,
             HorizontalOptions = LayoutOptions.Fill,
             VerticalOptions = LayoutOptions.Center,
             Margin = new Thickness(4, 0),
@@ -1508,6 +1542,10 @@ public class DataGrid : ContentView
             {
                 CommitEdit();
             }
+            else
+            {
+                CancelEdit();
+            }
         };
 
         return entry;
@@ -1515,13 +1553,7 @@ public class DataGrid : ContentView
 
     private Switch BuildCheckBoxEditor(object? currentValue, int pageIndex, int columnIndex)
     {
-        bool isChecked = currentValue switch
-        {
-            bool flag => flag,
-            string text when bool.TryParse(text, out bool parsed) => parsed,
-            _ => false,
-        };
-
+        bool isChecked = _editingBool;
         var checkBox = new Switch
         {
             IsToggled = isChecked,
@@ -1540,7 +1572,7 @@ public class DataGrid : ContentView
 
     private Editor BuildMultilineEditor(ColumnDefinitionModel column, object? currentValue, int pageIndex, int columnIndex)
     {
-        string text = FormatEditValue(currentValue);
+        string text = _editingText;
         var editor = new Editor
         {
             Text = text,
@@ -1565,21 +1597,13 @@ public class DataGrid : ContentView
             {
                 CommitEdit();
             }
+            else
+            {
+                CancelEdit();
+            }
         };
 
         return editor;
-    }
-
-    private static string FormatEditValue(object? value)
-    {
-        if (value is null)
-        {
-            return string.Empty;
-        }
-
-        return value is System.IFormattable formattable
-            ? formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture)
-            : value.ToString() ?? string.Empty;
     }
 
     private async Task HandleHeaderTappedAsync(int columnIndex)
@@ -2358,14 +2382,16 @@ public class DataGrid : ContentView
         object? finalValue = endingArgs.Context.ProposedValue ?? proposed;
         metadata.EditValueSetter?.Invoke(context.CurrentItem, finalValue);
 
+        int committedRow = _editingRow;
+        int committedColumn = _editingColumn;
         ClearActiveEditState();
-        ClearCellError(_editingRow, _editingColumn);
+        ClearCellError(committedRow, committedColumn);
 
         var committed = new DataGridCellEditContext<object, object?>
         {
-            RowIndex = _editingRow,
-            ColumnIndex = _editingColumn,
-            ColumnKey = GetColumnKey(_editingColumn),
+            RowIndex = committedRow,
+            ColumnIndex = committedColumn,
+            ColumnKey = context.ColumnKey,
             CurrentItem = context.CurrentItem,
             CurrentValue = finalValue,
             ProposedValue = finalValue,
@@ -2390,8 +2416,10 @@ public class DataGrid : ContentView
         }
 
         var context = BuildEditContext();
+        int cancelledRow = _editingRow;
+        int cancelledColumn = _editingColumn;
         ClearActiveEditState();
-        ClearCellError(_editingRow, _editingColumn);
+        ClearCellError(cancelledRow, cancelledColumn);
 
         var cancelled = new DataGridCellEditContext<object, object?>
         {
@@ -2673,8 +2701,10 @@ public class DataGrid : ContentView
         object? proposed,
         IReadOnlyList<ValidationError> errors)
     {
+        int errorRow = _editingRow;
+        int errorColumn = _editingColumn;
         ClearActiveEditState();
-        _cellErrors[(_editingRow, _editingColumn)] = errors;
+        _cellErrors[(errorRow, errorColumn)] = errors;
 
         var errorContext = new DataGridCellEditContext<object, object?>
         {
@@ -2701,6 +2731,23 @@ public class DataGrid : ContentView
     }
 
     #region MAUI filtering
+
+    private static void ValidateMauiFilterDescriptors(IReadOnlyList<FilterDescriptor> descriptors)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FilterDescriptor? descriptor in descriptors)
+        {
+            if (descriptor is null)
+            {
+                throw new ArgumentException("Filter descriptors cannot contain null entries.", nameof(descriptors));
+            }
+
+            if (!seen.Add(descriptor.Key))
+            {
+                throw new ArgumentException($"Duplicate filter key '{descriptor.Key}'.", nameof(descriptors));
+            }
+        }
+    }
 
     private IEnumerable<object?> ApplyMauiFilters(IEnumerable<object?> items)
     {
@@ -2938,6 +2985,8 @@ internal interface IGridBackend : IDisposable
     Task SetPageSizeAsync(int pageSize);
 
     Task ToggleSortAsync(string key);
+
+    Task SetFilterAsync(IReadOnlyList<FilterDescriptor> filterDescriptors);
 }
 
 internal sealed class GridBackend<TItem> : IGridBackend
@@ -2970,6 +3019,9 @@ internal sealed class GridBackend<TItem> : IGridBackend
     public Task SetPageSizeAsync(int pageSize) => _engine.SetPageSizeAsync(pageSize);
 
     public Task ToggleSortAsync(string key) => _engine.ToggleSortAsync(key, multiColumn: false, resetPage: true);
+
+    public Task SetFilterAsync(IReadOnlyList<FilterDescriptor> filterDescriptors) =>
+        _engine.SetFilterAsync(filterDescriptors);
 
     public void Dispose()
     {
