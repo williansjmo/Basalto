@@ -69,4 +69,4 @@ Llevar Basalto de un kit de controles de **solo lectura y presentación** (v1) a
 
 ## Decisión
 
-El DataGrid editable está implementado como preview en Core y Blazor (edición en celda con validación, temas y tests), sin extenderlo aún al resto de hosts.
+El DataGrid editable y filtrado está implementado como preview en Core, Blazor, WPF, WinForms y MAUI (edición en celda con validación, filtrado por columna/global, temas y tests); Razor SSR es estático y serializa filtros por GET con `GridQueryString`. Los hosts nativos aplican además sus editores y resaltado de error nativos.
