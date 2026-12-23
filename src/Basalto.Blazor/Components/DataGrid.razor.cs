@@ -13,8 +13,8 @@ namespace Basalto.Blazor.Components;
 /// <summary>
 /// Data grid with in-memory (<see cref="ItemsSource"/>) or remote (<see cref="DataProvider"/>)
 /// binding, pagination through <see cref="BasaltoPagination"/>, single and multi-column sorting, row or cell
-/// selection, full keyboard navigation, TSV clipboard output, optional fixed or variable row virtualization
-/// and optional in-cell editing (<see cref="EditMode"/>).
+/// selection, full keyboard navigation, TSV clipboard output, optional fixed or variable row virtualization,
+/// column/global filtering (<see cref="FilterDescriptors"/>) and optional in-cell editing (<see cref="EditMode"/>).
 /// </summary>
 /// <typeparam name="TItem">Row item type.</typeparam>
 public partial class DataGrid<TItem> : IAsyncDisposable

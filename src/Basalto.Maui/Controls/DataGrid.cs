@@ -19,8 +19,9 @@ using CoreSelectionMode = Basalto.Core.Selection.SelectionMode;
 namespace Basalto.Maui.Controls;
 
 /// <summary>
-/// A read-only data grid with in-memory or paged remote data (<see cref="IGridDataProvider{TItem}"/>),
-/// pagination, single-column sorting, row or cell selection, TSV copy and Loading/Empty/Error states with retry.
+/// A data grid with in-memory or paged remote data (<see cref="IGridDataProvider{TItem}"/>),
+/// pagination, single-column sorting, row or cell selection, TSV copy, optional cell editing and
+/// column/global filtering, with Loading/Empty/Error states and retry.
 /// </summary>
 public class DataGrid : ContentView
 {
