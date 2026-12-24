@@ -443,6 +443,27 @@
     "maxWidth": "560px",
     "maxHeight": "80vh"
   },
+  "notification": {
+    "surface": "{color.surface.raised}",
+    "border": "{color.border.control}",
+    "radius": "{radius.md}",
+    "text": "{color.onSurface.primary}",
+    "mutedText": "{color.onSurface.secondary}",
+    "disabledText": "{color.onSurface.disabled}",
+    "focusRing": "{color.focus.ring}",
+    "focusRingWidth": "{focus.ringWidth}",
+    "closeButton": "{color.onSurface.primary}",
+    "action": "{color.accent.container}",
+    "actionText": "{color.accent.onContainer}",
+    "cancelButton": "{color.border.control}",
+    "cancelText": "{color.onSurface.primary}",
+    "buttonSize": 32,
+    "buttonRadius": "{radius.md}",
+    "padding": "{space.12}",
+    "maxWidth": "340px",
+    "iconSize": 16,
+    "timeout": 5000
+  },
   "chart": {
     "series": {
       "1": "{color.data.series.1}",

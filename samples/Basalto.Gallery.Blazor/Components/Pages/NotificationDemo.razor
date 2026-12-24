@@ -1,0 +1,67 @@
+@page "/controls/notification"
+
+<div class="gallery-demo">
+    <section class="gallery-demo__section" aria-labelledby="notification-basic">
+        <h2 id="notification-basic">Notificación básica</h2>
+        <Basalto.Blazor.Components.Button @onclick="OpenBasic">Mostrar notificación</Basalto.Blazor.Components.Button>
+        <Basalto.Blazor.Components.Notification @bind-IsOpen="_basicOpen"
+                                                Title="Operación completada"
+                                                Message="La operación se ha completado con éxito."
+                                                ConfirmText="Aceptar"
+                                                OnConfirm="OnConfirm" />
+        <p class="gallery-demo__status">Resultado: @_basicResult</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="notification-error">
+        <h2 id="notification-error">Notificación de error</h2>
+        <Basalto.Blazor.Components.Button @onclick="OpenError">Mostrar error</Basalto.Blazor.Components.Button>
+        <Basalto.Blazor.Components.Notification @bind-IsOpen="_errorOpen"
+                                                Title="Error"
+                                                Message="No se pudo completar la operación."
+                                                ConfirmText="Aceptar"
+                                                OnConfirm="OnErrorConfirm" />
+        <p class="gallery-demo__status">Resultado: @_errorResult</p>
+    </section>
+
+    <section class="gallery-demo__section" aria-labelledby="notification-closable">
+        <h2 id="notification-closable">Notificación cerrarable</h2>
+        <Basalto.Blazor.Components.Button @onclick="OpenClosable">Mostrar notificación cerrarable</Basalto.Blazor.Components.Button>
+        <Basalto.Blazor.Components.Notification @bind-IsOpen="_closableOpen"
+                                                Title="Notificación"
+                                                Message="Esta notificación se puede cerrar haciendo clic en la X."
+                                                Closable="true"
+                                                OnCancel="OnClosableCancel" />
+    </section>
+</div>
+
+@code {
+    private bool _basicOpen;
+    private bool _errorOpen;
+    private bool _closableOpen;
+    private string? _basicResult;
+    private string? _errorResult;
+
+    private void OpenBasic() => _basicOpen = true;
+    private void OpenError() => _errorOpen = true;
+    private void OpenClosable() => _closableOpen = true;
+
+    private async Task OnConfirm(bool confirmed)
+    {
+        _basicResult = confirmed ? "Confirmado" : "Cancelado";
+        _basicOpen = false;
+        await Task.CompletedTask;
+    }
+
+    private async Task OnErrorConfirm(bool confirmed)
+    {
+        _errorResult = confirmed ? "Confirmado" : "Cancelado";
+        _errorOpen = false;
+        await Task.CompletedTask;
+    }
+
+    private async Task OnClosableCancel(bool cancelled)
+    {
+        _closableOpen = false;
+        await Task.CompletedTask;
+    }
+}

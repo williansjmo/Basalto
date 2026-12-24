@@ -1,0 +1,65 @@
+@page "/controls/notification"
+@model Basalto.Gallery.Razor.Pages.NotificationModel
+@{
+    ViewData["Title"] = "Notification - Galería de Basalto";
+    ViewData["Theme"] = Model.Theme;
+}
+
+<p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 27</p>
+<h1>Notification</h1>
+<p>Notificación toast con auto-cierre y acciones.</p>
+
+<section class="gallery-demo" aria-labelledby="notification-basic">
+    <h2 id="notification-basic">Notificación básica</h2>
+    <div class="bsl-notification-wrapper">
+        <div class="bsl-dialog__body">
+            <div class="bsl-dialog__header">
+                <h2 class="bsl-dialog__title" id="notification-basic-title">Operación completada</h2>
+            </div>
+            <div class="bsl-dialog__content">
+                La operación se ha completado con éxito.
+            </div>
+            <div class="bsl-dialog__actions">
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel">Cerrar</button>
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--action">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="notification-error">
+    <h2 id="notification-error">Notificación de error</h2>
+    <div class="bsl-notification-wrapper">
+        <div class="bsl-dialog__body">
+            <div class="bsl-dialog__header">
+                <h2 class="bsl-dialog__title" id="notification-error-title">Error</h2>
+            </div>
+            <div class="bsl-dialog__content">
+                No se pudo completar la operación.
+            </div>
+            <div class="bsl-dialog__actions">
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel">Cerrar</button>
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--action">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-demo" aria-labelledby="notification-closable">
+    <h2 id="notification-closable">Notificación cerrarable</h2>
+    <div class="bsl-notification-wrapper">
+        <div class="bsl-dialog__body">
+            <div class="bsl-dialog__header">
+                <h2 class="bsl-dialog__title" id="notification-closable-title">Notificación</h2>
+                <button type="button" class="bsl-dialog__close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="bsl-dialog__content">
+                Puede cerrar esta notificación haciendo clic en la X.
+            </div>
+            <div class="bsl-dialog__actions">
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel">Cancelar</button>
+                <button type="button" class="bsl-dialog__button bsl-dialog__button--action">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</section>

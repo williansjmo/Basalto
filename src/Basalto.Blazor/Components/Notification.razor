@@ -1,0 +1,21 @@
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass">
+    <div class="bsl-notification__body">
+        <div class="bsl-dialog__header">
+            <h2 class="bsl-dialog__title" id="@ResolvedInputId">@Title</h2>
+            <button type="button" class="bsl-dialog__close"
+                    aria-label="Cerrar"
+                    @onclick="OnCloseClick">✕</button>
+        </div>
+
+        <div class="bsl-dialog__content">
+            @Message
+        </div>
+
+        <div class="bsl-dialog__actions">
+            <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel"
+                    @onclick="OnCancelClick">@CancelText ?? "Cerrar"</button>
+            <button type="button" class="bsl-dialog__button bsl-dialog__button--action"
+                    @onclick="OnConfirmClick">@ConfirmText ?? "Aceptar"</button>
+        </div>
+    </div>
+</div>

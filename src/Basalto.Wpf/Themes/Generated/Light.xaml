@@ -561,6 +561,28 @@
     <SolidColorBrush x:Key="BasaltoBrushDialogCancelButton" Color="{StaticResource BasaltoColorDialogCancelButton}" />
     <Color x:Key="BasaltoColorDialogCancelText">#FF151C27</Color>
     <SolidColorBrush x:Key="BasaltoBrushDialogCancelText" Color="{StaticResource BasaltoColorDialogCancelText}" />
+    <Color x:Key="BasaltoColorNotificationSurface">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationSurface" Color="{StaticResource BasaltoColorNotificationSurface}" />
+    <Color x:Key="BasaltoColorNotificationBorder">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationBorder" Color="{StaticResource BasaltoColorNotificationBorder}" />
+    <Color x:Key="BasaltoColorNotificationText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationText" Color="{StaticResource BasaltoColorNotificationText}" />
+    <Color x:Key="BasaltoColorNotificationMutedText">#FF3C4759</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationMutedText" Color="{StaticResource BasaltoColorNotificationMutedText}" />
+    <Color x:Key="BasaltoColorNotificationDisabledText">#FF98A2B3</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationDisabledText" Color="{StaticResource BasaltoColorNotificationDisabledText}" />
+    <Color x:Key="BasaltoColorNotificationFocusRing">#FF2D5BFF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationFocusRing" Color="{StaticResource BasaltoColorNotificationFocusRing}" />
+    <Color x:Key="BasaltoColorNotificationCloseButton">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationCloseButton" Color="{StaticResource BasaltoColorNotificationCloseButton}" />
+    <Color x:Key="BasaltoColorNotificationAction">#FFEEF2FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationAction" Color="{StaticResource BasaltoColorNotificationAction}" />
+    <Color x:Key="BasaltoColorNotificationActionText">#FF1736B8</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationActionText" Color="{StaticResource BasaltoColorNotificationActionText}" />
+    <Color x:Key="BasaltoColorNotificationCancelButton">#FF7A8598</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationCancelButton" Color="{StaticResource BasaltoColorNotificationCancelButton}" />
+    <Color x:Key="BasaltoColorNotificationCancelText">#FF151C27</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationCancelText" Color="{StaticResource BasaltoColorNotificationCancelText}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF2D5BFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF0E7490</Color>
@@ -697,6 +719,9 @@
     <sys:Double x:Key="BasaltoFileinputIconSize">16</sys:Double>
     <sys:Double x:Key="BasaltoDialogOverlayOpacity">0.5</sys:Double>
     <sys:Double x:Key="BasaltoDialogButtonSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoNotificationButtonSize">32</sys:Double>
+    <sys:Double x:Key="BasaltoNotificationIconSize">16</sys:Double>
+    <sys:Double x:Key="BasaltoNotificationTimeout">5000</sys:Double>
     <sys:Double x:Key="BasaltoChartAreaFillOpacity">0.18</sys:Double>
     <sys:Double x:Key="BasaltoChartStrokeWidth">2</sys:Double>
     <sys:Double x:Key="BasaltoChartPointRadius">2.5</sys:Double>
