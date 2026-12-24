@@ -32,4 +32,19 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+
+  <!-- Public API surface discipline (ApiCompat / PublicAPI analyzers) for packable projects.
+       Cuando nuget.org esté disponible, descomentar el PackageReference en Directory.Build.props
+       y agregar PackageReference Include="Roslyn.Diagnostics.PublicApiAnalyzers" en cada csproj packable,
+       o descomentar el bloque ItemGroup de abajo. -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PublicAPIAnalyzersMode>Default</PublicAPIAnalyzersMode>
+  </PropertyGroup>
+
+  <!-- Descomentar este bloque cuando nuget.org esté disponible:
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReference Include="Roslyn.Diagnostics.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  -->
 </Project>
