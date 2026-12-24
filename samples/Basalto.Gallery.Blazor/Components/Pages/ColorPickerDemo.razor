@@ -1,5 +1,3 @@
-@page "/controls/color-picker"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="colorpicker-basic">
         <h2 id="colorpicker-basic">Selector de color</h2>
@@ -24,17 +22,17 @@
             @bind-Value="_accentColor" />
     </section>
 
-    <section class="gallery-demo__section" aria-labelledby="colorpicker-disabled">
+    <section class="gallery-demo__section" aria-labelledby="colorpicker-desactivado">
         <h2 id="colorpicker-desactivado">Desactivado y solo lectura</h2>
         <div class="gallery-demo__row">
             <Basalto.Blazor.Components.ColorPicker Label="Desactivado" Value="#2D5BFF" Disabled="true" />
-            <Basalto.Blazor.Components.ColorPicker Label="Solo lectura" Value="#1E46E0" IsReadOnly="true" />
+            <Basalto.Blazor.Components.ColorPicker Label="Solo lectura" Value="#1E46E0" ReadOnly="true" />
         </div>
     </section>
 </div>
 
 @code {
-    private string? _color;
+    private string? _color = "#2D5BFF";
     private string? _primaryColor = "#2D5BFF";
-    private string? _accentColor;
+    private string? _accentColor = "#7A8598";
 }

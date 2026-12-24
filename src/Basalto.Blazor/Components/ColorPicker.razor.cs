@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -35,6 +36,10 @@ public partial class ColorPicker : IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the picker is required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the picker is read-only.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
@@ -54,11 +59,36 @@ public partial class ColorPicker : IDisposable
     private double _valueBrightness;
 
     private string CssWrapperClass =>
-        $"bsl-colorpicker-wrapper" + (Disabled ? " bsl-colorpicker--disabled" : "");
+        "bsl-colorpicker-wrapper"
+        + (Disabled ? " bsl-colorpicker--disabled" : "")
+        + (ReadOnly ? " bsl-colorpicker--readonly" : "");
 
     private bool IsInteractive => !Disabled && !ReadOnly;
 
-    private string PreviewStyle => $"background-color: {_hex ?? "#000000"}";
+    private string? AriaRequired => Required ? "true" : null;
+
+    private string? DescribedByIds
+    {
+        get
+        {
+            var ids = new List<string>(2);
+            if (HasError)
+            {
+                ids.Add($"{ResolvedInputId}-error");
+            }
+            else if (!string.IsNullOrEmpty(HelperText))
+            {
+                ids.Add($"{ResolvedInputId}-helper");
+            }
+
+            return ids.Count > 0 ? string.Join(' ', ids) : null;
+        }
+    }
+
+    private string PreviewCssClass =>
+        "bsl-colorpicker__preview" + (string.IsNullOrEmpty(_hex) ? " bsl-colorpicker__preview--empty" : "");
+
+    private string? PreviewStyle => string.IsNullOrEmpty(_hex) ? null : $"background-color: {_hex}";
 
     /// <inheritdoc />
     protected override void OnParametersSet()

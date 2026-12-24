@@ -2,15 +2,16 @@
 
 <PageTitle>Inicio - Galería de Basalto</PageTitle>
 
+<p class="gallery-eyebrow">Galería de controles</p>
 <h1>Galería de Basalto</h1>
-<p>Catálogo compartido de los 17 controles planificados. Cada ficha muestra el resumen y el hito en el que se publicará su página interactiva.</p>
+<p class="gallery-lede">Explora los 27 controles de la suite con ejemplos interactivos, estados y variantes sobre el tema activo de Basalto.</p>
 
 <ul class="gallery-grid" aria-label="Controles">
     @foreach (GalleryControl control in GalleryCatalog.Controls)
     {
         <li>
             <a class="gallery-card" href="@($"/controls/{control.Slug}")">
-                <span class="gallery-meta">@control.Number · @control.Milestone</span>
+                <span class="gallery-meta">Control @control.Number</span>
                 <h2>@control.Name</h2>
                 <p>@control.Summary</p>
             </a>

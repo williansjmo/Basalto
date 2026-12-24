@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         }
 
         SelectedName.Text = control.Name;
-        SelectedMeta.Text = $"Control {control.Number} · {control.Milestone}";
+        SelectedMeta.Text = $"Control {control.Number}";
         SelectedSummary.Text = control.Summary;
         DemoHost.Content = CreateDemo(control.Slug);
     }
@@ -82,6 +82,7 @@ public partial class MainWindow : Window
         "rating" => new RatingDemo(),
         "file-input" => new FileInputDemo(),
         "dialog" => new DialogDemo(),
+        "notification" => new NotificationDemo(),
         _ => new PlaceholderDemo(),
     };
 

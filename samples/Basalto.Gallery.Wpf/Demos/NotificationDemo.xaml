@@ -1,0 +1,43 @@
+<UserControl x:Class="Basalto.Gallery.Wpf.Demos.NotificationDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf">
+    <StackPanel MaxWidth="440"
+                HorizontalAlignment="Left">
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="Notificación básica" />
+
+        <controls:Notification x:Name="Toast"
+                               Title="Operación completada"
+                               Message="La operación se ha completado con éxito."
+                               ConfirmText="Aceptar"
+                               CancelText="Cerrar"
+                               IsOpen="True"
+                               Timeout="600000"
+                               Margin="0,8,0,0" />
+
+        <Button Content="Mostrar notificación"
+                Click="Show_Click"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Left" />
+        <TextBlock x:Name="StatusText"
+                   FontSize="12"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
+                   Margin="0,8,0,0"
+                   Text="Resultado: ninguno" />
+
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
+                   Text="No cerrable"
+                   Margin="0,24,0,0" />
+        <controls:Notification Title="Aviso"
+                               Message="Esta notificación no se puede cerrar."
+                               Closable="False"
+                               IsOpen="True"
+                               Timeout="600000"
+                               Margin="0,8,0,0" />
+    </StackPanel>
+</UserControl>

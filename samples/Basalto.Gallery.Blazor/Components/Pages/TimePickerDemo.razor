@@ -1,5 +1,3 @@
-@page "/controls/time-picker"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="timepicker-basic">
         <h2 id="timepicker-basic">Hora básica</h2>
@@ -24,27 +22,27 @@
             @bind-Value="_appointmentTime" />
     </section>
 
-    <section class="gallery-demo__section" aria-labelledby="timepicker-disabled">
+    <section class="gallery-demo__section" aria-labelledby="timepicker-desactivado">
         <h2 id="timepicker-desactivado">Desactivado y solo lectura</h2>
         <div class="gallery-demo__row">
             <Basalto.Blazor.Components.TimePicker Label="Desactivado" Placeholder="No disponible" Disabled="true" />
-            <Basalto.Blazor.Components.TimePicker Label="Solo lectura" Placeholder="09:00" IsReadOnly="true" Value="@(_readOnlyTime)" />
+            <Basalto.Blazor.Components.TimePicker Label="Solo lectura" Placeholder="09:00" ReadOnly="true" Value="@(_readOnlyTime)" />
         </div>
     </section>
 
     <section class="gallery-demo__section" aria-labelledby="timepicker-sizes">
         <h2 id="timepicker-sizes">Tamaños</h2>
         <div class="gallery-demo__row">
-            <Basalto.Blazor.Components.TimePicker Label="Pequeño" Size="Basalto.Core.Controls.TimePickerSize.Small" />
-            <Basalto.Blazor.Components.TimePicker Label="Mediano" Size="Basalto.Core.Controls.TimePickerSize.Medium" />
-            <Basalto.Blazor.Components.TimePicker Label="Grande" Size="Basalto.Core.Controls.TimePickerSize.Large" />
+            <Basalto.Blazor.Components.TimePicker Label="Pequeño" Size="Basalto.Core.Controls.TimePickerSize.Small" Value="@(new TimeSpan(8, 0, 0))" />
+            <Basalto.Blazor.Components.TimePicker Label="Mediano" Size="Basalto.Core.Controls.TimePickerSize.Medium" Value="@(new TimeSpan(12, 30, 0))" />
+            <Basalto.Blazor.Components.TimePicker Label="Grande" Size="Basalto.Core.Controls.TimePickerSize.Large" Value="@(new TimeSpan(18, 45, 0))" />
         </div>
     </section>
 </div>
 
 @code {
-    private TimeSpan? _selectedTime;
-    private TimeSpan? _deliveryTime;
+    private TimeSpan? _selectedTime = new TimeSpan(9, 0, 0);
+    private TimeSpan? _deliveryTime = new TimeSpan(14, 30, 0);
     private TimeSpan? _appointmentTime;
     private TimeSpan? _readOnlyTime = new TimeSpan(9, 0, 0);
 }

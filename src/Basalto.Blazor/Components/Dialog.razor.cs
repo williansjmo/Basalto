@@ -26,6 +26,10 @@ public partial class Dialog : IDisposable
     [Parameter]
     public RenderFragment? Content { get; set; }
 
+    /// <summary>Gets or sets the dialog body supplied as child content.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
     /// <summary>Gets or sets the confirm button label.</summary>
     [Parameter]
     public string? ConfirmText { get; set; }

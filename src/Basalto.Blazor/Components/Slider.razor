@@ -1,66 +1,51 @@
-<div @attributes="AdditionalAttributes" class="@WrapperCssClass" role="slider"
-     aria-valuemin="@Min" aria-valuemax="@Max" aria-valuenow="@Value"
-     aria-orientation="@(Vertical ? "vertical" : "horizontal")"
-     tabindex="0">
+@using System.Globalization
+
+<div @attributes="AdditionalAttributes" class="@WrapperCssClass">
+    <input type="range"
+           class="bsl-slider__input"
+           min="@Min.ToString(CultureInfo.InvariantCulture)"
+           max="@Max.ToString(CultureInfo.InvariantCulture)"
+           step="@Step.ToString(CultureInfo.InvariantCulture)"
+           value="@Value.ToString(CultureInfo.InvariantCulture)"
+           disabled="@Disabled"
+           aria-label="@(AriaLabel ?? "Valor")"
+           aria-orientation="@(Vertical ? "vertical" : "horizontal")"
+           @oninput="OnInput" />
+
     <div class="bsl-slider__track"
-         style="@(Vertical ? $"height:{Percent * 100}%;" : $"width:{Percent * 100}%;")"></div>
+         style="@(Vertical ? $"height:{FormatPercent(Percent)}%;" : $"width:{FormatPercent(Percent)}%;")"></div>
     <div class="bsl-slider__track--remaining"
-         style="@(Vertical ? $"height:{(1 - Percent) * 100}%; bottom:0;" : $"width:{(1 - Percent) * 100}%; right:0;")"></div>
+         style="@(Vertical ? $"height:{FormatPercent(1 - Percent)}%; top:0;" : $"width:{FormatPercent(1 - Percent)}%; right:0;")"></div>
     <div class="bsl-slider__thumb"
-         style="@(Vertical ? $"bottom:{Percent * 100}%;" : $"left:{Percent * 100}%;")"
-         tabindex="@(IsInteractive ? 0 : -1)"
-         @onpointerdown="OnPointerDown"
-         @onpointermove="OnPointerMove"
-         @onpointerup="OnPointerUp"
-         @onpointerleave="OnPointerUp"
-         @onkeydown="OnKeyDown"></div>
-    <div class="bsl-slider__value">@Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)</div>
+         style="@(Vertical ? $"bottom:{FormatPercent(Percent)}%;" : $"left:{FormatPercent(Percent)}%;")"></div>
+    <div class="bsl-slider__value">@DisplayValue</div>
 </div>
 
 @code {
-    private bool _dragging;
+    private static string FormatPercent(double value) =>
+        (Math.Clamp(value, 0, 1) * 100).ToString("0.####", CultureInfo.InvariantCulture);
 
-    private async Task OnPointerDown(PointerEventArgs e)
+    private async Task OnInput(ChangeEventArgs e)
     {
-        if (!IsInteractive) return;
-        _dragging = true;
-        await UpdateFromEvent(e);
-    }
-
-    private async Task OnPointerMove(PointerEventArgs e)
-    {
-        if (!IsInteractive || !_dragging) return;
-        await UpdateFromEvent(e);
-    }
-
-    private async Task OnPointerUp(PointerEventArgs e)
-    {
-        _dragging = false;
-    }
-
-    private async Task OnKeyDown(KeyboardEventArgs e)
-    {
-        if (!IsInteractive) return;
-        var step = e.Key switch
+        if (!IsInteractive)
         {
-            "ArrowRight" or "ArrowUp" => Step,
-            "ArrowLeft" or "ArrowDown" => -Step,
-            "Home" => Min - Value,
-            "End" => Max - Value,
-            _ => 0,
-        };
-        if (step != 0)
+            return;
+        }
+
+        if (!double.TryParse(
+                e.Value?.ToString(),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var parsed))
         {
-            Value = Math.Clamp(Value + step, Min, Max);
+            return;
+        }
+
+        var next = Math.Clamp(parsed, Min, Max);
+        if (next != Value)
+        {
+            Value = next;
             await ValueChanged.InvokeAsync(Value);
         }
-    }
-
-    private async Task UpdateFromEvent(PointerEventArgs e)
-    {
-        // Pointer-relative positioning is approximate; Blazor lacks element bounding-box
-        // access without JS interop, so step by a small increment toward the pointer.
-        var direction = e.ClientX > 0 ? Step : -Step;
-        await SetValueFromPosition(Percent + (direction / (Max - Min)));
     }
 }

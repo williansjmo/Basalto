@@ -6,22 +6,28 @@
             @Label
             @if (Required)
             {
-                <span class="bsl-fileinput__required" aria-hidden="true"> *</span>
+                <span class="bsl-fileinput__required" aria-hidden="true">*</span>
             }
         </label>
     }
 
     <div class="bsl-fileinput__drop-zone"
-         aria-label="@Label ?? Placeholder ?? "Seleccionar archivo""
-         aria-disabled="@Disabled.ToString().ToLower()">
+         aria-label="@(Label ?? Placeholder ?? "Seleccionar archivo")"
+         aria-invalid="@AriaInvalid"
+         aria-disabled="@((Disabled || ReadOnly).ToString().ToLower())">
         <InputFile id="@ResolvedInputId"
                    accept="@Accept"
                    multiple="@Multiple"
-                   disabled="@Disabled"
-                   style="display:none;"
+                   disabled="@(Disabled || ReadOnly)"
                    OnChange="OnFileChange" />
         <label for="@ResolvedInputId" class="bsl-fileinput__browse-button">
-            <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+            <span class="bsl-fileinput__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 16V4" />
+                    <path d="m7 9 5-5 5 5" />
+                    <path d="M5 20h14" />
+                </svg>
+            </span>
             <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
         </label>
         @if (!string.IsNullOrEmpty(Value))
@@ -30,7 +36,7 @@
         }
         else
         {
-            <span class="bsl-fileinput__placeholder">@Placeholder ?? "Ningún archivo seleccionado"</span>
+            <span class="bsl-fileinput__placeholder">@(Placeholder ?? "Ningún archivo seleccionado")</span>
         }
     </div>
 

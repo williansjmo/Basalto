@@ -38,6 +38,10 @@ public partial class Slider : IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Gets or sets the accessible name of the slider.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     /// <summary>Gets or sets additional attributes rendered on the root element.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
@@ -53,6 +57,27 @@ public partial class Slider : IDisposable
         Max == Min ? 0 : Math.Clamp((Value - Min) / (Max - Min), 0, 1);
 
     private bool IsInteractive => !Disabled;
+
+    private string DisplayValue
+    {
+        get
+        {
+            var step = Math.Abs(Step);
+            if (step == 0 || double.IsNaN(step) || double.IsInfinity(step))
+            {
+                return Value.ToString("G", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            var decimals = 0;
+            while (decimals < 4 && Math.Abs(step - Math.Round(step)) > 1e-9)
+            {
+                step *= 10;
+                decimals++;
+            }
+
+            return Value.ToString("F" + decimals, System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

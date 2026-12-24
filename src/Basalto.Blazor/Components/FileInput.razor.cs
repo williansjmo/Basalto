@@ -68,7 +68,7 @@ public partial class FileInput : IDisposable
     private int _instanceId;
 
     private string CssWrapperClass =>
-        $"bsl-fileinput-wrapper" + (Disabled ? " bsl-fileinput--disabled" : "");
+        $"bsl-fileinput-wrapper" + (Disabled ? " bsl-fileinput--disabled" : "") + (ReadOnly ? " bsl-fileinput--readonly" : "");
 
     private string? AriaInvalid => HasError ? "true" : null;
     private string? AriaRequired => Required ? "true" : null;

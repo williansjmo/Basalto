@@ -9,47 +9,62 @@
 <h1>DatePicker</h1>
 <p>Selector de fecha con calendario mensual, enlace bidireccional y validación.</p>
 
-<section class="gallery-demo" aria-labelledby="datepicker-basic">
+<section class="gallery-demo__section" aria-labelledby="datepicker-basic">
     <h2 id="datepicker-basic">Fecha básica</h2>
     <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
         <div class="bsl-datepicker__trigger">
             <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
                 <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
             </button>
         </div>
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="datepicker-label">
+<section class="gallery-demo__section" aria-labelledby="datepicker-label">
     <h2 id="datepicker-label">Con etiqueta y ayuda</h2>
     <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
         <label class="bsl-datepicker__label">Fecha de nacimiento<span class="bsl-datepicker__required" aria-hidden="true"> *</span></label>
         <div class="bsl-datepicker__trigger">
             <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
                 <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
             </button>
         </div>
         <span class="bsl-datepicker__helper">Formato DD/MM/AAAA</span>
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="datepicker-error">
+<section class="gallery-demo__section" aria-labelledby="datepicker-error">
     <h2 id="datepicker-error">Estado de error</h2>
     <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
         <label class="bsl-datepicker__label">Fecha de entrega</label>
         <div class="bsl-datepicker__trigger">
             <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false" aria-invalid="true">
                 <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
             </button>
         </div>
         <span class="bsl-datepicker__error" role="alert">Esta fecha es obligatoria.</span>
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="datepicker-disabled">
+<section class="gallery-demo__section" aria-labelledby="datepicker-desactivado">
     <h2 id="datepicker-desactivado">Desactivado y solo lectura</h2>
     <div class="gallery-demo__row">
         <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--md">
@@ -57,7 +72,12 @@
             <div class="bsl-datepicker__trigger">
                 <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" disabled aria-haspopup="grid" aria-disabled="true">
                     <span class="bsl-datepicker__value">No disponible</span>
-                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
                 </button>
             </div>
         </div>
@@ -66,21 +86,31 @@
             <div class="bsl-datepicker__trigger">
                 <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" disabled aria-haspopup="grid" aria-disabled="true" aria-readonly="true">
                     <span class="bsl-datepicker__value">24/12/2026</span>
-                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
                 </button>
             </div>
         </div>
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="datepicker-sizes">
+<section class="gallery-demo__section" aria-labelledby="datepicker-sizes">
     <h2 id="datepicker-sizes">Tamaños</h2>
     <div class="gallery-demo__row">
         <div class="bsl-datepicker-wrapper bsl-datepicker-wrapper--sm">
             <div class="bsl-datepicker__trigger">
                 <button type="button" class="bsl-datepicker__button bsl-datepicker__button--sm" aria-haspopup="grid" aria-expanded="false">
                     <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
                 </button>
             </div>
         </div>
@@ -88,7 +118,12 @@
             <div class="bsl-datepicker__trigger">
                 <button type="button" class="bsl-datepicker__button bsl-datepicker__button--md" aria-haspopup="grid" aria-expanded="false">
                     <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
                 </button>
             </div>
         </div>
@@ -96,7 +131,12 @@
             <div class="bsl-datepicker__trigger">
                 <button type="button" class="bsl-datepicker__button bsl-datepicker__button--lg" aria-haspopup="grid" aria-expanded="false">
                     <span class="bsl-datepicker__value">Seleccionar fecha</span>
-                    <span class="bsl-datepicker__icon" aria-hidden="true">&#x1F4C5;</span>
+                    <span class="bsl-datepicker__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                </span>
                 </button>
             </div>
         </div>

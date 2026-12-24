@@ -7,6 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Galería de Basalto</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/_content/Basalto.Razor/basalto.css" />
     <link rel="stylesheet" href="~/app.css" asp-append-version="true" />
 </head>
@@ -25,7 +26,7 @@
         </aside>
         <div class="gallery-content">
             <header class="gallery-header">
-                <p>Esqueleto M0: los 17 controles llegarán en la ola web M1. Tema activo: <code>@theme</code>.</p>
+                <p class="gallery-header__copy">Controles accesibles, temas y ejemplos en vivo. Tema activo: <code>@theme</code>.</p>
             </header>
             <main id="main-content">
                 @RenderBody()

@@ -26,7 +26,7 @@
                                Text="Basalto" />
                     <TextBlock Margin="0,4,0,0"
                                Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
-                               Text="Galería de controles · esqueleto M0"
+                               Text="Galería de controles"
                                TextWrapping="Wrap" />
                 </StackPanel>
 

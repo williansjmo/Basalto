@@ -2614,4 +2614,132 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Notification -->
+    <Style TargetType="{x:Type controls:Notification}">
+        <Setter Property="Background" Value="{DynamicResource BasaltoBrushNotificationSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushNotificationText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushNotificationBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Notification}">
+                    <Border x:Name="Card"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource BasaltoCornerRadiusLg}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Background="{DynamicResource BasaltoBrushNotificationAction}"
+                                    CornerRadius="14,0,0,14" />
+
+                            <Grid Grid.Column="1"
+                                  Margin="{TemplateBinding Padding}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock x:Name="PART_Title"
+                                               Grid.Column="0"
+                                               Text="{TemplateBinding Title}"
+                                               FontSize="{DynamicResource BasaltoFontSizeBody}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+
+                                    <Button x:Name="PART_CloseButton"
+                                            Grid.Column="1"
+                                            Content="&#x2715;"
+                                            Width="32"
+                                            Height="32"
+                                            Margin="8,0,0,0"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource BasaltoBrushNotificationCloseButton}"
+                                            FocusVisualStyle="{x:Null}"
+                                            Cursor="Hand" />
+                                </Grid>
+
+                                <TextBlock x:Name="PART_Message"
+                                           Grid.Row="1"
+                                           Margin="0,8,0,0"
+                                           Text="{TemplateBinding Message}"
+                                           FontSize="{DynamicResource BasaltoFontSizeBody}"
+                                           Foreground="{DynamicResource BasaltoBrushNotificationMutedText}"
+                                           TextWrapping="Wrap" />
+
+                                <StackPanel Grid.Row="2"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,12,0,0">
+                                    <Button x:Name="PART_CancelButton"
+                                            Content="{TemplateBinding CancelText}"
+                                            Margin="0,0,8,0"
+                                            Padding="12,6"
+                                            Background="Transparent"
+                                            BorderBrush="{DynamicResource BasaltoBrushNotificationCancelButton}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource BasaltoBrushNotificationCancelText}"
+                                            FocusVisualStyle="{x:Null}"
+                                            Cursor="Hand" />
+                                    <Button x:Name="PART_ConfirmButton"
+                                            Content="{TemplateBinding ConfirmText}"
+                                            Padding="12,6"
+                                            Background="{DynamicResource BasaltoBrushNotificationAction}"
+                                            BorderBrush="{DynamicResource BasaltoBrushNotificationAction}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource BasaltoBrushNotificationActionText}"
+                                            FocusVisualStyle="{x:Null}"
+                                            Cursor="Hand" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsOpen" Value="False">
+                            <Setter TargetName="Card" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Closable" Value="False">
+                            <Setter TargetName="PART_CloseButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Message" Value="{x:Null}">
+                            <Setter TargetName="PART_Message" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Message" Value="">
+                            <Setter TargetName="PART_Message" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

@@ -80,7 +80,9 @@ public partial class TimePicker : IDisposable
     }
 
     private string CssWrapperClass =>
-        $"bsl-timepicker-wrapper bsl-timepicker-wrapper--{SizeModifier(Size)}";
+        $"bsl-timepicker-wrapper bsl-timepicker-wrapper--{SizeModifier(Size)}"
+        + (Disabled ? " bsl-timepicker--disabled" : "")
+        + (ReadOnly ? " bsl-timepicker--readonly" : "");
 
     private string? AriaInvalid => HasError ? "true" : null;
 

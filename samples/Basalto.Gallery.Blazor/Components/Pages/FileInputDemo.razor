@@ -1,9 +1,7 @@
-@page "/controls/file-input"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="fileinput-basic">
         <h2 id="fileinput-basic">Selección de archivo</h2>
-        <Basalto.Blazor.Components.FileInput @bind-Value="_file" Placeholder="Seleccionar archivo" />
+        <Basalto.Blazor.Components.FileInput @bind-Value="_file" />
         <p class="gallery-demo__status">Archivo: @(_file ?? "ninguno")</p>
     </section>
 
@@ -25,11 +23,11 @@
             @bind-Value="_inputFile" />
     </section>
 
-    <section class="gallery-demo__section" aria-labelledby="fileinput-disabled">
+    <section class="gallery-demo__section" aria-labelledby="fileinput-desactivado">
         <h2 id="fileinput-desactivado">Desactivado y solo lectura</h2>
         <div class="gallery-demo__row">
             <Basalto.Blazor.Components.FileInput Label="Desactivado" Placeholder="No disponible" Disabled="true" />
-            <Basalto.Blazor.Components.FileInput Label="Solo lectura" Placeholder="archivo.txt" IsReadOnly="true" Value="archivo.txt" />
+            <Basalto.Blazor.Components.FileInput Label="Solo lectura" Placeholder="archivo.txt" ReadOnly="true" Value="archivo.txt" />
         </div>
     </section>
 </div>

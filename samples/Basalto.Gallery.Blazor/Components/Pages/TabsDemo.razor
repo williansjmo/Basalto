@@ -1,5 +1,3 @@
-@page "/controls/tabs"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="tabs-basic">
         <h2 id="tabs-basic">Pestañas básicas</h2>
@@ -46,9 +44,9 @@
         </div>
     </section>
 
-    <section class="gallery-demo__section" aria-labelledby="tabs-disabled">
+    <section class="gallery-demo__section" aria-labelledby="tabs-desactivadas">
         <h2 id="tabs-desactivadas">Desactivadas</h2>
-        <Basalto.Blazor.Components.Tabs Items="_tabs" Value="_active" Disabled="true" />
+        <Basalto.Blazor.Components.Tabs Items="_tabs" Value="@_active" Disabled="true" />
     </section>
 </div>
 

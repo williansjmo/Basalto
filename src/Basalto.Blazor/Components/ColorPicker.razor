@@ -3,18 +3,25 @@
     {
         <label id="@($"{ResolvedInputId}-label")" class="bsl-colorpicker__label">
             @Label
+            @if (Required)
+            {
+                <span class="bsl-colorpicker__required" aria-hidden="true">*</span>
+            }
         </label>
     }
 
     <div class="bsl-colorpicker__body">
-        <div class="bsl-colorpicker__preview" style="@PreviewStyle" aria-label="Vista previa del color"></div>
+        <div class="@PreviewCssClass" style="@PreviewStyle" aria-hidden="true"></div>
 
         <div class="bsl-colorpicker__controls">
             <div class="bsl-colorpicker__hue">
                 <input type="range" min="0" max="360" step="1"
                        value="@_hue.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                       disabled="@Disabled"
+                       disabled="@(!IsInteractive)"
                        aria-label="Matiz"
+                       aria-invalid="@AriaInvalid"
+                       aria-required="@AriaRequired"
+                       aria-describedby="@DescribedByIds"
                        @oninput="OnHueInput" />
             </div>
 
@@ -24,7 +31,7 @@
                     <button type="button" class="bsl-colorpicker__swatch"
                             style="background-color:@swatch"
                             aria-label="@swatch"
-                            disabled="@Disabled"
+                            disabled="@(!IsInteractive)"
                             @onclick="() => SetSwatchAsync(swatch)" />
                 }
             </div>
@@ -34,7 +41,12 @@
                        value="@_hex"
                        placeholder="#2D5BFF"
                        disabled="@Disabled"
-                       aria-label="Color hexadecimal"
+                       readonly="@ReadOnly"
+                       aria-label="@(string.IsNullOrEmpty(Label) ? "Color hexadecimal" : null)"
+                       aria-labelledby="@(!string.IsNullOrEmpty(Label) ? $"{ResolvedInputId}-label" : null)"
+                       aria-invalid="@AriaInvalid"
+                       aria-required="@AriaRequired"
+                       aria-describedby="@DescribedByIds"
                        @oninput="OnHexInput" />
             </div>
         </div>
@@ -55,6 +67,6 @@
     [
         "#000000", "#FFFFFF", "#2D5BFF", "#1E46E0", "#0F1F5E",
         "#9DB4FF", "#EEF2FF", "#0B0F17", "#7A8598", "#F5F6F8",
-        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27",
+        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27", "#12B76A",
     ];
 }

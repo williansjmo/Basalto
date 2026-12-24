@@ -227,7 +227,7 @@
       "errorBorder": "{color.gridCellErrorBorder}",
       "errorText": "{color.gridCellErrorText}"
     },
-    "viewportMaxHeight": "22rem"
+    "viewportMaxHeight": "23.75rem"
   },
   "pagination": {
     "gap": "{space.4}",

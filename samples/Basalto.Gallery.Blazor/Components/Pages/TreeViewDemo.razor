@@ -1,5 +1,3 @@
-@page "/controls/tree-view"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="treeview-basic">
         <h2 id="treeview-basic">Árbol navegable</h2>
@@ -8,7 +6,7 @@
         <p class="gallery-demo__status">Nodo seleccionado: @(_selectedNode?.Label ?? "ninguno")</p>
     </section>
 
-    <section class="gallery-demo__section" aria-labelledby="treeview-disabled">
+    <section class="gallery-demo__section" aria-labelledby="treeview-desactivado">
         <h2 id="treeview-desactivado">Desactivado</h2>
         <Basalto.Blazor.Components.TreeView Items="_rootNodes" Disabled="true" />
     </section>
@@ -23,6 +21,7 @@
     {
         var root = new TreeNode<string> { Key = "root", Label = "Raíz", IsExpanded = true };
         var child1 = root.AddChild("child-1", "Proyecto A");
+        child1.IsExpanded = true;
         child1.AddChild("child-1-1", "Diseño");
         child1.AddChild("child-1-2", "Desarrollo");
         var child2 = root.AddChild("child-2", "Proyecto B");

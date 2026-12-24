@@ -1,5 +1,3 @@
-@page "/controls/notification"
-
 <div class="gallery-demo">
     <section class="gallery-demo__section" aria-labelledby="notification-basic">
         <h2 id="notification-basic">Notificación básica</h2>
@@ -29,8 +27,8 @@
         <Basalto.Blazor.Components.Notification @bind-IsOpen="_closableOpen"
                                                 Title="Notificación"
                                                 Message="Esta notificación se puede cerrar haciendo clic en la X."
-                                                Closable="true"
-                                                OnCancel="OnClosableCancel" />
+                                                Closable="true" />
+        <p class="gallery-demo__status">Estado: @(_closableOpen ? "visible" : "cerrada")</p>
     </section>
 </div>
 
@@ -59,9 +57,4 @@
         await Task.CompletedTask;
     }
 
-    private async Task OnClosableCancel(bool cancelled)
-    {
-        _closableOpen = false;
-        await Task.CompletedTask;
-    }
 }

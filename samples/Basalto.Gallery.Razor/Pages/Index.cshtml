@@ -4,8 +4,9 @@
     ViewData["Title"] = "Inicio";
 }
 
+<p class="gallery-eyebrow">Galería de controles</p>
 <h1>Galería de Basalto</h1>
-<p>Catálogo compartido de los 17 controles planificados. Cada ficha muestra el resumen y el hito en el que se publicará su página interactiva.</p>
+<p class="gallery-lede">Explora los 27 controles de la suite con ejemplos interactivos, estados y variantes sobre el tema activo de Basalto.</p>
 
 <nav class="gallery-theme" aria-label="Tema">
     <span>Tema</span>
@@ -27,7 +28,7 @@
     {
         <li>
             <a class="gallery-card" asp-page="/Controls" asp-route-slug="@control.Slug" asp-route-theme="@Model.Theme">
-                <span class="gallery-meta">@control.Number · @control.Milestone</span>
+                <span class="gallery-meta">Control @control.Number</span>
                 <h2>@control.Name</h2>
                 <p>@control.Summary</p>
             </a>

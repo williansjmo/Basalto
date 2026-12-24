@@ -225,6 +225,8 @@ public class MainForm : Form
             "slider" => CreateSliderDemo(),
             "rating" => CreateRatingDemo(),
             "file-input" => CreateFileInputDemo(),
+            "dialog" => CreateDialogDemo(),
+            "notification" => CreateNotificationDemo(),
             _ => CreatePlaceholderDemo(),
         };
 
@@ -625,6 +627,125 @@ public class MainForm : Form
         var disabled = new Basalto.WinForms.Controls.FileInput { Label = "Desactivado", Value = "archivo.pdf", Enabled = false };
 
         panel.Controls.AddRange([normal, withHelper, error, readOnly, disabled]);
+        return panel;
+    }
+
+    private Control CreateDialogDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var status = new Label
+        {
+            Text = "Resultado: ninguno",
+            ForeColor = BasaltoTheme.OnSurfaceSecondary,
+            AutoSize = true,
+        };
+
+        var open = new Basalto.WinForms.Controls.Button { Text = "Abrir diálogo" };
+        open.Click += (_, _) =>
+        {
+            using var dialog = CreateStyledDialog();
+            status.Text = dialog.ShowDialog(this) == DialogResult.OK
+                ? "Resultado: Aceptar"
+                : "Resultado: Cancelar";
+        };
+
+        panel.Controls.AddRange([open, status]);
+        return panel;
+    }
+
+    private Form CreateStyledDialog()
+    {
+        var dialog = new Form
+        {
+            Text = "Confirmar acción",
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MinimizeBox = false,
+            MaximizeBox = false,
+            ShowInTaskbar = false,
+            BackColor = BasaltoTheme.SurfaceRaised,
+            ForeColor = BasaltoTheme.OnSurfacePrimary,
+            ClientSize = new Size(380, 180),
+            Padding = new Padding(24),
+        };
+
+        var message = new Label
+        {
+            Text = "¿Está seguro de que desea realizar esta acción?",
+            ForeColor = BasaltoTheme.OnSurfacePrimary,
+            Dock = DockStyle.Top,
+            AutoSize = false,
+            Height = 60,
+        };
+
+        var actions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            FlowDirection = FlowDirection.RightToLeft,
+            Height = 44,
+            WrapContents = false,
+        };
+
+        var accept = new Basalto.WinForms.Controls.Button
+        {
+            Text = "Aceptar",
+            Variant = ButtonVariant.Primary,
+            Width = 96,
+            DialogResult = DialogResult.OK,
+        };
+
+        var cancel = new Basalto.WinForms.Controls.Button
+        {
+            Text = "Cancelar",
+            Variant = ButtonVariant.Secondary,
+            Width = 96,
+            Margin = new Padding(0, 0, 8, 0),
+            DialogResult = DialogResult.Cancel,
+        };
+
+        actions.Controls.AddRange([accept, cancel]);
+        dialog.Controls.Add(message);
+        dialog.Controls.Add(actions);
+        dialog.AcceptButton = accept;
+        dialog.CancelButton = cancel;
+
+        return dialog;
+    }
+
+    private Control CreateNotificationDemo()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+
+        var notification = new Basalto.WinForms.Controls.Notification
+        {
+            Title = "Operación completada",
+            Message = "La operación se ha completado con éxito.",
+            ConfirmText = "Aceptar",
+            CancelText = "Cerrar",
+            Size = new Size(380, 150),
+            Timeout = 600000,
+        };
+
+        var status = new Label
+        {
+            Text = "Resultado: ninguno",
+            ForeColor = BasaltoTheme.OnSurfaceSecondary,
+            AutoSize = true,
+        };
+
+        notification.OnConfirm = (_, value) => status.Text = $"Resultado: {value}";
+        notification.OnCancel = (_, value) => status.Text = $"Resultado: {value}";
+
+        var open = new Basalto.WinForms.Controls.Button { Text = "Mostrar notificación" };
+        open.Click += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
+            notification.IsOpen = true;
+        };
+
+        panel.Controls.AddRange([open, notification, status]);
+        notification.IsOpen = true;
         return panel;
     }
 

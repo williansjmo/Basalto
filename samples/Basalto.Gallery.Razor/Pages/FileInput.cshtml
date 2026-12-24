@@ -9,13 +9,19 @@
 <h1>FileInput</h1>
 <p>Selector de archivo con zona de drop y visualización del nombre.</p>
 
-<section class="gallery-demo" aria-labelledby="fileinput-basic">
+<section class="gallery-demo__section" aria-labelledby="fileinput-basic">
     <h2 id="fileinput-basic">Selección de archivo</h2>
     <div class="bsl-fileinput-wrapper">
         <div class="bsl-fileinput__drop-zone">
-            <input type="file" id="fileinput-basic" aria-label="Seleccionar archivo" />
-            <label for="fileinput-basic" class="bsl-fileinput__browse-button">
-                <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+            <input type="file" id="fileinput-basic-input" aria-label="Seleccionar archivo" />
+            <label for="fileinput-basic-input" class="bsl-fileinput__browse-button">
+                <span class="bsl-fileinput__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 16V4" />
+                        <path d="m7 9 5-5 5 5" />
+                        <path d="M5 20h14" />
+                    </svg>
+                </span>
                 <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
             </label>
             <span class="bsl-fileinput__placeholder">Ningún archivo seleccionado</span>
@@ -23,14 +29,20 @@
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="fileinput-label">
+<section class="gallery-demo__section" aria-labelledby="fileinput-label">
     <h2 id="fileinput-label">Con etiqueta y ayuda</h2>
     <div class="bsl-fileinput-wrapper">
-        <label class="bsl-fileinput__label">Documento</label>
+        <label class="bsl-fileinput__label" for="fileinput-label">Documento</label>
         <div class="bsl-fileinput__drop-zone">
-            <input type="file" id="fileinput-label" accept=".pdf,.jpg,.png" aria-label="Documento" />
-            <label for="fileinput-label" class="bsl-fileinput__browse-button">
-                <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+            <input type="file" id="fileinput-label-input" accept=".pdf,.jpg,.png" aria-label="Documento" />
+            <label for="fileinput-label-input" class="bsl-fileinput__browse-button">
+                <span class="bsl-fileinput__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 16V4" />
+                        <path d="m7 9 5-5 5 5" />
+                        <path d="M5 20h14" />
+                    </svg>
+                </span>
                 <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
             </label>
         </div>
@@ -38,14 +50,20 @@
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="fileinput-error">
+<section class="gallery-demo__section" aria-labelledby="fileinput-error">
     <h2 id="fileinput-error">Estado de error</h2>
     <div class="bsl-fileinput-wrapper">
-        <label class="bsl-fileinput__label">Archivo de entrada</label>
+        <label class="bsl-fileinput__label" for="fileinput-error">Archivo de entrada</label>
         <div class="bsl-fileinput__drop-zone">
-            <input type="file" id="fileinput-error" aria-label="Archivo de entrada" />
-            <label for="fileinput-error" class="bsl-fileinput__browse-button">
-                <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+            <input type="file" id="fileinput-error-input" aria-label="Archivo de entrada" aria-invalid="true" />
+            <label for="fileinput-error-input" class="bsl-fileinput__browse-button">
+                <span class="bsl-fileinput__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 16V4" />
+                        <path d="m7 9 5-5 5 5" />
+                        <path d="M5 20h14" />
+                    </svg>
+                </span>
                 <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
             </label>
             <span class="bsl-fileinput__filename">archivo_invalido.exe</span>
@@ -54,26 +72,38 @@
     </div>
 </section>
 
-<section class="gallery-demo" aria-labelledby="fileinput-desactivado">
+<section class="gallery-demo__section" aria-labelledby="fileinput-desactivado">
     <h2 id="fileinput-desactivado">Desactivado y solo lectura</h2>
     <div class="gallery-demo__row">
-        <div class="bsl-fileinput-wrapper">
-            <label class="bsl-fileinput__label">Desactivado</label>
+        <div class="bsl-fileinput-wrapper bsl-fileinput--disabled">
+            <label class="bsl-fileinput__label" for="fileinput-disabled">Desactivado</label>
             <div class="bsl-fileinput__drop-zone">
                 <input type="file" id="fileinput-disabled" disabled aria-label="Desactivado" />
-                <label for="fileinput-disabled" class="bsl-fileinput__browse-button" disabled>
-                    <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+                <label for="fileinput-disabled" class="bsl-fileinput__browse-button">
+                    <span class="bsl-fileinput__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 16V4" />
+                            <path d="m7 9 5-5 5 5" />
+                            <path d="M5 20h14" />
+                        </svg>
+                    </span>
                     <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
                 </label>
                 <span class="bsl-fileinput__placeholder">Ningún archivo seleccionado</span>
             </div>
         </div>
-        <div class="bsl-fileinput-wrapper">
-            <label class="bsl-fileinput__label">Solo lectura</label>
+        <div class="bsl-fileinput-wrapper bsl-fileinput--readonly">
+            <label class="bsl-fileinput__label" for="fileinput-readonly">Solo lectura</label>
             <div class="bsl-fileinput__drop-zone">
                 <input type="file" id="fileinput-readonly" disabled aria-label="Solo lectura" />
-                <label for="fileinput-readonly" class="bsl-fileinput__browse-button" disabled>
-                    <span class="bsl-fileinput__icon" aria-hidden="true">📎</span>
+                <label for="fileinput-readonly" class="bsl-fileinput__browse-button">
+                    <span class="bsl-fileinput__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 16V4" />
+                            <path d="m7 9 5-5 5 5" />
+                            <path d="M5 20h14" />
+                        </svg>
+                    </span>
                     <span class="bsl-fileinput__browse-text">Seleccionar archivo</span>
                 </label>
                 <span class="bsl-fileinput__filename">documento.pdf</span>

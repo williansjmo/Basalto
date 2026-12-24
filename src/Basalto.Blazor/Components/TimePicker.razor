@@ -8,37 +8,44 @@
             @Label
             @if (Required)
             {
-                <span class="bsl-timepicker__required" aria-hidden="true"> *</span>
+                <span class="bsl-timepicker__required" aria-hidden="true">*</span>
             }
         </label>
     }
 
-    <div class="bsl-timepicker__trigger">
-        <div class="bsl-timepicker__value-group">
+    <div class="bsl-timepicker__trigger"
+         role="group"
+         aria-labelledby="@(!string.IsNullOrEmpty(Label) ? $"{ResolvedInputId}-label" : null)"
+         aria-invalid="@AriaInvalid"
+         aria-describedby="@DescribedByIds">
+        <div class="bsl-timepicker__field" role="group" aria-label="Horas">
+            <span class="bsl-timepicker__value" aria-live="polite">
+                @(Value.HasValue ? Hours.ToString("D2", CultureInfo.InvariantCulture) : "--")
+            </span>
             <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up"
                     aria-label="Incrementar hora"
-                    disabled="@Disabled"
-                    @onclick="IncrementHourAsync">▲</button>
-            <span class="bsl-timepicker__value">
-                @Hours.ToString("D2", CultureInfo.InvariantCulture):@Minutes.ToString("D2", CultureInfo.InvariantCulture)
-            </span>
+                    disabled="@(!IsInteractive)"
+                    @onclick="IncrementHourAsync">&#x25B2;</button>
             <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down"
                     aria-label="Decrementar hora"
-                    disabled="@Disabled"
-                    @onclick="DecrementHourAsync">▼</button>
+                    disabled="@(!IsInteractive)"
+                    @onclick="DecrementHourAsync">&#x25BC;</button>
         </div>
 
-        <div class="bsl-timepicker__value-group">
+        <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
+
+        <div class="bsl-timepicker__field" role="group" aria-label="Minutos">
+            <span class="bsl-timepicker__value" aria-live="polite">
+                @(Value.HasValue ? Minutes.ToString("D2", CultureInfo.InvariantCulture) : "--")
+            </span>
             <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--up"
                     aria-label="Incrementar minutos"
-                    disabled="@Disabled"
-                    @onclick="IncrementMinuteAsync">▲</button>
-            <span class="bsl-timepicker__separator" aria-hidden="true">:</span>
-            <span class="bsl-timepicker__value" aria-hidden="true">@Minutes.ToString("D2", CultureInfo.InvariantCulture)</span>
+                    disabled="@(!IsInteractive)"
+                    @onclick="IncrementMinuteAsync">&#x25B2;</button>
             <button type="button" class="bsl-timepicker__spin bsl-timepicker__spin--down"
                     aria-label="Decrementar minutos"
-                    disabled="@Disabled"
-                    @onclick="DecrementMinuteAsync">▼</button>
+                    disabled="@(!IsInteractive)"
+                    @onclick="DecrementMinuteAsync">&#x25BC;</button>
         </div>
     </div>
 

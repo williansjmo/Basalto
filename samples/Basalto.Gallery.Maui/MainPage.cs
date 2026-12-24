@@ -307,6 +307,7 @@ public sealed class MainPage : ContentPage
             "rating" => CreateRatingDemo(),
             "file-input" => CreateFileInputDemo(),
             "dialog" => CreateDialogDemo(),
+            "notification" => CreateNotificationDemo(),
             _ => Text("Demo no disponible todavía."),
         };
     }
@@ -915,6 +916,34 @@ public sealed class MainPage : ContentPage
         openButton.Clicked += (_, _) => { dialog.IsOpen = true; };
 
         return Column(14, dialog, status, openButton);
+    }
+
+    private View CreateNotificationDemo()
+    {
+        var notification = new Basalto.Maui.Controls.Notification
+        {
+            Title = "Operación completada",
+            Message = "La operación se ha completado con éxito.",
+            ConfirmText = "Aceptar",
+            CancelText = "Cerrar",
+            Timeout = 600000,
+            IsOpen = false,
+        };
+        var status = new Label
+        {
+            Text = "Resultado: ninguno",
+            TextColor = Token("color.onSurface.secondary"),
+        };
+        notification.OnConfirm += (_, value) => status.Text = $"Resultado: {value}";
+        notification.OnCancel += (_, value) => status.Text = $"Resultado: {value}";
+        var openButton = new MauiButton { Text = "Mostrar notificación", WidthRequest = 220 };
+        openButton.Clicked += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
+            notification.IsOpen = true;
+        };
+
+        return Column(14, notification, status, openButton);
     }
 
     private View CreateTabsDemo()

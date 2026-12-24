@@ -1,21 +1,30 @@
 <div @attributes="AdditionalAttributes" class="@WrapperCssClass">
-    <div class="bsl-notification__body">
-        <div class="bsl-dialog__header">
-            <h2 class="bsl-dialog__title" id="@ResolvedInputId">@Title</h2>
-            <button type="button" class="bsl-dialog__close"
+    <div class="bsl-notification__body" role="status" aria-live="polite">
+        <div class="bsl-notification__header">
+            <h2 class="bsl-notification__title" id="@ResolvedInputId">@Title</h2>
+            <button type="button" class="bsl-notification__close"
                     aria-label="Cerrar"
-                    @onclick="OnCloseClick">✕</button>
+                    @onclick="OnCloseClick">&#x2715;</button>
         </div>
 
-        <div class="bsl-dialog__content">
+        <div class="bsl-notification__content">
             @Message
         </div>
 
-        <div class="bsl-dialog__actions">
-            <button type="button" class="bsl-dialog__button bsl-dialog__button--cancel"
-                    @onclick="OnCancelClick">@CancelText ?? "Cerrar"</button>
-            <button type="button" class="bsl-dialog__button bsl-dialog__button--action"
-                    @onclick="OnConfirmClick">@ConfirmText ?? "Aceptar"</button>
-        </div>
+        @if (OnCancel.HasDelegate || OnConfirm.HasDelegate)
+        {
+            <div class="bsl-notification__actions">
+                @if (OnCancel.HasDelegate)
+                {
+                    <button type="button" class="bsl-notification__button bsl-notification__button--cancel"
+                            @onclick="OnCancelClick">@(CancelText ?? "Cerrar")</button>
+                }
+                @if (OnConfirm.HasDelegate)
+                {
+                    <button type="button" class="bsl-notification__button bsl-notification__button--action"
+                            @onclick="OnConfirmClick">@(ConfirmText ?? "Aceptar")</button>
+                }
+            </div>
+        }
     </div>
 </div>
