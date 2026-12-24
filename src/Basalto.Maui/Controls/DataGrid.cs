@@ -304,6 +304,90 @@ public class DataGrid : ContentView
     private string _editingText = string.Empty;
     private bool _editingBool;
 
+    // Keyboard navigation state
+    private int _focusedRow = -1;
+    private int _focusedColumn = -1;
+
+    /// <summary>Identifies the <see cref="FocusedRow"/> bindable property.</summary>
+    public static readonly BindableProperty FocusedRowProperty = BindableProperty.Create(
+        nameof(FocusedRow),
+        typeof(int),
+        typeof(DataGrid),
+        -1,
+        propertyChanged: OnFocusedCellChanged);
+
+    /// <summary>Identifies the <see cref="FocusedColumn"/> bindable property.</summary>
+    public static readonly BindableProperty FocusedColumnProperty = BindableProperty.Create(
+        nameof(FocusedColumn),
+        typeof(int),
+        typeof(DataGrid),
+        -1,
+        propertyChanged: OnFocusedCellChanged);
+
+    /// <summary>Gets or sets the zero-based row index of the cell that has keyboard focus.</summary>
+    public int FocusedRow
+    {
+        get => (int)GetValue(FocusedRowProperty);
+        set => SetValue(FocusedRowProperty, value);
+    }
+
+    /// <summary>Gets or sets the zero-based column index of the cell that has keyboard focus.</summary>
+    public int FocusedColumn
+    {
+        get => (int)GetValue(FocusedColumnProperty);
+        set => SetValue(FocusedColumnProperty, value);
+    }
+
+    /// <summary>Moves keyboard focus to the given cell.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the row or column index is out of range.</exception>
+    public void FocusCell(int rowIndex, int columnIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= _pageItems.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rowIndex), rowIndex, "Row index is out of range.");
+        }
+
+        if (columnIndex < 0 || columnIndex >= _columns.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(columnIndex), columnIndex, "Column index is out of range.");
+        }
+
+        FocusedRow = rowIndex;
+        FocusedColumn = columnIndex;
+    }
+
+    /// <summary>Moves keyboard focus one row up, wrapping within the current page.</summary>
+    public void MoveFocusUp()
+    {
+        if (_columns.Count == 0 || _pageItems.Count == 0) return;
+        int row = FocusedRow < 0 ? _pageItems.Count - 1 : (FocusedRow - 1 + _pageItems.Count) % _pageItems.Count;
+        FocusCell(row, FocusedColumn < 0 ? 0 : Math.Clamp(FocusedColumn, 0, _columns.Count - 1));
+    }
+
+    /// <summary>Moves keyboard focus one row down, wrapping within the current page.</summary>
+    public void MoveFocusDown()
+    {
+        if (_columns.Count == 0 || _pageItems.Count == 0) return;
+        int row = FocusedRow < 0 ? 0 : (FocusedRow + 1) % _pageItems.Count;
+        FocusCell(row, FocusedColumn < 0 ? 0 : Math.Clamp(FocusedColumn, 0, _columns.Count - 1));
+    }
+
+    /// <summary>Moves keyboard focus one column left, wrapping within the current row.</summary>
+    public void MoveFocusLeft()
+    {
+        if (_columns.Count == 0 || _pageItems.Count == 0) return;
+        int col = FocusedColumn < 0 ? _columns.Count - 1 : (FocusedColumn - 1 + _columns.Count) % _columns.Count;
+        FocusCell(FocusedRow < 0 ? 0 : FocusedRow, col);
+    }
+
+    /// <summary>Moves keyboard focus one column right, wrapping within the current row.</summary>
+    public void MoveFocusRight()
+    {
+        if (_columns.Count == 0 || _pageItems.Count == 0) return;
+        int col = FocusedColumn < 0 ? 0 : (FocusedColumn + 1) % _columns.Count;
+        FocusCell(FocusedRow < 0 ? 0 : FocusedRow, col);
+    }
+
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
     public DataGrid()
     {
@@ -1040,6 +1124,11 @@ public class DataGrid : ContentView
                     _selectedCells.Clear();
                     OnSelectionChanged();
                 }
+                if (FocusedRow >= 0 || FocusedColumn >= 0)
+                {
+                    FocusedRow = -1;
+                    FocusedColumn = -1;
+                }
             }
 
             _copyButton.Text = CopyText;
@@ -1419,6 +1508,8 @@ public class DataGrid : ContentView
             bool hasCellError = _cellErrors.TryGetValue((pageIndex, columnIndex), out var cellErrors)
                 && cellErrors.Count > 0;
 
+            bool cellFocused = FocusedRow == pageIndex && FocusedColumn == columnIndex;
+
             var column = _columns[i];
             View cellView;
             if (isEditingCell)
@@ -1427,7 +1518,7 @@ public class DataGrid : ContentView
             }
             else
             {
-                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected, rowSelected);
+                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected, rowSelected, cellFocused);
             }
 
             if (hasCellError)
@@ -1435,11 +1526,25 @@ public class DataGrid : ContentView
                 cellView.BackgroundColor = ThemeColors.DangerContainer;
             }
 
-            if (isEditingCell || cellSelected || hasCellError)
+            if (isEditingCell || cellSelected || hasCellError || cellFocused)
             {
-                SemanticProperties.SetHint(cellView, cellView is Label label
-                    ? label.Text ?? string.Empty
-                    : $"Celda {column.Header}, edición {(isEditingCell ? "activa" : "inactiva")}");
+                string hintText;
+                if (cellView is Button button)
+                {
+                    hintText = button is Button btn
+                        ? btn.Text ?? string.Empty
+                        : $"Celda {column.Header}, edición {(isEditingCell ? "activa" : "inactiva")}";
+                }
+                else if (cellView is Label label)
+                {
+                    hintText = label.Text ?? string.Empty;
+                }
+                else
+                {
+                    hintText = $"Celda {column.Header}, edición {(isEditingCell ? "activa" : "inactiva")}";
+                }
+
+                SemanticProperties.SetHint(cellView, hintText);
             }
 
             grid.Add(cellView, i, 0);
@@ -1456,38 +1561,66 @@ public class DataGrid : ContentView
         return grid;
     }
 
-    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected, bool rowSelected)
+    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected, bool rowSelected, bool cellFocused)
     {
-        var label = new Label
+        string cellText = column.Value(item);
+
+        // Wrap the label text in a focusable Button so keyboard navigation (Tab/arrows) can reach the cell.
+        var button = new Button
         {
-            Text = column.Value(item),
+            Text = cellText,
             FontSize = 13,
             TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary,
             BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
-            LineBreakMode = LineBreakMode.TailTruncation,
-            HorizontalOptions = LayoutOptions.Fill,
+            BorderWidth = cellFocused ? 2 : 0,
+            BorderColor = cellFocused ? ThemeColors.FocusHalo : Colors.Transparent,
             Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),
-            VerticalTextAlignment = TextAlignment.Center,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Center,
+        };
+
+        int capturedRow = pageIndex;
+        int capturedColumn = columnIndex;
+        button.Clicked += (_, _) =>
+        {
+            if (EditMode == GridEditMode.Cell && CanEditCell(capturedRow, capturedColumn))
+            {
+                BeginEdit(capturedRow, capturedColumn);
+            }
+            else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+            {
+                OnCellTapped(capturedRow, capturedColumn);
+            }
+        };
+        button.Focused += (_, _) =>
+        {
+            FocusedRow = capturedRow;
+            FocusedColumn = capturedColumn;
+        };
+        button.Unfocused += (_, _) =>
+        {
+            if (FocusedRow == capturedRow && FocusedColumn == capturedColumn)
+            {
+                FocusedRow = -1;
+                FocusedColumn = -1;
+            }
         };
 
         bool canStartEdit = EditMode == GridEditMode.Cell && CanEditCell(pageIndex, columnIndex);
         bool canSelectCell = SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None;
         if (canStartEdit || canSelectCell)
         {
-            var cellTap = new TapGestureRecognizer();
-            cellTap.Tapped += (_, _) => OnCellTapped(pageIndex, columnIndex);
-            label.GestureRecognizers.Add(cellTap);
             if (canSelectCell)
             {
-                SemanticProperties.SetHint(label, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
+                SemanticProperties.SetHint(button, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
             }
             else
             {
-                SemanticProperties.SetHint(label, "Toca para editar");
+                SemanticProperties.SetHint(button, "Toca para editar");
             }
         }
 
-        return label;
+        return button;
     }
 
     private View BuildEditor(ColumnDefinitionModel column, int pageIndex, int columnIndex)
@@ -2173,6 +2306,14 @@ public class DataGrid : ContentView
         grid.Refresh();
     }
 
+    private static void OnFocusedCellChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        grid._focusedRow = grid.FocusedRow;
+        grid._focusedColumn = grid.FocusedColumn;
+        grid.Refresh();
+    }
+
     private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
         ((DataGrid)bindable).Refresh();
@@ -2301,6 +2442,8 @@ public class DataGrid : ContentView
 
         _editingRow = rowIndex;
         _editingColumn = columnIndex;
+        FocusedRow = rowIndex;
+        FocusedColumn = columnIndex;
         _editingProposedValue = currentValue;
         _editingBool = currentValue switch
         {
