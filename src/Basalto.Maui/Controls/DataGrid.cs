@@ -193,6 +193,14 @@ public class DataGrid : ContentView
         2,
         propertyChanged: OnOverscanChanged);
 
+    /// <summary>Identifies the <see cref="AutoRowHeight"/> bindable property.</summary>
+    public static readonly BindableProperty AutoRowHeightProperty = BindableProperty.Create(
+        nameof(AutoRowHeight),
+        typeof(bool),
+        typeof(DataGrid),
+        false,
+        propertyChanged: OnAutoRowHeightChanged);
+
     /// <summary>Identifies the <see cref="EditMode"/> bindable property.</summary>
     public static readonly BindableProperty EditModeProperty = BindableProperty.Create(
         nameof(EditMode),
@@ -663,6 +671,17 @@ public class DataGrid : ContentView
     {
         get => (int)GetValue(OverscanProperty);
         set => SetValue(OverscanProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether rows use automatic height based on their content instead of the fixed
+    /// <see cref="RowHeight"/>. When <see langword="true"/>, row height is determined by the cell content
+    /// and <see cref="Virtualize"/> is effectively limited to fixed-height mode. Defaults to <see langword="false"/>.
+    /// </summary>
+    public bool AutoRowHeight
+    {
+        get => (bool)GetValue(AutoRowHeightProperty);
+        set => SetValue(AutoRowHeightProperty, value);
     }
 
     /// <summary>Gets the zero-based indices of the selected rows on the current page, in ascending order. Empty when <see cref="SelectionUnit"/> is <see cref="GridSelectionUnit.Cell"/>.</summary>
@@ -1529,11 +1548,13 @@ public class DataGrid : ContentView
             if (isEditingCell || cellSelected || hasCellError || cellFocused)
             {
                 string hintText;
-                if (cellView is Button button)
+                if (cellView is Button btn)
                 {
-                    hintText = button is Button btn
-                        ? btn.Text ?? string.Empty
-                        : $"Celda {column.Header}, edición {(isEditingCell ? "activa" : "inactiva")}";
+                    hintText = btn.Text ?? string.Empty;
+                }
+                else if (cellView is Border bdr && bdr.Content is Label lbl)
+                {
+                    hintText = lbl.Text ?? string.Empty;
                 }
                 else if (cellView is Label label)
                 {
@@ -1565,7 +1586,65 @@ public class DataGrid : ContentView
     {
         string cellText = column.Value(item);
 
-        // Wrap the label text in a focusable Button so keyboard navigation (Tab/arrows) can reach the cell.
+        bool canStartEdit = EditMode == GridEditMode.Cell && CanEditCell(pageIndex, columnIndex);
+        bool canSelectCell = SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None;
+        bool interactive = canStartEdit || canSelectCell;
+
+        // AutoRowHeight: text wraps and the row grows to fit its content. Button cannot wrap text in MAUI,
+        // so use a Border+Label with a tap gesture. Keyboard focus is still available programmatically
+        // (FocusCell / MoveFocus*) and through the focused-row indicator, but not via Tab.
+        if (AutoRowHeight)
+        {
+            var label = new Label
+            {
+                Text = cellText,
+                FontSize = 13,
+                TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary,
+                LineBreakMode = LineBreakMode.WordWrap,
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Start,
+                Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 8) : new Thickness(0, 8),
+            };
+
+            var border = new Border
+            {
+                Content = label,
+                BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
+                StrokeThickness = cellFocused ? 2 : 0,
+                Stroke = cellFocused ? new SolidColorBrush(ThemeColors.FocusHalo) : null!,
+                StrokeShape = new RoundRectangle { CornerRadius = 0 },
+                Padding = new Thickness(0),
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Start,
+            };
+
+            int capturedRow = pageIndex;
+            int capturedColumn = columnIndex;
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) =>
+            {
+                if (EditMode == GridEditMode.Cell && CanEditCell(capturedRow, capturedColumn))
+                {
+                    BeginEdit(capturedRow, capturedColumn);
+                }
+                else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+                {
+                    OnCellTapped(capturedRow, capturedColumn);
+                }
+            };
+            border.GestureRecognizers.Add(tap);
+
+            if (interactive)
+            {
+                SemanticProperties.SetHint(border, canSelectCell
+                    ? (cellSelected ? "Celda seleccionada" : "Toca para seleccionar")
+                    : "Toca para editar");
+            }
+
+            return border;
+        }
+
+        // Default fixed-height mode: focusable Button for keyboard (Tab) navigation.
         var button = new Button
         {
             Text = cellText,
@@ -1579,45 +1658,38 @@ public class DataGrid : ContentView
             VerticalOptions = LayoutOptions.Center,
         };
 
-        int capturedRow = pageIndex;
-        int capturedColumn = columnIndex;
+        int capturedRowB = pageIndex;
+        int capturedColumnB = columnIndex;
         button.Clicked += (_, _) =>
         {
-            if (EditMode == GridEditMode.Cell && CanEditCell(capturedRow, capturedColumn))
+            if (EditMode == GridEditMode.Cell && CanEditCell(capturedRowB, capturedColumnB))
             {
-                BeginEdit(capturedRow, capturedColumn);
+                BeginEdit(capturedRowB, capturedColumnB);
             }
             else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
             {
-                OnCellTapped(capturedRow, capturedColumn);
+                OnCellTapped(capturedRowB, capturedColumnB);
             }
         };
         button.Focused += (_, _) =>
         {
-            FocusedRow = capturedRow;
-            FocusedColumn = capturedColumn;
+            FocusedRow = capturedRowB;
+            FocusedColumn = capturedColumnB;
         };
         button.Unfocused += (_, _) =>
         {
-            if (FocusedRow == capturedRow && FocusedColumn == capturedColumn)
+            if (FocusedRow == capturedRowB && FocusedColumn == capturedColumnB)
             {
                 FocusedRow = -1;
                 FocusedColumn = -1;
             }
         };
 
-        bool canStartEdit = EditMode == GridEditMode.Cell && CanEditCell(pageIndex, columnIndex);
-        bool canSelectCell = SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None;
-        if (canStartEdit || canSelectCell)
+        if (interactive)
         {
-            if (canSelectCell)
-            {
-                SemanticProperties.SetHint(button, cellSelected ? "Celda seleccionada" : "Toca para seleccionar");
-            }
-            else
-            {
-                SemanticProperties.SetHint(button, "Toca para editar");
-            }
+            SemanticProperties.SetHint(button, canSelectCell
+                ? (cellSelected ? "Celda seleccionada" : "Toca para seleccionar")
+                : "Toca para editar");
         }
 
         return button;
@@ -2303,6 +2375,19 @@ public class DataGrid : ContentView
         }
 
         var grid = (DataGrid)bindable;
+        grid.Refresh();
+    }
+
+    private static void OnAutoRowHeightChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var grid = (DataGrid)bindable;
+        if (grid.AutoRowHeight && grid.Virtualize)
+        {
+            // Automatic row height is incompatible with fixed-height virtualization;
+            // keep virtualization off when auto height is enabled.
+            grid.Virtualize = false;
+        }
+
         grid.Refresh();
     }
 
