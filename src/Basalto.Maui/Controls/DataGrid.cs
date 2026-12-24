@@ -316,6 +316,10 @@ public class DataGrid : ContentView
     private int _focusedRow = -1;
     private int _focusedColumn = -1;
 
+    // Cell recycling pool (reduces view allocations when scrolling/paging large data sets).
+    private readonly Stack<View> _recycledCells = [];
+    private readonly List<View> _activeCells = [];
+
     /// <summary>Identifies the <see cref="FocusedRow"/> bindable property.</summary>
     public static readonly BindableProperty FocusedRowProperty = BindableProperty.Create(
         nameof(FocusedRow),
@@ -1155,6 +1159,13 @@ public class DataGrid : ContentView
                 ? _selectedCells.Count > 0
                 : _selectedIndices.Count > 0;
 
+            // Recycle all active cells before rebuilding rows, reducing view allocations on scroll/page.
+            foreach (var cell in _activeCells)
+            {
+                RecycleCell(cell);
+            }
+            _activeCells.Clear();
+
             _rowsHost.Children.Clear();
             if (!Virtualize)
             {
@@ -1537,7 +1548,9 @@ public class DataGrid : ContentView
             }
             else
             {
-                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected, rowSelected, cellFocused);
+                // Obtain a recycled cell from the pool to reduce view allocations when scrolling/paging.
+                View? recycled = GetRecycledCell();
+                cellView = BuildReadOnlyCell(column, item, pageIndex, columnIndex, cellSelected, rowSelected, cellFocused, recycled);
             }
 
             if (hasCellError)
@@ -1582,7 +1595,7 @@ public class DataGrid : ContentView
         return grid;
     }
 
-    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected, bool rowSelected, bool cellFocused)
+    private View BuildReadOnlyCell(ColumnDefinitionModel column, object? item, int pageIndex, int columnIndex, bool cellSelected, bool rowSelected, bool cellFocused, View? recycledCell = null)
     {
         string cellText = column.Value(item);
 
@@ -1595,104 +1608,135 @@ public class DataGrid : ContentView
         // (FocusCell / MoveFocus*) and through the focused-row indicator, but not via Tab.
         if (AutoRowHeight)
         {
-            var label = new Label
+            View cell;
+            if (recycledCell is Border border)
             {
-                Text = cellText,
-                FontSize = 13,
-                TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary,
-                LineBreakMode = LineBreakMode.WordWrap,
-                HorizontalOptions = LayoutOptions.Fill,
-                VerticalOptions = LayoutOptions.Start,
-                Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 8) : new Thickness(0, 8),
-            };
-
-            var border = new Border
-            {
-                Content = label,
-                BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
-                StrokeThickness = cellFocused ? 2 : 0,
-                Stroke = cellFocused ? new SolidColorBrush(ThemeColors.FocusHalo) : null!,
-                StrokeShape = new RoundRectangle { CornerRadius = 0 },
-                Padding = new Thickness(0),
-                HorizontalOptions = LayoutOptions.Fill,
-                VerticalOptions = LayoutOptions.Start,
-            };
-
-            int capturedRow = pageIndex;
-            int capturedColumn = columnIndex;
-            var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) =>
-            {
-                if (EditMode == GridEditMode.Cell && CanEditCell(capturedRow, capturedColumn))
+                cell = border;
+                if (border.Content is Label lbl)
                 {
-                    BeginEdit(capturedRow, capturedColumn);
+                    lbl.Text = cellText;
+                    lbl.TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary;
+                    lbl.Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 8) : new Thickness(0, 8);
                 }
-                else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+                border.BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent;
+                border.StrokeThickness = cellFocused ? 2 : 0;
+                border.Stroke = cellFocused ? new SolidColorBrush(ThemeColors.FocusHalo) : null!;
+                border.HorizontalOptions = LayoutOptions.Fill;
+                border.VerticalOptions = LayoutOptions.Start;
+            }
+            else
+            {
+                var label = new Label
                 {
-                    OnCellTapped(capturedRow, capturedColumn);
+                    Text = cellText,
+                    FontSize = 13,
+                    LineBreakMode = LineBreakMode.WordWrap,
+                    HorizontalOptions = LayoutOptions.Fill,
+                    VerticalOptions = LayoutOptions.Start,
+                    Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 8) : new Thickness(0, 8),
+                };
+                cell = new Border
+                {
+                    Content = label,
+                    BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
+                    StrokeThickness = cellFocused ? 2 : 0,
+                    Stroke = cellFocused ? new SolidColorBrush(ThemeColors.FocusHalo) : null!,
+                    StrokeShape = new RoundRectangle { CornerRadius = 0 },
+                    Padding = new Thickness(0),
+                    HorizontalOptions = LayoutOptions.Fill,
+                    VerticalOptions = LayoutOptions.Start,
+                };
+            }
+
+            cell.AutomationId = $"{pageIndex}|{columnIndex}";
+
+            // Replace tap gesture recognizers to avoid stale captures from recycled cells.
+            var existingTaps = cell.GestureRecognizers.OfType<TapGestureRecognizer>().ToList();
+            foreach (var existingTap in existingTaps)
+            {
+                cell.GestureRecognizers.Remove(existingTap);
+            }
+            var newTap = new TapGestureRecognizer();
+            newTap.Tapped += (sender, e) =>
+            {
+                if (sender is View v && v.AutomationId is { } aid)
+                {
+                    var parts = aid.Split('|');
+                    if (parts.Length == 2
+                        && int.TryParse(parts[0], out int r)
+                        && int.TryParse(parts[1], out int c))
+                    {
+                        OnCellTapped(r, c);
+                    }
                 }
             };
-            border.GestureRecognizers.Add(tap);
+            cell.GestureRecognizers.Add(newTap);
 
             if (interactive)
             {
-                SemanticProperties.SetHint(border, canSelectCell
+                SemanticProperties.SetHint(cell, canSelectCell
                     ? (cellSelected ? "Celda seleccionada" : "Toca para seleccionar")
                     : "Toca para editar");
             }
 
-            return border;
+            if (!_activeCells.Contains(cell))
+            {
+                _activeCells.Add(cell);
+            }
+
+            return cell;
         }
 
         // Default fixed-height mode: focusable Button for keyboard (Tab) navigation.
-        var button = new Button
+        View button;
+        if (recycledCell is Button btn)
         {
-            Text = cellText,
-            FontSize = 13,
-            TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary,
-            BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
-            BorderWidth = cellFocused ? 2 : 0,
-            BorderColor = cellFocused ? ThemeColors.FocusHalo : Colors.Transparent,
-            Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0),
-            HorizontalOptions = LayoutOptions.Fill,
-            VerticalOptions = LayoutOptions.Center,
-        };
+            button = btn;
+            btn.Text = cellText;
+            btn.TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary;
+            btn.BackgroundColor = cellSelected ? ThemeColors.SelectionContainer : Colors.Transparent;
+            btn.BorderWidth = cellFocused ? 2 : 0;
+            btn.BorderColor = cellFocused ? ThemeColors.FocusHalo : Colors.Transparent;
+            btn.Padding = SelectionUnit == GridSelectionUnit.Cell ? new Thickness(6, 2) : new Thickness(0);
+            btn.HorizontalOptions = LayoutOptions.Fill;
+            btn.VerticalOptions = LayoutOptions.Center;
+        }
+        else
+        {
+            button = new Button
+            {
+                FontSize = 13,
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Center,
+            };
+        }
 
-        int capturedRowB = pageIndex;
-        int capturedColumnB = columnIndex;
-        button.Clicked += (_, _) =>
-        {
-            if (EditMode == GridEditMode.Cell && CanEditCell(capturedRowB, capturedColumnB))
-            {
-                BeginEdit(capturedRowB, capturedColumnB);
-            }
-            else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
-            {
-                OnCellTapped(capturedRowB, capturedColumnB);
-            }
-        };
-        button.Focused += (_, _) =>
-        {
-            FocusedRow = capturedRowB;
-            FocusedColumn = capturedColumnB;
-        };
-        button.Unfocused += (_, _) =>
-        {
-            if (FocusedRow == capturedRowB && FocusedColumn == capturedColumnB)
-            {
-                FocusedRow = -1;
-                FocusedColumn = -1;
-            }
-        };
+        Button btnCell = (Button)button;
+        btnCell.Text = cellText;
+        btnCell.TextColor = cellSelected || rowSelected ? ThemeColors.SelectionOnContainer : ThemeColors.OnSurfacePrimary;
+        btnCell.AutomationId = $"{pageIndex}|{columnIndex}";
+
+        // Re-subscribe instance handlers (recycled cells had them removed in RecycleCell).
+        btnCell.Clicked -= OnCellClicked;
+        btnCell.Clicked += OnCellClicked;
+        btnCell.Focused -= OnCellFocused;
+        btnCell.Focused += OnCellFocused;
+        btnCell.Unfocused -= OnCellUnfocused;
+        btnCell.Unfocused += OnCellUnfocused;
 
         if (interactive)
         {
-            SemanticProperties.SetHint(button, canSelectCell
+            SemanticProperties.SetHint(btnCell, canSelectCell
                 ? (cellSelected ? "Celda seleccionada" : "Toca para seleccionar")
                 : "Toca para editar");
         }
 
-        return button;
+        if (!_activeCells.Contains(btnCell))
+        {
+            _activeCells.Add(btnCell);
+        }
+
+        return btnCell;
     }
 
     private View BuildEditor(ColumnDefinitionModel column, int pageIndex, int columnIndex)
@@ -2947,6 +2991,95 @@ public class DataGrid : ContentView
         _editingProposedValue = null;
         _editingText = string.Empty;
         _editingBool = false;
+    }
+
+    // Cell recycling helpers
+    private View? GetRecycledCell()
+    {
+        return _recycledCells.Count > 0 ? _recycledCells.Pop() : null;
+    }
+
+    private void RecycleCell(View cell)
+    {
+        if (cell is Button btn)
+        {
+            btn.Clicked -= OnCellClicked;
+            btn.Focused -= OnCellFocused;
+            btn.Unfocused -= OnCellUnfocused;
+        }
+        else if (cell is Border bdr)
+        {
+            var taps = bdr.GestureRecognizers.OfType<TapGestureRecognizer>().ToList();
+            foreach (var tap in taps)
+            {
+                bdr.GestureRecognizers.Remove(tap);
+            }
+        }
+
+        cell.AutomationId = null;
+        cell.BackgroundColor = Colors.Transparent;
+        _recycledCells.Push(cell);
+    }
+
+    private void OnCellClicked(object? sender, EventArgs e)
+    {
+        if (sender is not View view || view.AutomationId is not { } id)
+        {
+            return;
+        }
+
+        var parts = id.Split('|');
+        if (parts.Length != 2
+            || !int.TryParse(parts[0], out int row)
+            || !int.TryParse(parts[1], out int column))
+        {
+            return;
+        }
+
+        if (EditMode == GridEditMode.Cell && CanEditCell(row, column))
+        {
+            BeginEdit(row, column);
+        }
+        else if (SelectionUnit == GridSelectionUnit.Cell && SelectionMode != CoreSelectionMode.None)
+        {
+            OnCellTapped(row, column);
+        }
+    }
+
+    private void OnCellFocused(object? sender, FocusEventArgs e)
+    {
+        if (sender is not View view || view.AutomationId is not { } id)
+        {
+            return;
+        }
+
+        var parts = id.Split('|');
+        if (parts.Length == 2
+            && int.TryParse(parts[0], out int row)
+            && int.TryParse(parts[1], out int column))
+        {
+            FocusedRow = row;
+            FocusedColumn = column;
+        }
+    }
+
+    private void OnCellUnfocused(object? sender, FocusEventArgs e)
+    {
+        if (sender is not View view || view.AutomationId is not { } id)
+        {
+            return;
+        }
+
+        var parts = id.Split('|');
+        if (parts.Length == 2
+            && int.TryParse(parts[0], out int row)
+            && int.TryParse(parts[1], out int column)
+            && FocusedRow == row
+            && FocusedColumn == column)
+        {
+            FocusedRow = -1;
+            FocusedColumn = -1;
+        }
     }
 
     private void ClearCellError(int row, int col)
