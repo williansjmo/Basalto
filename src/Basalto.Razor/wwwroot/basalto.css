@@ -1820,7 +1820,7 @@
       box-shadow var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);
   }
 
-  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle__track) {
+  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle:not(:checked) + .bsl-toggle__track) {
     --_bsl-toggle-track: var(--bsl-toggleswitch-track-off-hover);
   }
 
@@ -1832,12 +1832,12 @@
     --_bsl-toggle-track: var(--bsl-toggleswitch-track-on);
   }
 
-  :where(.bsl-toggle:checked + .bsl-toggle__track:hover) {
+  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle:checked + .bsl-toggle__track) {
     --_bsl-toggle-track: var(--bsl-toggleswitch-track-on-hover);
   }
 
   :where(.bsl-toggle:checked + .bsl-toggle__track .bsl-toggle__thumb) {
-    transform: translate(calc(var(--bsl-toggleswitch-track-width-md) - var(--bsl-toggleswitch-thumb-size-md) - var(--bsl-space-2)), -50%);
+    transform: translateX(calc(var(--bsl-toggleswitch-track-width-md) - var(--bsl-toggleswitch-thumb-size-md) - (var(--bsl-space-2) * 2)));
   }
 
   :where(.bsl-toggle__track--sm) {
@@ -1852,7 +1852,7 @@
   }
 
   :where(.bsl-toggle:checked + .bsl-toggle__track--sm .bsl-toggle__thumb) {
-    transform: translate(calc(var(--bsl-toggleswitch-track-width-sm) - var(--bsl-toggleswitch-thumb-size-sm) - var(--bsl-space-2)), -50%);
+    transform: translateX(calc(var(--bsl-toggleswitch-track-width-sm) - var(--bsl-toggleswitch-thumb-size-sm) - (var(--bsl-space-2) * 2)));
   }
 
   :where(.bsl-toggle__track--lg) {
@@ -1867,7 +1867,7 @@
   }
 
   :where(.bsl-toggle:checked + .bsl-toggle__track--lg .bsl-toggle__thumb) {
-    transform: translate(calc(var(--bsl-toggleswitch-track-width-lg) - var(--bsl-toggleswitch-thumb-size-lg) - var(--bsl-space-2)), -50%);
+    transform: translateX(calc(var(--bsl-toggleswitch-track-width-lg) - var(--bsl-toggleswitch-thumb-size-lg) - (var(--bsl-space-2) * 2)));
   }
 
   :where(.bsl-toggle):disabled + .bsl-toggle__track {

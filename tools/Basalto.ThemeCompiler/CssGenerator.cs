@@ -830,7 +830,7 @@ internal static class CssGenerator
         builder.Append("      transform var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard),\n");
         builder.Append("      box-shadow var(--bsl-motion-duration-fast) var(--bsl-motion-ease-standard);\n");
         builder.Append("  }\n\n");
-        builder.Append("  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle__track) {\n");
+        builder.Append("  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle:not(:checked) + .bsl-toggle__track) {\n");
         builder.Append("    --_bsl-toggle-track: var(--bsl-toggleswitch-track-off-hover);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle:focus-visible + .bsl-toggle__track) {\n");
@@ -839,11 +839,11 @@ internal static class CssGenerator
         builder.Append("  :where(.bsl-toggle:checked + .bsl-toggle__track) {\n");
         builder.Append("    --_bsl-toggle-track: var(--bsl-toggleswitch-track-on);\n");
         builder.Append("  }\n\n");
-        builder.Append("  :where(.bsl-toggle:checked + .bsl-toggle__track:hover) {\n");
+        builder.Append("  :where(.bsl-toggle-wrapper:hover:not(:has(:disabled)) .bsl-toggle:checked + .bsl-toggle__track) {\n");
         builder.Append("    --_bsl-toggle-track: var(--bsl-toggleswitch-track-on-hover);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle:checked + .bsl-toggle__track .bsl-toggle__thumb) {\n");
-        builder.Append("    transform: translate(calc(var(--bsl-toggleswitch-track-width-md) - var(--bsl-toggleswitch-thumb-size-md) - var(--bsl-space-2)), -50%);\n");
+        builder.Append("    transform: translateX(calc(var(--bsl-toggleswitch-track-width-md) - var(--bsl-toggleswitch-thumb-size-md) - (var(--bsl-space-2) * 2)));\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle__track--sm) {\n");
         builder.Append("    inline-size: var(--bsl-toggleswitch-track-width-sm);\n");
@@ -855,7 +855,7 @@ internal static class CssGenerator
         builder.Append("    left: var(--bsl-space-2);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle:checked + .bsl-toggle__track--sm .bsl-toggle__thumb) {\n");
-        builder.Append("    transform: translate(calc(var(--bsl-toggleswitch-track-width-sm) - var(--bsl-toggleswitch-thumb-size-sm) - var(--bsl-space-2)), -50%);\n");
+        builder.Append("    transform: translateX(calc(var(--bsl-toggleswitch-track-width-sm) - var(--bsl-toggleswitch-thumb-size-sm) - (var(--bsl-space-2) * 2)));\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle__track--lg) {\n");
         builder.Append("    inline-size: var(--bsl-toggleswitch-track-width-lg);\n");
@@ -867,7 +867,7 @@ internal static class CssGenerator
         builder.Append("    left: var(--bsl-space-2);\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle:checked + .bsl-toggle__track--lg .bsl-toggle__thumb) {\n");
-        builder.Append("    transform: translate(calc(var(--bsl-toggleswitch-track-width-lg) - var(--bsl-toggleswitch-thumb-size-lg) - var(--bsl-space-2)), -50%);\n");
+        builder.Append("    transform: translateX(calc(var(--bsl-toggleswitch-track-width-lg) - var(--bsl-toggleswitch-thumb-size-lg) - (var(--bsl-space-2) * 2)));\n");
         builder.Append("  }\n\n");
         builder.Append("  :where(.bsl-toggle):disabled + .bsl-toggle__track {\n");
         builder.Append("    --_bsl-toggle-track: var(--bsl-toggleswitch-track-disabled);\n");
