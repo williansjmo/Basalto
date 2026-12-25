@@ -1,12 +1,16 @@
 @{
     string theme = ViewData["Theme"] as string ?? "system";
+    string title = ViewData["Title"] as string ?? "Inicio";
+    string fullTitle = title.Contains("Galería de Basalto", StringComparison.Ordinal)
+        ? title
+        : $"{title} - Galería de Basalto";
 }
 <!DOCTYPE html>
 <html lang="es" data-bsl-theme="@theme">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Galería de Basalto</title>
+    <title>@fullTitle</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/_content/Basalto.Razor/basalto.css" />
     <link rel="stylesheet" href="~/app.css" asp-append-version="true" />
@@ -26,7 +30,16 @@
         </aside>
         <div class="gallery-content">
             <header class="gallery-header">
-                <p class="gallery-header__copy">Controles accesibles, temas y ejemplos en vivo. Tema activo: <code>@theme</code>.</p>
+                <p class="gallery-header__copy">Controles accesibles, temas y ejemplos en vivo.</p>
+                <label class="gallery-theme">
+                    <span>Tema</span>
+                    <select aria-label="Tema" onchange="var u=new URL(window.location.href);u.searchParams.set('theme',this.value);window.location.assign(u.toString());">
+                        @foreach (GalleryTheme item in GalleryCatalog.Themes)
+                        {
+                            <option value="@item.Value" selected="@(string.Equals(item.Value, theme, StringComparison.Ordinal))">@item.Label</option>
+                        }
+                    </select>
+                </label>
             </header>
             <main id="main-content">
                 @RenderBody()

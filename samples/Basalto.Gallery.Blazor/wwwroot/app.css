@@ -13,17 +13,18 @@ body {
   background: var(--bsl-color-surface-base);
 }
 
-a {
+a:not([class]) {
   color: var(--bsl-color-accent-default);
 }
 
-a:hover {
+a:not([class]):hover {
   color: var(--bsl-color-accent-hover);
 }
 
-a:focus-visible,
-select:focus-visible,
-button:focus-visible {
+a:not([class]):focus-visible,
+select:not([class]):focus-visible,
+button:not([class]):focus-visible,
+.gallery-brand:focus-visible {
   outline: var(--bsl-focus-ring-width) solid var(--bsl-color-focus-ring);
   outline-offset: var(--bsl-focus-ring-offset);
   border-radius: var(--bsl-radius-sm);

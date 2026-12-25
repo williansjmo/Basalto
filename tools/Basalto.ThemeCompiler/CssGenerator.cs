@@ -1932,8 +1932,9 @@ internal static class CssGenerator
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.75em;
-    line-height: 1;
+    inline-size: 12px;
+    block-size: 12px;
+    flex: none;
   }
 
   :where(.bsl-treeview__expander-placeholder) {
@@ -3572,7 +3573,7 @@ internal static class CssGenerator
     text-align: end;
   }
 
-  :where(.bsl-datagrid__sort) {
+  .bsl-datagrid .bsl-datagrid__sort {
     display: inline-flex;
     align-items: center;
     gap: var(--bsl-space-4);
@@ -3593,7 +3594,7 @@ internal static class CssGenerator
     justify-content: flex-end;
   }
 
-  :where(.bsl-datagrid__sort):hover {
+  .bsl-datagrid .bsl-datagrid__sort:hover {
     color: var(--bsl-color-accent-default);
   }
 

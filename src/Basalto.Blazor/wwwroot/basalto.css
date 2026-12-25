@@ -420,7 +420,7 @@
     --bsl-grid-edit-error-surface: var(--bsl-color-danger-container);
     --bsl-grid-edit-error-border: var(--bsl-color-grid-cell-error-border);
     --bsl-grid-edit-error-text: var(--bsl-color-grid-cell-error-text);
-    --bsl-grid-viewport-max-height: 23.75rem;
+    --bsl-grid-viewport-max-height: 25.25rem;
     --bsl-pagination-gap: var(--bsl-space-4);
     --bsl-pagination-padding-block: var(--bsl-space-8);
     --bsl-pagination-padding-inline: var(--bsl-space-12);
@@ -2823,8 +2823,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.75em;
-    line-height: 1;
+    inline-size: 12px;
+    block-size: 12px;
+    flex: none;
   }
 
   :where(.bsl-treeview__expander-placeholder) {
@@ -4161,7 +4162,7 @@
     text-align: end;
   }
 
-  :where(.bsl-datagrid__sort) {
+  .bsl-datagrid .bsl-datagrid__sort {
     display: inline-flex;
     align-items: center;
     gap: var(--bsl-space-4);
@@ -4182,7 +4183,7 @@
     justify-content: flex-end;
   }
 
-  :where(.bsl-datagrid__sort):hover {
+  .bsl-datagrid .bsl-datagrid__sort:hover {
     color: var(--bsl-color-accent-default);
   }
 

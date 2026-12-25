@@ -63,6 +63,6 @@ public class SparklinePageModel : PageModel
 
     private SparklineLayoutOptions LineOptions => new(SparklineKind.Line, strokeWidth: 2);
     private SparklineLayoutOptions AreaOptions => new(SparklineKind.Area, strokeWidth: 2);
-    private SparklineLayoutOptions ColumnOptions => new(SparklineKind.Column, strokeWidth: 0, barGapRatio: 0.2);
+    private SparklineLayoutOptions ColumnOptions => new(SparklineKind.Column, barGapRatio: 0.2);
     private SparklineLayoutOptions ThickLineOptions => new(SparklineKind.Line, strokeWidth: 3);
 }

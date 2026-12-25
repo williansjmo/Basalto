@@ -16,7 +16,9 @@
              class="bsl-treeview__node" tabindex="0">
             <div class="bsl-treeview__node-indent" style="margin-left:16px">
                 <button type="button" class="bsl-treeview__expander" aria-label="Contraer">
-                    <span class="bsl-treeview__expander-icon" aria-hidden="true">▾</span>
+                    <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3.5 6L8 10.5L12.5 6" />
+                    </svg>
                 </button>
                 <span class="bsl-treeview__label">Raíz</span>
             </div>
@@ -25,22 +27,24 @@
                      class="bsl-treeview__node" tabindex="-1">
                     <div class="bsl-treeview__node-indent" style="margin-left:32px">
                         <button type="button" class="bsl-treeview__expander" aria-label="Contraer">
-                            <span class="bsl-treeview__expander-icon" aria-hidden="true">▾</span>
+                            <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M3.5 6L8 10.5L12.5 6" />
+                            </svg>
                         </button>
                         <span class="bsl-treeview__label">Proyecto A</span>
                     </div>
                     <div class="bsl-treeview__children" role="group">
-                        <div role="treeitem" aria-expanded="false" aria-selected="false" aria-level="3"
+                        <div role="treeitem" aria-selected="false" aria-level="3"
                              class="bsl-treeview__node" tabindex="-1">
                             <div class="bsl-treeview__node-indent" style="margin-left:48px">
-                                <span class="bsl-treeview__expander-placeholder" />
+                                <span class="bsl-treeview__expander-placeholder"></span>
                                 <span class="bsl-treeview__label">Diseño</span>
                             </div>
                         </div>
-                        <div role="treeitem" aria-expanded="false" aria-selected="false" aria-level="3"
+                        <div role="treeitem" aria-selected="false" aria-level="3"
                              class="bsl-treeview__node" tabindex="-1">
                             <div class="bsl-treeview__node-indent" style="margin-left:48px">
-                                <span class="bsl-treeview__expander-placeholder" />
+                                <span class="bsl-treeview__expander-placeholder"></span>
                                 <span class="bsl-treeview__label">Desarrollo</span>
                             </div>
                         </div>
@@ -50,7 +54,9 @@
                      class="bsl-treeview__node" tabindex="-1">
                     <div class="bsl-treeview__node-indent" style="margin-left:32px">
                         <button type="button" class="bsl-treeview__expander" aria-label="Expandir">
-                            <span class="bsl-treeview__expander-icon" aria-hidden="true">▸</span>
+                            <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M6 3.5L10.5 8L6 12.5" />
+                            </svg>
                         </button>
                         <span class="bsl-treeview__label">Proyecto B</span>
                     </div>
@@ -58,6 +64,7 @@
             </div>
         </div>
     </div>
+    <p class="gallery-demo__status">Nodo seleccionado: ninguno</p>
 </section>
 
 <section class="gallery-demo__section" aria-labelledby="treeview-desactivado">
@@ -67,9 +74,51 @@
              class="bsl-treeview__node bsl-treeview__node--disabled" tabindex="-1">
             <div class="bsl-treeview__node-indent" style="margin-left:16px">
                 <button type="button" class="bsl-treeview__expander" disabled aria-label="Contraer">
-                    <span class="bsl-treeview__expander-icon" aria-hidden="true">▾</span>
+                    <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3.5 6L8 10.5L12.5 6" />
+                    </svg>
                 </button>
                 <span class="bsl-treeview__label">Raíz</span>
+            </div>
+            <div class="bsl-treeview__children" role="group">
+                <div role="treeitem" aria-expanded="true" aria-selected="false" aria-level="2"
+                     class="bsl-treeview__node bsl-treeview__node--disabled" tabindex="-1">
+                    <div class="bsl-treeview__node-indent" style="margin-left:32px">
+                        <button type="button" class="bsl-treeview__expander" disabled aria-label="Contraer">
+                            <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M3.5 6L8 10.5L12.5 6" />
+                            </svg>
+                        </button>
+                        <span class="bsl-treeview__label">Proyecto A</span>
+                    </div>
+                    <div class="bsl-treeview__children" role="group">
+                        <div role="treeitem" aria-selected="false" aria-level="3"
+                             class="bsl-treeview__node bsl-treeview__node--disabled" tabindex="-1">
+                            <div class="bsl-treeview__node-indent" style="margin-left:48px">
+                                <span class="bsl-treeview__expander-placeholder"></span>
+                                <span class="bsl-treeview__label">Diseño</span>
+                            </div>
+                        </div>
+                        <div role="treeitem" aria-selected="false" aria-level="3"
+                             class="bsl-treeview__node bsl-treeview__node--disabled" tabindex="-1">
+                            <div class="bsl-treeview__node-indent" style="margin-left:48px">
+                                <span class="bsl-treeview__expander-placeholder"></span>
+                                <span class="bsl-treeview__label">Desarrollo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div role="treeitem" aria-expanded="false" aria-selected="false" aria-level="2"
+                     class="bsl-treeview__node bsl-treeview__node--disabled" tabindex="-1">
+                    <div class="bsl-treeview__node-indent" style="margin-left:32px">
+                        <button type="button" class="bsl-treeview__expander" disabled aria-label="Expandir">
+                            <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M6 3.5L10.5 8L6 12.5" />
+                            </svg>
+                        </button>
+                        <span class="bsl-treeview__label">Proyecto B</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

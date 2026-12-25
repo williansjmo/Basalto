@@ -15,7 +15,18 @@
                     aria-label="@(_isExpanded ? "Contraer" : "Expandir")"
                     @onclick="ToggleNode"
                     @onclick:stopPropagation="true">
-                <span class="bsl-treeview__expander-icon" aria-hidden="true">@(_isExpanded ? "\u25BE" : "\u25B8")</span>
+                @if (_isExpanded)
+                {
+                    <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3.5 6L8 10.5L12.5 6" />
+                    </svg>
+                }
+                else
+                {
+                    <svg class="bsl-treeview__expander-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M6 3.5L10.5 8L6 12.5" />
+                    </svg>
+                }
             </button>
         }
         else

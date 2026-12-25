@@ -3,6 +3,12 @@
 @{
     ViewData["Title"] = "ColorPicker - Galería de Basalto";
     ViewData["Theme"] = Model.Theme;
+    string[] swatches =
+    [
+        "#000000", "#FFFFFF", "#2D5BFF", "#1E46E0", "#0F1F5E",
+        "#9DB4FF", "#EEF2FF", "#0B0F17", "#7A8598", "#F5F6F8",
+        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27", "#12B76A",
+    ];
 }
 
 <p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 22</p>
@@ -13,16 +19,16 @@
     <h2 id="colorpicker-basic">Selector de color</h2>
     <div class="bsl-colorpicker-wrapper">
         <div class="bsl-colorpicker__body">
-            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-hidden="true"></div>
             <div class="bsl-colorpicker__controls">
                 <div class="bsl-colorpicker__hue">
-                    <input type="range" min="0" max="360" step="1" value="46" aria-label="Matiz" />
+                    <input type="range" min="0" max="360" step="1" value="225" aria-label="Matiz" />
                 </div>
                 <div class="bsl-colorpicker__swatches">
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" />
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#1E46E0" aria-label="#1E46E0" />
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#0F1F5E" aria-label="#0F1F5E" />
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#9DB4FF" aria-label="#9DB4FF" />
+                    @foreach (string swatch in swatches)
+                    {
+                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:@swatch" aria-label="@swatch"></button>
+                    }
                 </div>
                 <div class="bsl-colorpicker__input">
                     <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
@@ -30,23 +36,27 @@
             </div>
         </div>
     </div>
+    <p class="gallery-demo__status">Valor: #2D5BFF</p>
 </section>
 
 <section class="gallery-demo__section" aria-labelledby="colorpicker-label">
-    <h2 id="colorpicker-label">Con etiqueta y ayuda</h2>
+    <h2 id="colorpicker-label">Con etiqueta, ayuda y estado obligatorio</h2>
     <div class="bsl-colorpicker-wrapper">
-        <label class="bsl-colorpicker__label">Color principal</label>
+        <label class="bsl-colorpicker__label">Color principal <span class="bsl-colorpicker__required" aria-hidden="true">*</span></label>
         <div class="bsl-colorpicker__body">
-            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-hidden="true"></div>
             <div class="bsl-colorpicker__controls">
                 <div class="bsl-colorpicker__hue">
-                    <input type="range" min="0" max="360" step="1" value="46" aria-label="Matiz" />
+                    <input type="range" min="0" max="360" step="1" value="225" aria-label="Matiz" aria-required="true" />
                 </div>
                 <div class="bsl-colorpicker__swatches">
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" />
+                    @foreach (string swatch in swatches)
+                    {
+                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:@swatch" aria-label="@swatch"></button>
+                    }
                 </div>
                 <div class="bsl-colorpicker__input">
-                    <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
+                    <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color principal" aria-required="true" />
                 </div>
             </div>
         </div>
@@ -59,16 +69,19 @@
     <div class="bsl-colorpicker-wrapper">
         <label class="bsl-colorpicker__label">Color de acento</label>
         <div class="bsl-colorpicker__body">
-            <div class="bsl-colorpicker__preview" style="background-color:#FFFFFF" aria-label="Vista previa del color"></div>
+            <div class="bsl-colorpicker__preview bsl-colorpicker__preview--empty" aria-hidden="true"></div>
             <div class="bsl-colorpicker__controls">
                 <div class="bsl-colorpicker__hue">
-                    <input type="range" min="0" max="360" step="1" value="0" aria-label="Matiz" />
+                    <input type="range" min="0" max="360" step="1" value="210" aria-label="Matiz" aria-invalid="true" />
                 </div>
                 <div class="bsl-colorpicker__swatches">
-                    <button type="button" class="bsl-colorpicker__swatch" style="background-color:#FFFFFF" aria-label="#FFFFFF" />
+                    @foreach (string swatch in swatches)
+                    {
+                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:@swatch" aria-label="@swatch"></button>
+                    }
                 </div>
                 <div class="bsl-colorpicker__input">
-                    <input type="text" maxlength="7" value="" placeholder="#2D5BFF" aria-label="Color hexadecimal" />
+                    <input type="text" maxlength="7" value="" placeholder="#2D5BFF" aria-label="Color de acento" aria-invalid="true" />
                 </div>
             </div>
         </div>
@@ -82,13 +95,16 @@
         <div class="bsl-colorpicker-wrapper">
             <label class="bsl-colorpicker__label">Desactivado</label>
             <div class="bsl-colorpicker__body">
-                <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-label="Vista previa del color"></div>
+                <div class="bsl-colorpicker__preview" style="background-color:#2D5BFF" aria-hidden="true"></div>
                 <div class="bsl-colorpicker__controls">
                     <div class="bsl-colorpicker__hue">
-                        <input type="range" min="0" max="360" step="1" value="46" disabled aria-label="Matiz" />
+                        <input type="range" min="0" max="360" step="1" value="225" disabled aria-label="Matiz" />
                     </div>
                     <div class="bsl-colorpicker__swatches">
-                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:#2D5BFF" aria-label="#2D5BFF" disabled />
+                        @foreach (string swatch in swatches)
+                        {
+                            <button type="button" class="bsl-colorpicker__swatch" style="background-color:@swatch" aria-label="@swatch" disabled></button>
+                        }
                     </div>
                     <div class="bsl-colorpicker__input">
                         <input type="text" maxlength="7" value="#2D5BFF" placeholder="#2D5BFF" aria-label="Color hexadecimal" disabled />
@@ -99,16 +115,19 @@
         <div class="bsl-colorpicker-wrapper">
             <label class="bsl-colorpicker__label">Solo lectura</label>
             <div class="bsl-colorpicker__body">
-                <div class="bsl-colorpicker__preview" style="background-color:#1E46E0" aria-label="Vista previa del color"></div>
+                <div class="bsl-colorpicker__preview" style="background-color:#1E46E0" aria-hidden="true"></div>
                 <div class="bsl-colorpicker__controls">
                     <div class="bsl-colorpicker__hue">
                         <input type="range" min="0" max="360" step="1" value="225" disabled aria-label="Matiz" />
                     </div>
                     <div class="bsl-colorpicker__swatches">
-                        <button type="button" class="bsl-colorpicker__swatch" style="background-color:#1E46E0" aria-label="#1E46E0" disabled />
+                        @foreach (string swatch in swatches)
+                        {
+                            <button type="button" class="bsl-colorpicker__swatch" style="background-color:@swatch" aria-label="@swatch" disabled></button>
+                        }
                     </div>
                     <div class="bsl-colorpicker__input">
-                        <input type="text" maxlength="7" value="#1E46E0" placeholder="#2D5BFF" aria-label="Color hexadecimal" disabled />
+                        <input type="text" maxlength="7" value="#1E46E0" placeholder="#2D5BFF" aria-label="Color hexadecimal" readonly />
                     </div>
                 </div>
             </div>
