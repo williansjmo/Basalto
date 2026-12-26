@@ -64,14 +64,27 @@ public sealed class WpfAssetsTests
         string controlsPath = Path.Combine(FindRepositoryRoot(), "src", "Basalto.Wpf", "Themes", "Controls.xaml");
         string text = File.ReadAllText(controlsPath);
 
-        // StaticResource cannot see sibling merged dictionaries at load time (Light.xaml + Controls.xaml).
-        Assert.DoesNotContain("{StaticResource Basalto", text, StringComparison.Ordinal);
-
         XDocument controls = XDocument.Parse(text);
+        HashSet<string> localKeys = controls.Root!.Elements()
+            .Select(element => (string?)element.Attribute(Xaml + "Key"))
+            .Where(key => key is not null)
+            .Select(key => key!)
+            .ToHashSet(StringComparer.Ordinal);
+
+        // StaticResource cannot see sibling merged dictionaries at load time (Light.xaml + Controls.xaml),
+        // but it can resolve keys defined earlier in this same dictionary (inline button/tab/slider styles).
+        string[] invalidStatic = Regex.Matches(text, @"\{StaticResource\s+(Basalto[A-Za-z0-9]+)\}")
+            .Select(match => match.Groups[1].Value)
+            .Where(key => !localKeys.Contains(key))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        Assert.True(invalidStatic.Length == 0, $"StaticResource theme references found: {string.Join(", ", invalidStatic)}");
+
         HashSet<string> references = controls
             .Descendants()
             .SelectMany(element => element.Attributes())
             .SelectMany(attribute => ResourceReference.Matches(attribute.Value).Select(match => match.Groups[1].Value))
+            .Where(key => !localKeys.Contains(key))
             .ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(references);
 
