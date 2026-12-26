@@ -23,6 +23,7 @@
     <Project Path="tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj" />
     <Project Path="tests/Basalto.Rendering.Tests/Basalto.Rendering.Tests.csproj" />
     <Project Path="tests/Basalto.Templates.Tests/Basalto.Templates.Tests.csproj" />
+    <Project Path="tests/Basalto.Wpf.Tests/Basalto.Wpf.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Basalto.ThemeCompiler/Basalto.ThemeCompiler.csproj" />
