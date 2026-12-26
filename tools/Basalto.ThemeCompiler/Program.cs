@@ -11,6 +11,7 @@ internal static class Program
     private const string RazorCssPath = "src/Basalto.Razor/wwwroot/basalto.css";
     private const string BlazorManifestPath = "src/Basalto.Blazor/wwwroot/basalto.manifest.json";
     private const string RazorManifestPath = "src/Basalto.Razor/wwwroot/basalto.manifest.json";
+    private const string RenderingVisualSpecsPath = "src/Basalto.Rendering/Generated/VisualSpecs.g.cs";
 
     public static int Main(string[] args)
     {
@@ -96,6 +97,8 @@ internal static class Program
         {
             outputs[path] = content;
         }
+
+        outputs[RenderingVisualSpecsPath] = VisualSpecsGenerator.Generate(source);
 
         return outputs;
     }

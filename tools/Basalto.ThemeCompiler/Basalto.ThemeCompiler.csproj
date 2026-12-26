@@ -17,6 +17,19 @@
     <Compile Include="..\..\src\Basalto.Core\Theming\BasaltoColor.cs" Link="Shared\BasaltoColor.cs" />
     <Compile Include="..\..\src\Basalto.Core\Theming\Contrast.cs" Link="Shared\Contrast.cs" />
     <Compile Include="..\..\src\Basalto.Core\Theming\ThemeVariant.cs" Link="Shared\ThemeVariant.cs" />
+    <!--
+      Visual specification data types are shared by source link with Basalto.Rendering so the compiler can
+      load, validate and emit them without taking a build dependency on the rendering project.
+    -->
+    <Compile Include="..\..\src\Basalto.Rendering\TokenRef.cs" Link="Shared\Visual\TokenRef.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\VisualState.cs" Link="Shared\Visual\VisualState.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\VisualStateLayer.cs" Link="Shared\Visual\VisualStateLayer.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\StateSpec.cs" Link="Shared\Visual\StateSpec.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\SizeSpec.cs" Link="Shared\Visual\SizeSpec.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\FocusRingSpec.cs" Link="Shared\Visual\FocusRingSpec.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\PartsSpec.cs" Link="Shared\Visual\PartsSpec.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\MotionSpec.cs" Link="Shared\Visual\MotionSpec.cs" />
+    <Compile Include="..\..\src\Basalto.Rendering\VisualSpec.cs" Link="Shared\Visual\VisualSpec.cs" />
   </ItemGroup>
 
 </Project>

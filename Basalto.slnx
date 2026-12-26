@@ -12,6 +12,7 @@
     <Project Path="src/Basalto.Blazor.Hybrid/Basalto.Blazor.Hybrid.csproj" />
     <Project Path="src/Basalto.Core/Basalto.Core.csproj" />
     <Project Path="src/Basalto.Maui/Basalto.Maui.csproj" />
+    <Project Path="src/Basalto.Rendering/Basalto.Rendering.csproj" />
     <Project Path="src/Basalto.Razor/Basalto.Razor.csproj" />
     <Project Path="src/Basalto.Templates/Basalto.Templates.csproj" />
     <Project Path="src/Basalto.WinForms/Basalto.WinForms.csproj" />
@@ -20,6 +21,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Basalto.Blazor.Tests/Basalto.Blazor.Tests.csproj" />
     <Project Path="tests/Basalto.Core.Tests/Basalto.Core.Tests.csproj" />
+    <Project Path="tests/Basalto.Rendering.Tests/Basalto.Rendering.Tests.csproj" />
     <Project Path="tests/Basalto.Templates.Tests/Basalto.Templates.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

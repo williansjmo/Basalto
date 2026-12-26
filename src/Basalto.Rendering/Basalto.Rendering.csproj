@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Basalto.Rendering</AssemblyName>
+    <RootNamespace>Basalto.Rendering</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Basalto.Rendering</PackageId>
+    <Title>Basalto Shared Rendering Core</Title>
+    <Description>Shared neutral display list, state/style resolver and visual builders for Basalto native hosts. Depends only on Basalto.Core, zero third-party dependencies. Internal API consumed by WPF, Windows Forms and MAUI adapters via InternalsVisibleTo.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Friends: native hosts and their test projects may consume the internal visual API.
+  -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Basalto.Wpf</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Basalto.WinForms</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Basalto.Maui</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Basalto.Rendering.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

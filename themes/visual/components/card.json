@@ -1,0 +1,85 @@
+{
+  "name": "card",
+  "radius": "{radius.lg}",
+  "borderWidth": 1,
+  "borderToken": "{color.border.hairline}",
+  "focusRing": {
+    "width": "{focus.ringWidth}",
+    "offset": "{focus.ringOffset}",
+    "token": "{color.focus.ring}"
+  },
+  "sizes": {
+    "md": {
+      "paddingInline": 16,
+      "paddingBlock": 16,
+      "fontSize": "{font.size.body}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.relaxed}",
+      "gap": 12
+    }
+  },
+  "parts": {
+    "label": {
+      "fontSize": "{font.size.body}",
+      "fontWeight": 600,
+      "lineHeight": "{font.lineHeight.tight}",
+      "color": "{color.onSurface.primary}",
+      "opacity": 1
+    },
+    "field": {
+      "surface": "{color.surface.raised}",
+      "border": "{color.border.hairline}",
+      "borderWidth": 1,
+      "radius": "{radius.lg}",
+      "paddingInline": 16,
+      "paddingBlock": 16
+    },
+    "icon": {
+      "name": null,
+      "size": 20,
+      "stroke": 2,
+      "color": "{color.onSurface.secondary}",
+      "opacity": 1
+    }
+  },
+  "states": {
+    "default": {
+      "surface": "{color.surface.raised}",
+      "border": "{color.border.hairline}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "elevation.1",
+      "opacity": 1
+    },
+    "hover": {
+      "surface": "{color.surface.raised}",
+      "border": "{color.border.subtle}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "hover",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "elevation.2",
+      "opacity": 1
+    },
+    "disabled": {
+      "surface": "{color.surface.sunken}",
+      "border": "{color.border.hairline}",
+      "label": "{color.onSurface.disabled}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.disabled}",
+      "shadow": "none",
+      "opacity": 1
+    }
+  },
+  "icon": {
+    "name": null,
+    "size": 20,
+    "stroke": 2,
+    "color": "{color.onSurface.secondary}",
+    "opacity": 1
+  },
+  "motion": {
+    "duration": "{motion.duration.normal}",
+    "ease": "{motion.ease.standard}"
+  }
+}

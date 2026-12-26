@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Basalto visual component specification",
+  "description": "Source of truth for the visual appearance of a single Basalto control. Values are numbers, literal strings or token references in the form {ruta.del.token} resolved against themes/primitives.json, themes/semantic.*.json and themes/components.json.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Stable kebab-case component identifier (matches a key in themes/components.json).",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "sizes": {
+      "type": "object",
+      "description": "Per-size geometry and typography. Keys are sm, md and lg; all are optional.",
+      "properties": {
+        "sm": { "$ref": "#/$defs/sizeSpec" },
+        "md": { "$ref": "#/$defs/sizeSpec" },
+        "lg": { "$ref": "#/$defs/sizeSpec" }
+      },
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "string",
+      "description": "Corner radius token reference, for example {radius.md}, or a literal number in DIP."
+    },
+    "borderWidth": {
+      "type": "number",
+      "description": "Default border stroke width in DIP. Must be zero or greater."
+    },
+    "borderToken": {
+      "type": "string",
+      "description": "Default border color token reference."
+    },
+    "focusRing": {
+      "$ref": "#/$defs/focusRing",
+      "description": "Focus ring width, offset and color token."
+    },
+    "parts": {
+      "type": "object",
+      "description": "Named visual parts of the component (label, field, icon, helper, error, counter).",
+      "properties": {
+        "label": { "$ref": "#/$defs/textPart" },
+        "field": { "$ref": "#/$defs/fieldPart" },
+        "icon": { "$ref": "#/$defs/iconPart" },
+        "helper": { "$ref": "#/$defs/textPart" },
+        "error": { "$ref": "#/$defs/textPart" },
+        "counter": { "$ref": "#/$defs/textPart" }
+      },
+      "additionalProperties": false
+    },
+    "states": {
+      "type": "object",
+      "description": "Visual appearance per interaction state.",
+      "properties": {
+        "default": { "$ref": "#/$defs/state" },
+        "hover": { "$ref": "#/$defs/state" },
+        "pressed": { "$ref": "#/$defs/state" },
+        "focusVisible": { "$ref": "#/$defs/state" },
+        "disabled": { "$ref": "#/$defs/state" },
+        "readOnly": { "$ref": "#/$defs/state" },
+        "error": { "$ref": "#/$defs/state" },
+        "checked": { "$ref": "#/$defs/state" },
+        "indeterminate": { "$ref": "#/$defs/state" },
+        "selected": { "$ref": "#/$defs/state" },
+        "loading": { "$ref": "#/$defs/state" }
+      },
+      "additionalProperties": false
+    },
+    "variants": {
+      "type": "object",
+      "description": "Named style variants (for example primary, secondary, outline, ghost, danger). Each variant overrides states.",
+      "additionalProperties": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "icon": {
+      "$ref": "#/$defs/iconPart",
+      "description": "Default icon used by the component when no part-specific icon is defined."
+    },
+    "motion": {
+      "$ref": "#/$defs/motion",
+      "description": "Default transition duration and easing for state changes."
+    }
+  },
+  "$defs": {
+    "sizeSpec": {
+      "type": "object",
+      "properties": {
+        "height": { "type": "number", "description": "Control height in DIP." },
+        "minHeight": { "type": "number" },
+        "paddingInline": { "type": "number", "description": "Horizontal padding in DIP." },
+        "paddingBlock": { "type": "number", "description": "Vertical padding in DIP." },
+        "fontSize": { "type": "string", "description": "Font size token reference or literal number in DIP." },
+        "fontWeight": { "type": "number", "description": "Font weight (400/500/600/700)." },
+        "lineHeight": { "type": "string", "description": "Line height token reference or literal number." },
+        "iconSize": { "type": "number", "description": "Default icon size in DIP." },
+        "gap": { "type": "number", "description": "Gap between parts in DIP." }
+      },
+      "additionalProperties": false
+    },
+    "focusRing": {
+      "type": "object",
+      "required": ["width", "token"],
+      "properties": {
+        "width": { "type": "string", "description": "Focus ring width token reference or literal number in DIP." },
+        "offset": { "type": "string", "description": "Focus ring offset token reference or literal number in DIP." },
+        "token": { "type": "string", "description": "Focus ring color token reference." }
+      },
+      "additionalProperties": false
+    },
+    "textPart": {
+      "type": "object",
+      "properties": {
+        "fontSize": { "type": "string" },
+        "fontWeight": { "type": "number" },
+        "lineHeight": { "type": "string" },
+        "color": { "type": "string", "description": "Text color token reference." },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "fieldPart": {
+      "type": "object",
+      "properties": {
+        "surface": { "type": "string", "description": "Background surface color token reference." },
+        "border": { "type": "string", "description": "Border color token reference." },
+        "borderWidth": { "type": "number" },
+        "radius": { "type": "string" },
+        "paddingInline": { "type": "number" },
+        "paddingBlock": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "iconPart": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Built-in icon name from IconCatalog, or null/absent for no icon." },
+        "size": { "type": "number", "description": "Icon size in DIP." },
+        "stroke": { "type": "number", "description": "Icon stroke width in DIP." },
+        "color": { "type": "string", "description": "Icon color token reference." },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "surface": { "type": "string", "description": "Background surface color token reference, or \"transparent\" for no fill." },
+        "border": { "type": "string", "description": "Border color token reference." },
+        "borderWidth": { "type": "number" },
+        "radius": { "type": "string" },
+        "label": { "type": "string", "description": "Label color token reference." },
+        "stateLayer": {
+          "type": "string",
+          "description": "Active state layer: none, hover, pressed, focus, dragged or disabledContainer.",
+          "enum": ["none", "hover", "pressed", "focus", "dragged", "disabledContainer"]
+        },
+        "stateContent": { "type": "string", "description": "Content color composited by the state layer." },
+        "shadow": { "type": "string", "description": "Elevation token reference, or \"none\"." },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "states": {
+          "type": "object",
+          "properties": {
+            "default": { "$ref": "#/$defs/state" },
+            "hover": { "$ref": "#/$defs/state" },
+            "pressed": { "$ref": "#/$defs/state" },
+            "focusVisible": { "$ref": "#/$defs/state" },
+            "disabled": { "$ref": "#/$defs/state" },
+            "readOnly": { "$ref": "#/$defs/state" },
+            "error": { "$ref": "#/$defs/state" },
+            "checked": { "$ref": "#/$defs/state" },
+            "indeterminate": { "$ref": "#/$defs/state" },
+            "selected": { "$ref": "#/$defs/state" },
+            "loading": { "$ref": "#/$defs/state" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "duration": { "type": "string", "description": "Motion duration token reference, for example {motion.duration.fast}." },
+        "ease": { "type": "string", "description": "Motion ease token reference, for example {motion.ease.standard}." }
+      },
+      "additionalProperties": false
+    }
+  }
+}
