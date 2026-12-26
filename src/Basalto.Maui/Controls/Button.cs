@@ -59,6 +59,7 @@ public class Button : Microsoft.Maui.Controls.Button
         Released += OnReleased;
         Focused += OnFocused;
         Unfocused += OnUnfocused;
+        PropertyChanged += OnButtonPropertyChanged;
     }
 
     /// <summary>Gets or sets the visual variant of the button.</summary>
@@ -88,6 +89,9 @@ public class Button : Microsoft.Maui.Controls.Button
         get => (ImageSource?)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
+
+    /// <summary>Gets whether the button is currently pressed.</summary>
+    protected bool IsPressedState => _pressed;
 
     /// <summary>Gets or sets whether the button shows a loading state and ignores input.</summary>
     public bool IsLoading
@@ -207,6 +211,19 @@ public class Button : Microsoft.Maui.Controls.Button
     private void OnUnfocused(object? sender, FocusEventArgs e)
     {
         ApplyTheme();
+    }
+
+    private void OnButtonPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            if (!IsEnabled)
+            {
+                _pressed = false;
+            }
+
+            ApplyTheme();
+        }
     }
 
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)

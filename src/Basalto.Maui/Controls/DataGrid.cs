@@ -166,7 +166,7 @@ public class DataGrid : ContentView
         nameof(RowHeight),
         typeof(double),
         typeof(DataGrid),
-        42d,
+        36d,
         propertyChanged: OnRowHeightChanged);
 
     /// <summary>Identifies the <see cref="RowHeightSelector"/> bindable property.</summary>
@@ -640,7 +640,7 @@ public class DataGrid : ContentView
         set => SetValue(VirtualizeProperty, value);
     }
 
-    /// <summary>Gets or sets the fixed row height in device-independent units used when <see cref="Virtualize"/> is enabled. Defaults to 40.</summary>
+    /// <summary>Gets or sets the fixed row height in device-independent units used when <see cref="Virtualize"/> is enabled. Defaults to 36.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is not a finite positive number.</exception>
     public double RowHeight
     {
@@ -1298,7 +1298,7 @@ public class DataGrid : ContentView
                 Text = column.Header + suffix,
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 13,
-                TextColor = ThemeColors.OnSurfacePrimary,
+                TextColor = ThemeColors.OnSurfaceSecondary,
                 LineBreakMode = LineBreakMode.TailTruncation,
                 BackgroundColor = Colors.Transparent,
             };

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using Basalto.Core.Controls;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
 
 namespace Basalto.Maui.Controls;
 
@@ -51,6 +53,8 @@ public class TreeView : ContentView
     public TreeView()
     {
         Content = _root;
+        ThemeHelper.Attach(this, ApplyTheme);
+        PropertyChanged += OnTreeViewPropertyChanged;
         ApplyTheme();
     }
 
@@ -72,7 +76,9 @@ public class TreeView : ContentView
     private VerticalStackLayout BuildNode(TreeNode<string> node, int level)
     {
         var layout = new VerticalStackLayout { Spacing = 0 };
+        bool enabled = IsEnabled;
         var isSelected = string.Equals(node.Key, SelectedKey, StringComparison.Ordinal);
+        Color baseBackground = isSelected ? ThemeColors.SelectionContainer : Colors.Transparent;
 
         var header = new Grid
         {
@@ -83,40 +89,56 @@ public class TreeView : ContentView
             },
             ColumnSpacing = 4,
             Margin = new Thickness(level * 16, 0, 0, 0),
-            Padding = new Thickness(8, 4),
-            BackgroundColor = isSelected ? ThemeColors.SelectionContainer : Colors.Transparent,
+            Padding = new Thickness(8, 0),
+            MinimumHeightRequest = 32,
+            BackgroundColor = baseBackground,
         };
 
-        var expander = new Button
+        var expander = new Grid
         {
-            Text = node.HasChildren ? (node.IsExpanded ? "▾" : "▸") : string.Empty,
             WidthRequest = 24,
             HeightRequest = 24,
-            FontSize = 12,
-            BackgroundColor = Colors.Transparent,
-            BorderColor = Colors.Transparent,
-            TextColor = ThemeColors.OnSurfaceSecondary,
-            IsVisible = node.HasChildren && node.CanExpand,
-            IsEnabled = node.CanExpand && IsEnabled,
+            VerticalOptions = LayoutOptions.Center,
         };
-        expander.Clicked += (_, _) =>
-        {
-            if (!IsEnabled || !node.CanExpand || !node.HasChildren)
-            {
-                return;
-            }
 
-            node.IsExpanded = !node.IsExpanded;
-            ApplyTheme();
-        };
+        if (node.HasChildren && node.CanExpand)
+        {
+            var chevron = new Polyline
+            {
+                Points = new PointCollection { new Point(9, 6), new Point(15, 12), new Point(9, 18) },
+                Stroke = new SolidColorBrush(enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled),
+                StrokeThickness = 1.75,
+                StrokeLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                Rotation = node.IsExpanded ? 90 : 0,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            };
+            expander.Children.Add(chevron);
+
+            var expanderTap = new TapGestureRecognizer();
+            expanderTap.Tapped += (_, _) =>
+            {
+                if (!IsEnabled || !node.CanExpand || !node.HasChildren)
+                {
+                    return;
+                }
+
+                node.IsExpanded = !node.IsExpanded;
+                ApplyTheme();
+            };
+            expander.GestureRecognizers.Add(expanderTap);
+        }
 
         var label = new Label
         {
             Text = node.Label,
-            TextColor = isSelected ? ThemeColors.SelectionOnContainer
-                : (IsEnabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled),
+            TextColor = isSelected
+                ? ThemeColors.SelectionOnContainer
+                : (enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled),
             FontAttributes = isSelected ? FontAttributes.Bold : FontAttributes.None,
             VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation,
         };
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) =>
@@ -127,9 +149,22 @@ public class TreeView : ContentView
             }
 
             SelectedKey = node.Key;
-            SelectedKeyChanged?.Invoke(this, node.Key);
         };
         label.GestureRecognizers.Add(tap);
+
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) =>
+        {
+            if (IsEnabled && !isSelected)
+            {
+                header.BackgroundColor = ThemeColors.SurfaceSunken;
+            }
+        };
+        pointer.PointerExited += (_, _) =>
+        {
+            header.BackgroundColor = baseBackground;
+        };
+        header.GestureRecognizers.Add(pointer);
 
         header.Add(expander, 0, 0);
         header.Add(label, 1, 0);
@@ -138,7 +173,7 @@ public class TreeView : ContentView
 
         if (node.HasChildren && node.IsExpanded)
         {
-            var childrenLayout = new VerticalStackLayout { Spacing = 0, Margin = new Thickness(24, 0, 0, 0) };
+            var childrenLayout = new VerticalStackLayout { Spacing = 0 };
             foreach (var child in node.Children)
             {
                 childrenLayout.Children.Add(BuildNode(child, level + 1));
@@ -147,6 +182,14 @@ public class TreeView : ContentView
         }
 
         return layout;
+    }
+
+    private void OnTreeViewPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            ApplyTheme();
+        }
     }
 
     private static void OnItemsChanged(BindableObject bindable, object oldValue, object newValue)

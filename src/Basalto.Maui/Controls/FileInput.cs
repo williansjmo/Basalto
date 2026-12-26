@@ -1,6 +1,8 @@
+using System;
 using Basalto.Core.Controls;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
 
 namespace Basalto.Maui.Controls;
 
@@ -17,7 +19,7 @@ public class FileInput : ContentView
         typeof(FileInput),
         null,
         BindingMode.TwoWay,
-        propertyChanged: OnVisualPropertyChanged);
+        propertyChanged: OnValueChanged);
 
     /// <summary>Identifies the <see cref="Label"/> bindable property.</summary>
     public static readonly BindableProperty LabelProperty = BindableProperty.Create(
@@ -59,22 +61,60 @@ public class FileInput : ContentView
         false,
         propertyChanged: OnVisualPropertyChanged);
 
+    /// <summary>Identifies the <see cref="Required"/> bindable property.</summary>
+    public static readonly BindableProperty RequiredProperty = BindableProperty.Create(
+        nameof(Required),
+        typeof(bool),
+        typeof(FileInput),
+        false,
+        propertyChanged: OnVisualPropertyChanged);
+
     private readonly Label _label = new() { IsVisible = false, FontAttributes = FontAttributes.Bold };
     private readonly Border _border = new()
     {
         StrokeShape = new RoundRectangle { CornerRadius = 10 },
         StrokeThickness = 1,
-        Padding = new Thickness(10, 0),
+        StrokeDashArray = new DoubleCollection { 4, 3 },
+        Padding = new Thickness(14, 12),
     };
-    private readonly Entry _fileNameEntry = new() { IsReadOnly = true, HorizontalOptions = LayoutOptions.Fill };
+    private readonly Polyline _arrowHead = new()
+    {
+        StrokeThickness = 2,
+        StrokeLineCap = PenLineCap.Round,
+        StrokeLineJoin = PenLineJoin.Round,
+        Points = new PointCollection { new Point(7, 9), new Point(12, 4), new Point(17, 9) },
+    };
+    private readonly Polyline _arrowStem = new()
+    {
+        StrokeThickness = 2,
+        StrokeLineCap = PenLineCap.Round,
+        Points = new PointCollection { new Point(12, 4), new Point(12, 16) },
+    };
+    private readonly Polyline _tray = new()
+    {
+        StrokeThickness = 2,
+        StrokeLineCap = PenLineCap.Round,
+        StrokeLineJoin = PenLineJoin.Round,
+        Points = new PointCollection { new Point(4, 15), new Point(4, 20), new Point(20, 20), new Point(20, 15) },
+    };
+    private readonly Label _fileNameLabel = new()
+    {
+        FontSize = 14,
+        LineBreakMode = LineBreakMode.TailTruncation,
+        VerticalTextAlignment = TextAlignment.Center,
+        HorizontalOptions = LayoutOptions.Fill,
+    };
     private readonly Button _browseButton = new()
     {
         Text = "Examinar...",
-        WidthRequest = 90,
+        Variant = ButtonVariant.Secondary,
+        Size = ButtonSize.Small,
         HorizontalOptions = LayoutOptions.End,
+        VerticalOptions = LayoutOptions.Center,
     };
     private readonly Label _helperLabel = new() { IsVisible = false, FontSize = 12 };
     private readonly Label _errorLabel = new() { IsVisible = false, FontSize = 12 };
+    private bool _hovered;
 
     /// <summary>Gets or sets the selected file name.</summary>
     public string? Value
@@ -118,6 +158,13 @@ public class FileInput : ContentView
         set => SetValue(IsReadOnlyProperty, value);
     }
 
+    /// <summary>Gets or sets whether the field is required.</summary>
+    public bool Required
+    {
+        get => (bool)GetValue(RequiredProperty);
+        set => SetValue(RequiredProperty, value);
+    }
+
     /// <summary>Gets or sets the callback invoked when the selected value changes.</summary>
     public event EventHandler<string?>? ValueChanged;
 
@@ -126,14 +173,17 @@ public class FileInput : ContentView
     {
         _browseButton.Clicked += async (_, _) =>
         {
-            if (!IsEnabled || IsReadOnly) return;
+            if (!IsEnabled || IsReadOnly)
+            {
+                return;
+            }
+
             try
             {
                 var result = await FilePicker.PickAsync(new PickOptions { PickerTitle = "Seleccionar archivo" });
                 if (result != null)
                 {
                     Value = result.FullPath;
-                    ValueChanged?.Invoke(this, Value);
                 }
             }
             catch
@@ -142,17 +192,42 @@ public class FileInput : ContentView
             }
         };
 
+        var iconHost = new Grid
+        {
+            WidthRequest = 24,
+            HeightRequest = 24,
+            VerticalOptions = LayoutOptions.Center,
+        };
+        iconHost.Children.Add(_arrowHead);
+        iconHost.Children.Add(_arrowStem);
+        iconHost.Children.Add(_tray);
+
         var inputRow = new Grid
         {
             ColumnDefinitions =
             {
+                new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Auto),
             },
-            ColumnSpacing = 8,
+            ColumnSpacing = 10,
         };
-        inputRow.Add(_fileNameEntry, 0, 0);
-        inputRow.Add(_browseButton, 1, 0);
+        inputRow.Add(iconHost, 0, 0);
+        inputRow.Add(_fileNameLabel, 1, 0);
+        inputRow.Add(_browseButton, 2, 0);
+
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) =>
+        {
+            _hovered = true;
+            ApplyTheme();
+        };
+        pointer.PointerExited += (_, _) =>
+        {
+            _hovered = false;
+            ApplyTheme();
+        };
+        _border.GestureRecognizers.Add(pointer);
 
         var layout = new VerticalStackLayout { Spacing = 6 };
         layout.Children.Add(_label);
@@ -164,45 +239,77 @@ public class FileInput : ContentView
         _border.Content = inputRow;
 
         ThemeHelper.Attach(this, ApplyTheme);
+        PropertyChanged += OnFileInputPropertyChanged;
         ApplyTheme();
     }
 
     private void ApplyTheme()
     {
-        _label.Text = Label;
-        _label.IsVisible = !string.IsNullOrEmpty(Label);
+        string? labelText = string.IsNullOrEmpty(Label) ? null : Required ? Label + " *" : Label;
+        _label.Text = labelText;
+        _label.IsVisible = labelText is not null;
         _label.FontSize = 12;
-        _label.TextColor = ThemeColors.OnSurfacePrimary;
 
         bool enabled = IsEnabled;
         bool hasError = !string.IsNullOrEmpty(ErrorText);
+        bool interactive = enabled && !IsReadOnly;
+        _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
 
-        _fileNameEntry.Text = string.IsNullOrEmpty(Value) ? Placeholder : Value;
-        _fileNameEntry.IsReadOnly = true;
-        _fileNameEntry.IsEnabled = enabled;
-        _fileNameEntry.TextColor = string.IsNullOrEmpty(Value) ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfacePrimary;
-        _browseButton.IsEnabled = enabled && !IsReadOnly;
+        bool hasValue = !string.IsNullOrEmpty(Value);
+        _fileNameLabel.Text = hasValue ? Value : Placeholder;
+        _fileNameLabel.TextColor = !enabled
+            ? ThemeColors.OnSurfaceDisabled
+            : hasValue && !IsReadOnly
+                ? ThemeColors.OnSurfacePrimary
+                : ThemeColors.OnSurfaceSecondary;
 
-        _border.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
+        Color iconColor = enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled;
+        _arrowHead.Stroke = new SolidColorBrush(iconColor);
+        _arrowStem.Stroke = new SolidColorBrush(iconColor);
+        _tray.Stroke = new SolidColorBrush(iconColor);
+
+        _browseButton.IsEnabled = interactive;
+
+        _border.BackgroundColor = interactive ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
         _border.Stroke = new SolidColorBrush(
-            !enabled ? ThemeColors.BorderHairline : hasError ? ThemeColors.DangerDefault : ThemeColors.BorderControl);
+            !interactive
+                ? ThemeColors.BorderHairline
+                : hasError
+                    ? ThemeColors.DangerDefault
+                    : _hovered
+                        ? ThemeColors.BorderStrong
+                        : ThemeColors.BorderControl);
         _border.StrokeThickness = hasError ? 2 : 1;
 
         _helperLabel.Text = HelperText;
         _helperLabel.IsVisible = !hasError && !string.IsNullOrEmpty(HelperText);
-        _helperLabel.TextColor = ThemeColors.OnSurfaceSecondary;
+        _helperLabel.TextColor = enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled;
 
         _errorLabel.Text = ErrorText;
         _errorLabel.IsVisible = hasError;
-        _errorLabel.TextColor = ThemeColors.DangerDefault;
+        _errorLabel.TextColor = enabled ? ThemeColors.DangerDefault : ThemeColors.OnSurfaceDisabled;
 
-        SemanticProperties.SetDescription(_fileNameEntry, string.IsNullOrEmpty(Label) ? string.Empty : Label);
-        SemanticProperties.SetHint(_fileNameEntry, string.Empty);
+        SemanticProperties.SetDescription(_border, string.IsNullOrEmpty(labelText) ? string.Empty : labelText);
+        SemanticProperties.SetHint(_border, Required ? "Required" : IsReadOnly ? "Read only" : string.Empty);
+    }
+
+    private void OnFileInputPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            ApplyTheme();
+        }
+    }
+
+    private static void OnValueChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var fileInput = (FileInput)bindable;
+        fileInput.ApplyTheme();
+        fileInput.ValueChanged?.Invoke(fileInput, newValue as string);
     }
 
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var fileInput = (FileInput)bindable;
-        fileInput.ApplyTheme();
+        ((FileInput)bindable).ApplyTheme();
     }
 }

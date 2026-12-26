@@ -50,4 +50,4 @@ Deslizador para seleccionar un valor numérico dentro de un rango, disponible en
 | Razor SSR | Marcado estático con clases `bsl-slider*` |
 | WPF | `Basalto.Wpf.Controls.Slider` (estilo sobre `Slider` nativo) |
 | Windows Forms | `Basalto.WinForms.Controls.Slider` (wrapper sobre `TrackBar` nativo) |
-| .NET MAUI | `Basalto.Maui.Controls.Slider` (envuelve el `Slider` nativo + `ThemeColors`) |
+| .NET MAUI | `Basalto.Maui.Controls.Slider` (pista y pulgar propios + `ThemeColors`, horizontal y vertical) |

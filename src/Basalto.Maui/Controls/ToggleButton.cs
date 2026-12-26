@@ -39,12 +39,28 @@ public class ToggleButton : Button
     {
         base.ApplyTheme();
 
+        if (IsLoading)
+        {
+            SemanticProperties.SetHint(this, "Cargando");
+            return;
+        }
+
         if (IsChecked)
         {
-            BackgroundColor = ThemeColors.AccentDefault;
-            TextColor = IsEnabled ? ThemeColors.OnAccent : ThemeColors.OnSurfaceDisabled;
-            BorderColor = ThemeColors.AccentDefault;
-            BorderWidth = 0;
+            if (IsEnabled)
+            {
+                BackgroundColor = IsPressedState ? ThemeColors.AccentPressed : ThemeColors.AccentDefault;
+                TextColor = ThemeColors.OnAccent;
+                BorderColor = ThemeColors.AccentDefault;
+                BorderWidth = 0;
+            }
+            else
+            {
+                BackgroundColor = ThemeColors.SurfaceSunken;
+                TextColor = ThemeColors.OnSurfaceDisabled;
+                BorderColor = ThemeColors.BorderHairline;
+                BorderWidth = 1;
+            }
         }
 
         SemanticProperties.SetHint(this, IsChecked ? "Checked" : "Unchecked");
@@ -52,6 +68,11 @@ public class ToggleButton : Button
 
     private void OnClicked(object? sender, EventArgs e)
     {
+        if (IsLoading)
+        {
+            return;
+        }
+
         IsChecked = !IsChecked;
     }
 

@@ -1,5 +1,7 @@
 using Basalto.Core.Controls;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
 
 namespace Basalto.Maui.Controls;
 
@@ -33,19 +35,58 @@ public class ToggleSwitch : ContentView
         ToggleSwitchSize.Medium,
         propertyChanged: OnVisualPropertyChanged);
 
-    private readonly Switch _switch = new();
     private readonly Label _label = new() { VerticalTextAlignment = TextAlignment.Center };
-    private bool _syncing;
+    private readonly Border _track = new()
+    {
+        StrokeThickness = 0,
+        StrokeShape = new RoundRectangle { CornerRadius = 999 },
+        VerticalOptions = LayoutOptions.Center,
+    };
+    private readonly Border _thumb = new()
+    {
+        StrokeThickness = 0,
+        StrokeShape = new RoundRectangle { CornerRadius = 999 },
+        VerticalOptions = LayoutOptions.Center,
+        HorizontalOptions = LayoutOptions.Start,
+        Margin = new Thickness(2, 0, 0, 0),
+    };
+    private readonly Grid _switchHost = new();
+    private bool _pointerOver;
 
     /// <summary>Initializes a new instance of the <see cref="ToggleSwitch"/> class.</summary>
     public ToggleSwitch()
     {
-        _switch.Toggled += OnNativeToggled;
+        var trackTap = new TapGestureRecognizer();
+        trackTap.Tapped += (_, _) => Toggle();
+        _track.GestureRecognizers.Add(trackTap);
+
+        var labelTap = new TapGestureRecognizer();
+        labelTap.Tapped += (_, _) => Toggle();
+        _label.GestureRecognizers.Add(labelTap);
+
+        _switchHost.Children.Add(_track);
+        _switchHost.Children.Add(_thumb);
+
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) =>
+        {
+            _pointerOver = true;
+            ApplyTheme();
+        };
+        pointer.PointerExited += (_, _) =>
+        {
+            _pointerOver = false;
+            ApplyTheme();
+        };
+        _switchHost.GestureRecognizers.Add(pointer);
+
         var layout = new HorizontalStackLayout { Spacing = 12, VerticalOptions = LayoutOptions.Center };
         layout.Children.Add(_label);
-        layout.Children.Add(_switch);
+        layout.Children.Add(_switchHost);
         Content = layout;
-        ThemeHelper.Attach(this, ApplyTheme);
+
+        ThemeHelper.Attach(this, () => ApplyTheme());
+        PropertyChanged += OnToggleSwitchPropertyChanged;
     }
 
     /// <summary>Gets or sets the checked state.</summary>
@@ -72,41 +113,79 @@ public class ToggleSwitch : ContentView
     /// <summary>Occurs when <see cref="IsChecked"/> changes.</summary>
     public event EventHandler? IsCheckedChanged;
 
-    private void ApplyTheme()
+    private void Toggle()
     {
+        if (!IsEnabled)
+        {
+            return;
+        }
+
+        IsChecked = !IsChecked;
+    }
+
+    private void ApplyTheme(bool animate = false)
+    {
+        (int width, int height, int thumbSize) = Size switch
+        {
+            ToggleSwitchSize.Small => (28, 16, 12),
+            ToggleSwitchSize.Large => (44, 24, 20),
+            _ => (36, 20, 16),
+        };
+
+        bool enabled = IsEnabled;
+        bool isChecked = IsChecked;
+
         _label.Text = Label;
+        _label.IsVisible = !string.IsNullOrEmpty(Label);
         _label.FontSize = Size switch
         {
             ToggleSwitchSize.Small => 12,
             ToggleSwitchSize.Large => 16,
             _ => 14,
         };
-        bool enabled = IsEnabled;
         _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
-        _switch.OnColor = ThemeColors.AccentDefault;
-        _switch.OffColor = enabled ? ThemeColors.BorderControl : ThemeColors.BorderHairline;
-        _switch.ThumbColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
-        SemanticProperties.SetDescription(_switch, string.IsNullOrEmpty(Label) ? string.Empty : Label);
-        SemanticProperties.SetHint(_switch, IsChecked ? "On" : "Off");
-    }
 
-    private void OnNativeToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_syncing)
+        _switchHost.WidthRequest = width;
+        _switchHost.HeightRequest = height;
+        _track.WidthRequest = width;
+        _track.HeightRequest = height;
+        _thumb.WidthRequest = thumbSize;
+        _thumb.HeightRequest = thumbSize;
+
+        Color trackColor = !enabled
+            ? ThemeColors.BorderHairline
+            : isChecked
+                ? (_pointerOver ? ThemeColors.AccentHover : ThemeColors.AccentDefault)
+                : (_pointerOver ? ThemeColors.BorderStrong : ThemeColors.BorderControl);
+        _track.BackgroundColor = trackColor;
+        _thumb.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
+
+        double target = isChecked ? width - thumbSize - 4 : 0;
+        if (animate && !MotionPreferences.IsReducedMotionEnabled)
         {
-            return;
+            _ = _thumb.TranslateToAsync(target, 0, 120, Easing.CubicOut);
+        }
+        else
+        {
+            _thumb.TranslationX = target;
         }
 
-        IsChecked = e.Value;
+        SemanticProperties.SetDescription(_switchHost, string.IsNullOrEmpty(Label) ? "Toggle" : Label);
+        SemanticProperties.SetHint(_switchHost, isChecked ? "On" : "Off");
+    }
+
+    private void OnToggleSwitchPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            ApplyTheme();
+        }
     }
 
     private static void OnIsCheckedChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var toggle = (ToggleSwitch)bindable;
-        toggle._syncing = true;
-        toggle._switch.IsToggled = (bool)newValue;
-        toggle._syncing = false;
-        toggle.ApplyTheme();
+        toggle.ApplyTheme(animate: true);
         toggle.IsCheckedChanged?.Invoke(toggle, EventArgs.Empty);
     }
 

@@ -84,6 +84,14 @@ public class ComboBox : ContentView
         false,
         propertyChanged: OnVisualPropertyChanged);
 
+    /// <summary>Identifies the <see cref="IsReadOnly"/> bindable property.</summary>
+    public static readonly BindableProperty IsReadOnlyProperty = BindableProperty.Create(
+        nameof(IsReadOnly),
+        typeof(bool),
+        typeof(ComboBox),
+        false,
+        propertyChanged: OnVisualPropertyChanged);
+
     /// <summary>Identifies the <see cref="HasError"/> bindable property.</summary>
     public static readonly BindableProperty HasErrorProperty = BindableProperty.Create(
         nameof(HasError),
@@ -190,6 +198,13 @@ public class ComboBox : ContentView
         set => SetValue(RequiredProperty, value);
     }
 
+    /// <summary>Gets or sets whether the control is read-only.</summary>
+    public bool IsReadOnly
+    {
+        get => (bool)GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
+    }
+
     /// <summary>Gets or sets whether the control is in an error state.</summary>
     public bool HasError
     {
@@ -213,15 +228,18 @@ public class ComboBox : ContentView
         _label.Text = labelText;
         _label.IsVisible = labelText is not null;
         _label.FontSize = Math.Max(12, fontSize - 1);
-        _label.TextColor = ThemeColors.OnSurfacePrimary;
 
         bool enabled = IsEnabled;
+        bool interactive = enabled && !IsReadOnly;
+        _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
 
         _picker.FontSize = fontSize;
-        _picker.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
-        _picker.TitleColor = ThemeColors.OnSurfaceSecondary;
+        _picker.TextColor = enabled
+            ? (IsReadOnly ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfacePrimary)
+            : ThemeColors.OnSurfaceDisabled;
+        _picker.TitleColor = enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled;
         _picker.Title = Placeholder ?? string.Empty;
-        _picker.IsEnabled = enabled;
+        _picker.IsEnabled = interactive;
         _border.MinimumHeightRequest = height;
 
         if (!enabled)
@@ -240,13 +258,14 @@ public class ComboBox : ContentView
 
         _helperLabel.Text = HelperText;
         _helperLabel.IsVisible = !HasError && !string.IsNullOrEmpty(HelperText);
-        _helperLabel.TextColor = ThemeColors.OnSurfaceSecondary;
+        _helperLabel.TextColor = enabled ? ThemeColors.OnSurfaceSecondary : ThemeColors.OnSurfaceDisabled;
 
         _errorLabel.Text = ErrorText;
         _errorLabel.IsVisible = HasError && !string.IsNullOrEmpty(ErrorText);
-        _errorLabel.TextColor = ThemeColors.DangerDefault;
+        _errorLabel.TextColor = enabled ? ThemeColors.DangerDefault : ThemeColors.OnSurfaceDisabled;
 
         SemanticProperties.SetDescription(_picker, string.IsNullOrEmpty(labelText) ? string.Empty : labelText);
+        SemanticProperties.SetHint(_picker, Required ? "Required" : IsReadOnly ? "Read only" : string.Empty);
     }
 
     private void OnPickerSelectedIndexChanged(object? sender, EventArgs e)
@@ -315,7 +334,7 @@ public class ComboBox : ContentView
 
     private void SyncEnabled()
     {
-        _picker.IsEnabled = IsEnabled;
+        _picker.IsEnabled = IsEnabled && !IsReadOnly;
     }
 
     private void OnComboBoxPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

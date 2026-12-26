@@ -61,6 +61,7 @@ public class CheckBox : ContentView
         layout.Children.Add(_label);
         Content = layout;
         ThemeHelper.Attach(this, ApplyTheme);
+        PropertyChanged += OnCheckBoxPropertyChanged;
     }
 
     /// <summary>Gets or sets the checked state (null represents the indeterminate state).</summary>
@@ -110,14 +111,14 @@ public class CheckBox : ContentView
             _ => 14,
         };
 
-        _checkBox.Color = ThemeColors.AccentDefault;
+        _checkBox.Color = IsEnabled ? ThemeColors.AccentDefault : ThemeColors.OnSurfaceDisabled;
         _indeterminateMark.FontSize = Size switch
         {
             CheckBoxSize.Small => 12,
             CheckBoxSize.Large => 20,
             _ => 16,
         };
-        _indeterminateMark.TextColor = ThemeColors.AccentDefault;
+        _indeterminateMark.TextColor = IsEnabled ? ThemeColors.AccentDefault : ThemeColors.OnSurfaceDisabled;
         _indeterminateMark.IsVisible = IsChecked is null;
         _label.Text = Label;
         _label.FontSize = fontSize;
@@ -136,6 +137,14 @@ public class CheckBox : ContentView
         }
 
         IsChecked = e.Value;
+    }
+
+    private void OnCheckBoxPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            ApplyTheme();
+        }
     }
 
     private static void OnIsCheckedChanged(BindableObject bindable, object oldValue, object newValue)

@@ -373,7 +373,10 @@ public sealed class MainPage : ContentPage
     private View CreateToggleButtonDemo() => Wrap(12,
         new ToggleButton { Text = "Negrita" },
         new ToggleButton { Text = "Cursiva", IsChecked = true },
-        new ToggleButton { Text = "Subrayado", IsChecked = true, IsEnabled = false });
+        new ToggleButton { Text = "Subrayado", IsChecked = true, IsEnabled = false },
+        new ToggleButton { Text = "Cargando", IsLoading = true },
+        new ToggleButton { Text = "Pequeño", Size = ButtonSize.Small },
+        new ToggleButton { Text = "Grande", Size = ButtonSize.Large });
 
     private View CreateTextBoxDemo() => Column(14,
         new TextBox
@@ -404,6 +407,19 @@ public sealed class MainPage : ContentPage
             Required = true,
             Size = TextBoxSize.Small,
             WidthRequest = 360,
+        },
+        new TextBox
+        {
+            Label = "Desactivado",
+            Text = "No editable",
+            IsEnabled = false,
+            WidthRequest = 360,
+        },
+        new TextBox
+        {
+            Label = "Grande",
+            Size = TextBoxSize.Large,
+            WidthRequest = 360,
         });
 
     private View CreateCheckBoxDemo() => Column(10,
@@ -421,7 +437,10 @@ public sealed class MainPage : ContentPage
     private View CreateToggleSwitchDemo() => Column(10,
         new ToggleSwitch { Label = "Notificaciones desactivadas" },
         new ToggleSwitch { Label = "Notificaciones activadas", IsChecked = true },
-        new ToggleSwitch { Label = "Deshabilitado", Size = ToggleSwitchSize.Large, IsEnabled = false });
+        new ToggleSwitch { Label = "Deshabilitado", IsEnabled = false },
+        new ToggleSwitch { Label = "Marcado deshabilitado", IsChecked = true, IsEnabled = false },
+        new ToggleSwitch { Label = "Pequeño", Size = ToggleSwitchSize.Small, IsChecked = true },
+        new ToggleSwitch { Label = "Grande", Size = ToggleSwitchSize.Large, IsChecked = true });
 
     private View CreateComboBoxDemo() => Column(14,
         new ComboBox
@@ -442,10 +461,32 @@ public sealed class MainPage : ContentPage
         },
         new ComboBox
         {
+            Label = "Categoría",
+            Required = true,
+            ItemsSource = new List<string> { "A", "B", "C" },
+            WidthRequest = 360,
+        },
+        new ComboBox
+        {
             Label = "Campo con error",
             ItemsSource = new List<string> { "Opción 1", "Opción 2" },
             ErrorText = "Selecciona una opción.",
             HasError = true,
+            WidthRequest = 360,
+        },
+        new ComboBox
+        {
+            Label = "Solo lectura",
+            IsReadOnly = true,
+            ItemsSource = new List<string> { "Fijo" },
+            SelectedIndex = 0,
+            WidthRequest = 360,
+        },
+        new ComboBox
+        {
+            Label = "Desactivado",
+            IsEnabled = false,
+            ItemsSource = new List<string> { "Bloqueado" },
             WidthRequest = 360,
         });
 
@@ -627,8 +668,8 @@ public sealed class MainPage : ContentPage
             Columns = columns,
             PageSize = 100,
             Virtualize = true,
-            RowHeight = 40,
-            RowHeightSelector = item => ((OrderRow)item!).Amount >= 2000m ? 64 : 40,
+            RowHeight = 36,
+            RowHeightSelector = item => ((OrderRow)item!).Amount >= 2000m ? 60 : 36,
             MaxVisibleRows = 5,
             Overscan = 2,
             AriaLabel = "Pedidos con virtualización de altura variable",
@@ -759,6 +800,7 @@ public sealed class MainPage : ContentPage
         {
             Label = "Nacimiento",
             HelperText = "Formato DD/MM/AAAA",
+            Required = true,
             WidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
@@ -769,8 +811,27 @@ public sealed class MainPage : ContentPage
         },
         new Basalto.Maui.Controls.DatePicker
         {
+            Label = "Solo lectura",
+            Value = new DateTime(2026, 12, 1),
+            IsReadOnly = true,
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
             Label = "Desactivado",
             IsEnabled = false,
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Pequeño",
+            Size = DatePickerSize.Small,
+            WidthRequest = 360,
+        },
+        new Basalto.Maui.Controls.DatePicker
+        {
+            Label = "Grande",
+            Size = DatePickerSize.Large,
             WidthRequest = 360,
         });
 
@@ -780,7 +841,7 @@ public sealed class MainPage : ContentPage
         {
             Color = "#2D5BFF",
             Label = "Color",
-            WidthRequest = 340,
+            WidthRequest = 420,
         };
         var status = new Label
         {
@@ -789,7 +850,37 @@ public sealed class MainPage : ContentPage
         };
         cp.ColorChanged += (_, c) => { status.Text = $"Color: {c ?? "ninguno"}"; };
 
-        return Column(14, cp, status);
+        return Column(14,
+            cp,
+            status,
+            new Basalto.Maui.Controls.ColorPicker
+            {
+                Label = "Acento",
+                HelperText = "Formato #RRGGBB",
+                Required = true,
+                Color = "#1E46E0",
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.ColorPicker
+            {
+                Label = "Error",
+                ErrorText = "Color no válido.",
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.ColorPicker
+            {
+                Label = "Solo lectura",
+                Color = "#0F1F5E",
+                IsReadOnly = true,
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.ColorPicker
+            {
+                Label = "Desactivado",
+                Color = "#9DB4FF",
+                IsEnabled = false,
+                WidthRequest = 420,
+            });
     }
 
     private View CreateTreeViewDemo()
@@ -801,16 +892,20 @@ public sealed class MainPage : ContentPage
         var childB = root.AddChild("child-2", "Proyecto B");
         childB.AddChild("child-2-1", "Pruebas");
         childB.AddChild("child-2-2", "Despliegue");
+        var archive = new TreeNode<string> { Key = "archive", Label = "Archivo", IsExpanded = false };
+        archive.AddChild("archive-1", "2025");
+        archive.AddChild("archive-2", "2024");
 
         var tree = new Basalto.Maui.Controls.TreeView
         {
-            Items = new List<TreeNode<string>> { root },
+            Items = new List<TreeNode<string>> { root, archive },
+            SelectedKey = "child-1",
             WidthRequest = 320,
         };
 
         var status = new Label
         {
-            Text = "Nodo seleccionado: ninguno",
+            Text = "Nodo seleccionado: child-1",
             TextColor = Token("color.onSurface.secondary"),
         };
         tree.SelectedKeyChanged += (_, key) =>
@@ -818,20 +913,30 @@ public sealed class MainPage : ContentPage
             status.Text = $"Nodo seleccionado: {key ?? "ninguno"}";
         };
 
-        return Column(14, tree, status);
+        var disabledTree = new Basalto.Maui.Controls.TreeView
+        {
+            Items = new List<TreeNode<string>>
+            {
+                new TreeNode<string> { Key = "disabled-root", Label = "Deshabilitado", IsExpanded = true },
+            },
+            IsEnabled = false,
+            WidthRequest = 320,
+        };
+
+        return Column(14, tree, status, disabledTree);
     }
 
     private View CreateTimePickerDemo()
     {
         var timePicker = new Basalto.Maui.Controls.TimePicker
         {
-            Time = new TimeSpan(9, 0, 0),
             Label = "Hora",
+            Placeholder = "Seleccionar hora",
             WidthRequest = 340,
         };
         var status = new Label
         {
-            Text = "Hora: 09:00",
+            Text = "Hora: ninguno",
             TextColor = Token("color.onSurface.secondary"),
         };
         timePicker.TimeChanged += (_, time) =>
@@ -839,7 +944,48 @@ public sealed class MainPage : ContentPage
             status.Text = $"Hora: {time?.ToString(@"hh\:mm") ?? "ninguno"}";
         };
 
-        return Column(14, timePicker, status);
+        return Column(14,
+            timePicker,
+            status,
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Cita",
+                HelperText = "Formato HH:mm",
+                Required = true,
+                Time = new TimeSpan(9, 0, 0),
+                WidthRequest = 340,
+            },
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Entrega",
+                ErrorText = "Selecciona una hora válida.",
+                WidthRequest = 340,
+            },
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Solo lectura",
+                Time = new TimeSpan(9, 0, 0),
+                IsReadOnly = true,
+                WidthRequest = 340,
+            },
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Desactivado",
+                IsEnabled = false,
+                WidthRequest = 340,
+            },
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Pequeño",
+                Size = TimePickerSize.Small,
+                WidthRequest = 340,
+            },
+            new Basalto.Maui.Controls.TimePicker
+            {
+                Label = "Grande",
+                Size = TimePickerSize.Large,
+                WidthRequest = 340,
+            });
     }
 
     private View CreateSliderDemo()
@@ -849,7 +995,7 @@ public sealed class MainPage : ContentPage
             Value = 50,
             Minimum = 0,
             Maximum = 100,
-            WidthRequest = 300,
+            WidthRequest = 360,
         };
         var status = new Label
         {
@@ -858,25 +1004,92 @@ public sealed class MainPage : ContentPage
         };
         slider.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F2}"; };
 
-        return Column(14, slider, status);
+        return Column(20,
+            Column(14,
+                slider,
+                status,
+                new Basalto.Maui.Controls.Slider
+                {
+                    Minimum = -20,
+                    Maximum = 50,
+                    Value = 21,
+                    WidthRequest = 360,
+                },
+                new Basalto.Maui.Controls.Slider
+                {
+                    Value = 75,
+                    IsEnabled = false,
+                    WidthRequest = 360,
+                }),
+            new HorizontalStackLayout
+            {
+                Spacing = 24,
+                Children =
+                {
+                    new Basalto.Maui.Controls.Slider
+                    {
+                        Vertical = true,
+                        Value = 60,
+                        WidthRequest = 80,
+                        HeightRequest = 220,
+                    },
+                    new Basalto.Maui.Controls.Slider
+                    {
+                        Vertical = true,
+                        Value = 30,
+                        IsEnabled = false,
+                        WidthRequest = 80,
+                        HeightRequest = 220,
+                    },
+                },
+            });
     }
 
     private View CreateFileInputDemo()
     {
         var fileInput = new Basalto.Maui.Controls.FileInput
         {
-            Value = "documento.pdf",
             Label = "Archivo",
-            WidthRequest = 340,
+            Placeholder = "Seleccionar archivo",
+            WidthRequest = 420,
         };
         var status = new Label
         {
-            Text = "Archivo: documento.pdf",
+            Text = "Archivo: ninguno",
             TextColor = Token("color.onSurface.secondary"),
         };
         fileInput.ValueChanged += (_, v) => { status.Text = $"Archivo: {v ?? "ninguno"}"; };
 
-        return Column(14, fileInput, status);
+        return Column(14,
+            fileInput,
+            status,
+            new Basalto.Maui.Controls.FileInput
+            {
+                Label = "Documento",
+                HelperText = "Formatos admitidos: PDF, imagen",
+                Required = true,
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.FileInput
+            {
+                Label = "Entrada",
+                ErrorText = "Selecciona un archivo válido.",
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.FileInput
+            {
+                Label = "Solo lectura",
+                Value = "documento.pdf",
+                IsReadOnly = true,
+                WidthRequest = 420,
+            },
+            new Basalto.Maui.Controls.FileInput
+            {
+                Label = "Desactivado",
+                Value = "archivo.pdf",
+                IsEnabled = false,
+                WidthRequest = 420,
+            });
     }
 
     private View CreateRatingDemo()
@@ -884,7 +1097,7 @@ public sealed class MainPage : ContentPage
         var rating = new Basalto.Maui.Controls.Rating
         {
             Value = 3.5,
-            WidthRequest = 200,
+            WidthRequest = 240,
         };
         var status = new Label
         {
@@ -893,7 +1106,13 @@ public sealed class MainPage : ContentPage
         };
         rating.ValueChanged += (_, v) => { status.Text = $"Valor: {v:F1}"; };
 
-        return Column(14, rating, status);
+        return Column(14,
+            rating,
+            status,
+            new Basalto.Maui.Controls.Rating { Value = 4, Size = RatingSize.Small },
+            new Basalto.Maui.Controls.Rating { Value = 2, Size = RatingSize.Large },
+            new Basalto.Maui.Controls.Rating { Value = 5, IsReadOnly = true },
+            new Basalto.Maui.Controls.Rating { Value = 2, IsEnabled = false });
     }
 
     private View CreateDialogDemo()
@@ -912,7 +1131,7 @@ public sealed class MainPage : ContentPage
             TextColor = Token("color.onSurface.secondary"),
         };
         dialog.ValueChanged += (_, v) => { status.Text = $"Resultado: {v}"; };
-        var openButton = new Microsoft.Maui.Controls.Button { Text = "Abrir diálogo", WidthRequest = 200 };
+        var openButton = new BButton { Text = "Abrir diálogo", WidthRequest = 200 };
         openButton.Clicked += (_, _) => { dialog.IsOpen = true; };
 
         return Column(14, dialog, status, openButton);
@@ -936,7 +1155,7 @@ public sealed class MainPage : ContentPage
         };
         notification.OnConfirm += (_, value) => status.Text = $"Resultado: {value}";
         notification.OnCancel += (_, value) => status.Text = $"Resultado: {value}";
-        var openButton = new MauiButton { Text = "Mostrar notificación", WidthRequest = 220 };
+        var openButton = new BButton { Text = "Mostrar notificación", WidthRequest = 220 };
         openButton.Clicked += (_, _) =>
         {
             status.Text = "Resultado: ninguno";

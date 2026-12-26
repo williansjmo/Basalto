@@ -49,4 +49,4 @@ Valoración con estrellas y selección de valor numérico, disponible en las sie
 | Razor SSR | Marcado estático con clases `bsl-rating*` |
 | WPF | `Basalto.Wpf.Controls.Rating` + plantilla en `Themes/Controls.xaml` |
 | Windows Forms | `Basalto.WinForms.Controls.Rating` (owner-draw GDI+) |
-| .NET MAUI | `Basalto.Maui.Controls.Rating` (controles nativos + `ThemeColors`) |
+| .NET MAUI | `Basalto.Maui.Controls.Rating` (estrellas vectoriales + `ThemeColors`) |

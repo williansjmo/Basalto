@@ -28,6 +28,7 @@ public class RadioButton : Microsoft.Maui.Controls.RadioButton
     public RadioButton()
     {
         ThemeHelper.Attach(this, ApplyTheme);
+        PropertyChanged += OnRadioButtonPropertyChanged;
     }
 
     /// <summary>Gets or sets the label text.</summary>
@@ -55,8 +56,16 @@ public class RadioButton : Microsoft.Maui.Controls.RadioButton
             _ => 14,
         };
         TextColor = IsEnabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
-        BorderColor = ThemeColors.BorderControl;
+        BorderColor = IsEnabled ? ThemeColors.BorderControl : ThemeColors.BorderHairline;
         SemanticProperties.SetDescription(this, Label ?? string.Empty);
+    }
+
+    private void OnRadioButtonPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == IsEnabledProperty.PropertyName)
+        {
+            ApplyTheme();
+        }
     }
 
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)

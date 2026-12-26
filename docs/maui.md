@@ -82,13 +82,19 @@ Resources.MergedDictionaries.Add(new Basalto.Maui.Resources.Styles.Generated.Dar
 |---|---|
 | `Button`, `IconButton`, `ToggleButton` | Variantes Primary/Secondary/Outline/Ghost/Danger, tamaños, icono `ImageSource`, `IsLoading`/`IsEnabled`, `ToggleButton` con `IsChecked`. Estados visuales de pulsación y foco (`AccentPressed`, `AccentHover`, `FocusRing`) y indicador de carga con respeto a la preferencia de movimiento reducido. |
 | `TextBox` | `Label`, `Placeholder`, `HelperText`, `ErrorText`, `HasError`, `Required`, `IsReadOnly`, `MaxLength`, `Size`. Contador de caracteres cuando `MaxLength` está configurado, estado disabled visual claro, sincronización de `IsEnabled` con el `Entry` nativo y focus ring con `FocusRing`. |
-| `CheckBox`, `RadioButton`, `ToggleSwitch` | Basados en controles nativos de MAUI con estados marcado/indeterminado, grupo y on/off. |
-| `ComboBox` | Envuelve `Picker` nativo con etiqueta, placeholder, ayuda, error, tamaños y `SelectedIndex`/`SelectedItem` enlazables. Estado disabled visual claro y sincronización de `IsEnabled` con el `Picker` nativo. |
+| `CheckBox`, `RadioButton`, `ToggleSwitch` | Basados en controles nativos de MAUI con estados marcado/indeterminado, grupo y on/off; `ToggleSwitch` con pista/pulgar propios, tamaños Small/Medium/Large y colores deshabilitados. |
+| `ComboBox` | Envuelve `Picker` nativo con etiqueta, placeholder, ayuda, error, `Required`, `IsReadOnly`, tamaños y `SelectedIndex`/`SelectedItem` enlazables. Estados disabled/read-only visuales claros y sincronización de `IsEnabled` con el `Picker` nativo. |
+| `DatePicker`, `TimePicker` | Envuelven los selectores nativos con etiqueta, placeholder superpuesto, ayuda, error, `Required`, `IsReadOnly`, tamaños y estados deshabilitados; `ValueChanged`/`TimeChanged` se emiten una sola vez por cambio. |
+| `ColorPicker` | Selector de matiz, paleta de muestras, vista previa y entrada hexadecimal editable; `Required`, `IsReadOnly`, estados deshabilitado/error y un único `ColorChanged` por cambio. |
+| `FileInput` | Zona de carga con icono vectorial, etiqueta, ayuda, error, `Required`, `IsReadOnly` y estados deshabilitados; envuelve `FilePicker` nativo. |
+| `Slider` | Pista y pulgar propios con interacción táctil/ratón, orientación horizontal/vertical (`Vertical`), valor visible, etiqueta/ayuda/error y estados deshabilitados. |
+| `Rating` | Estrellas vectoriales con medio relleno, tamaños Small/Medium/Large, `IsReadOnly`, hover y estados deshabilitados; `ValueChanged` se emite una vez por cambio. |
+| `TreeView` | Nodos recursivos con chevron vectorial, expansión/colapso, selección única, hover y estados deshabilitados; `SelectedKeyChanged` se emite una vez por cambio. |
 | `Card`, `Badge` | Contenedor con título/cuerpo/pie/elevación; badge con 6 tonos semánticos y 3 tamaños. Estados disabled con opacidad reducida y colores del tema; sombra de elevación con color semántico en lugar de negro hardcodeado. |
 | `ProgressBar`, `ProgressRing` | Determinado/indeterminado; `ProgressRing` dibuja el arco con `ICanvas` y anima con `IDispatcherTimer`. |
 | `InfoBar` | 4 severidades, título, mensaje, cierre con `IsOpen` y botón descartable. |
 | `Chart`, `DonutChart`, `Sparkline` | `GraphicsView` + `IDrawable`; delegan en los modelos, layouts, escenas y resúmenes de accesibilidad de `Basalto.Core` a través de `MauiSceneRenderer`. |
-| `DataGrid` | Tabla de datos construida con vistas nativas; paginación cliente o remota, ordenación, selección de fila o celda, copia TSV, virtualización fija opcional, edición en celda (preview), filtrado por columna/global y estados de carga/vacío/error con anuncios al lector de pantalla. Ver abajo. |
+| `DataGrid` | Tabla de datos construida con vistas nativas; paginación cliente o remota, ordenación, selección de fila o celda, copia TSV, virtualización fija opcional (filas de 36 DIP por defecto), edición en celda (preview), filtrado por columna/global y estados de carga/vacío/error con anuncios al lector de pantalla. Ver abajo. |
 | `BasaltoPagination` | Paginador reutilizable con primera/anterior/siguiente/última, páginas visibles con elipsis, selector de tamaño de página, resumen y etiquetas semánticas; es el pie de `DataGrid` y puede usarse suelto. |
 
 ### Temas personalizados
