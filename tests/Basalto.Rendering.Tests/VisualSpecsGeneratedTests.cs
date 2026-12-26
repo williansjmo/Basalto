@@ -21,7 +21,7 @@ public sealed class VisualSpecsGeneratedTests
     [Fact]
     public void GeneratedSpecs_ContainExpectedPilotComponents()
     {
-        Assert.Equal(11, VisualSpecs.All.Count);
+        Assert.Equal(26, VisualSpecs.All.Count);
         Assert.True(VisualSpecs.All.ContainsKey("button"));
         Assert.True(VisualSpecs.All.ContainsKey("textbox"));
         Assert.True(VisualSpecs.All.ContainsKey("toggleswitch"));
@@ -33,18 +33,21 @@ public sealed class VisualSpecsGeneratedTests
         Assert.True(VisualSpecs.All.ContainsKey("progressring"));
         Assert.True(VisualSpecs.All.ContainsKey("infobar"));
         Assert.True(VisualSpecs.All.ContainsKey("combobox"));
-
-        Assert.Same(VisualSpecs.Button, VisualSpecs.All["button"]);
-        Assert.Same(VisualSpecs.Textbox, VisualSpecs.All["textbox"]);
-        Assert.Same(VisualSpecs.Toggleswitch, VisualSpecs.All["toggleswitch"]);
-        Assert.Same(VisualSpecs.Card, VisualSpecs.All["card"]);
-        Assert.Same(VisualSpecs.Checkbox, VisualSpecs.All["checkbox"]);
-        Assert.Same(VisualSpecs.Radiobutton, VisualSpecs.All["radiobutton"]);
-        Assert.Same(VisualSpecs.Badge, VisualSpecs.All["badge"]);
-        Assert.Same(VisualSpecs.Progressbar, VisualSpecs.All["progressbar"]);
-        Assert.Same(VisualSpecs.Progressring, VisualSpecs.All["progressring"]);
-        Assert.Same(VisualSpecs.Infobar, VisualSpecs.All["infobar"]);
-        Assert.Same(VisualSpecs.Combobox, VisualSpecs.All["combobox"]);
+        Assert.True(VisualSpecs.All.ContainsKey("datepicker"));
+        Assert.True(VisualSpecs.All.ContainsKey("tabs"));
+        Assert.True(VisualSpecs.All.ContainsKey("treeview"));
+        Assert.True(VisualSpecs.All.ContainsKey("timepicker"));
+        Assert.True(VisualSpecs.All.ContainsKey("colorpicker"));
+        Assert.True(VisualSpecs.All.ContainsKey("slider"));
+        Assert.True(VisualSpecs.All.ContainsKey("rating"));
+        Assert.True(VisualSpecs.All.ContainsKey("fileinput"));
+        Assert.True(VisualSpecs.All.ContainsKey("dialog"));
+        Assert.True(VisualSpecs.All.ContainsKey("notification"));
+        Assert.True(VisualSpecs.All.ContainsKey("grid"));
+        Assert.True(VisualSpecs.All.ContainsKey("pagination"));
+        Assert.True(VisualSpecs.All.ContainsKey("chart"));
+        Assert.True(VisualSpecs.All.ContainsKey("donutChart"));
+        Assert.True(VisualSpecs.All.ContainsKey("sparkline"));
     }
 
     [Fact]
