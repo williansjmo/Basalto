@@ -86,5 +86,9 @@ public partial class MainWindow : Window
         _ => new PlaceholderDemo(),
     };
 
-    private sealed record ThemeOption(string Label, string Source);
+    public sealed record ThemeOption(string Label, string Source)
+    {
+        /// <inheritdoc />
+        public override string ToString() => Label;
+    }
 }

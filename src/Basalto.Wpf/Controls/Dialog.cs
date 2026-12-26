@@ -1,14 +1,15 @@
 using System.Windows;
 using System.Windows.Controls;
+using WpfButton = System.Windows.Controls.Button;
 
 namespace Basalto.Wpf.Controls;
 
 /// <summary>
 /// A dialog window with title, content, confirm/cancel actions and Basalto styling.
 /// </summary>
-[TemplatePart(Name = "PART_CloseButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_ConfirmButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_CancelButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_CloseButton", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_ConfirmButton", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_CancelButton", Type = typeof(WpfButton))]
 public class Dialog : Window
 {
     static Dialog()
@@ -89,21 +90,21 @@ public class Dialog : Window
     {
         base.OnApplyTemplate();
 
-        var closeButton = GetTemplateChild("PART_CloseButton") as Button;
+        var closeButton = GetTemplateChild("PART_CloseButton") as WpfButton;
         if (closeButton is not null)
         {
             closeButton.Click -= OnCloseClick;
             closeButton.Click += OnCloseClick;
         }
 
-        var confirmButton = GetTemplateChild("PART_ConfirmButton") as Button;
+        var confirmButton = GetTemplateChild("PART_ConfirmButton") as WpfButton;
         if (confirmButton is not null)
         {
             confirmButton.Click -= OnConfirmClick;
             confirmButton.Click += OnConfirmClick;
         }
 
-        var cancelButton = GetTemplateChild("PART_CancelButton") as Button;
+        var cancelButton = GetTemplateChild("PART_CancelButton") as WpfButton;
         if (cancelButton is not null)
         {
             cancelButton.Click -= OnCancelClick;

@@ -7,36 +7,29 @@
                    FontWeight="SemiBold"
                    Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
                    Text="Diálogo básico" />
-        <Button Content="Abrir diálogo"
-                Click="OpenBasic_Click"
-                Margin="0,8,0,0" />
-        <TextBlock FontSize="12"
+        <controls:Button Content="Abrir diálogo"
+                         Click="OpenBasic_Click"
+                         HorizontalAlignment="Left"
+                         Margin="0,8,0,0" />
+        <TextBlock x:Name="BasicResult"
+                   FontSize="12"
                    Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                    Margin="0,4,0,0"
-                   Text="{Binding ElementName=BasicDialog, Path=DialogResult, StringFormat='Resultado: {0}', TargetNullValue='Ninguno'}" />
-        <controls:Dialog x:Name="BasicDialog"
-                         Title="Confirmar acción"
-                         ConfirmText="Aceptar"
-                         CancelText="Cancelar">
-            ¿Está seguro de que desea realizar esta acción?
-        </controls:Dialog>
+                   Text="Resultado: ninguno" />
 
         <TextBlock FontSize="16"
                    FontWeight="SemiBold"
                    Foreground="{DynamicResource BasaltoBrushOnSurfacePrimary}"
                    Text="Diálogo cerrarable"
                    Margin="0,24,0,0" />
-        <Button Content="Abrir diálogo cerrarable"
-                Click="OpenClosable_Click"
-                Margin="0,8,0,0" />
-        <TextBlock FontSize="12"
+        <controls:Button Content="Abrir diálogo cerrarable"
+                         Click="OpenClosable_Click"
+                         HorizontalAlignment="Left"
+                         Margin="0,8,0,0" />
+        <TextBlock x:Name="ClosableResult"
+                   FontSize="12"
                    Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                    Margin="0,4,0,0"
-                   Text="{Binding ElementName=ClosableDialog, Path=DialogResult, StringFormat='Resultado: {0}', TargetNullValue='Ninguno'}" />
-        <controls:Dialog x:Name="ClosableDialog"
-                         Title="Diálogo cerrarable"
-                         Closable="true">
-            Puede cerrar este diálogo pulsando Escape.
-        </controls:Dialog>
+                   Text="Resultado: ninguno" />
     </StackPanel>
 </UserControl>

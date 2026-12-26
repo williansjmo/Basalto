@@ -1,6 +1,7 @@
 <Window x:Class="Basalto.Gallery.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Basalto.Wpf.Controls;assembly=Basalto.Wpf"
         Title="Galería de Basalto"
         Height="720"
         Width="1040"
@@ -34,7 +35,9 @@
                     <TextBlock Margin="0,0,0,4"
                                Foreground="{DynamicResource BasaltoBrushOnSurfaceSecondary}"
                                Text="Tema" />
-                    <ComboBox x:Name="ThemeSelector" AutomationProperties.Name="Tema" />
+                    <controls:ComboBox x:Name="ThemeSelector"
+                                      AutomationProperties.Name="Tema"
+                                      DisplayMemberPath="Label" />
                 </StackPanel>
 
                 <ListBox x:Name="ControlList"

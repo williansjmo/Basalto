@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Controls.Primitives;
 
 namespace Basalto.Wpf.Controls;
 
@@ -22,6 +23,8 @@ public class Tabs : Control
 
     private ItemsControl? _tabList;
     private ContentPresenter? _content;
+    private readonly ObservableCollection<TabEntry> _entries = new();
+    private bool _syncing;
 
     /// <summary>Gets or sets the tab labels.</summary>
     public static readonly DependencyProperty ItemsProperty =
@@ -38,7 +41,7 @@ public class Tabs : Control
     /// <summary>Gets or sets the active tab label.</summary>
     public static readonly DependencyProperty SelectedValueProperty =
         DependencyProperty.Register(nameof(SelectedValue), typeof(string), typeof(Tabs),
-            new FrameworkPropertyMetadata(null, OnSelectedValueChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedValueChanged));
 
     /// <summary>Gets or sets the active tab label.</summary>
     public string? SelectedValue
@@ -85,8 +88,9 @@ public class Tabs : Control
 
         if (_tabList is not null)
         {
-            _tabList.MouseLeftButtonUp -= OnTabListMouseLeftButtonUp;
-            _tabList.MouseLeftButtonUp += OnTabListMouseLeftButtonUp;
+            _tabList.ItemsSource = _entries;
+            _tabList.RemoveHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnTabClick));
+            _tabList.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnTabClick));
         }
 
         UpdateContent();
@@ -114,19 +118,29 @@ public class Tabs : Control
     {
         var tabs = (Tabs)d;
         tabs.UpdateContent();
-        tabs.SelectionChanged?.Invoke(tabs, EventArgs.Empty);
+        if (!tabs._syncing)
+        {
+            tabs.SelectionChanged?.Invoke(tabs, EventArgs.Empty);
+        }
     }
 
-    private void OnTabListMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void OnTabClick(object sender, RoutedEventArgs e)
     {
         if (!IsEnabled)
         {
             return;
         }
 
-        if (e.OriginalSource is FrameworkElement element && element.DataContext is string label)
+        if (e.OriginalSource is FrameworkElement element)
         {
-            SelectedValue = label;
+            if (element.DataContext is TabEntry entry)
+            {
+                SelectedValue = entry.Label;
+            }
+            else if (element.DataContext is string label)
+            {
+                SelectedValue = label;
+            }
         }
     }
 
@@ -135,6 +149,91 @@ public class Tabs : Control
         if (_content is not null)
         {
             _content.Content = Content;
+        }
+
+        var items = Items;
+        if (items is null || items.Count == 0)
+        {
+            _entries.Clear();
+            return;
+        }
+
+        string? selected = SelectedValue;
+        if (!_syncing && (string.IsNullOrEmpty(selected) || !items.Contains(selected)))
+        {
+            _syncing = true;
+            try
+            {
+                SelectedValue = items[0];
+            }
+            finally
+            {
+                _syncing = false;
+            }
+            selected = SelectedValue;
+        }
+
+        if (_entries.Count != items.Count)
+        {
+            _entries.Clear();
+            foreach (string label in items)
+            {
+                _entries.Add(new TabEntry(label));
+            }
+        }
+        else
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!string.Equals(_entries[i].Label, items[i], StringComparison.Ordinal))
+                {
+                    _entries[i].Label = items[i];
+                }
+            }
+        }
+
+        foreach (TabEntry entry in _entries)
+        {
+            entry.IsSelected = string.Equals(entry.Label, selected, StringComparison.Ordinal);
+        }
+    }
+}
+
+internal sealed class TabEntry : INotifyPropertyChanged
+{
+    private string _label;
+    private bool _isSelected;
+
+    public TabEntry(string label)
+    {
+        _label = label;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Label
+    {
+        get => _label;
+        set
+        {
+            if (!string.Equals(_label, value, StringComparison.Ordinal))
+            {
+                _label = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Label)));
+            }
+        }
+    }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
         }
     }
 }

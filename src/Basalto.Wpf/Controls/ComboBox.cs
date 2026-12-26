@@ -51,7 +51,27 @@ public class ComboBox : System.Windows.Controls.ComboBox
     /// <summary>Identifies the <see cref="ErrorText"/> dependency property.</summary>
     public static readonly DependencyProperty ErrorTextProperty =
         DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(ComboBox),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnErrorTextChanged));
+
+    private static void OnErrorTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is ComboBox comboBox)
+        {
+            comboBox.HasError = !string.IsNullOrEmpty(comboBox.ErrorText);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the field has an error.</summary>
+    public bool HasError
+    {
+        get => (bool)GetValue(HasErrorProperty);
+        set => SetValue(HasErrorProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="HasError"/> dependency property.</summary>
+    public static readonly DependencyProperty HasErrorProperty =
+        DependencyProperty.Register(nameof(HasError), typeof(bool), typeof(ComboBox),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gets or sets the placeholder text.</summary>
     public string? Placeholder

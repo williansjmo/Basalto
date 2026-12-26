@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using WpfButton = System.Windows.Controls.Button;
 
 namespace Basalto.Wpf.Controls;
 
@@ -9,7 +10,7 @@ namespace Basalto.Wpf.Controls;
 /// A file input with a browse button and file name display, styled with Basalto tokens.
 /// </summary>
 [TemplatePart(Name = "PART_Display", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_Button", Type = typeof(Button))]
+[TemplatePart(Name = "PART_Button", Type = typeof(WpfButton))]
 public class FileInput : Control
 {
     static FileInput()
@@ -18,7 +19,7 @@ public class FileInput : Control
     }
 
     private TextBlock? _display;
-    private Button? _button;
+    private WpfButton? _button;
 
     /// <summary>Gets or sets the selected file name.</summary>
     public static readonly DependencyProperty ValueProperty =
@@ -56,13 +57,31 @@ public class FileInput : Control
 
     /// <summary>Gets or sets optional error text.</summary>
     public static readonly DependencyProperty ErrorTextProperty =
-        DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(FileInput), new PropertyMetadata(null));
+        DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(FileInput),
+            new PropertyMetadata(null, OnErrorTextChanged));
 
     /// <summary>Gets or sets optional error text.</summary>
     public string? ErrorText
     {
         get => (string?)GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
+    }
+
+    private static readonly DependencyPropertyKey HasErrorPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(HasError), typeof(bool), typeof(FileInput), new PropertyMetadata(false));
+
+    /// <summary>Gets a value indicating whether the field has an error.</summary>
+    public static readonly DependencyProperty HasErrorProperty = HasErrorPropertyKey.DependencyProperty;
+
+    /// <summary>Gets a value indicating whether the field has an error.</summary>
+    public bool HasError => (bool)GetValue(HasErrorProperty);
+
+    private static void OnErrorTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is FileInput input)
+        {
+            input.SetValue(HasErrorPropertyKey, !string.IsNullOrEmpty(input.ErrorText));
+        }
     }
 
     /// <summary>Gets or sets the placeholder text.</summary>
@@ -105,7 +124,7 @@ public class FileInput : Control
         base.OnApplyTemplate();
 
         _display = GetTemplateChild("PART_Display") as TextBlock;
-        _button = GetTemplateChild("PART_Button") as Button;
+        _button = GetTemplateChild("PART_Button") as WpfButton;
 
         if (_button is not null)
         {

@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using Basalto.Core.Controls;
+using WpfButton = System.Windows.Controls.Button;
 
 namespace Basalto.Wpf.Controls;
 
@@ -9,10 +10,10 @@ namespace Basalto.Wpf.Controls;
 /// A time picker with hour/minute increment controls and Basalto styling.
 /// </summary>
 [TemplatePart(Name = "PART_Display", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_UpHour", Type = typeof(Button))]
-[TemplatePart(Name = "PART_DownHour", Type = typeof(Button))]
-[TemplatePart(Name = "PART_UpMinute", Type = typeof(Button))]
-[TemplatePart(Name = "PART_DownMinute", Type = typeof(Button))]
+[TemplatePart(Name = "PART_UpHour", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_DownHour", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_UpMinute", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_DownMinute", Type = typeof(WpfButton))]
 public class TimePicker : Control
 {
     static TimePicker()
@@ -21,10 +22,10 @@ public class TimePicker : Control
     }
 
     private TextBlock? _display;
-    private Button? _upHour;
-    private Button? _downHour;
-    private Button? _upMinute;
-    private Button? _downMinute;
+    private WpfButton? _upHour;
+    private WpfButton? _downHour;
+    private WpfButton? _upMinute;
+    private WpfButton? _downMinute;
 
     /// <summary>Gets or sets the selected time of day.</summary>
     public static readonly DependencyProperty ValueProperty =
@@ -74,13 +75,31 @@ public class TimePicker : Control
 
     /// <summary>Gets or sets optional error text.</summary>
     public static readonly DependencyProperty ErrorTextProperty =
-        DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(TimePicker), new PropertyMetadata(null));
+        DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(TimePicker),
+            new PropertyMetadata(null, OnErrorTextChanged));
 
     /// <summary>Gets or sets optional error text.</summary>
     public string? ErrorText
     {
         get => (string?)GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
+    }
+
+    private static readonly DependencyPropertyKey HasErrorPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(HasError), typeof(bool), typeof(TimePicker), new PropertyMetadata(false));
+
+    /// <summary>Gets a value indicating whether the field has an error.</summary>
+    public static readonly DependencyProperty HasErrorProperty = HasErrorPropertyKey.DependencyProperty;
+
+    /// <summary>Gets a value indicating whether the field has an error.</summary>
+    public bool HasError => (bool)GetValue(HasErrorProperty);
+
+    private static void OnErrorTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is TimePicker picker)
+        {
+            picker.SetValue(HasErrorPropertyKey, !string.IsNullOrEmpty(picker.ErrorText));
+        }
     }
 
     /// <summary>Gets or sets the placeholder text.</summary>
@@ -123,10 +142,10 @@ public class TimePicker : Control
         base.OnApplyTemplate();
 
         _display = GetTemplateChild("PART_Display") as TextBlock;
-        _upHour = GetTemplateChild("PART_UpHour") as Button;
-        _downHour = GetTemplateChild("PART_DownHour") as Button;
-        _upMinute = GetTemplateChild("PART_UpMinute") as Button;
-        _downMinute = GetTemplateChild("PART_DownMinute") as Button;
+        _upHour = GetTemplateChild("PART_UpHour") as WpfButton;
+        _downHour = GetTemplateChild("PART_DownHour") as WpfButton;
+        _upMinute = GetTemplateChild("PART_UpMinute") as WpfButton;
+        _downMinute = GetTemplateChild("PART_DownMinute") as WpfButton;
 
         if (_upHour is not null)
         {

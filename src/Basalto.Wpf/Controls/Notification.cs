@@ -2,15 +2,16 @@ using System.Timers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using WpfButton = System.Windows.Controls.Button;
 
 namespace Basalto.Wpf.Controls;
 
 /// <summary>
 /// A notification toast with title, message, optional actions and Basalto styling.
 /// </summary>
-[TemplatePart(Name = "PART_CloseButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_ConfirmButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_CancelButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_CloseButton", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_ConfirmButton", Type = typeof(WpfButton))]
+[TemplatePart(Name = "PART_CancelButton", Type = typeof(WpfButton))]
 public class Notification : ContentControl
 {
     static Notification()
@@ -51,7 +52,7 @@ public class Notification : ContentControl
     /// <summary>Identifies the <see cref="Timeout"/> dependency property.</summary>
     public static readonly DependencyProperty TimeoutProperty =
         DependencyProperty.Register(nameof(Timeout), typeof(int), typeof(Notification),
-            new FrameworkPropertyMetadata(5000));
+            new FrameworkPropertyMetadata(5000, OnTimeoutChanged));
 
     private readonly System.Timers.Timer _autoDismissTimer = new() { AutoReset = false };
 
@@ -124,19 +125,19 @@ public class Notification : ContentControl
     {
         base.OnApplyTemplate();
 
-        if (GetTemplateChild("PART_CloseButton") is Button closeButton)
+        if (GetTemplateChild("PART_CloseButton") is WpfButton closeButton)
         {
             closeButton.Click -= OnCloseClick;
             closeButton.Click += OnCloseClick;
         }
 
-        if (GetTemplateChild("PART_ConfirmButton") is Button confirmButton)
+        if (GetTemplateChild("PART_ConfirmButton") is WpfButton confirmButton)
         {
             confirmButton.Click -= OnConfirmClick;
             confirmButton.Click += OnConfirmClick;
         }
 
-        if (GetTemplateChild("PART_CancelButton") is Button cancelButton)
+        if (GetTemplateChild("PART_CancelButton") is WpfButton cancelButton)
         {
             cancelButton.Click -= OnCancelClick;
             cancelButton.Click += OnCancelClick;
@@ -146,15 +147,22 @@ public class Notification : ContentControl
     private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var notification = (Notification)d;
-        if ((bool)e.NewValue!)
+        notification.RestartAutoDismissTimer();
+        notification.IsOpenChanged?.Invoke(notification, (bool)e.NewValue!);
+    }
+
+    private static void OnTimeoutChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        ((Notification)d).RestartAutoDismissTimer();
+    }
+
+    private void RestartAutoDismissTimer()
+    {
+        _autoDismissTimer.Stop();
+        if (IsOpen && Timeout > 0)
         {
-            notification._autoDismissTimer.Interval = notification.Timeout;
-            notification._autoDismissTimer.Start();
-        }
-        else
-        {
-            notification._autoDismissTimer.Stop();
-            notification.IsOpenChanged?.Invoke(notification, false);
+            _autoDismissTimer.Interval = Timeout;
+            _autoDismissTimer.Start();
         }
     }
 
