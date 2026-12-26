@@ -1,0 +1,175 @@
+{
+  "name": "badge",
+  "radius": "{radius.full}",
+  "borderWidth": 0,
+  "borderToken": "transparent",
+  "focusRing": {
+    "width": "{focus.ringWidth}",
+    "offset": "{focus.ringOffset}",
+    "token": "{color.focus.ring}"
+  },
+  "sizes": {
+    "sm": {
+      "paddingBlock": 2,
+      "paddingInline": 6,
+      "fontSize": "{font.size.caption}",
+      "fontWeight": 600,
+      "lineHeight": "{font.lineHeight.tight}",
+      "gap": 4
+    },
+    "md": {
+      "paddingBlock": 2,
+      "paddingInline": 8,
+      "fontSize": "{font.size.label}",
+      "fontWeight": 600,
+      "lineHeight": "{font.lineHeight.tight}",
+      "gap": 4
+    },
+    "lg": {
+      "paddingBlock": 2,
+      "paddingInline": 10,
+      "fontSize": "{font.size.body}",
+      "fontWeight": 600,
+      "lineHeight": "{font.lineHeight.tight}",
+      "gap": 4
+    }
+  },
+  "parts": {
+    "label": {
+      "fontSize": "{font.size.body}",
+      "fontWeight": 600,
+      "lineHeight": "{font.lineHeight.tight}",
+      "color": "{color.onSurface.primary}",
+      "opacity": 1
+    },
+    "field": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "borderWidth": 0,
+      "radius": "{radius.full}",
+      "paddingInline": 0,
+      "paddingBlock": 0
+    },
+    "icon": {
+      "name": null,
+      "size": 16,
+      "stroke": 2,
+      "color": "{color.onSurface.secondary}",
+      "opacity": 1
+    }
+  },
+  "states": {
+    "default": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "hover": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "hover",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "disabled": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.disabled}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.disabled}",
+      "shadow": "none",
+      "opacity": 1
+    }
+  },
+  "variants": {
+    "neutral": {
+      "states": {
+        "default": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.secondary}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    },
+    "accent": {
+      "states": {
+        "default": {
+          "surface": "{color.accent.container}",
+          "label": "{color.accent.onContainer}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    },
+    "success": {
+      "states": {
+        "default": {
+          "surface": "{color.success.container}",
+          "label": "{color.success.onContainer}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    },
+    "warning": {
+      "states": {
+        "default": {
+          "surface": "{color.warning.container}",
+          "label": "{color.warning.onContainer}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    },
+    "danger": {
+      "states": {
+        "default": {
+          "surface": "{color.danger.container}",
+          "label": "{color.danger.onContainer}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    },
+    "info": {
+      "states": {
+        "default": {
+          "surface": "{color.info.container}",
+          "label": "{color.info.onContainer}"
+        },
+        "disabled": {
+          "surface": "{color.surface.sunken}",
+          "label": "{color.onSurface.disabled}"
+        }
+      }
+    }
+  },
+  "icon": {
+    "name": null,
+    "size": 16,
+    "stroke": 2,
+    "color": "{color.onSurface.secondary}",
+    "opacity": 1
+  },
+  "motion": {
+    "duration": "{motion.duration.fast}",
+    "ease": "{motion.ease.standard}"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "name": "progressring",
+  "radius": "{radius.full}",
+  "borderWidth": 0,
+  "borderToken": "transparent",
+  "focusRing": {
+    "width": "{focus.ringWidth}",
+    "offset": "{focus.ringOffset}",
+    "token": "{color.focus.ring}"
+  },
+  "sizes": {
+    "sm": {
+      "size": 32,
+      "strokeWidth": 2.5,
+      "gap": 4
+    },
+    "md": {
+      "size": 48,
+      "strokeWidth": 2.5,
+      "gap": 4
+    },
+    "lg": {
+      "size": 64,
+      "strokeWidth": 2.5,
+      "gap": 4
+    }
+  },
+  "parts": {
+    "label": {
+      "fontSize": "{font.size.caption}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.tight}",
+      "color": "{color.onSurface.primary}",
+      "opacity": 1
+    },
+    "field": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "borderWidth": 0,
+      "radius": "{radius.full}",
+      "paddingInline": 0,
+      "paddingBlock": 0
+    },
+    "icon": {
+      "name": null,
+      "size": 16,
+      "stroke": 2,
+      "color": "{color.onSurface.secondary}",
+      "opacity": 1
+    }
+  },
+  "states": {
+    "default": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "disabled": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.disabled}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.disabled}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "loading": {
+      "surface": "{color.surface.sunken}",
+      "border": "transparent",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    }
+  },
+  "icon": {
+    "name": null,
+    "size": 16,
+    "stroke": 2,
+    "color": "{color.onSurface.secondary}",
+    "opacity": 1
+  },
+  "motion": {
+    "duration": "{motion.duration.normal}",
+    "ease": "{motion.ease.standard}"
+  }
+}

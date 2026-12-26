@@ -1,0 +1,134 @@
+{
+  "name": "radiobutton",
+  "radius": "{radius.full}",
+  "borderWidth": 2,
+  "borderToken": "{color.border.control}",
+  "focusRing": {
+    "width": "{focus.ringWidth}",
+    "offset": "{focus.ringOffset}",
+    "token": "{color.focus.ring}"
+  },
+  "sizes": {
+    "sm": {
+      "size": 16,
+      "gap": 4,
+      "fontSize": "{font.size.label}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.tight}"
+    },
+    "md": {
+      "size": 20,
+      "gap": 8,
+      "fontSize": "{font.size.body}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.normal}"
+    },
+    "lg": {
+      "size": 24,
+      "gap": 12,
+      "fontSize": "{font.size.subtitle}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.normal}"
+    }
+  },
+  "parts": {
+    "label": {
+      "fontSize": "{font.size.body}",
+      "fontWeight": 400,
+      "lineHeight": "{font.lineHeight.normal}",
+      "color": "{color.onSurface.primary}",
+      "opacity": 1
+    },
+    "field": {
+      "surface": "transparent",
+      "border": "{color.border.control}",
+      "borderWidth": 2,
+      "radius": "{radius.full}",
+      "paddingInline": 0,
+      "paddingBlock": 0
+    },
+    "icon": {
+      "name": null,
+      "size": 16,
+      "stroke": 2,
+      "color": "{color.onAccent}",
+      "opacity": 1
+    }
+  },
+  "states": {
+    "default": {
+      "surface": "transparent",
+      "border": "{color.border.control}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "hover": {
+      "surface": "transparent",
+      "border": "{color.accent.default}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "hover",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "focusVisible": {
+      "surface": "transparent",
+      "border": "{color.focus.ring}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "focus",
+      "stateContent": "{color.focus.ring}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "disabled": {
+      "surface": "transparent",
+      "border": "{color.border.hairline}",
+      "label": "{color.onSurface.disabled}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.disabled}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "readOnly": {
+      "surface": "transparent",
+      "border": "{color.border.hairline}",
+      "label": "{color.onSurface.secondary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.secondary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "checked": {
+      "surface": "{color.accent.default}",
+      "border": "{color.accent.default}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    },
+    "loading": {
+      "surface": "transparent",
+      "border": "{color.border.control}",
+      "label": "{color.onSurface.primary}",
+      "stateLayer": "none",
+      "stateContent": "{color.onSurface.primary}",
+      "shadow": "none",
+      "opacity": 1
+    }
+  },
+  "icon": {
+    "name": null,
+    "size": 16,
+    "stroke": 2,
+    "color": "{color.onAccent}",
+    "opacity": 1
+  },
+  "motion": {
+    "duration": "{motion.duration.fast}",
+    "ease": "{motion.ease.standard}"
+  }
+}

@@ -13,6 +13,221 @@ public static partial class VisualSpecs
 {
     private static readonly Dictionary<string, VisualSpec> _all = new(StringComparer.Ordinal)
     {
+        ["badge"] = new VisualSpec
+    {
+        Name = "badge",
+        Radius = TokenRef.FromReference("radius.full"),
+        BorderWidth = 0,
+        BorderToken = TokenRef.FromText("transparent"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.body"),
+            FontWeight = 600,
+            LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromReference("color.surface.sunken"),
+            Border = TokenRef.FromText("transparent"),
+            BorderWidth = 0,
+            Radius = TokenRef.FromReference("radius.full"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Hover] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Hover,
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+            ["accent"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.accent.container"),
+                Label = TokenRef.FromReference("color.accent.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["danger"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.danger.container"),
+                Label = TokenRef.FromReference("color.danger.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["info"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.info.container"),
+                Label = TokenRef.FromReference("color.info.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["neutral"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.secondary"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["success"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.success.container"),
+                Label = TokenRef.FromReference("color.success.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["warning"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.warning.container"),
+                Label = TokenRef.FromReference("color.warning.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.fast"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                PaddingInline = 10,
+                PaddingBlock = 2,
+                FontSize = TokenRef.FromReference("font.size.body"),
+                FontWeight = 600,
+                LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+                Gap = 4,
+            },
+            ["md"] = new SizeSpec
+            {
+                PaddingInline = 8,
+                PaddingBlock = 2,
+                FontSize = TokenRef.FromReference("font.size.label"),
+                FontWeight = 600,
+                LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+                Gap = 4,
+            },
+            ["sm"] = new SizeSpec
+            {
+                PaddingInline = 6,
+                PaddingBlock = 2,
+                FontSize = TokenRef.FromReference("font.size.caption"),
+                FontWeight = 600,
+                LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+                Gap = 4,
+            },
+        },
+    }
+,
         ["button"] = new VisualSpec
     {
         Name = "button",
@@ -415,6 +630,841 @@ public static partial class VisualSpecs
         },
     }
 ,
+        ["checkbox"] = new VisualSpec
+    {
+        Name = "checkbox",
+        Radius = TokenRef.FromReference("radius.sm"),
+        BorderWidth = 2,
+        BorderToken = TokenRef.FromReference("color.border.control"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.body"),
+            FontWeight = 400,
+            LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromText("transparent"),
+            Border = TokenRef.FromReference("color.border.control"),
+            BorderWidth = 2,
+            Radius = TokenRef.FromReference("radius.sm"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = "check",
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onAccent"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = "check",
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onAccent"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Hover] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.accent.default"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Hover,
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.FocusVisible] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.focus.ring"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Focus,
+                StateContent = TokenRef.FromReference("color.focus.ring"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.ReadOnly] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.secondary"),
+                StateContent = TokenRef.FromReference("color.onSurface.secondary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Checked] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.focus.ring"),
+                Border = TokenRef.FromReference("color.focus.ring"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Indeterminate] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.accent.default"),
+                Border = TokenRef.FromReference("color.accent.default"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Loading] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.fast"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.subtitle"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                Gap = 12,
+            },
+            ["md"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.body"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                Gap = 8,
+            },
+            ["sm"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.label"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+                Gap = 4,
+            },
+        },
+    }
+,
+        ["combobox"] = new VisualSpec
+    {
+        Name = "combobox",
+        Radius = TokenRef.FromReference("radius.md"),
+        BorderWidth = 1,
+        BorderToken = TokenRef.FromReference("color.border.control"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.label"),
+            FontWeight = 500,
+            LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromReference("color.surface.raised"),
+            Border = TokenRef.FromReference("color.border.control"),
+            BorderWidth = 1,
+            Radius = TokenRef.FromReference("radius.md"),
+            PaddingInline = 12,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = "chevron-down",
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = "chevron-down",
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.raised"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Hover] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.raised"),
+                Border = TokenRef.FromReference("color.border.strong"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Hover,
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.FocusVisible] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.raised"),
+                Border = TokenRef.FromReference("color.focus.ring"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Focus,
+                StateContent = TokenRef.FromReference("color.focus.ring"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.ReadOnly] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.secondary"),
+                StateContent = TokenRef.FromReference("color.onSurface.secondary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Error] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.raised"),
+                Border = TokenRef.FromReference("color.danger.default"),
+                Label = TokenRef.FromReference("color.danger.default"),
+                StateContent = TokenRef.FromReference("color.danger.default"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Loading] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.raised"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.fast"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                Height = 48,
+                PaddingInline = 16,
+                PaddingBlock = 0,
+                FontSize = TokenRef.FromReference("font.size.subtitle"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                IconSize = 24,
+                Gap = 4,
+            },
+            ["md"] = new SizeSpec
+            {
+                Height = 40,
+                PaddingInline = 12,
+                PaddingBlock = 0,
+                FontSize = TokenRef.FromReference("font.size.body"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                IconSize = 20,
+                Gap = 4,
+            },
+            ["sm"] = new SizeSpec
+            {
+                Height = 32,
+                PaddingInline = 10,
+                PaddingBlock = 0,
+                FontSize = TokenRef.FromReference("font.size.label"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                IconSize = 16,
+                Gap = 4,
+            },
+        },
+    }
+,
+        ["infobar"] = new VisualSpec
+    {
+        Name = "infobar",
+        Radius = TokenRef.FromReference("radius.md"),
+        BorderWidth = 0,
+        BorderToken = TokenRef.FromText("transparent"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.body"),
+            FontWeight = 600,
+            LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromReference("color.info.container"),
+            Border = TokenRef.FromText("transparent"),
+            BorderWidth = 0,
+            Radius = TokenRef.FromReference("radius.md"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = "info",
+            Size = 20,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.info.default"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = "info",
+            Size = 20,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.info.default"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.info.container"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.info.onContainer"),
+                StateContent = TokenRef.FromReference("color.info.onContainer"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+            ["error"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.danger.container"),
+                Label = TokenRef.FromReference("color.danger.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["informational"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.info.container"),
+                Label = TokenRef.FromReference("color.info.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["success"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.success.container"),
+                Label = TokenRef.FromReference("color.success.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+            ["warning"] = new VariantSpec
+            {
+                States = new Dictionary<VisualState, StateSpec>
+                {
+                    [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.warning.container"),
+                Label = TokenRef.FromReference("color.warning.onContainer"),
+            },
+                    [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+            },
+                }
+            },
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.normal"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["md"] = new SizeSpec
+            {
+                PaddingInline = 12,
+                PaddingBlock = 12,
+                FontSize = TokenRef.FromReference("font.size.body"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                Gap = 12,
+            },
+        },
+    }
+,
+        ["progressbar"] = new VisualSpec
+    {
+        Name = "progressbar",
+        Radius = TokenRef.FromReference("radius.full"),
+        BorderWidth = 0,
+        BorderToken = TokenRef.FromText("transparent"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.label"),
+            FontWeight = 400,
+            LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromReference("color.surface.sunken"),
+            Border = TokenRef.FromText("transparent"),
+            BorderWidth = 0,
+            Radius = TokenRef.FromReference("radius.full"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Loading] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.normal"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                Height = 12,
+                Gap = 4,
+            },
+            ["md"] = new SizeSpec
+            {
+                Height = 8,
+                Gap = 4,
+            },
+            ["sm"] = new SizeSpec
+            {
+                Height = 4,
+                Gap = 4,
+            },
+        },
+    }
+,
+        ["progressring"] = new VisualSpec
+    {
+        Name = "progressring",
+        Radius = TokenRef.FromReference("radius.full"),
+        BorderWidth = 0,
+        BorderToken = TokenRef.FromText("transparent"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.caption"),
+            FontWeight = 400,
+            LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromReference("color.surface.sunken"),
+            Border = TokenRef.FromText("transparent"),
+            BorderWidth = 0,
+            Radius = TokenRef.FromReference("radius.full"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onSurface.secondary"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Loading] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.surface.sunken"),
+                Border = TokenRef.FromText("transparent"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.normal"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                Gap = 4,
+            },
+            ["md"] = new SizeSpec
+            {
+                Gap = 4,
+            },
+            ["sm"] = new SizeSpec
+            {
+                Gap = 4,
+            },
+        },
+    }
+,
+        ["radiobutton"] = new VisualSpec
+    {
+        Name = "radiobutton",
+        Radius = TokenRef.FromReference("radius.full"),
+        BorderWidth = 2,
+        BorderToken = TokenRef.FromReference("color.border.control"),
+        FocusRing = new FocusRingSpec
+        {
+            Width = TokenRef.FromReference("focus.ringWidth"),
+            Offset = TokenRef.FromReference("focus.ringOffset"),
+            Token = TokenRef.FromReference("color.focus.ring"),
+        },
+        Parts = new PartsSpec
+        {
+            Label = new TextPart
+        {
+            FontSize = TokenRef.FromReference("font.size.body"),
+            FontWeight = 400,
+            LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+            Color = TokenRef.FromReference("color.onSurface.primary"),
+            Opacity = 1,
+        },
+            Field = new FieldPart
+        {
+            Surface = TokenRef.FromText("transparent"),
+            Border = TokenRef.FromReference("color.border.control"),
+            BorderWidth = 2,
+            Radius = TokenRef.FromReference("radius.full"),
+            PaddingInline = 0,
+            PaddingBlock = 0,
+        },
+            Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onAccent"),
+            Opacity = 1,
+        },
+        },
+        Icon = new IconPart
+        {
+            Name = null,
+            Size = 16,
+            Stroke = 2,
+            Color = TokenRef.FromReference("color.onAccent"),
+            Opacity = 1,
+        },
+        States = new Dictionary<VisualState, StateSpec>
+        {
+            [VisualState.Default] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Hover] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.accent.default"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Hover,
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.FocusVisible] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.focus.ring"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateLayer = VisualStateLayer.Focus,
+                StateContent = TokenRef.FromReference("color.focus.ring"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Disabled] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.disabled"),
+                StateContent = TokenRef.FromReference("color.onSurface.disabled"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.ReadOnly] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.hairline"),
+                Label = TokenRef.FromReference("color.onSurface.secondary"),
+                StateContent = TokenRef.FromReference("color.onSurface.secondary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Checked] = new StateSpec
+            {
+                Surface = TokenRef.FromReference("color.accent.default"),
+                Border = TokenRef.FromReference("color.accent.default"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+            [VisualState.Loading] = new StateSpec
+            {
+                Surface = TokenRef.FromText("transparent"),
+                Border = TokenRef.FromReference("color.border.control"),
+                Label = TokenRef.FromReference("color.onSurface.primary"),
+                StateContent = TokenRef.FromReference("color.onSurface.primary"),
+                Shadow = TokenRef.FromText("none"),
+                Opacity = 1,
+            },
+        },
+        Variants = new Dictionary<string, VariantSpec>
+        {
+        },
+        Motion = new MotionSpec
+        {
+            Duration = TokenRef.FromReference("motion.duration.fast"),
+            Ease = TokenRef.FromReference("motion.ease.standard"),
+        },
+        Sizes = new Dictionary<string, SizeSpec>
+        {
+            ["lg"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.subtitle"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                Gap = 12,
+            },
+            ["md"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.body"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.normal"),
+                Gap = 8,
+            },
+            ["sm"] = new SizeSpec
+            {
+                FontSize = TokenRef.FromReference("font.size.label"),
+                FontWeight = 400,
+                LineHeight = TokenRef.FromReference("font.lineHeight.tight"),
+                Gap = 4,
+            },
+        },
+    }
+,
         ["textbox"] = new VisualSpec
     {
         Name = "textbox",
@@ -744,11 +1794,32 @@ public static partial class VisualSpecs
     /// <summary>Gets all generated visual specifications keyed by component name.</summary>
     public static IReadOnlyDictionary<string, VisualSpec> All { get; } = _all.AsReadOnly();
 
+    /// <summary>Gets the badge visual specification.</summary>
+    public static VisualSpec Badge => _all["badge"];
+
     /// <summary>Gets the button visual specification.</summary>
     public static VisualSpec Button => _all["button"];
 
     /// <summary>Gets the card visual specification.</summary>
     public static VisualSpec Card => _all["card"];
+
+    /// <summary>Gets the checkbox visual specification.</summary>
+    public static VisualSpec Checkbox => _all["checkbox"];
+
+    /// <summary>Gets the combobox visual specification.</summary>
+    public static VisualSpec Combobox => _all["combobox"];
+
+    /// <summary>Gets the infobar visual specification.</summary>
+    public static VisualSpec Infobar => _all["infobar"];
+
+    /// <summary>Gets the progressbar visual specification.</summary>
+    public static VisualSpec Progressbar => _all["progressbar"];
+
+    /// <summary>Gets the progressring visual specification.</summary>
+    public static VisualSpec Progressring => _all["progressring"];
+
+    /// <summary>Gets the radiobutton visual specification.</summary>
+    public static VisualSpec Radiobutton => _all["radiobutton"];
 
     /// <summary>Gets the textbox visual specification.</summary>
     public static VisualSpec Textbox => _all["textbox"];
