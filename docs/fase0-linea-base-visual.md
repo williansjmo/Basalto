@@ -35,14 +35,14 @@ Total: 17 × 3 × 3 × ~5 estados ≈ **765 capturas por host** (WPF, WinForms, 
 ## Contract tests de paridad specs ↔ CSS
 
 Se agregan pruebas en `tests/Basalto.Rendering.Tests/` que:
-1. Cargan cada spec de `themes/visual/components/*.json` a través de `VisualSpecs.All`.
-2. Resuelven el estilo por defecto en los 3 temas.
-3. Validan que los tokens de color referenciados existen en `themes/components.json` y `themes/semantic.*.json` (ya validado por `ThemeSource.Load`).
-4. Validan que las métricas (height, padding, radius, focus ring width) coincidan con los valores numéricos de `components.json` cuando ambos los definen.
+1. `SpecVsComponentsParityTests`: valida que cada referencia de token de color en las specs visuales existe en `themes/components.json`, `themes/semantic.light.json` o `themes/primitives.json`.
+2. `SpecVsCssParityTests`: valida que cada variable CSS `--bsl-*` referenciada por una spec visual existe en `basalto.css` (Blazor y Razor idénticos), y que las métricas de altura (height) coinciden con `block-size` en el CSS.
+3. `VisualSpecsGeneratedTests`: valida que todas las specs generadas se resuelven sin lanzar en los 3 temas.
 
 ## Gate de CI
 
 - `ThemeCompiler --verify` ya verifica que los 16 archivos generados coincidan con los JSON fuente.
+- Los contract tests de paridad specs↔CSS se ejecutan en el job Linux `core-and-web` (ya agregado a `ci.yml`).
 - El gate de capturas píxel a píxel se añadirá cuando el harness de WinForms sea confiable y haya dispositivos MAUI; hasta entonces se documenta como "pendiente de dispositivo".
 
 ## Riesgos y excepciones documentados
@@ -50,3 +50,10 @@ Se agregan pruebas en `tests/Basalto.Rendering.Tests/` que:
 - Rasterizado de fuentes diferente por plataforma → tolerancia en contornos de glifos.
 - Popups y animaciones del sistema (nativos) → no se igualan píxel a píxel; se documentan como excepciones por host.
 - WinForms `DrawToBitmap` no captura contenido transparente ni owner-draw correctamente → se usa como pista, no como gate.
+
+## Próximos pasos para completar Fase 0
+
+1. **Harness de capturas dentro del repositorio:** portar `C:\opencode-tmp\wpfshot` a `tools/Basalto.VisualTestHarness/` para que esté versionado y ejecutable en CI.
+2. **Capturas de línea base:** generar capturas de los 17 controles × 3 temas × tamaños × estados para WPF (disponible) y WinForms (pista).
+3. **Comparador píxel a píxel:** implementar tolerancia que permita solo aliasado de fuentes.
+4. **MAUI:** habilitar cuando haya dispositivo/emulador disponible.
