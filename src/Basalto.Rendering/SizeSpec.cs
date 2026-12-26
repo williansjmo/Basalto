@@ -34,4 +34,13 @@ public sealed class SizeSpec
 
     /// <summary>Gets or sets the gap between visual parts in DIP.</summary>
     public double? Gap { get; set; }
+
+    /// <summary>Gets or sets the toggle track height in DIP.</summary>
+    public double? TrackHeight { get; set; }
+
+    /// <summary>Gets or sets the toggle track width in DIP.</summary>
+    public double? TrackWidth { get; set; }
+
+    /// <summary>Gets or sets the toggle thumb size in DIP.</summary>
+    public double? ThumbSize { get; set; }
 }

@@ -717,16 +717,25 @@ public static partial class VisualSpecs
             {
                 Height = 24,
                 Gap = 2,
+                TrackHeight = 24,
+                TrackWidth = 44,
+                ThumbSize = 20,
             },
             ["md"] = new SizeSpec
             {
                 Height = 20,
                 Gap = 2,
+                TrackHeight = 20,
+                TrackWidth = 36,
+                ThumbSize = 16,
             },
             ["sm"] = new SizeSpec
             {
                 Height = 16,
                 Gap = 2,
+                TrackHeight = 16,
+                TrackWidth = 28,
+                ThumbSize = 12,
             },
         },
     }

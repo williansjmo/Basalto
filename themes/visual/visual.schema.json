@@ -95,7 +95,10 @@
         "fontWeight": { "type": "number", "description": "Font weight (400/500/600/700)." },
         "lineHeight": { "type": "string", "description": "Line height token reference or literal number." },
         "iconSize": { "type": "number", "description": "Default icon size in DIP." },
-        "gap": { "type": "number", "description": "Gap between parts in DIP." }
+        "gap": { "type": "number", "description": "Gap between parts in DIP." },
+        "trackHeight": { "type": "number", "description": "Toggle track height in DIP." },
+        "trackWidth": { "type": "number", "description": "Toggle track width in DIP." },
+        "thumbSize": { "type": "number", "description": "Toggle thumb size in DIP." }
       },
       "additionalProperties": false
     },

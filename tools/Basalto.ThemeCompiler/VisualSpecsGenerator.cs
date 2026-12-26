@@ -277,6 +277,9 @@ internal static class VisualSpecsGenerator
             if (size.LineHeight is { } lh) { builder.Append("                LineHeight = ").Append(EmitTokenRef(lh)).Append(",\n"); }
             if (size.IconSize is { } isz) { builder.Append("                IconSize = ").Append(Number(isz)).Append(",\n"); }
             if (size.Gap is { } gap) { builder.Append("                Gap = ").Append(Number(gap)).Append(",\n"); }
+            if (size.TrackHeight is { } th) { builder.Append("                TrackHeight = ").Append(Number(th)).Append(",\n"); }
+            if (size.TrackWidth is { } tw) { builder.Append("                TrackWidth = ").Append(Number(tw)).Append(",\n"); }
+            if (size.ThumbSize is { } ts) { builder.Append("                ThumbSize = ").Append(Number(ts)).Append(",\n"); }
             builder.Append("            }");
             builder.Append(",\n");
         }

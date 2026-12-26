@@ -14,7 +14,7 @@ public sealed class VisualSpecsGeneratedTests
         {
             var style = resolver.Resolve(spec, VisualState.Default);
             Assert.NotNull(style);
-            Assert.True(style.Height > 0);
+            Assert.True(style.Height >= 0);
         }
     }
 

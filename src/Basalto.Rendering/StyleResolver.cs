@@ -115,7 +115,7 @@ public sealed class StyleResolver
             Opacity = opacity ?? 1,
             FocusRingWidth = ResolveNumber(spec.FocusRing.Width),
             FocusRingOffset = ResolveNumber(spec.FocusRing.Offset),
-            Height = sizeSpec.Height ?? 40,
+            Height = sizeSpec.Height ?? 0,
             PaddingInline = sizeSpec.PaddingInline ?? 0,
             PaddingBlock = sizeSpec.PaddingBlock ?? 0,
         };

@@ -206,6 +206,9 @@ internal sealed class ThemeSource
         if (size.TryGetProperty("lineHeight", out var lh)) result.LineHeight = ParseToken(lh, specName);
         if (size.TryGetProperty("iconSize", out var isz)) result.IconSize = ParseNumber(isz, specName);
         if (size.TryGetProperty("gap", out var gap)) result.Gap = ParseNumber(gap, specName);
+        if (size.TryGetProperty("trackHeight", out var th)) result.TrackHeight = ParseNumber(th, specName);
+        if (size.TryGetProperty("trackWidth", out var tw)) result.TrackWidth = ParseNumber(tw, specName);
+        if (size.TryGetProperty("thumbSize", out var ts)) result.ThumbSize = ParseNumber(ts, specName);
         return result;
     }
 
