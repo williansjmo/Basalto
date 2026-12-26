@@ -2674,7 +2674,7 @@ public static partial class VisualSpecs
         ["rating"] = new VisualSpec
     {
         Name = "rating",
-        Radius = TokenRef.FromReference("radius.full"),
+        Radius = TokenRef.FromReference("radius.md"),
         BorderWidth = 0,
         BorderToken = TokenRef.FromText("transparent"),
         FocusRing = new FocusRingSpec
@@ -2824,7 +2824,7 @@ public static partial class VisualSpecs
         ["slider"] = new VisualSpec
     {
         Name = "slider",
-        Radius = TokenRef.FromReference("radius.full"),
+        Radius = TokenRef.FromReference("radius.md"),
         BorderWidth = 0,
         BorderToken = TokenRef.FromText("transparent"),
         FocusRing = new FocusRingSpec

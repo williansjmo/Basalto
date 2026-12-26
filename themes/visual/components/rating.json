@@ -1,6 +1,6 @@
 {
   "name": "rating",
-  "radius": "{radius.full}",
+  "radius": "{radius.md}",
   "borderWidth": 0,
   "borderToken": "transparent",
   "focusRing": {
