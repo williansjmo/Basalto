@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Basalto.Core\Basalto.Core.csproj" />
+    <ProjectReference Include="..\Basalto.Rendering\Basalto.Rendering.csproj" />
   </ItemGroup>
 
 </Project>
