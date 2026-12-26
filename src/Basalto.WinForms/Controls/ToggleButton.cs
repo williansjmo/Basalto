@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -18,6 +19,7 @@ public class ToggleButton : System.Windows.Forms.Button
     private bool isChecked;
     private bool isHovered;
     private bool isPressed;
+    private bool isLoading;
 
     /// <summary>Gets or sets the visual variant of the button.</summary>
     [Description("Gets or sets the visual variant of the button.")]
@@ -63,10 +65,31 @@ public class ToggleButton : System.Windows.Forms.Button
             if (isChecked != value)
             {
                 isChecked = value;
+                CheckedChanged?.Invoke(this, EventArgs.Empty);
                 Invalidate();
             }
         }
     }
+
+    /// <summary>Gets or sets whether the toggle button shows a loading spinner.</summary>
+    [Description("Gets or sets whether the toggle button shows a loading spinner.")]
+    [DefaultValue(false)]
+    public bool IsLoading
+    {
+        get => isLoading;
+        set
+        {
+            if (isLoading != value)
+            {
+                isLoading = value;
+                Enabled = !value;
+                Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Raised when <see cref="IsChecked"/> changes.</summary>
+    public event EventHandler? CheckedChanged;
 
     /// <summary>Initializes a new instance of the <see cref="ToggleButton"/> class.</summary>
     public ToggleButton()
@@ -77,9 +100,19 @@ public class ToggleButton : System.Windows.Forms.Button
         FlatAppearance.MouseDownBackColor = Color.Transparent;
         BackColor = Color.Transparent;
         Cursor = Cursors.Hand;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
         UpdateSize();
-        EnabledChanged += (_, _) => Invalidate();
+        EnabledChanged += (_, _) =>
+        {
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        };
     }
 
     private void UpdateSize()
@@ -129,6 +162,11 @@ public class ToggleButton : System.Windows.Forms.Button
     protected override void OnClick(EventArgs e)
     {
         base.OnClick(e);
+        if (!Enabled)
+        {
+            return;
+        }
+
         IsChecked = !IsChecked;
     }
 
@@ -139,19 +177,18 @@ public class ToggleButton : System.Windows.Forms.Button
 
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Parent?.BackColor ?? BasaltoTheme.SurfaceBase);
 
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
-        Color backColor = GetBackColor();
-        Color foreColor = GetForeColor();
-        Color borderColor = GetBorderColor();
+        bool enabled = Enabled && !isLoading;
+        Color backColor = GetBackColor(enabled);
+        Color foreColor = enabled ? GetForeColor() : BasaltoTheme.OnSurfaceDisabled;
+        Color borderColor = GetBorderColor(enabled);
 
-        if (!Enabled)
+        if (!enabled)
         {
             backColor = BasaltoTheme.SurfaceSunken;
-            foreColor = BasaltoTheme.OnSurfaceDisabled;
             borderColor = Color.Transparent;
         }
 
@@ -163,28 +200,52 @@ public class ToggleButton : System.Windows.Forms.Button
             graphics.DrawPath(pen, path);
         }
 
+        Rectangle textBounds = bounds;
+        if (isLoading)
+        {
+            DrawSpinner(graphics, bounds, foreColor);
+            textBounds = new Rectangle(bounds.X + 12, bounds.Y, bounds.Width - 12, bounds.Height);
+        }
+
         TextRenderer.DrawText(
             graphics,
             Text,
             Font,
-            bounds,
+            textBounds,
             foreColor,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
     }
 
-    private Color GetBackColor()
+    private static void DrawSpinner(Graphics graphics, Rectangle bounds, Color color)
     {
+        int size = 14;
+        Rectangle spinnerRect = new(bounds.X + 12, bounds.Y + ((bounds.Height - size) / 2), size, size);
+        using var pen = new Pen(color, 2f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+        };
+        graphics.DrawArc(pen, spinnerRect, -90, 240);
+    }
+
+    private Color GetBackColor(bool enabled)
+    {
+        if (!enabled)
+        {
+            return BasaltoTheme.SurfaceSunken;
+        }
+
         if (isChecked)
         {
-            return BasaltoTheme.AccentDefault;
+            return isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault;
         }
 
         return variant switch
         {
             ButtonVariant.Primary => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
-            ButtonVariant.Secondary => BasaltoTheme.SurfaceSunken,
-            ButtonVariant.Outline => Color.Transparent,
-            ButtonVariant.Ghost => Color.Transparent,
+            ButtonVariant.Secondary => isPressed ? BasaltoTheme.BorderHairline : isHovered ? BasaltoTheme.BorderHairline : BasaltoTheme.SurfaceSunken,
+            ButtonVariant.Outline => isPressed ? BasaltoTheme.SurfaceSunken : isHovered ? BasaltoTheme.SurfaceSunken : Color.Transparent,
+            ButtonVariant.Ghost => isPressed ? BasaltoTheme.SurfaceSunken : isHovered ? BasaltoTheme.SurfaceSunken : Color.Transparent,
             ButtonVariant.Danger => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
             _ => Color.Transparent,
         };
@@ -208,9 +269,9 @@ public class ToggleButton : System.Windows.Forms.Button
         };
     }
 
-    private Color GetBorderColor()
+    private Color GetBorderColor(bool enabled)
     {
-        if (isChecked)
+        if (!enabled || isChecked)
         {
             return Color.Transparent;
         }

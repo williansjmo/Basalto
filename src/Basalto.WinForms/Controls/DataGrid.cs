@@ -50,6 +50,9 @@ public sealed class GridColumnEditMetadata
 [Description("A data grid with pagination, sorting, selection and optional cell editing.")]
 public class DataGrid : DataGridView
 {
+    private const int PagerHeight = 44;
+    private const int PagerButtonSize = 28;
+
     private readonly Dictionary<int, GridColumnEditMetadata> _columnMetadata = [];
     private readonly Dictionary<(int Row, int Column), IReadOnlyList<ValidationError>> _cellErrors = [];
     private int _editingRow = -1;
@@ -80,11 +83,18 @@ public class DataGrid : DataGridView
         BorderStyle = BorderStyle.None;
         BackgroundColor = BasaltoTheme.SurfaceRaised;
         GridColor = BasaltoTheme.BorderHairline;
-        ColumnHeadersDefaultCellStyle.BackColor = BasaltoTheme.SurfaceSunken;
+        RowTemplate.Height = 36;
+        ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        ColumnHeadersHeight = 44;
+        ColumnHeadersDefaultCellStyle.BackColor = BasaltoTheme.SurfaceRaised;
         ColumnHeadersDefaultCellStyle.ForeColor = BasaltoTheme.OnSurfaceSecondary;
+        ColumnHeadersDefaultCellStyle.SelectionBackColor = BasaltoTheme.SurfaceRaised;
+        ColumnHeadersDefaultCellStyle.SelectionForeColor = BasaltoTheme.OnSurfaceSecondary;
         ColumnHeadersDefaultCellStyle.Font = new Font(Font, FontStyle.Bold);
+        ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
         DefaultCellStyle.BackColor = BasaltoTheme.SurfaceRaised;
         DefaultCellStyle.ForeColor = BasaltoTheme.OnSurfacePrimary;
+        DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
         DefaultCellStyle.SelectionBackColor = BasaltoTheme.SelectionContainer;
         DefaultCellStyle.SelectionForeColor = BasaltoTheme.SelectionOnContainer;
         EnableHeadersVisualStyles = false;
@@ -109,6 +119,7 @@ public class DataGrid : DataGridView
             if (pageSize != value && value > 0)
             {
                 pageSize = value;
+                CurrentPage = Math.Min(currentPage, Math.Max(0, PageCount - 1));
                 Invalidate();
             }
         }
@@ -125,8 +136,21 @@ public class DataGrid : DataGridView
             if (currentPage != value && value >= 0)
             {
                 currentPage = value;
+                PageChanged?.Invoke(this, EventArgs.Empty);
                 Invalidate();
             }
+        }
+    }
+
+    /// <summary>Gets the total number of pages for the current total count and page size.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int PageCount
+    {
+        get
+        {
+            int total = GetTotalCount();
+            return Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
         }
     }
 
@@ -143,6 +167,169 @@ public class DataGrid : DataGridView
                 totalCount = value;
                 Invalidate();
             }
+        }
+    }
+
+    /// <summary>Raised when the current page changes from the built-in pager.</summary>
+    public event EventHandler? PageChanged;
+
+    private int GetTotalCount() => totalCount ?? Rows.Count;
+
+    private bool IsPagerVisible() => totalCount.HasValue || PageCount > 1;
+
+    private Rectangle GetPagerBounds() => new(0, Math.Max(0, ClientSize.Height - PagerHeight), ClientSize.Width, PagerHeight);
+
+    private Rectangle GetPagerButtonBounds(bool next)
+    {
+        Rectangle pager = GetPagerBounds();
+        int y = pager.Y + ((PagerHeight - PagerButtonSize) / 2);
+        int nextX = pager.Right - 10 - PagerButtonSize;
+        return new Rectangle(next ? nextX : nextX - PagerButtonSize - 6, y, PagerButtonSize, PagerButtonSize);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (!IsPagerVisible())
+        {
+            return;
+        }
+
+        Graphics graphics = e.Graphics;
+        graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+        Rectangle pager = GetPagerBounds();
+        using (var background = new SolidBrush(BasaltoTheme.SurfaceRaised))
+        {
+            graphics.FillRectangle(background, pager);
+        }
+
+        using (var borderPen = new Pen(BasaltoTheme.BorderHairline, 1f))
+        {
+            graphics.DrawLine(borderPen, pager.Left, pager.Top, pager.Right, pager.Top);
+        }
+
+        int total = GetTotalCount();
+        int pages = PageCount;
+        int page = Math.Clamp(currentPage, 0, pages - 1);
+        int from = total == 0 ? 0 : (page * pageSize) + 1;
+        int to = Math.Min(total, (page + 1) * pageSize);
+        string summary = $"Mostrando {from}-{to} de {total}";
+        Rectangle summaryRect = new(pager.X + 12, pager.Y, Math.Max(0, pager.Width - 200), pager.Height);
+        TextRenderer.DrawText(
+            graphics,
+            summary,
+            Font,
+            summaryRect,
+            BasaltoTheme.OnSurfaceSecondary,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+
+        Rectangle prev = GetPagerButtonBounds(false);
+        Rectangle next = GetPagerButtonBounds(true);
+        bool enabled = Enabled;
+        DrawPagerButton(graphics, prev, false, enabled && page > 0);
+        DrawPagerButton(graphics, next, true, enabled && page < pages - 1);
+
+        string pageText = $"{page + 1} / {pages}";
+        Rectangle pageRect = new(prev.Left - 80, pager.Y, 74, pager.Height);
+        TextRenderer.DrawText(
+            graphics,
+            pageText,
+            Font,
+            pageRect,
+            BasaltoTheme.OnSurfaceSecondary,
+            TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+    }
+
+    private static void DrawPagerButton(Graphics graphics, Rectangle bounds, bool next, bool enabled)
+    {
+        Color surface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color border = enabled ? BasaltoTheme.BorderControl : BasaltoTheme.BorderHairline;
+        Color glyph = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        using (var path = CreateRoundedPath(bounds, 6))
+        using (var brush = new SolidBrush(surface))
+        using (var pen = new Pen(border, 1f))
+        {
+            graphics.FillPath(brush, path);
+            graphics.DrawPath(pen, path);
+        }
+
+        using var glyphPen = new Pen(glyph, 2f)
+        {
+            StartCap = System.Drawing.Drawing2D.LineCap.Round,
+            EndCap = System.Drawing.Drawing2D.LineCap.Round,
+            LineJoin = System.Drawing.Drawing2D.LineJoin.Round,
+        };
+        int cx = bounds.Left + (bounds.Width / 2);
+        int cy = bounds.Top + (bounds.Height / 2);
+        if (next)
+        {
+            graphics.DrawLines(glyphPen,
+            [
+                new Point(cx - 2, cy - 4),
+                new Point(cx + 2, cy),
+                new Point(cx - 2, cy + 4),
+            ]);
+        }
+        else
+        {
+            graphics.DrawLines(glyphPen,
+            [
+                new Point(cx + 2, cy - 4),
+                new Point(cx - 2, cy),
+                new Point(cx + 2, cy + 4),
+            ]);
+        }
+    }
+
+    private static System.Drawing.Drawing2D.GraphicsPath CreateRoundedPath(Rectangle bounds, int radius)
+    {
+        var path = new System.Drawing.Drawing2D.GraphicsPath();
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
+        path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left && IsPagerVisible() && GetPagerBounds().Contains(e.Location))
+        {
+            int pages = PageCount;
+            if (GetPagerButtonBounds(false).Contains(e.Location) && currentPage > 0)
+            {
+                CurrentPage = currentPage - 1;
+            }
+            else if (GetPagerButtonBounds(true).Contains(e.Location) && currentPage < pages - 1)
+            {
+                CurrentPage = currentPage + 1;
+            }
+
+            return;
+        }
+
+        base.OnMouseDown(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (IsPagerVisible() && GetPagerBounds().Contains(e.Location))
+        {
+            int pages = PageCount;
+            bool overPrev = GetPagerButtonBounds(false).Contains(e.Location) && currentPage > 0;
+            bool overNext = GetPagerButtonBounds(true).Contains(e.Location) && currentPage < pages - 1;
+            Cursor = overPrev || overNext ? Cursors.Hand : Cursors.Default;
+        }
+        else if (Cursor == Cursors.Hand)
+        {
+            Cursor = Cursors.Default;
         }
     }
 

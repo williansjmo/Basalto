@@ -1,4 +1,6 @@
+using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -11,8 +13,12 @@ namespace Basalto.WinForms.Controls;
 /// </summary>
 [ToolboxItem(true)]
 [Description("A styled text input with label, helper text, error state and size variants.")]
-public class TextBox : System.Windows.Forms.TextBox
+public class TextBox : Control
 {
+    private const int LabelHeight = 20;
+    private const int MessageHeight = 18;
+
+    private readonly System.Windows.Forms.TextBox inner = new();
     private string? label;
     private string? helperText;
     private string? errorText;
@@ -23,6 +29,17 @@ public class TextBox : System.Windows.Forms.TextBox
     private bool required;
     private int maxLength = int.MaxValue;
     private bool focused;
+    private bool hovered;
+
+    /// <summary>Gets or sets the text associated with the control.</summary>
+    [Description("Gets or sets the text associated with the control.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [AllowNull]
+    public override string Text
+    {
+        get => inner.Text;
+        set => inner.Text = value ?? string.Empty;
+    }
 
     /// <summary>Gets or sets the label text.</summary>
     [Description("Gets or sets the label text.")]
@@ -35,6 +52,7 @@ public class TextBox : System.Windows.Forms.TextBox
             if (label != value)
             {
                 label = value;
+                UpdateLayoutMetrics();
                 Invalidate();
             }
         }
@@ -51,6 +69,7 @@ public class TextBox : System.Windows.Forms.TextBox
             if (helperText != value)
             {
                 helperText = value;
+                UpdateLayoutMetrics();
                 Invalidate();
             }
         }
@@ -68,6 +87,7 @@ public class TextBox : System.Windows.Forms.TextBox
             {
                 errorText = value;
                 hasError = !string.IsNullOrEmpty(value);
+                UpdateLayoutMetrics();
                 Invalidate();
             }
         }
@@ -84,6 +104,7 @@ public class TextBox : System.Windows.Forms.TextBox
             if (placeholder != value)
             {
                 placeholder = value;
+                inner.PlaceholderText = value ?? string.Empty;
                 Invalidate();
             }
         }
@@ -100,7 +121,7 @@ public class TextBox : System.Windows.Forms.TextBox
             if (textBoxSize != value)
             {
                 textBoxSize = value;
-                UpdateSize();
+                UpdateLayoutMetrics();
                 Invalidate();
             }
         }
@@ -133,10 +154,20 @@ public class TextBox : System.Windows.Forms.TextBox
             if (isReadOnly != value)
             {
                 isReadOnly = value;
-                ReadOnly = value;
+                inner.ReadOnly = value;
+                UpdateInnerColors();
                 Invalidate();
             }
         }
+    }
+
+    /// <summary>Gets or sets whether the underlying text can be edited.</summary>
+    [Description("Gets or sets whether the underlying text can be edited.")]
+    [DefaultValue(false)]
+    public bool ReadOnly
+    {
+        get => isReadOnly;
+        set => IsReadOnly = value;
     }
 
     /// <summary>Gets or sets whether the field is required.</summary>
@@ -158,7 +189,7 @@ public class TextBox : System.Windows.Forms.TextBox
     /// <summary>Gets or sets the maximum number of characters accepted by the input.</summary>
     [Description("Gets or sets the maximum number of characters accepted by the input.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public new int MaxLength
+    public int MaxLength
     {
         get => maxLength;
         set
@@ -166,33 +197,159 @@ public class TextBox : System.Windows.Forms.TextBox
             if (maxLength != value)
             {
                 maxLength = value;
-                base.MaxLength = value > 0 ? value : int.MaxValue;
+                inner.MaxLength = value > 0 ? value : 0;
                 Invalidate();
             }
         }
     }
 
+    /// <summary>Gets or sets the character used to mask input.</summary>
+    [Description("Gets or sets the character used to mask input.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public char PasswordChar
+    {
+        get => inner.PasswordChar;
+        set => inner.PasswordChar = value;
+    }
+
     /// <summary>Initializes a new instance of the <see cref="TextBox"/> class.</summary>
     public TextBox()
     {
-        BorderStyle = BorderStyle.None;
-        BackColor = BasaltoTheme.SurfaceRaised;
-        ForeColor = BasaltoTheme.OnSurfacePrimary;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        UpdateSize();
-        GotFocus += (_, _) => { focused = true; Invalidate(); };
-        LostFocus += (_, _) => { focused = false; Invalidate(); };
-        TextChanged += (_, _) => Invalidate();
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.Selectable
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
+        BackColor = Color.Transparent;
+
+        inner.BorderStyle = BorderStyle.None;
+        inner.AutoSize = false;
+        inner.BackColor = BasaltoTheme.SurfaceRaised;
+        inner.ForeColor = BasaltoTheme.OnSurfacePrimary;
+        inner.ReadOnly = isReadOnly;
+        inner.GotFocus += (_, _) =>
+        {
+            focused = true;
+            Invalidate();
+        };
+        inner.LostFocus += (_, _) =>
+        {
+            focused = false;
+            Invalidate();
+        };
+        inner.Enter += (_, _) => Invalidate();
+        inner.Leave += (_, _) => Invalidate();
+        inner.TextChanged += (_, _) =>
+        {
+            OnTextChanged(EventArgs.Empty);
+            Invalidate();
+        };
+
+        Controls.Add(inner);
+        UpdateLayoutMetrics();
+        UpdateInnerColors();
     }
 
-    private void UpdateSize()
+    private int GetInputHeight() => textBoxSize switch
     {
-        Size = textBoxSize switch
+        Core.Controls.TextBoxSize.Small => 32,
+        Core.Controls.TextBoxSize.Large => 48,
+        _ => 40,
+    };
+
+    private int TopOffset => string.IsNullOrEmpty(label) ? 0 : LabelHeight;
+
+    private int BottomOffset => string.IsNullOrEmpty(helperText) && string.IsNullOrEmpty(errorText) ? 0 : MessageHeight;
+
+    private Rectangle GetInputBounds()
+    {
+        return new Rectangle(0, TopOffset, Width, GetInputHeight());
+    }
+
+    private void UpdateLayoutMetrics()
+    {
+        int needed = GetInputHeight() + TopOffset + BottomOffset;
+        MinimumSize = new Size(0, needed);
+        if (Height < needed)
         {
-            Core.Controls.TextBoxSize.Small => new Size(200, 32),
-            Core.Controls.TextBoxSize.Large => new Size(200, 48),
-            _ => new Size(200, 40),
-        };
+            Height = needed;
+        }
+
+        LayoutInner();
+    }
+
+    private void LayoutInner()
+    {
+        if (Width <= 0 || Height <= 0)
+        {
+            return;
+        }
+
+        Rectangle field = GetInputBounds();
+        int textHeight = Math.Max(16, Font.Height + 2);
+        int top = field.Top + Math.Max(2, (field.Height - textHeight) / 2);
+        inner.Bounds = new Rectangle(12, top, Math.Max(10, field.Width - 24), textHeight);
+    }
+
+    private void UpdateInnerColors()
+    {
+        bool enabled = Enabled;
+        Color surface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        inner.BackColor = surface;
+        inner.ForeColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : isReadOnly ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfacePrimary;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnEnabledChanged(EventArgs e)
+    {
+        base.OnEnabledChanged(e);
+        inner.Enabled = Enabled;
+        UpdateInnerColors();
+    }
+
+    /// <inheritdoc />
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        inner.Font = Font;
+        LayoutInner();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        LayoutInner();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        hovered = true;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        hovered = false;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnClick(EventArgs e)
+    {
+        base.OnClick(e);
+        inner.Focus();
     }
 
     /// <inheritdoc />
@@ -203,66 +360,86 @@ public class TextBox : System.Windows.Forms.TextBox
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        Rectangle bounds = ClientRectangle;
+        bool enabled = Enabled;
+        bool isFocused = focused || inner.Focused;
+        Rectangle bounds = GetInputBounds();
         bounds.Inflate(-1, -1);
 
-        bool enabled = Enabled;
         Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
         Color borderColor = !enabled ? BasaltoTheme.BorderHairline
             : hasError ? BasaltoTheme.DangerDefault
-            : focused ? BasaltoTheme.FocusRing
+            : isFocused ? BasaltoTheme.FocusRing
+            : hovered ? BasaltoTheme.BorderStrong
             : BasaltoTheme.BorderControl;
-        Color textColor = !enabled ? BasaltoTheme.OnSurfaceDisabled
-            : isReadOnly ? BasaltoTheme.OnSurfaceSecondary
-            : BasaltoTheme.OnSurfacePrimary;
 
         using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var brush = new SolidBrush(backColor))
-        using (var pen = new Pen(borderColor, focused || hasError ? 2 : 1))
+        using (var pen = new Pen(borderColor, isFocused || hasError ? 2f : 1f))
         {
             graphics.FillPath(brush, path);
             graphics.DrawPath(pen, path);
         }
 
-        if (string.IsNullOrEmpty(Text) && !focused && !string.IsNullOrEmpty(placeholder))
+        if (!string.IsNullOrEmpty(label))
         {
-            Color placeholderColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
-            var placeholderSize = TextRenderer.MeasureText(placeholder, Font);
-            var placeholderPoint = new Point(
-                bounds.X + (bounds.Width - placeholderSize.Width) / 2,
-                bounds.Y + (bounds.Height - placeholderSize.Height) / 2);
-            TextRenderer.DrawText(graphics, placeholder, Font, placeholderPoint, placeholderColor);
-        }
-        else
-        {
-            var textSize = TextRenderer.MeasureText(Text, Font);
-            var textPoint = new Point(
-                bounds.X + (bounds.Width - textSize.Width) / 2,
-                bounds.Y + (bounds.Height - textSize.Height) / 2);
-            TextRenderer.DrawText(graphics, Text, Font, textPoint, textColor);
+            using var labelFont = new Font(Font, FontStyle.Bold);
+            string labelText = required ? $"{label} *" : label;
+            TextRenderer.DrawText(
+                graphics,
+                labelText,
+                labelFont,
+                new Rectangle(0, 0, Width, LabelHeight),
+                enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
-        if (maxLength > 0 && maxLength < int.MaxValue && !string.IsNullOrEmpty(Text))
+        if (maxLength > 0 && maxLength < int.MaxValue && !string.IsNullOrEmpty(inner.Text))
         {
-            string counter = $"{Text.Length} / {maxLength}";
+            string counter = $"{inner.Text.Length} / {maxLength}";
             Size counterSize = TextRenderer.MeasureText(counter, Font);
             var counterPoint = new Point(
-                bounds.Right - counterSize.Width - 4,
-                bounds.Bottom - counterSize.Height - 4);
-            Color counterColor = Text.Length > maxLength * 0.9 ? BasaltoTheme.AccentPressed : BasaltoTheme.OnSurfaceSecondary;
+                bounds.Right - counterSize.Width - 8,
+                bounds.Bottom - counterSize.Height - 2);
+            Color counterColor = inner.Text.Length > maxLength * 0.9 ? BasaltoTheme.AccentPressed : BasaltoTheme.OnSurfaceSecondary;
             TextRenderer.DrawText(graphics, counter, Font, counterPoint, counterColor);
+        }
+
+        string? message = hasError ? errorText : helperText;
+        if (!string.IsNullOrEmpty(message))
+        {
+            using var helperFont = new Font(Font.FontFamily, 9f);
+            TextRenderer.DrawText(
+                graphics,
+                message,
+                helperFont,
+                new Rectangle(0, Height - MessageHeight, Width, MessageHeight),
+                hasError
+                    ? (enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled)
+                    : (enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled),
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        int diameter = radius * 2;
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
         path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
         path.CloseFigure();
         return path;
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            inner.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

@@ -22,13 +22,15 @@ public class TimePicker : Control
     private string _placeholder = "Seleccionar hora";
     private bool _required;
     private bool _readOnly;
+    private bool _updatingText;
+    private readonly Panel _inputContainer = new();
     private readonly Label _labelControl = new();
     private readonly Panel _displayPanel = new();
-    private readonly TextBox _timeText = new();
-    private readonly Button _upHour = new();
-    private readonly Button _downHour = new();
-    private readonly Button _upMinute = new();
-    private readonly Button _downMinute = new();
+    private readonly System.Windows.Forms.TextBox _timeText = new();
+    private readonly System.Windows.Forms.Button _upHour = new();
+    private readonly System.Windows.Forms.Button _downHour = new();
+    private readonly System.Windows.Forms.Button _upMinute = new();
+    private readonly System.Windows.Forms.Button _downMinute = new();
     private readonly Label _helperControl = new();
     private readonly Label _errorControl = new();
 
@@ -78,8 +80,7 @@ public class TimePicker : Control
             if (_label != value)
             {
                 _label = value;
-                _labelControl.Text = value;
-                _labelControl.Visible = !string.IsNullOrEmpty(value);
+                UpdateLabel();
                 Invalidate();
             }
         }
@@ -96,8 +97,7 @@ public class TimePicker : Control
             if (_helperText != value)
             {
                 _helperText = value;
-                _helperControl.Text = value;
-                _helperControl.Visible = !string.IsNullOrEmpty(value) && string.IsNullOrEmpty(_errorText);
+                UpdateMessages();
                 Invalidate();
             }
         }
@@ -114,9 +114,7 @@ public class TimePicker : Control
             if (_errorText != value)
             {
                 _errorText = value;
-                _errorControl.Text = value;
-                _errorControl.Visible = !string.IsNullOrEmpty(value);
-                _helperControl.Visible = !string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(value);
+                UpdateMessages();
                 Invalidate();
             }
         }
@@ -151,6 +149,7 @@ public class TimePicker : Control
             if (_required != value)
             {
                 _required = value;
+                UpdateLabel();
                 Invalidate();
             }
         }
@@ -169,33 +168,74 @@ public class TimePicker : Control
             {
                 _readOnly = value;
                 _timeText.ReadOnly = value;
+                UpdateColors();
                 Invalidate();
             }
         }
     }
 
+    /// <summary>Raised when <see cref="Value"/> changes.</summary>
+    public event EventHandler? ValueChanged;
+
     /// <summary>Initializes a new instance of the <see cref="TimePicker"/> class.</summary>
     public TimePicker()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.Selectable
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
+        BackColor = Color.Transparent;
         TabStop = true;
-        MinimumSize = new Size(150, 32);
 
         _labelControl.AutoSize = true;
         _labelControl.Font = new Font(Font, FontStyle.Bold);
+        _labelControl.ForeColor = BasaltoTheme.OnSurfacePrimary;
         _labelControl.Visible = false;
 
         _timeText.TextAlign = HorizontalAlignment.Center;
-        _timeText.Text = UpdateTimeTextValue();
-        _timeText.ReadOnly = true;
         _timeText.BorderStyle = BorderStyle.None;
-        _timeText.BackColor = Color.Transparent;
+        _timeText.BackColor = BasaltoTheme.SurfaceRaised;
+        _timeText.ForeColor = BasaltoTheme.OnSurfaceSecondary;
         _timeText.Dock = DockStyle.Fill;
         _timeText.TextChanged += (_, _) =>
         {
+            if (_updatingText)
+            {
+                return;
+            }
+
             if (TimeSpan.TryParse(_timeText.Text, out var ts))
             {
                 Value = ts;
+                ValueChanged?.Invoke(this, EventArgs.Empty);
+            }
+        };
+        _timeText.Leave += (_, _) =>
+        {
+            if (!_readOnly)
+            {
+                UpdateTimeText();
+            }
+        };
+        _timeText.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                if (TimeSpan.TryParse(_timeText.Text, out var ts))
+                {
+                    Value = ts;
+                    ValueChanged?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    UpdateTimeText();
+                }
+
+                e.SuppressKeyPress = true;
             }
         };
 
@@ -204,17 +244,19 @@ public class TimePicker : Control
         _displayPanel.Controls.Add(_timeText);
         _displayPanel.BackColor = Color.Transparent;
 
-        MakeSpinButton(_upHour, "▲", () => ChangeHour(1));
-        MakeSpinButton(_downHour, "▼", () => ChangeHour(-1));
-        MakeSpinButton(_upMinute, "▲", () => ChangeMinute(1));
-        MakeSpinButton(_downMinute, "▼", () => ChangeMinute(-1));
+        MakeSpinButton(_upHour, "▴", () => ChangeHour(1));
+        MakeSpinButton(_downHour, "▾", () => ChangeHour(-1));
+        MakeSpinButton(_upMinute, "▴", () => ChangeMinute(1));
+        MakeSpinButton(_downMinute, "▾", () => ChangeMinute(-1));
 
         _helperControl.AutoSize = true;
         _helperControl.Font = new Font(Font.FontFamily, 9f);
+        _helperControl.ForeColor = BasaltoTheme.OnSurfaceSecondary;
         _helperControl.Visible = false;
 
         _errorControl.AutoSize = true;
         _errorControl.Font = new Font(Font.FontFamily, 9f);
+        _errorControl.ForeColor = BasaltoTheme.DangerDefault;
         _errorControl.Visible = false;
 
         var layout = new TableLayoutPanel
@@ -231,43 +273,100 @@ public class TimePicker : Control
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_labelControl, 0, 0);
 
-        var inputContainer = new Panel { Dock = DockStyle.Fill, Height = 40, BackColor = Color.Transparent };
-        inputContainer.Controls.Add(_displayPanel);
+        _inputContainer.Dock = DockStyle.Fill;
+        _inputContainer.Height = 40;
+        _inputContainer.BackColor = Color.Transparent;
+        _inputContainer.Controls.Add(_displayPanel);
 
-        var spins = new TableLayoutPanel { Dock = DockStyle.Right, Width = 52, ColumnCount = 1, RowCount = 2 };
+        var spins = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2 };
         spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.Controls.Add(_upHour, 0, 0);
         spins.Controls.Add(_downHour, 0, 1);
 
-        var spinsMin = new TableLayoutPanel { Dock = DockStyle.Right, Width = 52, ColumnCount = 1, RowCount = 2 };
+        var spinsMin = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2 };
         spinsMin.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spinsMin.Controls.Add(_upMinute, 0, 0);
         spinsMin.Controls.Add(_downMinute, 0, 1);
 
-        inputContainer.Controls.Add(spins);
-        inputContainer.Controls.Add(spinsMin);
-        layout.Controls.Add(inputContainer, 0, 1);
+        _inputContainer.Controls.Add(spins);
+        _inputContainer.Controls.Add(spinsMin);
+        layout.Controls.Add(_inputContainer, 0, 1);
         layout.Controls.Add(_helperControl, 0, 2);
         layout.Controls.Add(_errorControl, 0, 3);
 
         Controls.Add(layout);
 
         UpdateLayout();
+        UpdateLabel();
+        UpdateMessages();
         UpdateTimeText();
+        UpdateColors();
+        Size = new Size(220, 50);
 
-        EnabledChanged += (_, _) => Invalidate();
+        EnabledChanged += (_, _) => UpdateColors();
     }
 
-    private void MakeSpinButton(Button button, string text, Action action)
+    private void UpdateLabel()
+    {
+        _labelControl.Text = _required && !string.IsNullOrEmpty(_label) ? $"{_label} *" : _label ?? string.Empty;
+        _labelControl.Visible = !string.IsNullOrEmpty(_label);
+        UpdateMinimumHeight();
+    }
+
+    private void UpdateMessages()
+    {
+        bool hasError = !string.IsNullOrEmpty(_errorText);
+        _errorControl.Text = _errorText ?? string.Empty;
+        _errorControl.Visible = hasError;
+        _helperControl.Text = _helperText ?? string.Empty;
+        _helperControl.Visible = !hasError && !string.IsNullOrEmpty(_helperText);
+        UpdateMinimumHeight();
+    }
+
+    private int GetInputHeight() => _size switch
+    {
+        TimePickerSize.Small => 32,
+        TimePickerSize.Large => 48,
+        _ => 40,
+    };
+
+    private void UpdateMinimumHeight()
+    {
+        int height = GetInputHeight();
+        if (!string.IsNullOrEmpty(_label))
+        {
+            height += 22;
+        }
+
+        if (!string.IsNullOrEmpty(_helperText) || !string.IsNullOrEmpty(_errorText))
+        {
+            height += 18;
+        }
+
+        MinimumSize = new Size(0, height);
+        if (Height < height)
+        {
+            Height = height;
+        }
+    }
+
+    private void MakeSpinButton(System.Windows.Forms.Button button, string text, Action action)
     {
         button.Text = text;
         button.FlatStyle = FlatStyle.Flat;
         button.FlatAppearance.BorderSize = 0;
-        button.Width = 24;
-        button.Height = 20;
-        button.Font = new Font(Font.FontFamily, 9f, FontStyle.Bold);
+        button.FlatAppearance.MouseOverBackColor = BasaltoTheme.SurfaceSunken;
+        button.FlatAppearance.MouseDownBackColor = BasaltoTheme.SurfaceSunken;
+        button.BackColor = BasaltoTheme.SurfaceRaised;
+        button.ForeColor = BasaltoTheme.OnSurfaceSecondary;
+        button.TabStop = false;
+        button.Dock = DockStyle.Fill;
+        button.Margin = Padding.Empty;
+        button.Font = new Font(Font.FontFamily, 7.5f, FontStyle.Bold);
         button.Cursor = Cursors.Hand;
         button.Click += (_, _) =>
         {
@@ -277,6 +376,7 @@ public class TimePicker : Control
             }
 
             action();
+            ValueChanged?.Invoke(this, EventArgs.Empty);
         };
     }
 
@@ -294,18 +394,20 @@ public class TimePicker : Control
 
     private void UpdateLayout()
     {
-        int height = _size switch
-        {
-            TimePickerSize.Small => 32,
-            TimePickerSize.Large => 48,
-            _ => 40,
-        };
+        int height = GetInputHeight();
+        _inputContainer.Height = height;
         _displayPanel.Height = height;
-        _timeText.Font = new Font(Font.FontFamily, height / 2.5f, FontStyle.Regular);
+        _timeText.Font = new Font(Font.FontFamily, _size switch
+        {
+            TimePickerSize.Small => 9f,
+            TimePickerSize.Large => 11.5f,
+            _ => 10.25f,
+        }, FontStyle.Regular);
         _upHour.Height = height / 2;
         _downHour.Height = height / 2;
         _upMinute.Height = height / 2;
         _downMinute.Height = height / 2;
+        UpdateMinimumHeight();
     }
 
     private string UpdateTimeTextValue()
@@ -315,8 +417,40 @@ public class TimePicker : Control
 
     private void UpdateTimeText()
     {
+        _updatingText = true;
         _timeText.Text = UpdateTimeTextValue();
-        _timeText.ForeColor = Value.HasValue ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceSecondary;
+        _updatingText = false;
+        UpdateColors();
+    }
+
+    private void UpdateColors()
+    {
+        bool enabled = Enabled;
+        _timeText.BackColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        _timeText.ForeColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : Value.HasValue
+                ? BasaltoTheme.OnSurfacePrimary
+                : BasaltoTheme.OnSurfaceSecondary;
+        _timeText.ReadOnly = !enabled || _readOnly;
+        Color spinColor = enabled && !_readOnly ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
+        Color spinBack = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color spinHover = enabled && !_readOnly ? BasaltoTheme.SurfaceSunken : spinBack;
+        _upHour.ForeColor = spinColor;
+        _downHour.ForeColor = spinColor;
+        _upMinute.ForeColor = spinColor;
+        _downMinute.ForeColor = spinColor;
+        foreach (System.Windows.Forms.Button spin in new[] { _upHour, _downHour, _upMinute, _downMinute })
+        {
+            spin.BackColor = spinBack;
+            spin.FlatAppearance.MouseOverBackColor = spinHover;
+            spin.FlatAppearance.MouseDownBackColor = spinHover;
+            spin.Enabled = enabled && !_readOnly;
+        }
+        _labelControl.ForeColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        _helperControl.ForeColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
+        _errorControl.ForeColor = enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled;
+        Invalidate();
     }
 
     /// <inheritdoc />
@@ -324,37 +458,35 @@ public class TimePicker : Control
     {
         base.OnPaint(e);
 
-        var graphics = e.Graphics;
+        Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var bounds = ClientRectangle;
-        bounds.Inflate(-1, -1);
+        Rectangle bounds = _inputContainer.Bounds;
+        bounds.Inflate(-1, 0);
+        bounds.Width -= 1;
 
-        var enabled = Enabled;
-        var hasError = !string.IsNullOrEmpty(_errorText);
+        bool enabled = Enabled;
+        bool hasError = !string.IsNullOrEmpty(_errorText);
+        bool focused = ContainsFocus;
 
-        var backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        var borderColor = !enabled ? BasaltoTheme.BorderHairline
-            : hasError ? BasaltoTheme.DangerDefault
-            : BasaltoTheme.BorderControl;
+        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color borderColor = !enabled
+            ? BasaltoTheme.BorderHairline
+            : hasError
+                ? BasaltoTheme.DangerDefault
+                : focused ? BasaltoTheme.FocusRing : BasaltoTheme.BorderControl;
 
         using var path = CreateRoundedRectanglePath(bounds, 10);
         using var brush = new SolidBrush(backColor);
-        using var pen = new Pen(borderColor, hasError ? 2 : 1);
+        using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
         graphics.FillPath(brush, path);
         graphics.DrawPath(pen, path);
-
-        if (_required && enabled)
-        {
-            using var starBrush = new SolidBrush(BasaltoTheme.DangerDefault);
-            graphics.FillPath(starBrush, CreateRoundedRectanglePath(new Rectangle(bounds.Right - 14, bounds.Top + 4, 6, 6), 2));
-        }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        var diameter = radius * 2;
+        int diameter = radius * 2;
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
@@ -367,14 +499,6 @@ public class TimePicker : Control
     protected override void OnEnabledChanged(EventArgs e)
     {
         base.OnEnabledChanged(e);
-        _timeText.Enabled = Enabled && !_readOnly;
-        _labelControl.Enabled = Enabled;
-        _helperControl.Enabled = Enabled;
-        _errorControl.Enabled = Enabled;
-        _upHour.Enabled = Enabled && !_readOnly;
-        _downHour.Enabled = Enabled && !_readOnly;
-        _upMinute.Enabled = Enabled && !_readOnly;
-        _downMinute.Enabled = Enabled && !_readOnly;
-        Invalidate();
+        UpdateColors();
     }
 }

@@ -2,30 +2,31 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 using Basalto.Core.Controls;
 
 namespace Basalto.WinForms.Controls;
 
 /// <summary>
-/// A file input with a browse button and file name display, painted with Basalto styling.
+/// A file input with a drop zone, browse action and file name display, painted with Basalto styling.
 /// </summary>
 [ToolboxItem(true)]
-[Description("A file input with a browse button and file name display, painted with Basalto styling.")]
+[Description("A file input with a drop zone, browse action and file name display, painted with Basalto styling.")]
 public class FileInput : Control
 {
+    private const int LabelHeight = 20;
+    private const int HelperHeight = 18;
+
     private string? _value;
     private string? _label;
     private string? _helperText;
     private string? _errorText;
     private string _placeholder = "Seleccionar archivo";
+    private bool _required;
     private bool _readOnly;
-    private readonly Label _labelControl = new();
-    private readonly Panel _displayPanel = new();
-    private readonly Label _fileNameLabel = new();
-    private readonly Button _browseButton = new();
-    private readonly Label _helperControl = new();
-    private readonly Label _errorControl = new();
+    private bool _hovered;
+    private bool _focused;
 
     /// <summary>Gets or sets the selected file name.</summary>
     [Description("Gets or sets the selected file name.")]
@@ -38,8 +39,6 @@ public class FileInput : Control
             if (_value != value)
             {
                 _value = value;
-                _fileNameLabel.Text = value ?? Placeholder;
-                _fileNameLabel.ForeColor = value != null ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceSecondary;
                 Invalidate();
             }
         }
@@ -56,8 +55,6 @@ public class FileInput : Control
             if (_label != value)
             {
                 _label = value;
-                _labelControl.Text = value;
-                _labelControl.Visible = !string.IsNullOrEmpty(value);
                 Invalidate();
             }
         }
@@ -74,8 +71,6 @@ public class FileInput : Control
             if (_helperText != value)
             {
                 _helperText = value;
-                _helperControl.Text = value;
-                _helperControl.Visible = !string.IsNullOrEmpty(value) && string.IsNullOrEmpty(_errorText);
                 Invalidate();
             }
         }
@@ -92,9 +87,6 @@ public class FileInput : Control
             if (_errorText != value)
             {
                 _errorText = value;
-                _errorControl.Text = value;
-                _errorControl.Visible = !string.IsNullOrEmpty(value);
-                _helperControl.Visible = !string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(value);
                 Invalidate();
             }
         }
@@ -111,7 +103,6 @@ public class FileInput : Control
             if (_placeholder != value)
             {
                 _placeholder = value;
-                _fileNameLabel.Text = string.IsNullOrEmpty(_value) ? _placeholder : _value;
                 Invalidate();
             }
         }
@@ -123,12 +114,12 @@ public class FileInput : Control
     [DefaultValue(false)]
     public bool IsRequired
     {
-        get => _readOnly;
+        get => _required;
         set
         {
-            if (_readOnly != value)
+            if (_required != value)
             {
-                _readOnly = value;
+                _required = value;
                 Invalidate();
             }
         }
@@ -146,141 +137,237 @@ public class FileInput : Control
             if (_readOnly != value)
             {
                 _readOnly = value;
-                _browseButton.Enabled = !value;
+                Cursor = Enabled && !_readOnly ? Cursors.Hand : Cursors.Default;
                 Invalidate();
             }
         }
     }
 
+    /// <summary>Raised when <see cref="Value"/> changes.</summary>
+    public event EventHandler? ValueChanged;
+
     /// <summary>Initializes a new instance of the <see cref="FileInput"/> class.</summary>
     public FileInput()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.Selectable
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
+        BackColor = Color.Transparent;
         TabStop = true;
-        MinimumSize = new Size(300, 80);
-        Size = new Size(400, 80);
-
-        _labelControl.AutoSize = true;
-        _labelControl.Font = new Font(Font, FontStyle.Bold);
-        _labelControl.Visible = false;
-
-        _fileNameLabel.AutoEllipsis = true;
-        _fileNameLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _fileNameLabel.Dock = DockStyle.Fill;
-        _fileNameLabel.Text = Placeholder;
-        _fileNameLabel.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-
-        _displayPanel.Dock = DockStyle.Fill;
-        _displayPanel.Padding = new Padding(10, 0, 10, 0);
-        _displayPanel.Controls.Add(_fileNameLabel);
-        _displayPanel.BackColor = Color.Transparent;
-
-        _browseButton.Text = "Examinar...";
-        _browseButton.FlatStyle = FlatStyle.Flat;
-        _browseButton.FlatAppearance.BorderSize = 0;
-        _browseButton.Width = 80;
-        _browseButton.Dock = DockStyle.Right;
-        _browseButton.Cursor = Cursors.Hand;
-        _browseButton.Click += (_, _) =>
+        AccessibleRole = AccessibleRole.PushButton;
+        MinimumSize = new Size(260, 96);
+        Size = new Size(420, 96);
+        Cursor = Cursors.Hand;
+        EnabledChanged += (_, _) =>
         {
-            if (!Enabled || _readOnly) return;
-            using var dialog = new OpenFileDialog { Multiselect = false, CheckFileExists = true };
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-                Value = dialog.FileName;
-            }
+            Cursor = Enabled && !_readOnly ? Cursors.Hand : Cursors.Default;
+            Invalidate();
         };
-
-        _helperControl.AutoSize = true;
-        _helperControl.Font = new Font(Font.FontFamily, 9f);
-        _helperControl.Visible = false;
-
-        _errorControl.AutoSize = true;
-        _errorControl.Font = new Font(Font.FontFamily, 9f);
-        _errorControl.Visible = false;
-
-        var layout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            ColumnCount = 1,
-            RowCount = 5,
-        };
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.Controls.Add(_labelControl, 0, 0);
-
-        var inputRow = new Panel { Dock = DockStyle.Fill, Height = 40, BackColor = Color.Transparent };
-        inputRow.Controls.Add(_displayPanel);
-        inputRow.Controls.Add(_browseButton);
-        layout.Controls.Add(inputRow, 0, 1);
-        layout.Controls.Add(_helperControl, 0, 2);
-        layout.Controls.Add(_errorControl, 0, 3);
-
-        Controls.Add(layout);
-
-        UpdateLayout();
-        EnabledChanged += (_, _) => Invalidate();
     }
 
-    private void UpdateLayout()
+    private Rectangle GetZoneRectangle()
     {
-        _displayPanel.Height = 40;
-        _browseButton.Height = 40;
+        int top = string.IsNullOrEmpty(_label) ? 0 : LabelHeight;
+        int bottom = string.IsNullOrEmpty(_errorText) && string.IsNullOrEmpty(_helperText) ? 0 : HelperHeight;
+        return new Rectangle(0, top + 2, Width - 1, Math.Max(40, Height - top - bottom - 3));
+    }
+
+    private void Browse()
+    {
+        if (!Enabled || _readOnly)
+        {
+            return;
+        }
+
+        using var dialog = new OpenFileDialog { Multiselect = false, CheckFileExists = true };
+        if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            Value = dialog.FileName;
+            ValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnClick(EventArgs e)
+    {
+        base.OnClick(e);
+        Focus();
+        Browse();
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter)
+        {
+            Browse();
+            e.Handled = true;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        _hovered = true;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hovered = false;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        _focused = true;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        _focused = false;
+        Invalidate();
     }
 
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        var graphics = e.Graphics;
+        Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var bounds = ClientRectangle;
-        bounds.Inflate(-1, -1);
+        bool enabled = Enabled;
+        bool hasError = !string.IsNullOrEmpty(_errorText);
+        Color textColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        Color secondaryColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
 
-        var enabled = Enabled;
-        var hasError = !string.IsNullOrEmpty(_errorText);
-
-        var backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        var borderColor = !enabled ? BasaltoTheme.BorderHairline : hasError ? BasaltoTheme.DangerDefault : BasaltoTheme.BorderControl;
-
-        using var path = CreateRoundedRectanglePath(bounds, 10);
-        using var brush = new SolidBrush(backColor);
-        using var pen = new Pen(borderColor, hasError ? 2 : 1);
-        graphics.FillPath(brush, path);
-        graphics.DrawPath(pen, path);
-
-        if (_readOnly && enabled)
+        if (!string.IsNullOrEmpty(_label))
         {
-            using var starBrush = new SolidBrush(BasaltoTheme.DangerDefault);
-            graphics.FillPath(starBrush, CreateRoundedRectanglePath(new Rectangle(bounds.Right - 14, bounds.Top + 4, 6, 6), 2));
+            string labelText = _required ? $"{_label} *" : _label;
+            using var labelFont = new Font(Font, FontStyle.Bold);
+            TextRenderer.DrawText(
+                graphics,
+                labelText,
+                labelFont,
+                new Rectangle(0, 0, Width, LabelHeight),
+                textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
+        Rectangle zone = GetZoneRectangle();
+        Color surface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color border = !enabled
+            ? BasaltoTheme.BorderHairline
+            : hasError
+                ? BasaltoTheme.DangerDefault
+                : _focused
+                    ? BasaltoTheme.FocusRing
+                    : _hovered ? BasaltoTheme.BorderStrong : BasaltoTheme.BorderControl;
+
+        using (var path = CreateRoundedRectanglePath(zone, 10))
+        using (var brush = new SolidBrush(surface))
+        using (var pen = new Pen(border, hasError || _focused ? 2f : 1f) { DashStyle = DashStyle.Dash })
+        {
+            graphics.FillPath(brush, path);
+            graphics.DrawPath(pen, path);
+        }
+
+        // Upload icon
+        Rectangle iconRect = new(zone.X + 16, zone.Y + ((zone.Height - 24) / 2), 24, 24);
+        Color iconColor = enabled && !_readOnly ? BasaltoTheme.AccentDefault : secondaryColor;
+        using (var iconPen = new Pen(iconColor, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        {
+            Point[] arrow =
+            [
+                new Point(iconRect.X + 12, iconRect.Y + 15),
+                new Point(iconRect.X + 12, iconRect.Y + 3),
+            ];
+            graphics.DrawLines(iconPen, arrow);
+            graphics.DrawLines(iconPen,
+            [
+                new Point(iconRect.X + 7, iconRect.Y + 8),
+                new Point(iconRect.X + 12, iconRect.Y + 3),
+                new Point(iconRect.X + 17, iconRect.Y + 8),
+            ]);
+            graphics.DrawLines(iconPen,
+            [
+                new Point(iconRect.X + 3, iconRect.Y + 16),
+                new Point(iconRect.X + 3, iconRect.Y + 21),
+                new Point(iconRect.X + 21, iconRect.Y + 21),
+                new Point(iconRect.X + 21, iconRect.Y + 16),
+            ]);
+        }
+
+        bool hasValue = !string.IsNullOrWhiteSpace(_value);
+        string display = hasValue ? Path.GetFileName(_value!) : _placeholder;
+        int buttonWidth = enabled && !_readOnly ? 100 : 0;
+        Rectangle textRect = new(
+            iconRect.Right + 10,
+            zone.Y,
+            Math.Max(0, zone.Width - (iconRect.Right - zone.X) - 26 - buttonWidth - 12),
+            zone.Height);
+        TextRenderer.DrawText(
+            graphics,
+            display,
+            Font,
+            textRect,
+            hasValue ? textColor : secondaryColor,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+
+        if (enabled && !_readOnly)
+        {
+            Rectangle buttonRect = new(zone.Right - buttonWidth - 12, zone.Y + ((zone.Height - 32) / 2), buttonWidth, 32);
+            using var buttonPath = CreateRoundedRectanglePath(buttonRect, 8);
+            using var buttonBrush = new SolidBrush(BasaltoTheme.SurfaceSunken);
+            using var buttonPen = new Pen(BasaltoTheme.BorderControl, 1f);
+            graphics.FillPath(buttonBrush, buttonPath);
+            graphics.DrawPath(buttonPen, buttonPath);
+            TextRenderer.DrawText(
+                graphics,
+                "Examinar...",
+                Font,
+                buttonRect,
+                BasaltoTheme.OnSurfacePrimary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
+
+        string? message = hasError ? _errorText : _helperText;
+        if (!string.IsNullOrEmpty(message))
+        {
+            using var helperFont = new Font(Font.FontFamily, 9f);
+            TextRenderer.DrawText(
+                graphics,
+                message,
+                helperFont,
+                new Rectangle(0, Height - HelperHeight, Width, HelperHeight),
+                hasError ? BasaltoTheme.DangerDefault : secondaryColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        var diameter = radius * 2;
+        int diameter = radius * 2;
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
         path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
         path.CloseFigure();
         return path;
-    }
-
-    /// <inheritdoc />
-    protected override void OnEnabledChanged(EventArgs e)
-    {
-        base.OnEnabledChanged(e);
-        _browseButton.Enabled = Enabled && !_readOnly;
-        _labelControl.Enabled = Enabled;
-        _helperControl.Enabled = Enabled;
-        _errorControl.Enabled = Enabled;
-        Invalidate();
     }
 }

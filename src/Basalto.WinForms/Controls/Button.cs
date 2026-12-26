@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -78,8 +79,19 @@ public class Button : System.Windows.Forms.Button
         FlatAppearance.MouseDownBackColor = Color.Transparent;
         BackColor = Color.Transparent;
         Cursor = Cursors.Hand;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
         UpdateSize();
+        EnabledChanged += (_, _) =>
+        {
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        };
     }
 
     private void UpdateSize()
@@ -126,41 +138,83 @@ public class Button : System.Windows.Forms.Button
     }
 
     /// <inheritdoc />
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
 
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Parent?.BackColor ?? BasaltoTheme.SurfaceBase);
 
         Rectangle bounds = ClientRectangle;
         bounds.Inflate(-1, -1);
 
-        Color backColor = GetBackColor();
-        Color foreColor = GetForeColor();
-        Color borderColor = GetBorderColor();
+        bool enabled = Enabled && !isLoading;
+        Color backColor = GetBackColor(enabled);
+        Color foreColor = GetForeColor(enabled);
+        Color borderColor = GetBorderColor(enabled);
 
         using (var path = CreateRoundedRectanglePath(bounds, 10))
         using (var brush = new SolidBrush(backColor))
-        using (var pen = new Pen(borderColor, 1))
+        using (var pen = new Pen(borderColor, 1f))
         {
             graphics.FillPath(brush, path);
             graphics.DrawPath(pen, path);
+        }
+
+        Rectangle textBounds = bounds;
+        if (isLoading)
+        {
+            DrawSpinner(graphics, bounds, foreColor);
+            textBounds = new Rectangle(bounds.X + 12, bounds.Y, bounds.Width - 12, bounds.Height);
         }
 
         TextRenderer.DrawText(
             graphics,
             Text,
             Font,
-            bounds,
+            textBounds,
             foreColor,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+
+        if (Focused && Enabled)
+        {
+            using var focusPen = new Pen(BasaltoTheme.FocusRing, 2f);
+            Rectangle focusRect = bounds;
+            focusRect.Inflate(2, 2);
+            using var focusPath = CreateRoundedRectanglePath(focusRect, 12);
+            graphics.DrawPath(focusPen, focusPath);
+        }
     }
 
-    private Color GetBackColor()
+    private static void DrawSpinner(Graphics graphics, Rectangle bounds, Color color)
     {
-        if (!Enabled)
+        int size = 14;
+        Rectangle spinnerRect = new(bounds.X + 12, bounds.Y + ((bounds.Height - size) / 2), size, size);
+        using var pen = new Pen(color, 2f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+        };
+        graphics.DrawArc(pen, spinnerRect, -90, 240);
+    }
+
+    private Color GetBackColor(bool enabled)
+    {
+        if (!enabled)
         {
             return BasaltoTheme.SurfaceSunken;
         }
@@ -168,17 +222,17 @@ public class Button : System.Windows.Forms.Button
         return variant switch
         {
             ButtonVariant.Primary => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
-            ButtonVariant.Secondary => BasaltoTheme.SurfaceRaised,
-            ButtonVariant.Outline => Color.Transparent,
-            ButtonVariant.Ghost => Color.Transparent,
+            ButtonVariant.Secondary => isPressed ? BasaltoTheme.BorderHairline : isHovered ? BasaltoTheme.SurfaceSunken : BasaltoTheme.SurfaceRaised,
+            ButtonVariant.Outline => isPressed || isHovered ? BasaltoTheme.SurfaceSunken : Color.Transparent,
+            ButtonVariant.Ghost => isPressed || isHovered ? BasaltoTheme.SurfaceSunken : Color.Transparent,
             ButtonVariant.Danger => isPressed ? BasaltoTheme.AccentPressed : isHovered ? BasaltoTheme.AccentHover : BasaltoTheme.AccentDefault,
             _ => BasaltoTheme.AccentDefault,
         };
     }
 
-    private Color GetForeColor()
+    private Color GetForeColor(bool enabled)
     {
-        if (!Enabled)
+        if (!enabled)
         {
             return BasaltoTheme.OnSurfaceDisabled;
         }
@@ -194,20 +248,16 @@ public class Button : System.Windows.Forms.Button
         };
     }
 
-    private Color GetBorderColor()
+    private Color GetBorderColor(bool enabled)
     {
-        if (!Enabled)
+        if (!enabled)
         {
-            return BasaltoTheme.BorderHairline;
+            return Color.Transparent;
         }
 
         return variant switch
         {
-            ButtonVariant.Primary => Color.Transparent,
-            ButtonVariant.Secondary => Color.Transparent,
             ButtonVariant.Outline => BasaltoTheme.BorderControl,
-            ButtonVariant.Ghost => Color.Transparent,
-            ButtonVariant.Danger => Color.Transparent,
             _ => Color.Transparent,
         };
     }
@@ -215,7 +265,7 @@ public class Button : System.Windows.Forms.Button
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        int diameter = radius * 2;
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);

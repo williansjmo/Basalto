@@ -26,10 +26,11 @@ public class DatePicker : Control
     private bool _popupOpen;
     private ToolStripDropDown? _popup;
     private MonthCalendar? _calendar;
+    private readonly Panel _inputContainer = new();
     private readonly Label _labelControl = new();
     private readonly Panel _displayPanel = new();
     private readonly Label _displayText = new();
-    private readonly Button _button = new();
+    private readonly System.Windows.Forms.Button _button = new();
     private readonly Label _helperControl = new();
     private readonly Label _errorControl = new();
 
@@ -48,6 +49,7 @@ public class DatePicker : Control
                 {
                     _displayDate = value.Value;
                 }
+
                 UpdateDisplayText();
                 Invalidate();
             }
@@ -83,8 +85,7 @@ public class DatePicker : Control
             if (_label != value)
             {
                 _label = value;
-                _labelControl.Text = value;
-                _labelControl.Visible = !string.IsNullOrEmpty(value);
+                UpdateLabel();
                 Invalidate();
             }
         }
@@ -101,8 +102,7 @@ public class DatePicker : Control
             if (_helperText != value)
             {
                 _helperText = value;
-                _helperControl.Text = value;
-                _helperControl.Visible = !string.IsNullOrEmpty(value) && string.IsNullOrEmpty(_errorText);
+                UpdateMessages();
                 Invalidate();
             }
         }
@@ -119,9 +119,7 @@ public class DatePicker : Control
             if (_errorText != value)
             {
                 _errorText = value;
-                _errorControl.Text = value;
-                _errorControl.Visible = !string.IsNullOrEmpty(value);
-                _helperControl.Visible = !string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(value);
+                UpdateMessages();
                 Invalidate();
             }
         }
@@ -156,6 +154,7 @@ public class DatePicker : Control
             if (_required != value)
             {
                 _required = value;
+                UpdateLabel();
                 Invalidate();
             }
         }
@@ -173,7 +172,8 @@ public class DatePicker : Control
             if (_readOnly != value)
             {
                 _readOnly = value;
-                _button.Enabled = !value;
+                _button.Enabled = Enabled && !value;
+                UpdateColors();
                 Invalidate();
             }
         }
@@ -182,19 +182,32 @@ public class DatePicker : Control
     /// <summary>Gets whether the popup calendar is open.</summary>
     public bool IsPopupOpen => _popupOpen;
 
+    /// <summary>Raised when <see cref="Value"/> changes.</summary>
+    public event EventHandler? ValueChanged;
+
     /// <summary>Initializes a new instance of the <see cref="DatePicker"/> class.</summary>
     public DatePicker()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.Selectable
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
+        BackColor = Color.Transparent;
         TabStop = true;
 
         _labelControl.AutoSize = true;
         _labelControl.Font = new Font(Font, FontStyle.Bold);
+        _labelControl.ForeColor = BasaltoTheme.OnSurfacePrimary;
         _labelControl.Visible = false;
 
         _displayText.AutoEllipsis = true;
         _displayText.TextAlign = ContentAlignment.MiddleLeft;
         _displayText.Dock = DockStyle.Fill;
+        _displayText.ForeColor = BasaltoTheme.OnSurfaceSecondary;
 
         _displayPanel.Dock = DockStyle.Fill;
         _displayPanel.Padding = new Padding(10, 0, 30, 0);
@@ -204,17 +217,25 @@ public class DatePicker : Control
         _button.Text = "▾";
         _button.FlatStyle = FlatStyle.Flat;
         _button.FlatAppearance.BorderSize = 0;
-        _button.Width = 28;
+        _button.FlatAppearance.MouseOverBackColor = BasaltoTheme.SurfaceSunken;
+        _button.FlatAppearance.MouseDownBackColor = BasaltoTheme.SurfaceSunken;
+        _button.BackColor = BasaltoTheme.SurfaceRaised;
+        _button.ForeColor = BasaltoTheme.OnSurfaceSecondary;
+        _button.Font = new Font(Font.FontFamily, 9.5f, FontStyle.Bold);
+        _button.Width = 30;
         _button.Dock = DockStyle.Right;
         _button.Cursor = Cursors.Hand;
+        _button.TabStop = false;
         _button.Click += (_, _) => TogglePopup();
 
         _helperControl.AutoSize = true;
         _helperControl.Font = new Font(Font.FontFamily, 9f);
+        _helperControl.ForeColor = BasaltoTheme.OnSurfaceSecondary;
         _helperControl.Visible = false;
 
         _errorControl.AutoSize = true;
         _errorControl.Font = new Font(Font.FontFamily, 9f);
+        _errorControl.ForeColor = BasaltoTheme.DangerDefault;
         _errorControl.Visible = false;
 
         var layout = new TableLayoutPanel
@@ -231,39 +252,113 @@ public class DatePicker : Control
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_labelControl, 0, 0);
 
-        var inputContainer = new Panel { Dock = DockStyle.Fill, Height = 40, BackColor = Color.Transparent };
-        inputContainer.Controls.Add(_displayPanel);
-        inputContainer.Controls.Add(_button);
-        layout.Controls.Add(inputContainer, 0, 1);
+        _inputContainer.Dock = DockStyle.Fill;
+        _inputContainer.Height = 40;
+        _inputContainer.BackColor = Color.Transparent;
+        _inputContainer.Controls.Add(_displayPanel);
+        _inputContainer.Controls.Add(_button);
+        layout.Controls.Add(_inputContainer, 0, 1);
         layout.Controls.Add(_helperControl, 0, 2);
         layout.Controls.Add(_errorControl, 0, 3);
 
         Controls.Add(layout);
 
         UpdateLayout();
+        UpdateLabel();
+        UpdateMessages();
         UpdateDisplayText();
+        Size = new Size(280, 50);
 
-        EnabledChanged += (_, _) => Invalidate();
+        EnabledChanged += (_, _) => UpdateColors();
+    }
+
+    private void UpdateLabel()
+    {
+        _labelControl.Text = _required && !string.IsNullOrEmpty(_label) ? $"{_label} *" : _label ?? string.Empty;
+        _labelControl.Visible = !string.IsNullOrEmpty(_label);
+        UpdateMinimumHeight();
+    }
+
+    private void UpdateMessages()
+    {
+        bool hasError = !string.IsNullOrEmpty(_errorText);
+        _errorControl.Text = _errorText ?? string.Empty;
+        _errorControl.Visible = hasError;
+        _helperControl.Text = _helperText ?? string.Empty;
+        _helperControl.Visible = !hasError && !string.IsNullOrEmpty(_helperText);
+        UpdateMinimumHeight();
+    }
+
+    private int GetInputHeight() => _size switch
+    {
+        DatePickerSize.Small => 32,
+        DatePickerSize.Large => 48,
+        _ => 40,
+    };
+
+    private void UpdateMinimumHeight()
+    {
+        int height = GetInputHeight();
+        if (!string.IsNullOrEmpty(_label))
+        {
+            height += 22;
+        }
+
+        if (!string.IsNullOrEmpty(_helperText) || !string.IsNullOrEmpty(_errorText))
+        {
+            height += 18;
+        }
+
+        MinimumSize = new Size(0, height);
+        if (Height < height)
+        {
+            Height = height;
+        }
     }
 
     private void UpdateLayout()
     {
-        int height = _size switch
-        {
-            DatePickerSize.Small => 32,
-            DatePickerSize.Large => 48,
-            _ => 40,
-        };
+        int height = GetInputHeight();
+        _inputContainer.Height = height;
         _displayPanel.Height = height;
         _button.Height = height;
-        _button.Font = new Font(Font.FontFamily, height / 4f, FontStyle.Bold);
-        _displayText.Font = new Font(Font.FontFamily, height / 2.5f);
+        _displayText.Font = new Font(Font.FontFamily, _size switch
+        {
+            DatePickerSize.Small => 9f,
+            DatePickerSize.Large => 11.5f,
+            _ => 10.25f,
+        });
+        UpdateMinimumHeight();
+    }
+
+    private void UpdateColors()
+    {
+        bool enabled = Enabled;
+        _displayText.ForeColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : Value.HasValue
+                ? BasaltoTheme.OnSurfacePrimary
+                : BasaltoTheme.OnSurfaceSecondary;
+        _button.ForeColor = enabled && !_readOnly ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
+        _button.BackColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        _button.FlatAppearance.MouseOverBackColor = enabled && !_readOnly ? BasaltoTheme.SurfaceSunken : _button.BackColor;
+        _button.FlatAppearance.MouseDownBackColor = _button.FlatAppearance.MouseOverBackColor;
+        _button.Enabled = enabled && !_readOnly;
+        _labelControl.ForeColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        _helperControl.ForeColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
+        _errorControl.ForeColor = enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled;
+        Invalidate();
     }
 
     private void UpdateDisplayText()
     {
         _displayText.Text = Value.HasValue ? Value.Value.ToString("d") : _placeholder;
-        _displayText.ForeColor = Value.HasValue ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceSecondary;
+        bool enabled = Enabled;
+        _displayText.ForeColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : Value.HasValue
+                ? BasaltoTheme.OnSurfacePrimary
+                : BasaltoTheme.OnSurfaceSecondary;
     }
 
     private void TogglePopup()
@@ -299,9 +394,11 @@ public class DatePicker : Control
         {
             _calendar.SetDate(_value.Value);
         }
+
         _calendar.DateSelected += (_, e) =>
         {
             Value = e.Start;
+            ValueChanged?.Invoke(this, EventArgs.Empty);
             ClosePopup();
         };
         _calendar.DateChanged += (_, e) => _displayDate = e.Start;
@@ -344,42 +441,35 @@ public class DatePicker : Control
     {
         base.OnPaint(e);
 
-        var graphics = e.Graphics;
+        Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var bounds = ClientRectangle;
-        bounds.Inflate(-1, -1);
+        Rectangle bounds = _inputContainer.Bounds;
+        bounds.Inflate(-1, 0);
+        bounds.Width -= 1;
 
-        var enabled = Enabled;
-        var hasError = !string.IsNullOrEmpty(_errorText);
+        bool enabled = Enabled;
+        bool hasError = !string.IsNullOrEmpty(_errorText);
+        bool focused = ContainsFocus;
 
-        var backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        var borderColor = !enabled ? BasaltoTheme.BorderHairline
-            : hasError ? BasaltoTheme.DangerDefault
-            : BasaltoTheme.BorderControl;
-        var textColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color borderColor = !enabled
+            ? BasaltoTheme.BorderHairline
+            : hasError
+                ? BasaltoTheme.DangerDefault
+                : focused ? BasaltoTheme.FocusRing : BasaltoTheme.BorderControl;
 
         using var path = CreateRoundedRectanglePath(bounds, 10);
         using var brush = new SolidBrush(backColor);
-        using var pen = new Pen(borderColor, hasError ? 2 : 1)
-        {
-            DashCap = DashCap.Round,
-        };
+        using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
         graphics.FillPath(brush, path);
         graphics.DrawPath(pen, path);
-
-        // Draw label required marker
-        if (_required && enabled)
-        {
-            using var starBrush = new SolidBrush(BasaltoTheme.DangerDefault);
-            graphics.FillPath(starBrush, CreateRoundedRectanglePath(new Rectangle(bounds.Right - 14, bounds.Top + 4, 6, 6), 2));
-        }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        var diameter = radius * 2;
+        int diameter = radius * 2;
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
@@ -392,10 +482,17 @@ public class DatePicker : Control
     protected override void OnEnabledChanged(EventArgs e)
     {
         base.OnEnabledChanged(e);
-        _button.Enabled = Enabled && !_readOnly;
-        _labelControl.Enabled = Enabled;
-        _helperControl.Enabled = Enabled;
-        _errorControl.Enabled = Enabled;
-        Invalidate();
+        UpdateColors();
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            ClosePopup();
+        }
+
+        base.Dispose(disposing);
     }
 }

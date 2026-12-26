@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Drawing;
@@ -16,7 +17,7 @@ namespace Basalto.WinForms.Controls;
 [Description("A tab bar with an active tab indicator, painted with Basalto styling.")]
 public class Tabs : Control
 {
-    private readonly IList<string> _items = [];
+    private readonly ObservableCollection<string> _items = [];
     private string? _selectedValue;
     private bool _isVertical;
 
@@ -96,7 +97,7 @@ public class Tabs : Control
         TabStop = true;
         Size = new Size(260, 40);
 
-        ((INotifyCollectionChanged)_items).CollectionChanged += (_, _) =>
+        _items.CollectionChanged += (_, _) =>
         {
             if (string.IsNullOrEmpty(_selectedValue) && _items.Count > 0)
             {
@@ -177,12 +178,8 @@ public class Tabs : Control
             graphics.FillPath(tabBrush, tabPath);
             graphics.DrawPath(tabPen, tabPath);
 
-            var textSize = TextRenderer.MeasureText(label, Font);
-            var textPoint = new Point(
-                tabRect.X + (tabRect.Width - textSize.Width) / 2,
-                tabRect.Y + (tabRect.Height - textSize.Height) / 2);
-            TextRenderer.DrawText(graphics, label, Font, textPoint, tabFore,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(graphics, label, Font, tabRect, tabFore,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
 

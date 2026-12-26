@@ -18,6 +18,7 @@ public class Rating : Control
     private int _max = 5;
     private RatingSize _size = RatingSize.Medium;
     private bool _readOnly;
+    private double? _hoverValue;
 
     /// <summary>Gets or sets the current rating value (0 to <see cref="Max"/>).</summary>
     [Description("Gets or sets the current rating value (0 to Max).")]
@@ -27,10 +28,11 @@ public class Rating : Control
         get => _value;
         set
         {
-            value = Math.Clamp(value, 0, Max);
-            if (_value != value)
+            value = Math.Round(Math.Clamp(value, 0, Max) * 2) / 2;
+            if (!_value.Equals(value))
             {
                 _value = value;
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 Invalidate();
             }
         }
@@ -44,10 +46,11 @@ public class Rating : Control
         get => _max;
         set
         {
-            if (_max != value)
+            if (_max != value && value > 0)
             {
-                _max = Math.Max(1, value);
-                Value = Math.Clamp(_value, 0, _max);
+                _max = value;
+                _value = Math.Clamp(_value, 0, _max);
+                UpdateMinimumSize();
                 Invalidate();
             }
         }
@@ -64,6 +67,7 @@ public class Rating : Control
             if (_size != value)
             {
                 _size = value;
+                UpdateMinimumSize();
                 Invalidate();
             }
         }
@@ -80,43 +84,47 @@ public class Rating : Control
             if (_readOnly != value)
             {
                 _readOnly = value;
+                _hoverValue = null;
+                Cursor = CanInteract ? Cursors.Hand : Cursors.Default;
                 Invalidate();
             }
         }
     }
 
+    /// <summary>Raised when <see cref="Value"/> changes.</summary>
+    public event EventHandler? ValueChanged;
+
+    private bool CanInteract => Enabled && !ReadOnly;
+
     /// <summary>Initializes a new instance of the <see cref="Rating"/> class.</summary>
     public Rating()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(
+            ControlStyles.UserPaint
+            | ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.Selectable
+            | ControlStyles.SupportsTransparentBackColor,
+            true);
+        BackColor = Color.Transparent;
         TabStop = true;
-        MinimumSize = new Size(Max * 24, 24);
-        Size = new Size(Max * 32, 32);
-        Click += (_, _) =>
-        {
-            if (!Enabled || ReadOnly) return;
-            var star = GetStarAt(PointToClient(Cursor.Position));
-            if (star >= 1 && star <= Max) Value = star;
-        };
-        MouseMove += (_, e) =>
-        {
-            if (!Enabled || ReadOnly) return;
-            var star = GetStarAt(e.Location);
-            if (star >= 1 && star <= Max) Value = star;
-        };
-        MouseLeave += (_, _) => { /* restore to value on leave */ };
+        AccessibleRole = AccessibleRole.Slider;
+        UpdateMinimumSize();
+        Size = new Size(180, 32);
+        Cursor = Cursors.Hand;
+        EnabledChanged += (_, _) => UpdateEnabledState();
     }
 
-    private int GetStarAt(Point p)
+    private void UpdateEnabledState()
     {
-        var starSize = GetStarSize();
-        var gap = GetStarGap();
-        for (int i = 0; i < Max; i++)
+        Cursor = CanInteract ? Cursors.Hand : Cursors.Default;
+        if (!Enabled)
         {
-            var starRect = new Rectangle(i * (starSize + gap), 0, starSize, starSize);
-            if (starRect.Contains(p)) return i + 1;
+            _hoverValue = null;
         }
-        return 0;
+
+        Invalidate();
     }
 
     private int GetStarSize() => SizeMode switch
@@ -133,50 +141,191 @@ public class Rating : Control
         _ => 6,
     };
 
+    private void UpdateMinimumSize()
+    {
+        int starSize = Math.Min(GetStarSize(), 24);
+        int gap = Math.Min(GetStarGap(), 4);
+        MinimumSize = new Size((Max * (starSize + gap)) - gap, starSize);
+    }
+
+    private Rectangle GetStarBounds(int index)
+    {
+        int starSize = GetStarSize();
+        int gap = GetStarGap();
+        int y = (Height - starSize) / 2;
+        return new Rectangle(index * (starSize + gap), y, starSize, starSize);
+    }
+
+    private double? GetStarValueAt(Point point)
+    {
+        for (int i = 0; i < Max; i++)
+        {
+            Rectangle rect = GetStarBounds(i);
+            if (!rect.Contains(point))
+            {
+                continue;
+            }
+
+            float ratio = (point.X - rect.Left) / (float)rect.Width;
+            return ratio <= 0.5f ? i + 0.5 : i + 1;
+        }
+
+        return null;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (!CanInteract || e.Button != MouseButtons.Left)
+        {
+            return;
+        }
+
+        Focus();
+        double? starValue = GetStarValueAt(e.Location);
+        if (starValue.HasValue)
+        {
+            _hoverValue = starValue;
+            Value = starValue.Value;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        double? starValue = GetStarValueAt(e.Location);
+        if (!Nullable.Equals(_hoverValue, starValue))
+        {
+            _hoverValue = starValue;
+            Invalidate();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hoverValue.HasValue)
+        {
+            _hoverValue = null;
+            Invalidate();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        double next = _value;
+        switch (e.KeyCode)
+        {
+            case Keys.Left:
+            case Keys.Down:
+                next = _value - 0.5;
+                break;
+            case Keys.Right:
+            case Keys.Up:
+                next = _value + 0.5;
+                break;
+            case Keys.Home:
+                next = 0;
+                break;
+            case Keys.End:
+                next = Max;
+                break;
+            default:
+                return;
+        }
+
+        Value = next;
+        e.Handled = true;
+    }
+
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        var graphics = e.Graphics;
+        Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var starSize = GetStarSize();
-        var gap = GetStarGap();
-        var y = (Height - starSize) / 2;
-
-        var enabled = Enabled;
-        var emptyColor = enabled ? BasaltoTheme.BorderControl : BasaltoTheme.BorderHairline;
-        var valueColor = BasaltoTheme.SelectionIndicator;
+        double displayValue = _hoverValue ?? Value;
+        bool enabled = Enabled;
+        bool interactive = CanInteract;
+        Color emptyColor = enabled ? BasaltoTheme.BorderHairline : BasaltoTheme.BorderHairline;
+        Color valueColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : interactive && _hoverValue.HasValue
+                ? BasaltoTheme.AccentHover
+                : BasaltoTheme.SelectionIndicator;
 
         for (int i = 1; i <= Max; i++)
         {
-            var x = (i - 1) * (starSize + gap);
-            var starRect = new Rectangle(x, y, starSize, starSize);
-            var isFilled = Value >= i;
-            var isHalf = Value > i - 1 && Value < i;
-
-            var starBrush = isFilled ? new SolidBrush(valueColor) : new SolidBrush(emptyColor);
-            using (starBrush)
+            Rectangle starRect = GetStarBounds(i - 1);
+            PointF[] points = GetStarPoints(starRect);
+            using (var emptyBrush = new SolidBrush(emptyColor))
             {
-                graphics.FillPolygon(starBrush, GetStarPoints(starRect));
+                graphics.FillPolygon(emptyBrush, points);
             }
+
+            double fill = Math.Clamp(displayValue - (i - 1), 0, 1);
+            if (fill <= 0)
+            {
+                continue;
+            }
+
+            GraphicsState state = graphics.Save();
+            if (fill < 1)
+            {
+                graphics.SetClip(new RectangleF(starRect.Left, starRect.Top, starRect.Width * (float)fill, starRect.Height));
+            }
+
+            using (var valueBrush = new SolidBrush(valueColor))
+            {
+                graphics.FillPolygon(valueBrush, points);
+            }
+
+            graphics.Restore(state);
+        }
+
+        if (Focused && Enabled && !ReadOnly)
+        {
+            int starSize = GetStarSize();
+            int width = (Max * (starSize + GetStarGap())) - GetStarGap();
+            Rectangle focusRect = new(1, ((Height - starSize) / 2) - 3, width + 2, starSize + 6);
+            using var focusPen = new Pen(BasaltoTheme.FocusRing, 2f);
+            graphics.DrawRectangle(focusPen, focusRect);
         }
     }
 
     private static PointF[] GetStarPoints(Rectangle bounds)
     {
         var points = new PointF[10];
-        var cx = bounds.Left + bounds.Width / 2f;
-        var cy = bounds.Top + bounds.Height / 2f;
-        var outerRadius = bounds.Width / 2f;
-        var innerRadius = outerRadius * 0.38f;
+        float cx = bounds.Left + (bounds.Width / 2f);
+        float cy = bounds.Top + (bounds.Height / 2f);
+        float outerRadius = bounds.Width / 2f;
+        float innerRadius = outerRadius * 0.38f;
 
         for (int i = 0; i < 10; i++)
         {
-            var angle = Math.PI / 2 + i * Math.PI / 5;
-            var radius = i % 2 == 0 ? outerRadius : innerRadius;
-            points[i] = new PointF(cx + (float)(radius * Math.Cos(angle)), cy - (float)(radius * Math.Sin(angle)));
+            double angle = (Math.PI / 2) + (i * Math.PI / 5);
+            float radius = i % 2 == 0 ? outerRadius : innerRadius;
+            points[i] = new PointF(
+                cx + (float)(radius * Math.Cos(angle)),
+                cy - (float)(radius * Math.Sin(angle)));
         }
+
         return points;
     }
 }
