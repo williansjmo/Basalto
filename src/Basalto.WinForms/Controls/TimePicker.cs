@@ -33,6 +33,7 @@ public class TimePicker : Control
     private readonly System.Windows.Forms.Button _downMinute = new();
     private readonly Label _helperControl = new();
     private readonly Label _errorControl = new();
+    private TableLayoutPanel _layout = null!;
 
     /// <summary>Gets or sets the selected time of day.</summary>
     [Description("Gets or sets the selected time of day.")]
@@ -267,6 +268,7 @@ public class TimePicker : Control
             ColumnCount = 1,
             RowCount = 5,
         };
+        _layout = layout;
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -341,6 +343,7 @@ public class TimePicker : Control
         int height = GetInputHeight();
         if (!string.IsNullOrEmpty(_label))
         {
+            // 22 = 15 (alto del Label) + 4 (margen inferior de la etiqueta) + 3 de aire
             height += 22;
         }
 
@@ -490,6 +493,20 @@ public class TimePicker : Control
         using var brush = new SolidBrush(backColor);
         using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
         graphics.FillPath(brush, path);
+
+        // El TableLayoutPanel le da 3 px de margen a sus hijos: la etiqueta
+        // (row 0) y el campo (row 1) quedaban desfasados entre si y respecto
+        // al marco, que se dibuja en x=0.
+        foreach (Control child in _layout.Controls)
+        {
+            child.Margin = new Padding(0);
+        }
+
+        // La etiqueta necesita su propio margen inferior: sin el, la fila 0
+        // mide solo el alto del texto y la etiqueta se pega al borde superior
+        // del marco del campo.
+        _labelControl.Margin = new Padding(0, 0, 0, 4);
+
         graphics.DrawPath(pen, path);
     }
 

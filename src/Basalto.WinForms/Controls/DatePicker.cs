@@ -306,6 +306,7 @@ public class DatePicker : Control
         int height = GetInputHeight();
         if (!string.IsNullOrEmpty(_label))
         {
+            // 22 = 15 (alto del Label) + 4 (margen inferior de la etiqueta) + 3 de aire
             height += 22;
         }
 
@@ -480,6 +481,11 @@ public class DatePicker : Control
         {
             child.Margin = new Padding(0);
         }
+
+        // La etiqueta necesita su propio margen inferior: sin el, la fila 0
+        // mide solo el alto del texto y la etiqueta se pega al borde superior
+        // del marco del campo.
+        _labelControl.Margin = new Padding(0, 0, 0, 4);
 
         graphics.DrawPath(pen, path);
     }
