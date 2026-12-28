@@ -240,7 +240,8 @@ public class TimePicker : Control
         };
 
         _displayPanel.Dock = DockStyle.Fill;
-        _displayPanel.Padding = new Padding(10, 0, 10, 0);
+        _displayPanel.Padding = new Padding(10, 0, 0, 0);
+        _displayPanel.Margin = new Padding(0);
         _displayPanel.Controls.Add(_timeText);
         _displayPanel.BackColor = Color.Transparent;
 
@@ -275,17 +276,18 @@ public class TimePicker : Control
 
         _inputContainer.Dock = DockStyle.Fill;
         _inputContainer.Height = 40;
+        _inputContainer.Margin = new Padding(0);
         _inputContainer.BackColor = Color.Transparent;
         _inputContainer.Controls.Add(_displayPanel);
 
-        var spins = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2 };
+        var spins = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2, Margin = new Padding(0) };
         spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.Controls.Add(_upHour, 0, 0);
         spins.Controls.Add(_downHour, 0, 1);
 
-        var spinsMin = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2 };
+        var spinsMin = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2, Margin = new Padding(0) };
         spinsMin.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
@@ -397,6 +399,10 @@ public class TimePicker : Control
         int height = GetInputHeight();
         _inputContainer.Height = height;
         _displayPanel.Height = height;
+
+        // El TextBox nativo mide su propia altura (19 px) y con Dock=Fill no se
+        // estiraba: quedaba pegado arriba en vez de centrado en el campo.
+        _timeText.Top = Math.Max(0, (height - _timeText.Height) / 2);
         _timeText.Font = new Font(Font.FontFamily, _size switch
         {
             TimePickerSize.Small => 9f,
@@ -461,7 +467,11 @@ public class TimePicker : Control
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
+        // El borde se dibuja en coordenadas del control, no del contenedor:
+        // _inputContainer.Bounds esta desplazado por su Margin dentro del
+        // TableLayoutPanel (x=3), asi que el marco salia 3 px a la derecha.
         Rectangle bounds = _inputContainer.Bounds;
+        bounds.Offset(-_inputContainer.Left, -_inputContainer.Top);
         bounds.Inflate(-1, 0);
         bounds.Width -= 1;
 

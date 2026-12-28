@@ -33,6 +33,7 @@ public class DatePicker : Control
     private readonly System.Windows.Forms.Button _button = new();
     private readonly Label _helperControl = new();
     private readonly Label _errorControl = new();
+    private TableLayoutPanel _layout = null!;
 
     /// <summary>Gets or sets the selected date.</summary>
     [Description("Gets or sets the selected date.")]
@@ -210,7 +211,8 @@ public class DatePicker : Control
         _displayText.ForeColor = BasaltoTheme.OnSurfaceSecondary;
 
         _displayPanel.Dock = DockStyle.Fill;
-        _displayPanel.Padding = new Padding(10, 0, 30, 0);
+        _displayPanel.Padding = new Padding(10, 0, 0, 0);
+        _displayPanel.Margin = new Padding(0);
         _displayPanel.Controls.Add(_displayText);
         _displayPanel.BackColor = Color.Transparent;
 
@@ -224,6 +226,7 @@ public class DatePicker : Control
         _button.Font = new Font(Font.FontFamily, 9.5f, FontStyle.Bold);
         _button.Width = 30;
         _button.Dock = DockStyle.Right;
+        _button.Margin = new Padding(0);
         _button.Cursor = Cursors.Hand;
         _button.TabStop = false;
         _button.Click += (_, _) => TogglePopup();
@@ -245,6 +248,7 @@ public class DatePicker : Control
             ColumnCount = 1,
             RowCount = 5,
         };
+        _layout = layout;
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -254,6 +258,7 @@ public class DatePicker : Control
 
         _inputContainer.Dock = DockStyle.Fill;
         _inputContainer.Height = 40;
+        _inputContainer.Margin = new Padding(0);
         _inputContainer.BackColor = Color.Transparent;
         _inputContainer.Controls.Add(_displayPanel);
         _inputContainer.Controls.Add(_button);
@@ -444,7 +449,11 @@ public class DatePicker : Control
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
+        // El borde se dibuja en coordenadas del control, no del contenedor:
+        // _inputContainer.Bounds esta desplazado por su Margin dentro del
+        // TableLayoutPanel (x=3), asi que el marco salia 3 px a la derecha.
         Rectangle bounds = _inputContainer.Bounds;
+        bounds.Offset(-_inputContainer.Left, -_inputContainer.Top);
         bounds.Inflate(-1, 0);
         bounds.Width -= 1;
 
@@ -463,6 +472,15 @@ public class DatePicker : Control
         using var brush = new SolidBrush(backColor);
         using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
         graphics.FillPath(brush, path);
+
+        // El TableLayoutPanel le da 3 px de margen a sus hijos: la etiqueta
+        // (row 0) y el campo (row 1) quedaban desfasados entre si y respecto
+        // al marco, que se dibuja en x=0.
+        foreach (Control child in _layout.Controls)
+        {
+            child.Margin = new Padding(0);
+        }
+
         graphics.DrawPath(pen, path);
     }
 
