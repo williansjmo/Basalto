@@ -70,14 +70,39 @@ public class CheckBox : System.Windows.Forms.CheckBox
             Core.Controls.CheckBoxSize.Large => 24,
             _ => 20,
         };
-        Size = new Size(200, boxSize + 8);
+
+        // Ancho: el del texto + gap + padding, nunca menor que el box.
+        // Antes era 200 fijo, asi que en un FlowLayoutPanel TopDown se superponia
+        // a la fila siguiente y la etiqueta se pintaba encima del box de al lado.
+        Size labelSize = string.IsNullOrEmpty(Text)
+            ? Size.Empty
+            : TextRenderer.MeasureText(Text, Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine);
+
+        int width = boxSize + 8 + labelSize.Width;
+        Height = boxSize + 8;
+        Width = Math.Max(width, boxSize + 8);
+    }
+
+    /// <inheritdoc />
+    protected override void OnTextChanged(EventArgs e)
+    {
+        base.OnTextChanged(e);
+        UpdateSize();
+    }
+
+    /// <inheritdoc />
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        UpdateSize();
     }
 
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
-        base.OnPaint(e);
-
+        // base.OnPaint(e) NO se llama: System.Windows.Forms.CheckBox pinta su
+        // propio texto y casilla en el mismo rect, y con UserPaint el texto del
+        // control base se dibujaba encima de la etiqueta de este control.
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -153,7 +178,7 @@ public class CheckBox : System.Windows.Forms.CheckBox
                 Font,
                 new Rectangle(boxSize + 8, 0, Width - boxSize - 8, Height),
                 enabled ? ForeColor : BasaltoTheme.OnSurfaceDisabled,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         }
     }
 
