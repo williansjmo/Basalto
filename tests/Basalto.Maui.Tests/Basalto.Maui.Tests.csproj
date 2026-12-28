@@ -13,6 +13,10 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <!-- Microsoft.Maui.Controls trae el target net10.0 (sin TFM de plataforma), asi que
+         las pruebas pueden instanciar controles MAUI sin la app host. Basalto.Maui solo
+         compila con TFM de plataforma y no se puede referenciar desde aqui. -->
+    <PackageReference Include="Microsoft.Maui.Controls" />
   </ItemGroup>
 
   <ItemGroup>
