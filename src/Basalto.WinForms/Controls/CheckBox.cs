@@ -108,25 +108,40 @@ public class CheckBox : System.Windows.Forms.CheckBox
             graphics.DrawPath(pen, path);
         }
 
-        if (Checked)
+        if (Checked || isIndeterminate)
         {
-            // Draw checkmark
-            using var pen = new Pen(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled, 2);
+            // Icono = area de contenido del box (box - 4), igual que el svg del CSS
+            // (position:absolute + inset:0 dentro de un box border-box).
+            // Los puntos son los del svg del CSS sobre un viewBox de 24:
+            // checkmark polyline "20 6 9 17 4 12", dash "M 5 12 h 14".
+            float iconSize = boxSize - 4f;
+            float k = iconSize / 24f;
+            float iconLeft = boxRect.X + 2f;
+            float iconTop = boxRect.Y + 2f;
+            // El svg del CSS tiene stroke-width 3 sobre viewBox 24, escalado al icono:
+            // 3 * iconSize / 24 = 1.5 / 2.0 / 2.5 para sm / md / lg.
+            float strokeWidth = 3f * k;
+
+            using var pen = new Pen(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled, strokeWidth);
             pen.StartCap = LineCap.Round;
             pen.EndCap = LineCap.Round;
-            int checkX = boxRect.X + boxSize / 4;
-            int checkY = boxRect.Y + boxSize / 2;
-            graphics.DrawLine(pen, checkX, checkY, checkX + boxSize / 4, checkY + boxSize / 4);
-            graphics.DrawLine(pen, checkX + boxSize / 4, checkY + boxSize / 4, checkX + boxSize * 3 / 4, checkY - boxSize / 4);
-        }
-        else if (isIndeterminate)
-        {
-            // Draw indeterminate dash
-            using var pen = new Pen(enabled ? BasaltoTheme.OnAccent : BasaltoTheme.OnSurfaceDisabled, 2);
-            pen.StartCap = LineCap.Round;
-            pen.EndCap = LineCap.Round;
-            int dashY = boxRect.Y + boxSize / 2;
-            graphics.DrawLine(pen, boxRect.X + boxSize / 4, dashY, boxRect.X + boxSize * 3 / 4, dashY);
+            pen.LineJoin = LineJoin.Round;
+
+            if (Checked)
+            {
+                PointF[] points =
+                [
+                    new PointF(iconLeft + 20f * k, iconTop + 6f * k),
+                    new PointF(iconLeft + 9f * k, iconTop + 17f * k),
+                    new PointF(iconLeft + 4f * k, iconTop + 12f * k),
+                ];
+                graphics.DrawLines(pen, points);
+            }
+            else
+            {
+                float dashY = iconTop + 12f * k;
+                graphics.DrawLine(pen, iconLeft + 5f * k, dashY, iconLeft + 19f * k, dashY);
+            }
         }
 
         // Draw label
