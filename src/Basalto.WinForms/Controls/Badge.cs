@@ -84,15 +84,36 @@ public class Badge : Label
             BadgeSize.Large => (10, 3, 13f),
             _ => (8, 2, 12f),
         };
+
+        // El ancho se mide con el texto real, no con Text.Length * 8: esa estimacion
+        // daba 16 px para "Neutral" y el texto se cortaba contra el borde.
         Font = new Font(Font.FontFamily, fontSize, FontStyle.Bold);
-        Size = new Size(Text.Length * 8 + hPad * 2, (int)(fontSize * 1.5) + vPad * 2);
+        Size labelSize = string.IsNullOrEmpty(Text)
+            ? Size.Empty
+            : TextRenderer.MeasureText(Text, Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine);
+
+        Size = new Size(labelSize.Width + hPad * 2, Math.Max(labelSize.Height, (int)(fontSize * 1.5)) + vPad * 2);
+    }
+
+    /// <inheritdoc />
+    protected override void OnTextChanged(EventArgs e)
+    {
+        base.OnTextChanged(e);
+        UpdateSize();
+    }
+
+    /// <inheritdoc />
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        UpdateSize();
     }
 
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
-        base.OnPaint(e);
-
+        // base.OnPaint(e) NO se llama: System.Windows.Forms.Label pinta su propio
+        // texto con la alineacion del control base, encima del que dibuja este.
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
