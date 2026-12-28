@@ -15,6 +15,30 @@ namespace Basalto.Rendering.VisualBuilders;
 /// </remarks>
 public static class TextboxVisualBuilder
 {
+    internal static double LabelFontSize => DesignTokens.FontSizeLabel;
+
+    internal static double LabelLineHeight => LabelFontSize * DesignTokens.LineHeightTight;
+
+    internal static double FeedbackLineHeight => LabelFontSize * DesignTokens.LineHeightTight;
+
+    /// <summary>Gets the top offset of the field rectangle inside the control.</summary>
+    internal static double GetFieldTop(bool hasLabel) =>
+        hasLabel ? LabelLineHeight + DesignTokens.Spacing4 : 0;
+
+    /// <summary>Gets the field height for the resolved size (falling back to 40 DIP).</summary>
+    internal static double GetFieldHeight(ResolvedStyle style, double fallback = 40) =>
+        style.Height > 0 ? style.Height : fallback;
+
+    /// <summary>Gets the top offset of the helper/error line inside the control.</summary>
+    internal static double GetFeedbackTop(bool hasLabel, ResolvedStyle style) =>
+        GetFieldTop(hasLabel) + GetFieldHeight(style) + DesignTokens.Spacing4;
+
+    /// <summary>Gets the desired total height for a text box with optional label and feedback.</summary>
+    internal static double GetDesiredHeight(bool hasLabel, bool hasFeedback, ResolvedStyle style) =>
+        GetFieldTop(hasLabel)
+        + GetFieldHeight(style)
+        + (hasFeedback ? DesignTokens.Spacing4 + FeedbackLineHeight : 0);
+
     /// <summary>
     /// Builds a text box render scene.
     /// </summary>
@@ -59,45 +83,30 @@ public static class TextboxVisualBuilder
         error ??= string.Empty;
 
         var sceneWidth = width;
-        var sceneHeight = style.Height > 0 ? style.Height : height;
-        if (sceneHeight <= 0)
-        {
-            sceneHeight = height;
-        }
+        var hasLabel = label.Length > 0;
+        var hasFeedback = error.Length > 0 || helper.Length > 0;
+        var fieldTop = GetFieldTop(hasLabel);
+        var fieldHeight = GetFieldHeight(style);
+        var feedbackTop = GetFeedbackTop(hasLabel, style);
 
         var nodes = new List<SceneNode>();
-        var cursorY = 0.0;
 
         // Label (above the field).
-        if (label.Length > 0)
+        if (hasLabel)
         {
-            var labelFontSize = (style.FontSize ?? DesignTokens.FontSizeLabel);
             nodes.Add(new SceneText(
                 label,
-                new ScenePoint(0, cursorY + labelFontSize * 0.8),
-                labelFontSize,
+                new ScenePoint(0, LabelFontSize * 0.8),
+                LabelFontSize,
                 style.LabelToken ?? "color.onSurface.primary",
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Alphabetic,
                 SceneFontWeight.Medium,
                 "Text box label"));
-            cursorY += labelFontSize * 0.8 + DesignTokens.Spacing4;
         }
 
         // Focus ring behind the field.
-        if (style.StateLayer == VisualStateLayer.Focus
-            && style.StateContentToken is { } focusToken
-            && style.FocusRingWidth > 0)
-        {
-            var offset = style.FocusRingOffset;
-            nodes.Add(new SceneRectangle(
-                new SceneRect(-offset, cursorY - offset, sceneWidth + 2 * offset, style.Height + 2 * offset),
-                null,
-                1,
-                0,
-                new SceneStroke(focusToken, style.FocusRingWidth),
-                "Focus ring"));
-        }
+        VisualBuilderHelpers.AddFocusRing(nodes, style, 0, fieldTop, sceneWidth, fieldHeight, style.Radius);
 
         // Field background + border.
         var hasFill = style.SurfaceToken is not null;
@@ -106,7 +115,7 @@ public static class TextboxVisualBuilder
         {
             var stroke = hasBorder ? new SceneStroke(style.BorderToken!, style.BorderWidth) : null;
             nodes.Add(new SceneRectangle(
-                new SceneRect(0, cursorY, sceneWidth, style.Height),
+                new SceneRect(0, fieldTop, sceneWidth, fieldHeight),
                 style.SurfaceToken,
                 style.Opacity,
                 style.Radius,
@@ -114,20 +123,17 @@ public static class TextboxVisualBuilder
                 "Text box field"));
         }
 
-        cursorY += style.Height + DesignTokens.Spacing4;
-
         // Value text inside the field (vertically centered on the field rect).
         if (value.Length > 0)
         {
-            var fieldTop = cursorY - style.Height - DesignTokens.Spacing4;
             nodes.Add(new SceneText(
                 value,
-                new ScenePoint(style.PaddingInline, fieldTop + style.Height / 2.0),
-                (style.FontSize ?? DesignTokens.FontSizeBody),
+                new ScenePoint(style.PaddingInline, fieldTop + (fieldHeight / 2.0)),
+                style.FontSize ?? DesignTokens.FontSizeBody,
                 style.LabelToken ?? "color.onSurface.primary",
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Middle,
-                SceneFontWeight.Regular,
+                VisualBuilderHelpers.ToSceneFontWeight(style.FontWeight),
                 "Text box value"));
         }
 
@@ -138,18 +144,19 @@ public static class TextboxVisualBuilder
             var feedbackColor = error.Length > 0 ? "color.danger.default" : "color.onSurface.secondary";
             nodes.Add(new SceneText(
                 feedback,
-                new ScenePoint(0, cursorY + DesignTokens.FontSizeLabel * 0.8),
-                DesignTokens.FontSizeLabel,
+                new ScenePoint(0, feedbackTop + (LabelFontSize * 0.8)),
+                LabelFontSize,
                 feedbackColor,
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Alphabetic,
                 SceneFontWeight.Regular,
-                feedback.Length > 0 ? "Text box error" : "Text box helper"));
+                error.Length > 0 ? "Text box error" : "Text box helper"));
         }
 
         // Note: iconName is accepted for API compatibility but not rendered in Phase 1. Vector icon paths
         // are deferred to Phase 2 (a SceneIcon node plus canvas support).
 
-        return new RenderScene(new SceneSize(sceneWidth, Math.Max(sceneHeight, cursorY + DesignTokens.FontSizeCaption)), nodes, "textbox");
+        var desiredHeight = GetDesiredHeight(hasLabel, hasFeedback, style);
+        return new RenderScene(new SceneSize(sceneWidth, Math.Max(height, desiredHeight)), nodes, "textbox");
     }
 }

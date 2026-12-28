@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content.PM;
+using Android.OS;
 
 namespace Basalto.Gallery.Maui;
 
@@ -15,4 +16,11 @@ namespace Basalto.Gallery.Maui;
         | ConfigChanges.Density)]
 public sealed class MainActivity : MauiAppCompatActivity
 {
+    /// <inheritdoc />
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        GalleryLaunchOptions.ControlSlug = Intent?.GetStringExtra("control");
+        GalleryLaunchOptions.ThemeValue = Intent?.GetStringExtra("theme");
+        base.OnCreate(savedInstanceState);
+    }
 }

@@ -15,6 +15,13 @@ namespace Basalto.Rendering.VisualBuilders;
 /// </remarks>
 public static class CardVisualBuilder
 {
+    internal static double TitleFontSize => DesignTokens.FontSizeSubtitle;
+
+    internal static double TitleLineHeight => TitleFontSize * DesignTokens.LineHeightTight;
+
+    /// <summary>Gets the vertical gap between the title and the body in DIP.</summary>
+    internal static double TitleGap => DesignTokens.Spacing12;
+
     /// <summary>
     /// Builds a card render scene.
     /// </summary>
@@ -51,20 +58,14 @@ public static class CardVisualBuilder
         body ??= string.Empty;
 
         var sceneWidth = width;
-        var sceneHeight = style.Height > 0 ? style.Height : height;
-        if (sceneHeight <= 0)
-        {
-            sceneHeight = height;
-        }
-
+        var sceneHeight = height;
         var nodes = new List<SceneNode>();
-        var paddingInline = style.PaddingInline;
-        var paddingBlock = style.PaddingBlock;
+        var paddingInline = style.PaddingInline > 0 ? style.PaddingInline : DesignTokens.Spacing16;
+        var paddingBlock = style.PaddingBlock > 0 ? style.PaddingBlock : DesignTokens.Spacing16;
         var cursorX = paddingInline;
         var cursorY = paddingBlock;
 
-        // Shadow is represented as a token on the style; hosts may draw it separately. Here we paint the
-        // card surface first so shadows (if drawn by the host) sit behind it.
+        // Surface + border.
         var hasFill = style.SurfaceToken is not null;
         var hasBorder = style.BorderToken is not null && style.BorderWidth > 0;
         if (hasFill || hasBorder)
@@ -84,27 +85,28 @@ public static class CardVisualBuilder
         {
             nodes.Add(new SceneText(
                 title,
-                new ScenePoint(cursorX, cursorY + DesignTokens.FontSizeBody * 0.8),
-                DesignTokens.FontSizeBody,
+                new ScenePoint(cursorX, cursorY + (TitleFontSize * 0.8)),
+                TitleFontSize,
                 style.LabelToken ?? "color.onSurface.primary",
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Alphabetic,
                 SceneFontWeight.SemiBold,
                 "Card title"));
-            cursorY += DesignTokens.FontSizeBody * 0.8 + DesignTokens.Spacing12;
+            cursorY += TitleLineHeight + TitleGap;
         }
 
         // Body.
         if (body.Length > 0)
         {
+            var bodyFontSize = style.FontSize ?? DesignTokens.FontSizeBody;
             nodes.Add(new SceneText(
                 body,
-                new ScenePoint(cursorX, cursorY + DesignTokens.FontSizeBody * 0.8),
-                DesignTokens.FontSizeBody,
+                new ScenePoint(cursorX, cursorY + (bodyFontSize * 0.8)),
+                bodyFontSize,
                 style.LabelToken ?? "color.onSurface.secondary",
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Alphabetic,
-                SceneFontWeight.Regular,
+                VisualBuilderHelpers.ToSceneFontWeight(style.FontWeight),
                 "Card body"));
         }
 

@@ -10,7 +10,8 @@
         <StackPanel Margin="0,12,0,0">
             <controls:ToggleSwitch Label="Notificaciones desactivadas" Margin="0,0,0,8" />
             <controls:ToggleSwitch Label="Notificaciones activadas" IsChecked="true" Margin="0,0,0,8" />
-            <controls:ToggleSwitch Label="Deshabilitado" IsEnabled="false" />
+            <controls:ToggleSwitch Label="Deshabilitado" IsEnabled="false" Margin="0,0,0,8" />
+            <controls:ToggleSwitch Label="Marcado deshabilitado" IsChecked="true" IsEnabled="false" />
         </StackPanel>
 
         <TextBlock FontSize="16"

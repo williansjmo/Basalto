@@ -25,7 +25,7 @@ public static class ButtonVisualBuilder
     /// <param name="label">Button label text. May be empty.</param>
     /// <param name="iconName">Optional built-in icon name. Not rendered in Phase 1; reserved for Phase 2.</param>
     /// <param name="iconStart">Whether the icon sits at the start (<see langword="true"/>) or end of the label.</param>
-    /// <returns>A render scene with the button background, border, optional focus ring and label text.</returns>
+    /// <returns>A render scene with the button background, border, optional state layer, optional focus ring and label text.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="spec"/> or <paramref name="style"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="width"/> or <paramref name="height"/> is not positive.</exception>
     public static RenderScene Build(
@@ -52,27 +52,11 @@ public static class ButtonVisualBuilder
         label ??= string.Empty;
 
         var sceneWidth = width;
-        var sceneHeight = style.Height > 0 ? style.Height : height;
-        if (sceneHeight <= 0)
-        {
-            sceneHeight = height;
-        }
-
+        var sceneHeight = height;
         var nodes = new List<SceneNode>();
 
         // Focus ring is painted first (behind the background) so only its stroke shows around the edges.
-        if (style.StateLayer == VisualStateLayer.Focus
-            && style.StateContentToken is { } focusToken
-            && style.FocusRingWidth > 0)
-        {
-            var offset = style.FocusRingOffset;
-            var ringBounds = new SceneRect(
-                -offset,
-                -offset,
-                sceneWidth + 2 * offset,
-                sceneHeight + 2 * offset);
-            nodes.Add(new SceneRectangle(ringBounds, null, 1, 0, new SceneStroke(focusToken, style.FocusRingWidth), "Focus ring"));
-        }
+        VisualBuilderHelpers.AddFocusRing(nodes, style, 0, 0, sceneWidth, sceneHeight, style.Radius);
 
         // Background + border.
         var hasFill = style.SurfaceToken is not null;
@@ -89,6 +73,19 @@ public static class ButtonVisualBuilder
                 "Button background"));
         }
 
+        // Hover/pressed state layer (CSS ::after { background: currentColor; opacity }).
+        if (VisualBuilderHelpers.GetStateLayerOpacity(style.StateLayer) is { } layerOpacity
+            && style.LabelToken is { } layerToken)
+        {
+            nodes.Add(new SceneRectangle(
+                new SceneRect(0, 0, sceneWidth, sceneHeight),
+                layerToken,
+                layerOpacity * style.Opacity,
+                style.Radius,
+                null,
+                "Button state layer"));
+        }
+
         // Label text.
         if (label.Length > 0)
         {
@@ -101,7 +98,7 @@ public static class ButtonVisualBuilder
                 colorToken,
                 SceneTextAnchor.Middle,
                 SceneTextBaseline.Middle,
-                SceneFontWeight.Regular,
+                VisualBuilderHelpers.ToSceneFontWeight(style.FontWeight),
                 "Button label"));
         }
 

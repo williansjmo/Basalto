@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 using Basalto.Core.Rendering;
@@ -15,7 +15,7 @@ public sealed class WpfCanvasTests
     {
         var visual = new DrawingVisual();
         using var context = visual.RenderOpen();
-        var canvas = new WpfCanvas(context, Basalto.Core.Theming.ThemeCatalog.Light);
+        var canvas = new WpfCanvas(context, new StyleResolver(Basalto.Core.Theming.ThemeCatalog.Light));
 
         var scene = new RenderScene(
             new SceneSize(100, 40),
@@ -44,7 +44,7 @@ public sealed class WpfCanvasTests
     {
         var visual = new DrawingVisual();
         using var context = visual.RenderOpen();
-        var canvas = new WpfCanvas(context, Basalto.Core.Theming.ThemeCatalog.Light);
+        var canvas = new WpfCanvas(context, new StyleResolver(Basalto.Core.Theming.ThemeCatalog.Light));
 
         var scene = new RenderScene(
             new SceneSize(100, 40),
@@ -65,7 +65,7 @@ public sealed class WpfCanvasTests
     {
         var visual = new DrawingVisual();
         using var context = visual.RenderOpen();
-        var canvas = new WpfCanvas(context, Basalto.Core.Theming.ThemeCatalog.Light);
+        var canvas = new WpfCanvas(context, new StyleResolver(Basalto.Core.Theming.ThemeCatalog.Light));
 
         var scene = new RenderScene(new SceneSize(10, 10), []);
 
@@ -110,7 +110,7 @@ public sealed class WpfCanvasTests
 
         var visual = new DrawingVisual();
         using var context = visual.RenderOpen();
-        var canvas = new WpfCanvas(context, Basalto.Core.Theming.ThemeCatalog.Light);
+        var canvas = new WpfCanvas(context, new StyleResolver(Basalto.Core.Theming.ThemeCatalog.Light));
 
         SceneRenderer.Draw(scene, canvas);
         context.Close();

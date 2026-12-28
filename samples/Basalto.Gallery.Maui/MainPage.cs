@@ -27,6 +27,9 @@ public sealed class MainPage : ContentPage
     private readonly Label _brandLabel;
     private readonly Label _subtitleLabel;
     private readonly Label _themeLabel;
+    private readonly Border _compactBar;
+    private readonly Picker _compactControlPicker;
+    private readonly Picker _compactThemePicker;
     private readonly Label _titleLabel;
     private readonly Label _metaLabel;
     private readonly Label _summaryLabel;
@@ -36,6 +39,10 @@ public sealed class MainPage : ContentPage
     private readonly ContentView _demoHost;
     private readonly Dictionary<string, MauiButton> _navButtons = new(StringComparer.Ordinal);
     private GalleryControl _selected = GalleryCatalog.Controls[0];
+    private bool _compact;
+    private bool _compactLayoutApplied;
+    private bool _syncingSelectors;
+    private bool _syncingThemes;
 
     public MainPage()
     {
@@ -117,22 +124,159 @@ public sealed class MainPage : ContentPage
                 _metaLabel,
                 _summaryLabel,
                 _demoHost),
-            Padding = new Thickness(32, 24),
+            Padding = new Thickness(16),
         };
 
+        var compactBrand = new Label
+        {
+            Text = "Basalto",
+            FontSize = 18,
+            FontAttributes = FontAttributes.Bold,
+            VerticalTextAlignment = TextAlignment.Center,
+        };
+        _compactControlPicker = new Picker
+        {
+            FontSize = 14,
+            HorizontalOptions = LayoutOptions.Fill,
+        };
+        _compactThemePicker = new Picker
+        {
+            FontSize = 13,
+            MaximumWidthRequest = 112,
+        };
+        var compactRow = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto),
+            },
+            ColumnSpacing = 8,
+        };
+        compactRow.Add(compactBrand, 0, 0);
+        compactRow.Add(_compactControlPicker, 1, 0);
+        compactRow.Add(_compactThemePicker, 2, 0);
+        _compactBar = new Border
+        {
+            Padding = new Thickness(12, 6),
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 0 },
+            Content = compactRow,
+            IsVisible = false,
+        };
+        _root.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        _root.RowDefinitions.Add(new RowDefinition(GridLength.Star));
         _root.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(260)));
         _root.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        Grid.SetRowSpan(_sidebar, 2);
         _root.Add(_sidebar, 0, 0);
+        Grid.SetRowSpan(_contentScroll, 2);
         _root.Add(_contentScroll, 1, 0);
+        Grid.SetColumnSpan(_compactBar, 2);
+        _root.Add(_compactBar, 0, 0);
         Content = _root;
 
         BuildNavigation();
-        _themePicker.ItemsSource = GalleryCatalog.Themes.Select(theme => theme.Label).ToList();
-        _themePicker.SelectedIndex = 0;
-        _themePicker.SelectedIndexChanged += OnThemePickerChanged;
+        string[] controlNames = GalleryCatalog.Controls.Select(control => control.Name).ToList().ToArray();
+        string[] themeLabels = GalleryCatalog.Themes.Select(theme => theme.Label).ToList().ToArray();
+        string initialThemeValue = GalleryCatalog.NormalizeTheme(GalleryLaunchOptions.ThemeValue);
+        int initialThemeIndex = 0;
+        for (int i = 0; i < GalleryCatalog.Themes.Count; i++)
+        {
+            if (string.Equals(GalleryCatalog.Themes[i].Value, initialThemeValue, StringComparison.OrdinalIgnoreCase))
+            {
+                initialThemeIndex = i;
+                break;
+            }
+        }
 
+        _themePicker.ItemsSource = themeLabels.ToList();
+        _themePicker.SelectedIndex = initialThemeIndex;
+        _themePicker.SelectedIndexChanged += OnThemePickerChanged;
+        _compactControlPicker.ItemsSource = controlNames.ToList();
+        _compactControlPicker.SelectedIndex = 0;
+        _compactControlPicker.SelectedIndexChanged += OnCompactControlPickerChanged;
+        _compactThemePicker.ItemsSource = themeLabels.ToList();
+        _compactThemePicker.SelectedIndex = initialThemeIndex;
+        _compactThemePicker.SelectedIndexChanged += OnThemePickerChanged;
+
+        BasaltoTheme.Current = ResolveTheme(initialThemeValue);
         ApplyTheme();
-        SelectControl(GalleryCatalog.Controls[0]);
+        SelectControl(GalleryCatalog.Find(GalleryLaunchOptions.ControlSlug) ?? GalleryCatalog.Controls[0]);
+    }
+
+    private static Theme ResolveTheme(string value) => value switch
+    {
+        "dark" => ThemeCatalog.Dark,
+        "high-contrast" => ThemeCatalog.HighContrast,
+        "light" => ThemeCatalog.Light,
+        _ => Application.Current?.RequestedTheme == AppTheme.Dark
+            ? ThemeCatalog.Dark
+            : ThemeCatalog.Light,
+    };
+
+    /// <inheritdoc />
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        bool compact = width > 0 && width < 720;
+        if (_compactLayoutApplied && compact == _compact)
+        {
+            return;
+        }
+
+        _compact = compact;
+        _compactLayoutApplied = true;
+        ApplyLayoutMode();
+    }
+
+    private void ApplyLayoutMode()
+    {
+        if (_compact)
+        {
+            _sidebar.IsVisible = false;
+            _compactBar.IsVisible = true;
+            _root.ColumnDefinitions[0].Width = GridLength.Star;
+            _root.ColumnDefinitions[1].Width = 0;
+            Grid.SetRow(_compactBar, 0);
+            Grid.SetColumn(_compactBar, 0);
+            Grid.SetColumnSpan(_compactBar, 2);
+            Grid.SetRow(_contentScroll, 1);
+            Grid.SetColumn(_contentScroll, 0);
+            Grid.SetColumnSpan(_contentScroll, 2);
+            Grid.SetRowSpan(_contentScroll, 1);
+            _contentScroll.Padding = new Thickness(16, 12);
+            _contentScroll.BackgroundColor = Token("color.surface.base");
+        }
+        else
+        {
+            _sidebar.IsVisible = true;
+            _compactBar.IsVisible = false;
+            _root.ColumnDefinitions[0].Width = new GridLength(260);
+            _root.ColumnDefinitions[1].Width = GridLength.Star;
+            Grid.SetRow(_sidebar, 0);
+            Grid.SetColumn(_sidebar, 0);
+            Grid.SetColumnSpan(_sidebar, 1);
+            Grid.SetRowSpan(_sidebar, 2);
+            Grid.SetRow(_contentScroll, 0);
+            Grid.SetColumn(_contentScroll, 1);
+            Grid.SetColumnSpan(_contentScroll, 1);
+            Grid.SetRowSpan(_contentScroll, 2);
+            _contentScroll.Padding = new Thickness(32, 24);
+            _contentScroll.BackgroundColor = Token("color.surface.base");
+        }
+    }
+
+    private void OnCompactControlPickerChanged(object? sender, EventArgs e)
+    {
+        if (_syncingSelectors || _compactControlPicker.SelectedIndex < 0 || _compactControlPicker.SelectedIndex >= GalleryCatalog.Controls.Count)
+        {
+            return;
+        }
+
+        SelectControl(GalleryCatalog.Controls[_compactControlPicker.SelectedIndex]);
     }
 
     private static MauiColor Token(string token) => BasaltoTheme.ResolveToken(token);
@@ -217,6 +361,25 @@ public sealed class MainPage : ContentPage
         _themePicker.TextColor = Token("color.onSurface.primary");
         _themePicker.TitleColor = Token("color.onSurface.secondary");
         _themePicker.BackgroundColor = surfaceBase;
+        _compactBar.BackgroundColor = Token("color.surface.raised");
+        _compactBar.Stroke = new SolidColorBrush(Token("color.border.subtle"));
+        if (_compactBar.Content is Grid compactGrid)
+        {
+            foreach (IView child in compactGrid.Children)
+            {
+                if (child is Label label)
+                {
+                    label.TextColor = Token("color.onSurface.primary");
+                }
+                else if (child is Picker picker)
+                {
+                    picker.TextColor = Token("color.onSurface.primary");
+                    picker.TitleColor = Token("color.onSurface.secondary");
+                    picker.BackgroundColor = surfaceBase;
+                }
+            }
+        }
+
         _titleLabel.TextColor = Token("color.onSurface.primary");
         _metaLabel.TextColor = Token("color.onSurface.secondary");
         _summaryLabel.TextColor = Token("color.onSurface.primary");
@@ -246,23 +409,25 @@ public sealed class MainPage : ContentPage
 
     private void OnThemePickerChanged(object? sender, EventArgs e)
     {
-        if (_themePicker.SelectedIndex < 0 || _themePicker.SelectedIndex >= GalleryCatalog.Themes.Count)
+        if (_syncingThemes)
         {
             return;
         }
 
-        string value = GalleryCatalog.Themes[_themePicker.SelectedIndex].Value;
-        Theme theme = value switch
+        Picker? source = sender as Picker;
+        int index = source?.SelectedIndex ?? -1;
+        if (index < 0 || index >= GalleryCatalog.Themes.Count)
         {
-            "dark" => ThemeCatalog.Dark,
-            "high-contrast" => ThemeCatalog.HighContrast,
-            "light" => ThemeCatalog.Light,
-            _ => Application.Current?.RequestedTheme == AppTheme.Dark
-                ? ThemeCatalog.Dark
-                : ThemeCatalog.Light,
-        };
+            return;
+        }
 
-        BasaltoTheme.Current = theme;
+        _syncingThemes = true;
+        _themePicker.SelectedIndex = index;
+        _compactThemePicker.SelectedIndex = index;
+        _syncingThemes = false;
+
+        string value = GalleryCatalog.Themes[index].Value;
+        BasaltoTheme.Current = ResolveTheme(value);
         ApplyTheme();
         ShowDemo(_selected);
     }
@@ -273,6 +438,16 @@ public sealed class MainPage : ContentPage
         _titleLabel.Text = control.Name;
         _metaLabel.Text = $"Control {control.Number} · {control.Milestone}";
         _summaryLabel.Text = control.Summary;
+        _syncingSelectors = true;
+        for (int i = 0; i < GalleryCatalog.Controls.Count; i++)
+        {
+            if (ReferenceEquals(GalleryCatalog.Controls[i], control))
+            {
+                _compactControlPicker.SelectedIndex = i;
+                break;
+            }
+        }
+        _syncingSelectors = false;
         UpdateNavigationColors();
         ShowDemo(control);
     }
@@ -384,7 +559,7 @@ public sealed class MainPage : ContentPage
             Label = "Nombre",
             Placeholder = "Tu nombre",
             HelperText = "Como aparece en tu documento.",
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new TextBox
         {
@@ -392,34 +567,34 @@ public sealed class MainPage : ContentPage
             Text = "correo",
             ErrorText = "Introduce un correo válido.",
             HasError = true,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new TextBox
         {
             Label = "Solo lectura",
             Text = "Valor fijo",
             IsReadOnly = true,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new TextBox
         {
             Label = "Requerido",
             Required = true,
             Size = TextBoxSize.Small,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new TextBox
         {
             Label = "Desactivado",
             Text = "No editable",
             IsEnabled = false,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new TextBox
         {
             Label = "Grande",
             Size = TextBoxSize.Large,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         });
 
     private View CreateCheckBoxDemo() => Column(10,
@@ -434,13 +609,29 @@ public sealed class MainPage : ContentPage
         new BRadioButton { Label = "Opción C", GroupName = "plan" },
         new BRadioButton { Label = "Deshabilitado", GroupName = "plan", IsEnabled = false });
 
-    private View CreateToggleSwitchDemo() => Column(10,
-        new ToggleSwitch { Label = "Notificaciones desactivadas" },
-        new ToggleSwitch { Label = "Notificaciones activadas", IsChecked = true },
-        new ToggleSwitch { Label = "Deshabilitado", IsEnabled = false },
-        new ToggleSwitch { Label = "Marcado deshabilitado", IsChecked = true, IsEnabled = false },
-        new ToggleSwitch { Label = "Pequeño", Size = ToggleSwitchSize.Small, IsChecked = true },
-        new ToggleSwitch { Label = "Grande", Size = ToggleSwitchSize.Large, IsChecked = true });
+    private View CreateToggleSwitchDemo() => Column(24,
+        Column(8,
+            Text("Estados", 16, true),
+            new ToggleSwitch { Label = "Notificaciones desactivadas" },
+            new ToggleSwitch { Label = "Notificaciones activadas", IsChecked = true },
+            new ToggleSwitch { Label = "Deshabilitado", IsEnabled = false },
+            new ToggleSwitch { Label = "Marcado deshabilitado", IsChecked = true, IsEnabled = false }),
+        Column(8,
+            Text("Tamaños", 16, true),
+            new ToggleSwitch { Label = "Pequeño", Size = ToggleSwitchSize.Small, IsChecked = true },
+            new ToggleSwitch { Label = "Mediano", Size = ToggleSwitchSize.Medium, IsChecked = true },
+            new ToggleSwitch { Label = "Grande", Size = ToggleSwitchSize.Large, IsChecked = true }),
+        Column(8,
+            Text("Sin etiqueta", 16, true),
+            new HorizontalStackLayout
+            {
+                Spacing = 8,
+                Children =
+                {
+                    new ToggleSwitch(),
+                    new ToggleSwitch { IsChecked = true },
+                },
+            }));
 
     private View CreateComboBoxDemo() => Column(14,
         new ComboBox
@@ -449,7 +640,7 @@ public sealed class MainPage : ContentPage
             Placeholder = "Selecciona un plan",
             ItemsSource = new List<string> { "Básico", "Estándar", "Premium" },
             SelectedIndex = 1,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new ComboBox
         {
@@ -457,14 +648,14 @@ public sealed class MainPage : ContentPage
             Placeholder = "Selecciona una región",
             ItemsSource = new List<string> { "Norte", "Centro", "Sur" },
             HelperText = "Puedes cambiarlo más tarde.",
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new ComboBox
         {
             Label = "Categoría",
             Required = true,
             ItemsSource = new List<string> { "A", "B", "C" },
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new ComboBox
         {
@@ -472,7 +663,7 @@ public sealed class MainPage : ContentPage
             ItemsSource = new List<string> { "Opción 1", "Opción 2" },
             ErrorText = "Selecciona una opción.",
             HasError = true,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new ComboBox
         {
@@ -480,14 +671,14 @@ public sealed class MainPage : ContentPage
             IsReadOnly = true,
             ItemsSource = new List<string> { "Fijo" },
             SelectedIndex = 0,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new ComboBox
         {
             Label = "Desactivado",
             IsEnabled = false,
             ItemsSource = new List<string> { "Bloqueado" },
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         });
 
     private View CreateCardDemo() => Column(16,
@@ -495,7 +686,7 @@ public sealed class MainPage : ContentPage
         {
             Title = "Bienvenido",
             Footer = "Actualizado hoy",
-            WidthRequest = 460,
+            MaximumWidthRequest = 460,
             Body = new Label
             {
                 Text = "Este es el contenido de la tarjeta.",
@@ -508,7 +699,7 @@ public sealed class MainPage : ContentPage
             Title = "Configuración",
             Footer = "Cuenta",
             IsElevated = true,
-            WidthRequest = 460,
+            MaximumWidthRequest = 460,
             Body = new Label
             {
                 Text = "Gestiona las preferencias de tu cuenta.",
@@ -532,11 +723,11 @@ public sealed class MainPage : ContentPage
 
     private View CreateProgressBarDemo() => Column(14,
         Caption("Determinado"),
-        new BProgressBar { Value = 25, WidthRequest = 320 },
-        new BProgressBar { Value = 60, WidthRequest = 320 },
-        new BProgressBar { Value = 100, WidthRequest = 320 },
+        new BProgressBar { Value = 25, MaximumWidthRequest = 320 },
+        new BProgressBar { Value = 60, MaximumWidthRequest = 320 },
+        new BProgressBar { Value = 100, MaximumWidthRequest = 320 },
         Caption("Indeterminado"),
-        new BProgressBar { IsIndeterminate = true, Size = ProgressBarSize.Large, WidthRequest = 320 });
+        new BProgressBar { IsIndeterminate = true, Size = ProgressBarSize.Large, MaximumWidthRequest = 320 });
 
     private View CreateProgressRingDemo() => Wrap(20,
         new ProgressRing { Value = 35, Size = ProgressRingSize.Small },
@@ -550,35 +741,35 @@ public sealed class MainPage : ContentPage
             Severity = InfoBarSeverity.Informational,
             Title = "Información",
             Message = "Hay una nueva versión disponible.",
-            WidthRequest = 520,
+            MaximumWidthRequest = 520,
         },
         new InfoBar
         {
             Severity = InfoBarSeverity.Success,
             Title = "Éxito",
             Message = "Los cambios se guardaron correctamente.",
-            WidthRequest = 520,
+            MaximumWidthRequest = 520,
         },
         new InfoBar
         {
             Severity = InfoBarSeverity.Warning,
             Title = "Advertencia",
             Message = "Tu sesión caducará en 5 minutos.",
-            WidthRequest = 520,
+            MaximumWidthRequest = 520,
         },
         new InfoBar
         {
             Severity = InfoBarSeverity.Error,
             Title = "Error",
             Message = "No se pudo conectar con el servidor.",
-            WidthRequest = 520,
+            MaximumWidthRequest = 520,
         },
         new InfoBar
         {
             Severity = InfoBarSeverity.Informational,
             Message = "Este mensaje se puede cerrar.",
             IsDismissible = true,
-            WidthRequest = 520,
+            MaximumWidthRequest = 520,
         });
 
     private View CreateDataGridDemo()
@@ -640,8 +831,7 @@ public sealed class MainPage : ContentPage
             Columns = columns,
             PageSize = 3,
             AriaLabel = "Pedidos de ejemplo",
-            WidthRequest = 620,
-            HorizontalOptions = LayoutOptions.Start,
+            MaximumWidthRequest = 620,
         };
 
         int added = 0;
@@ -673,8 +863,7 @@ public sealed class MainPage : ContentPage
             MaxVisibleRows = 5,
             Overscan = 2,
             AriaLabel = "Pedidos con virtualización de altura variable",
-            WidthRequest = 620,
-            HorizontalOptions = LayoutOptions.Start,
+            MaximumWidthRequest = 620,
         };
 
         return new VerticalStackLayout
@@ -700,9 +889,8 @@ public sealed class MainPage : ContentPage
         {
             Title = "Ventas mensuales",
             Kind = ChartKind.Line,
-            WidthRequest = 560,
+            MaximumWidthRequest = 560,
             HeightRequest = 280,
-            HorizontalOptions = LayoutOptions.Start,
             Series =
             [
                 new ChartSeries("2024",
@@ -729,9 +917,8 @@ public sealed class MainPage : ContentPage
         {
             Title = "Ingresos por trimestre",
             Kind = ChartKind.Column,
-            WidthRequest = 560,
+            MaximumWidthRequest = 560,
             HeightRequest = 260,
-            HorizontalOptions = LayoutOptions.Start,
             Series =
             [
                 new ChartSeries("Ingresos",
@@ -794,45 +981,45 @@ public sealed class MainPage : ContentPage
         {
             Label = "Fecha",
             Placeholder = "Seleccionar fecha",
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Nacimiento",
             HelperText = "Formato DD/MM/AAAA",
             Required = true,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Entrega",
             ErrorText = "Esta fecha es obligatoria.",
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Solo lectura",
             Value = new DateTime(2026, 12, 1),
             IsReadOnly = true,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Desactivado",
             IsEnabled = false,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Pequeño",
             Size = DatePickerSize.Small,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         },
         new Basalto.Maui.Controls.DatePicker
         {
             Label = "Grande",
             Size = DatePickerSize.Large,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         });
 
     private View CreateColorPickerDemo()
@@ -841,7 +1028,7 @@ public sealed class MainPage : ContentPage
         {
             Color = "#2D5BFF",
             Label = "Color",
-            WidthRequest = 420,
+            MaximumWidthRequest = 420,
         };
         var status = new Label
         {
@@ -859,27 +1046,27 @@ public sealed class MainPage : ContentPage
                 HelperText = "Formato #RRGGBB",
                 Required = true,
                 Color = "#1E46E0",
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.ColorPicker
             {
                 Label = "Error",
                 ErrorText = "Color no válido.",
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.ColorPicker
             {
                 Label = "Solo lectura",
                 Color = "#0F1F5E",
                 IsReadOnly = true,
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.ColorPicker
             {
                 Label = "Desactivado",
                 Color = "#9DB4FF",
                 IsEnabled = false,
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             });
     }
 
@@ -900,7 +1087,7 @@ public sealed class MainPage : ContentPage
         {
             Items = new List<TreeNode<string>> { root, archive },
             SelectedKey = "child-1",
-            WidthRequest = 320,
+            MaximumWidthRequest = 320,
         };
 
         var status = new Label
@@ -920,7 +1107,7 @@ public sealed class MainPage : ContentPage
                 new TreeNode<string> { Key = "disabled-root", Label = "Deshabilitado", IsExpanded = true },
             },
             IsEnabled = false,
-            WidthRequest = 320,
+            MaximumWidthRequest = 320,
         };
 
         return Column(14, tree, status, disabledTree);
@@ -932,7 +1119,7 @@ public sealed class MainPage : ContentPage
         {
             Label = "Hora",
             Placeholder = "Seleccionar hora",
-            WidthRequest = 340,
+            MaximumWidthRequest = 340,
         };
         var status = new Label
         {
@@ -953,38 +1140,38 @@ public sealed class MainPage : ContentPage
                 HelperText = "Formato HH:mm",
                 Required = true,
                 Time = new TimeSpan(9, 0, 0),
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             },
             new Basalto.Maui.Controls.TimePicker
             {
                 Label = "Entrega",
                 ErrorText = "Selecciona una hora válida.",
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             },
             new Basalto.Maui.Controls.TimePicker
             {
                 Label = "Solo lectura",
                 Time = new TimeSpan(9, 0, 0),
                 IsReadOnly = true,
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             },
             new Basalto.Maui.Controls.TimePicker
             {
                 Label = "Desactivado",
                 IsEnabled = false,
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             },
             new Basalto.Maui.Controls.TimePicker
             {
                 Label = "Pequeño",
                 Size = TimePickerSize.Small,
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             },
             new Basalto.Maui.Controls.TimePicker
             {
                 Label = "Grande",
                 Size = TimePickerSize.Large,
-                WidthRequest = 340,
+                MaximumWidthRequest = 340,
             });
     }
 
@@ -995,7 +1182,7 @@ public sealed class MainPage : ContentPage
             Value = 50,
             Minimum = 0,
             Maximum = 100,
-            WidthRequest = 360,
+            MaximumWidthRequest = 360,
         };
         var status = new Label
         {
@@ -1013,13 +1200,13 @@ public sealed class MainPage : ContentPage
                     Minimum = -20,
                     Maximum = 50,
                     Value = 21,
-                    WidthRequest = 360,
+                    MaximumWidthRequest = 360,
                 },
                 new Basalto.Maui.Controls.Slider
                 {
                     Value = 75,
                     IsEnabled = false,
-                    WidthRequest = 360,
+                    MaximumWidthRequest = 360,
                 }),
             new HorizontalStackLayout
             {
@@ -1030,7 +1217,7 @@ public sealed class MainPage : ContentPage
                     {
                         Vertical = true,
                         Value = 60,
-                        WidthRequest = 80,
+                        MaximumWidthRequest = 80,
                         HeightRequest = 220,
                     },
                     new Basalto.Maui.Controls.Slider
@@ -1038,7 +1225,7 @@ public sealed class MainPage : ContentPage
                         Vertical = true,
                         Value = 30,
                         IsEnabled = false,
-                        WidthRequest = 80,
+                        MaximumWidthRequest = 80,
                         HeightRequest = 220,
                     },
                 },
@@ -1051,7 +1238,7 @@ public sealed class MainPage : ContentPage
         {
             Label = "Archivo",
             Placeholder = "Seleccionar archivo",
-            WidthRequest = 420,
+            MaximumWidthRequest = 420,
         };
         var status = new Label
         {
@@ -1068,27 +1255,27 @@ public sealed class MainPage : ContentPage
                 Label = "Documento",
                 HelperText = "Formatos admitidos: PDF, imagen",
                 Required = true,
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.FileInput
             {
                 Label = "Entrada",
                 ErrorText = "Selecciona un archivo válido.",
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.FileInput
             {
                 Label = "Solo lectura",
                 Value = "documento.pdf",
                 IsReadOnly = true,
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             },
             new Basalto.Maui.Controls.FileInput
             {
                 Label = "Desactivado",
                 Value = "archivo.pdf",
                 IsEnabled = false,
-                WidthRequest = 420,
+                MaximumWidthRequest = 420,
             });
     }
 
@@ -1097,7 +1284,7 @@ public sealed class MainPage : ContentPage
         var rating = new Basalto.Maui.Controls.Rating
         {
             Value = 3.5,
-            WidthRequest = 240,
+            MaximumWidthRequest = 240,
         };
         var status = new Label
         {
@@ -1131,7 +1318,7 @@ public sealed class MainPage : ContentPage
             TextColor = Token("color.onSurface.secondary"),
         };
         dialog.ValueChanged += (_, v) => { status.Text = $"Resultado: {v}"; };
-        var openButton = new BButton { Text = "Abrir diálogo", WidthRequest = 200 };
+        var openButton = new BButton { Text = "Abrir diálogo", MaximumWidthRequest = 200 };
         openButton.Clicked += (_, _) => { dialog.IsOpen = true; };
 
         return Column(14, dialog, status, openButton);
@@ -1155,7 +1342,7 @@ public sealed class MainPage : ContentPage
         };
         notification.OnConfirm += (_, value) => status.Text = $"Resultado: {value}";
         notification.OnCancel += (_, value) => status.Text = $"Resultado: {value}";
-        var openButton = new BButton { Text = "Mostrar notificación", WidthRequest = 220 };
+        var openButton = new BButton { Text = "Mostrar notificación", MaximumWidthRequest = 220 };
         openButton.Clicked += (_, _) =>
         {
             status.Text = "Resultado: ninguno";
@@ -1171,7 +1358,7 @@ public sealed class MainPage : ContentPage
         {
             Items = new List<string> { "Perfil", "Configuración", "Facturación" },
             SelectedValue = "Perfil",
-            WidthRequest = 340,
+            MaximumWidthRequest = 340,
         };
         var status = new Label
         {

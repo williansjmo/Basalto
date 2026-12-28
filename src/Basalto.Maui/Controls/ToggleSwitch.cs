@@ -51,6 +51,7 @@ public class ToggleSwitch : ContentView
         Margin = new Thickness(2, 0, 0, 0),
     };
     private readonly Grid _switchHost = new();
+    private readonly HorizontalStackLayout _layout = new() { VerticalOptions = LayoutOptions.Center };
     private bool _pointerOver;
 
     /// <summary>Initializes a new instance of the <see cref="ToggleSwitch"/> class.</summary>
@@ -80,10 +81,9 @@ public class ToggleSwitch : ContentView
         };
         _switchHost.GestureRecognizers.Add(pointer);
 
-        var layout = new HorizontalStackLayout { Spacing = 12, VerticalOptions = LayoutOptions.Center };
-        layout.Children.Add(_label);
-        layout.Children.Add(_switchHost);
-        Content = layout;
+        _layout.Children.Add(_switchHost);
+        _layout.Children.Add(_label);
+        Content = _layout;
 
         ThemeHelper.Attach(this, () => ApplyTheme());
         PropertyChanged += OnToggleSwitchPropertyChanged;
@@ -137,13 +137,14 @@ public class ToggleSwitch : ContentView
 
         _label.Text = Label;
         _label.IsVisible = !string.IsNullOrEmpty(Label);
-        _label.FontSize = Size switch
-        {
-            ToggleSwitchSize.Small => 12,
-            ToggleSwitchSize.Large => 16,
-            _ => 14,
-        };
+        _label.FontSize = 14;
         _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
+        _layout.Spacing = Size switch
+        {
+            ToggleSwitchSize.Small => 8,
+            ToggleSwitchSize.Large => 16,
+            _ => 12,
+        };
 
         _switchHost.WidthRequest = width;
         _switchHost.HeightRequest = height;
@@ -159,6 +160,17 @@ public class ToggleSwitch : ContentView
                 : (_pointerOver ? ThemeColors.BorderStrong : ThemeColors.BorderControl);
         _track.BackgroundColor = trackColor;
         _thumb.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
+
+        // elevation.1: 0 1px 2px rgba(8,15,30,0.06), 0 1px 3px rgba(8,15,30,0.08)
+        _thumb.Shadow = enabled
+            ? new Shadow
+            {
+                Brush = new SolidColorBrush(MauiColor.FromRgb(0x08 / 255.0, 0x0F / 255.0, 0x1E / 255.0)),
+                Offset = new Point(0, 1),
+                Radius = 3,
+                Opacity = 0.14f,
+            }
+            : null!;
 
         double target = isChecked ? width - thumbSize - 4 : 0;
         if (animate && !MotionPreferences.IsReducedMotionEnabled)

@@ -30,6 +30,9 @@ public sealed class ResolvedStyle
     /// <summary>Gets the resolved font size in DIP, or null when not specified.</summary>
     public double? FontSize { get; init; }
 
+    /// <summary>Gets the resolved font weight (for example 400, 500, 600, 700).</summary>
+    public double FontWeight { get; init; } = DesignTokens.FontWeightRegular;
+
     /// <summary>Gets the resolved line height, or null when not specified.</summary>
     public double? LineHeight { get; init; }
 
@@ -71,4 +74,19 @@ public sealed class ResolvedStyle
 
     /// <summary>Gets the resolved vertical padding in DIP.</summary>
     public double PaddingBlock { get; init; }
+
+    /// <summary>Gets the gap between visual parts in DIP.</summary>
+    public double Gap { get; init; }
+
+    /// <summary>Gets the resolved icon size in DIP.</summary>
+    public double IconSize { get; init; }
+
+    /// <summary>Gets the resolved toggle track height in DIP.</summary>
+    public double TrackHeight { get; init; }
+
+    /// <summary>Gets the resolved toggle track width in DIP.</summary>
+    public double TrackWidth { get; init; }
+
+    /// <summary>Gets the resolved toggle thumb size in DIP.</summary>
+    public double ThumbSize { get; init; }
 }

@@ -1,3 +1,4 @@
+using System;
 using Basalto.Core.Theming;
 
 namespace Basalto.Rendering;
@@ -107,6 +108,7 @@ public sealed class StyleResolver
             Label = resolvedLabel,
             LabelToken = LabelTokenName(label),
             FontSize = fontSize,
+            FontWeight = sizeSpec.FontWeight ?? DesignTokens.FontWeightRegular,
             LineHeight = lineHeight,
             StateLayer = stateLayer,
             StateContent = resolvedStateContent,
@@ -118,6 +120,11 @@ public sealed class StyleResolver
             Height = sizeSpec.Height ?? 0,
             PaddingInline = sizeSpec.PaddingInline ?? 0,
             PaddingBlock = sizeSpec.PaddingBlock ?? 0,
+            Gap = sizeSpec.Gap ?? 0,
+            IconSize = sizeSpec.IconSize ?? 0,
+            TrackHeight = sizeSpec.TrackHeight ?? 0,
+            TrackWidth = sizeSpec.TrackWidth ?? 0,
+            ThumbSize = sizeSpec.ThumbSize ?? 0,
         };
     }
 
@@ -126,7 +133,7 @@ public sealed class StyleResolver
     /// </summary>
     /// <param name="token">Token reference, or null.</param>
     /// <returns>Resolved color, or null when <paramref name="token"/> is null or a transparent/none literal.</returns>
-    /// <exception cref="InvalidDataException">Thrown when the token reference is unknown or not a color.</exception>
+    /// <exception cref="InvalidDataException">Thrown when a token reference cannot be resolved.</exception>
     public BasaltoColor? ResolveColor(TokenRef? token)
     {
         if (token is null)
@@ -165,7 +172,7 @@ public sealed class StyleResolver
     /// <param name="token">Token reference, or null.</param>
     /// <param name="fallback">Fallback value when the token is null.</param>
     /// <returns>Resolved number.</returns>
-    /// <exception cref="InvalidDataException">Thrown when the token reference is unknown or not a number.</exception>
+    /// <exception cref="InvalidDataException">Thrown when a token reference cannot be resolved.</exception>
     public double ResolveNumber(TokenRef? token, double fallback = 0)
     {
         if (token is null)

@@ -651,24 +651,32 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <!-- Icon (Start) -->
-                            <Path x:Name="IconStart"
-                                  Grid.Column="0"
-                                  Data="{TemplateBinding Icon}"
-                                  Fill="{TemplateBinding Foreground}"
+                            <Viewbox x:Name="IconStart"
+                                  Grid.Column="1"
                                   Width="16" Height="16"
                                   Margin="0,0,8,0"
                                   VerticalAlignment="Center"
                                   Stretch="Uniform"
-                                  Visibility="Collapsed" />
+                                  Visibility="Collapsed">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{TemplateBinding Icon}"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
 
                             <!-- Content -->
                             <ContentPresenter x:Name="PART_ContentPresenter"
-                                              Grid.Column="1"
+                                              Grid.Column="2"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -678,8 +686,9 @@
 
                             <!-- Loading Spinner -->
                             <primitives:Spinner x:Name="Spinner"
-                                                Grid.Column="1"
+                                                Grid.Column="0"
                                                 Width="16" Height="16"
+                                                Margin="0,0,8,0"
                                                 Stroke="{TemplateBinding Foreground}"
                                                 StrokeThickness="2"
                                                 Visibility="Collapsed"
@@ -687,15 +696,22 @@
                                                 VerticalAlignment="Center" />
 
                             <!-- Icon (End) -->
-                            <Path x:Name="IconEnd"
-                                  Grid.Column="2"
-                                  Data="{TemplateBinding Icon}"
-                                  Fill="{TemplateBinding Foreground}"
+                            <Viewbox x:Name="IconEnd"
+                                  Grid.Column="3"
                                   Width="16" Height="16"
                                   Margin="8,0,0,0"
                                   VerticalAlignment="Center"
                                   Stretch="Uniform"
-                                  Visibility="Collapsed" />
+                                  Visibility="Collapsed">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{TemplateBinding Icon}"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -761,10 +777,13 @@
                         <Trigger Property="IconPlacement" Value="End">
                             <Setter TargetName="IconEnd" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="IconStart" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="IconEnd" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
 
                         <!-- Loading State -->
                         <Trigger Property="IsLoading" Value="True">
-                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="IconStart" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="IconEnd" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Spinner" Property="Visibility" Value="Visible" />
@@ -916,8 +935,9 @@
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderHairline}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
@@ -931,16 +951,6 @@
     <Style TargetType="{x:Type controls:IconButton}" BasedOn="{StaticResource {x:Type controls:Button}}">
         <Setter Property="Padding" Value="0" />
         <Setter Property="Width" Value="{Binding Path=Height, RelativeSource={RelativeSource Self}}" />
-        <Setter Property="ContentTemplate">
-            <Setter.Value>
-                <DataTemplate>
-                    <Path Data="{Binding Icon, RelativeSource={RelativeSource AncestorType={x:Type controls:IconButton}}}"
-                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:IconButton}}}"
-                          Width="18" Height="18"
-                          Stretch="Uniform" />
-                </DataTemplate>
-            </Setter.Value>
-        </Setter>
         <Style.Triggers>
             <Trigger Property="Size" Value="Small">
                 <Setter Property="Width" Value="{DynamicResource BasaltoButtonHeightSm}" />
@@ -960,6 +970,17 @@
     <!-- ToggleButton -->
     <Style TargetType="{x:Type controls:ToggleButton}" BasedOn="{StaticResource {x:Type wpfPrimitives:ToggleButton}}">
         <Setter Property="Variant" Value="Outline" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource BasaltoButtonPaddingMd}" />
+        <Setter Property="Height" Value="{DynamicResource BasaltoButtonHeightMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:ToggleButton}">
@@ -972,22 +993,30 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <Path x:Name="IconStart"
-                                  Grid.Column="0"
-                                  Data="{TemplateBinding Icon}"
-                                  Fill="{TemplateBinding Foreground}"
+                            <Viewbox x:Name="IconStart"
+                                  Grid.Column="1"
                                   Width="16" Height="16"
                                   Margin="0,0,8,0"
                                   VerticalAlignment="Center"
                                   Stretch="Uniform"
-                                  Visibility="Collapsed" />
+                                  Visibility="Collapsed">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{TemplateBinding Icon}"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
 
                             <ContentPresenter x:Name="PART_ContentPresenter"
-                                              Grid.Column="1"
+                                              Grid.Column="2"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -996,23 +1025,31 @@
                                               RecognizesAccessKey="True" />
 
                             <primitives:Spinner x:Name="Spinner"
-                                                Grid.Column="1"
+                                                Grid.Column="0"
                                                 Width="16" Height="16"
+                                                Margin="0,0,8,0"
                                                 Stroke="{TemplateBinding Foreground}"
                                                 StrokeThickness="2"
                                                 Visibility="Collapsed"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center" />
 
-                            <Path x:Name="IconEnd"
-                                  Grid.Column="2"
-                                  Data="{TemplateBinding Icon}"
-                                  Fill="{TemplateBinding Foreground}"
+                            <Viewbox x:Name="IconEnd"
+                                  Grid.Column="3"
                                   Width="16" Height="16"
                                   Margin="8,0,0,0"
                                   VerticalAlignment="Center"
                                   Stretch="Uniform"
-                                  Visibility="Collapsed" />
+                                  Visibility="Collapsed">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{TemplateBinding Icon}"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1065,9 +1102,12 @@
                         <Trigger Property="IconPlacement" Value="End">
                             <Setter TargetName="IconEnd" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="IconStart" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="IconEnd" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
 
                         <Trigger Property="IsLoading" Value="True">
-                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="IconStart" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="IconEnd" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Spinner" Property="Visibility" Value="Visible" />
@@ -1077,6 +1117,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                            <Setter TargetName="Border" Property="BorderThickness" Value="1" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnAccent}" />
                         </Trigger>
 
@@ -1225,8 +1266,9 @@
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
                             <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushBorderHairline}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
@@ -1394,7 +1436,6 @@
                             <Setter TargetName="PART_TextBox" Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter TargetName="PART_Label" Property="Foreground" Value="{DynamicResource BasaltoBrushTextboxDisabledLabel}" />
                             <Setter TargetName="PART_HelperText" Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
@@ -1417,12 +1458,11 @@
 
     <!-- CheckBox -->
     <Style TargetType="{x:Type controls:CheckBox}">
-        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorder}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="8,0,0,0" />
-        <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1430,41 +1470,81 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:CheckBox}">
-                    <Border x:Name="Border"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource BasaltoCornerRadiusSm}"
-                            Width="{TemplateBinding Height}"
-                            Height="{TemplateBinding Height}"
-                            SnapsToDevicePixels="True">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                            <!-- CheckBox -->
-                            <wpfControls:CheckBox x:Name="PART_CheckBox"
-                                                              Grid.Column="0"
-                                                              IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                                              IsThreeState="True"
-                                                              VerticalAlignment="Center"
-                                                              HorizontalAlignment="Center"
-                                                              Focusable="False"
-                                                              Margin="0" />
-
-                            <!-- Label -->
-                            <TextBlock x:Name="PART_Label"
-                                       Grid.Column="1"
-                                       Text="{TemplateBinding Label}"
-                                       FontSize="{DynamicResource BasaltoFontSizeBody}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       VerticalAlignment="Center"
-                                       Margin="{TemplateBinding Padding}"
-                                       Visibility="Visible" />
+                        <Grid x:Name="BoxHost"
+                              Grid.Column="0"
+                              Width="{DynamicResource BasaltoCheckboxSizeMd}"
+                              Height="{DynamicResource BasaltoCheckboxSizeMd}"
+                              VerticalAlignment="Center">
+                            <Border x:Name="FocusHalo"
+                                    Margin="-3"
+                                    BorderBrush="{DynamicResource BasaltoBrushFocusRing}"
+                                    BorderThickness="{DynamicResource BasaltoFocusRingWidth}"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusSm}"
+                                    Visibility="Collapsed" />
+                            <Border x:Name="Box"
+                                    Background="Transparent"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusSm}">
+                                <Grid>
+                                    <Path x:Name="Checkmark"
+                                          Data="M 5 12.5 L 10 17 L 19 7"
+                                          Stroke="{DynamicResource BasaltoBrushCheckboxCheckmark}"
+                                          StrokeThickness="2.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Stretch="Uniform"
+                                          Width="12"
+                                          Height="12"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Visibility="Collapsed" />
+                                    <Path x:Name="IndeterminateMark"
+                                          Data="M 5 12 L 19 12"
+                                          Stroke="{DynamicResource BasaltoBrushCheckboxIndeterminateCheckmark}"
+                                          StrokeThickness="2.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Stretch="Uniform"
+                                          Width="12"
+                                          Height="12"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
                         </Grid>
-                    </Border>
+
+                        <TextBlock x:Name="PART_Label"
+                                   Grid.Column="1"
+                                   Text="{TemplateBinding Label}"
+                                   FontSize="{DynamicResource BasaltoFontSizeBody}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   VerticalAlignment="Center"
+                                   Margin="{TemplateBinding Padding}"
+                                   Visibility="Visible" />
+
+                        <wpfControls:CheckBox x:Name="PART_CheckBox"
+                                              Grid.Column="0"
+                                              Width="{Binding ActualWidth, ElementName=BoxHost}"
+                                              Height="{Binding ActualHeight, ElementName=BoxHost}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Background="Transparent"
+                                              BorderThickness="0"
+                                              IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                              IsThreeState="True"
+                                              FocusVisualStyle="{x:Null}"
+                                              Cursor="Hand"
+                                              Opacity="0" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Label" Value="{x:Null}">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
@@ -1473,21 +1553,18 @@
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
 
-                        <!-- Indeterminate State -->
-                        <Trigger Property="IsChecked" Value="{x:Null}">
-                            <Setter TargetName="PART_CheckBox" Property="IsChecked" Value="{x:Null}" />
-                        </Trigger>
-
-                        <!-- Focus -->
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorderFocus}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="2" />
-                        </Trigger>
-
                         <!-- Checked -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource BasaltoBrushCheckboxBorderFocus}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorderFocus}" />
+                            <Setter TargetName="Checkmark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- Indeterminate -->
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource BasaltoBrushCheckboxIndeterminateBorder}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxIndeterminateBorder}" />
+                            <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -1496,26 +1573,38 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorderHover}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorderHover}" />
                         </MultiTrigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="FocusHalo" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxBorderFocus}" />
+                        </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxDisabledBorder}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BasaltoBrushCheckboxDisabledBorder}" />
+                            <Setter TargetName="Checkmark" Property="Stroke" Value="{DynamicResource BasaltoBrushCheckboxDisabledCheckmark}" />
+                            <Setter TargetName="IndeterminateMark" Property="Stroke" Value="{DynamicResource BasaltoBrushCheckboxDisabledCheckmark}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeSm}" />
+                            <Setter TargetName="BoxHost" Property="Width" Value="{DynamicResource BasaltoCheckboxSizeSm}" />
+                            <Setter TargetName="BoxHost" Property="Height" Value="{DynamicResource BasaltoCheckboxSizeSm}" />
+                            <Setter TargetName="PART_Label" Property="FontSize" Value="12" />
+                            <Setter Property="Padding" Value="4,0,0,0" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{DynamicResource BasaltoCheckboxSizeLg}" />
+                            <Setter TargetName="BoxHost" Property="Width" Value="{DynamicResource BasaltoCheckboxSizeLg}" />
+                            <Setter TargetName="BoxHost" Property="Height" Value="{DynamicResource BasaltoCheckboxSizeLg}" />
+                            <Setter TargetName="PART_Label" Property="FontSize" Value="18" />
+                            <Setter Property="Padding" Value="12,0,0,0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1525,12 +1614,11 @@
 
     <!-- RadioButton -->
     <Style TargetType="{x:Type controls:RadioButton}">
-        <Setter Property="Background" Value="{DynamicResource BasaltoBrushSurfaceRaised}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfacePrimary}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonBorder}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="8,0,0,0" />
-        <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeMd}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1538,41 +1626,61 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:RadioButton}">
-                    <Border x:Name="Border"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
-                            Width="{TemplateBinding Height}"
-                            Height="{TemplateBinding Height}"
-                            SnapsToDevicePixels="True">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                            <!-- RadioButton -->
-                            <wpfControls:RadioButton x:Name="PART_RadioButton"
-                                                                 Grid.Column="0"
-                                                                 IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                                                 GroupName="{TemplateBinding GroupName}"
-                                                                 VerticalAlignment="Center"
-                                                                 HorizontalAlignment="Center"
-                                                                 Focusable="False"
-                                                                 Margin="0" />
-
-                            <!-- Label -->
-                            <TextBlock x:Name="PART_Label"
-                                       Grid.Column="1"
-                                       Text="{TemplateBinding Label}"
-                                       FontSize="{DynamicResource BasaltoFontSizeBody}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       VerticalAlignment="Center"
-                                       Margin="{TemplateBinding Padding}"
-                                       Visibility="Visible" />
+                        <Grid x:Name="CircleHost"
+                              Grid.Column="0"
+                              Width="{DynamicResource BasaltoRadiobuttonSizeMd}"
+                              Height="{DynamicResource BasaltoRadiobuttonSizeMd}"
+                              VerticalAlignment="Center">
+                            <Border x:Name="FocusHalo"
+                                    Margin="-3"
+                                    BorderBrush="{DynamicResource BasaltoBrushFocusRing}"
+                                    BorderThickness="{DynamicResource BasaltoFocusRingWidth}"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
+                                    Visibility="Collapsed" />
+                            <Border x:Name="Circle"
+                                    Background="Transparent"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}">
+                                <Ellipse x:Name="Dot"
+                                         Width="10"
+                                         Height="10"
+                                         Fill="{DynamicResource BasaltoBrushAccentDefault}"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center"
+                                         Visibility="Collapsed" />
+                            </Border>
                         </Grid>
-                    </Border>
+
+                        <TextBlock x:Name="PART_Label"
+                                   Grid.Column="1"
+                                   Text="{TemplateBinding Label}"
+                                   FontSize="{DynamicResource BasaltoFontSizeBody}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   VerticalAlignment="Center"
+                                   Margin="{TemplateBinding Padding}"
+                                   Visibility="Visible" />
+
+                        <wpfControls:RadioButton x:Name="PART_RadioButton"
+                                                 Grid.Column="0"
+                                                 Width="{Binding ActualWidth, ElementName=CircleHost}"
+                                                 Height="{Binding ActualHeight, ElementName=CircleHost}"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                 GroupName="{TemplateBinding GroupName}"
+                                                 FocusVisualStyle="{x:Null}"
+                                                 Cursor="Hand"
+                                                 Opacity="0" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Label" Value="{x:Null}">
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
@@ -1581,16 +1689,10 @@
                             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
 
-                        <!-- Focus -->
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonBorderFocus}" />
-                            <Setter TargetName="Border" Property="BorderThickness" Value="2" />
-                        </Trigger>
-
                         <!-- Checked -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushAccentDefault}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                            <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource BasaltoBrushAccentDefault}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -1599,26 +1701,41 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonBorderHover}" />
+                            <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonBorderHover}" />
                         </MultiTrigger>
+
+                        <!-- Focus -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="FocusHalo" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonBorderFocus}" />
+                        </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BasaltoBrushSurfaceSunken}" />
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonDisabledBorder}" />
+                            <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource BasaltoBrushRadiobuttonDisabledBorder}" />
+                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource BasaltoBrushRadiobuttonDisabledDot}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
 
                         <!-- Size: Small -->
                         <Trigger Property="Size" Value="Small">
-                            <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeSm}" />
+                            <Setter TargetName="CircleHost" Property="Width" Value="{DynamicResource BasaltoRadiobuttonSizeSm}" />
+                            <Setter TargetName="CircleHost" Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeSm}" />
+                            <Setter TargetName="Dot" Property="Width" Value="8" />
+                            <Setter TargetName="Dot" Property="Height" Value="8" />
+                            <Setter TargetName="PART_Label" Property="FontSize" Value="12" />
+                            <Setter Property="Padding" Value="4,0,0,0" />
                         </Trigger>
 
                         <!-- Size: Large -->
                         <Trigger Property="Size" Value="Large">
-                            <Setter Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeLg}" />
+                            <Setter TargetName="CircleHost" Property="Width" Value="{DynamicResource BasaltoRadiobuttonSizeLg}" />
+                            <Setter TargetName="CircleHost" Property="Height" Value="{DynamicResource BasaltoRadiobuttonSizeLg}" />
+                            <Setter TargetName="Dot" Property="Width" Value="12" />
+                            <Setter TargetName="Dot" Property="Height" Value="12" />
+                            <Setter TargetName="PART_Label" Property="FontSize" Value="18" />
+                            <Setter Property="Padding" Value="12,0,0,0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1632,61 +1749,83 @@
         <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushToggleswitchLabel}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Padding" Value="12,0,0,0" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:ToggleSwitch}">
-                    <Grid>
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Border x:Name="FocusRing"
-                                Grid.Column="0"
-                                BorderBrush="Transparent"
-                                BorderThickness="2"
-                                CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
-                                Padding="1"
-                                SnapsToDevicePixels="True">
-                            <Grid>
-                                <!-- Track -->
-                                <Border x:Name="Track"
-                                        Background="{DynamicResource BasaltoBrushToggleswitchTrackOff}"
-                                        CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
-                                        Width="{DynamicResource BasaltoToggleswitchTrackWidthMd}"
-                                        Height="{DynamicResource BasaltoToggleswitchTrackHeightMd}"
-                                        SnapsToDevicePixels="True">
-                                    <Grid>
-                                        <!-- Thumb -->
-                                        <Ellipse x:Name="Thumb"
-                                                 Fill="{DynamicResource BasaltoBrushToggleswitchThumb}"
-                                                 Width="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
-                                                 Height="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
-                                                 HorizontalAlignment="Left"
-                                                 VerticalAlignment="Center"
-                                                 Margin="2,0,0,0" />
-                                    </Grid>
-                                </Border>
+                        <Grid x:Name="TrackHost"
+                              Grid.Column="0"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center">
+                            <Border x:Name="FocusHalo"
+                                    Margin="-2"
+                                    BorderBrush="{DynamicResource BasaltoBrushFocusRing}"
+                                    BorderThickness="{DynamicResource BasaltoFocusRingWidth}"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
+                                    Visibility="Collapsed" />
 
-                                <!-- Interactive / accessible toggle -->
-                                <ToggleButton x:Name="PART_ToggleButton"
-                                              IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                              Background="Transparent"
-                                              BorderThickness="0"
-                                              FocusVisualStyle="{x:Null}"
-                                              Cursor="Hand">
-                                    <ToggleButton.Template>
-                                        <ControlTemplate TargetType="{x:Type ToggleButton}">
-                                            <Border Background="Transparent" />
-                                        </ControlTemplate>
-                                    </ToggleButton.Template>
-                                </ToggleButton>
-                            </Grid>
-                        </Border>
+                            <!-- Track -->
+                            <Border x:Name="Track"
+                                    Background="{DynamicResource BasaltoBrushToggleswitchTrackOff}"
+                                    BorderThickness="0"
+                                    CornerRadius="{DynamicResource BasaltoCornerRadiusFull}"
+                                    Width="{DynamicResource BasaltoToggleswitchTrackWidthMd}"
+                                    Height="{DynamicResource BasaltoToggleswitchTrackHeightMd}"
+                                    SnapsToDevicePixels="True">
+                                <Grid VerticalAlignment="Center">
+                                    <!-- elevation.1 sobre el pulgar: 0 1px 2px rgba(8,15,30,0.06),
+                                         0 1px 3px rgba(8,15,30,0.08). Se dibuja como un Ellipse aparte
+                                         detrás del pulgar porque DropShadowEffect expandiría el
+                                         área pintada del pulgar y le comería el margen de 2 px. -->
+                                    <Ellipse x:Name="ThumbShadow"
+                                             Fill="#080F1E"
+                                             Opacity="0.14"
+                                             Width="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
+                                             Height="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center"
+                                             Margin="2,1,0,0">
+                                        <Ellipse.Effect>
+                                            <BlurEffect Radius="3" />
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+                                    <!-- Thumb -->
+                                    <Ellipse x:Name="Thumb"
+                                             Fill="{DynamicResource BasaltoBrushToggleswitchThumb}"
+                                             Width="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
+                                             Height="{DynamicResource BasaltoToggleswitchThumbSizeMd}"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center"
+                                             Margin="2,0,0,0">
+
+                                    </Ellipse>
+                                </Grid>
+                            </Border>
+
+                            <!-- Interactive / accessible toggle -->
+                            <ToggleButton x:Name="PART_ToggleButton"
+                                          IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          FocusVisualStyle="{x:Null}"
+                                          Cursor="Hand">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                        </Grid>
 
                         <!-- Label -->
                         <TextBlock x:Name="PART_Label"
@@ -1695,7 +1834,7 @@
                                    FontSize="{DynamicResource BasaltoFontSizeBody}"
                                    Foreground="{TemplateBinding Foreground}"
                                    VerticalAlignment="Center"
-                                   Margin="{TemplateBinding Padding}"
+                                   Margin="0,0,0,0"
                                    Visibility="Visible" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1712,7 +1851,9 @@
                             <Setter TargetName="Track" Property="Height" Value="{DynamicResource BasaltoToggleswitchTrackHeightSm}" />
                             <Setter TargetName="Thumb" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
                             <Setter TargetName="Thumb" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
-                            <Setter TargetName="PART_Label" Property="FontSize" Value="12" />
+                            <Setter TargetName="ThumbShadow" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter TargetName="ThumbShadow" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeSm}" />
+                            <Setter TargetName="PART_Label" Property="Margin" Value="8,0,0,0" />
                         </Trigger>
 
                         <!-- Size: Large -->
@@ -1721,7 +1862,14 @@
                             <Setter TargetName="Track" Property="Height" Value="{DynamicResource BasaltoToggleswitchTrackHeightLg}" />
                             <Setter TargetName="Thumb" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
                             <Setter TargetName="Thumb" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
-                            <Setter TargetName="PART_Label" Property="FontSize" Value="16" />
+                            <Setter TargetName="ThumbShadow" Property="Width" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter TargetName="ThumbShadow" Property="Height" Value="{DynamicResource BasaltoToggleswitchThumbSizeLg}" />
+                            <Setter TargetName="PART_Label" Property="Margin" Value="16,0,0,0" />
+                        </Trigger>
+
+                        <!-- Size: Medium (default) -->
+                        <Trigger Property="Size" Value="Medium">
+                            <Setter TargetName="PART_Label" Property="Margin" Value="12,0,0,0" />
                         </Trigger>
 
                         <!-- Checked / On State -->
@@ -1729,6 +1877,8 @@
                             <Setter TargetName="Track" Property="Background" Value="{DynamicResource BasaltoBrushToggleswitchTrackOn}" />
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+                            <Setter TargetName="ThumbShadow" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="ThumbShadow" Property="Margin" Value="0,1,2,0" />
                         </Trigger>
 
                         <!-- Hover -->
@@ -1751,14 +1901,16 @@
 
                         <!-- Focus -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource BasaltoBrushFocusRing}" />
+                            <Setter TargetName="FocusHalo" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Track" Property="Background" Value="{DynamicResource BasaltoBrushToggleswitchTrackDisabled}" />
                             <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource BasaltoBrushToggleswitchThumbDisabled}" />
+                            <Setter TargetName="ThumbShadow" Property="Visibility" Value="Collapsed" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushToggleswitchDisabledLabel}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                             <Setter TargetName="PART_ToggleButton" Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2123,7 +2275,6 @@
 
                         <!-- Disabled State -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2213,7 +2364,6 @@
 
                         <!-- Disabled State -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2532,7 +2682,6 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2750,7 +2899,6 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2815,7 +2963,6 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                             <Setter Property="Foreground" Value="{DynamicResource BasaltoBrushOnSurfaceDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -2846,7 +2993,6 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="Opacity" Value="{DynamicResource BasaltoOpacityStateDisabledContainer}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

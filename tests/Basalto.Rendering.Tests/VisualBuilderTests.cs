@@ -233,6 +233,8 @@ public sealed class VisualBuilderTests
         var track = Assert.IsType<SceneRectangle>(scene.Nodes[0]);
         Assert.Equal(36, track.Bounds.Width);
         Assert.Equal(20, track.Bounds.Height);
+        var label = Assert.IsType<SceneText>(scene.Nodes[2]);
+        Assert.Equal(36 + DesignTokens.Spacing12, label.Position.X);
     }
 
     [Fact]

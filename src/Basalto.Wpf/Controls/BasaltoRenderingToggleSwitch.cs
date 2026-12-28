@@ -1,27 +1,25 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Basalto.Core.Rendering;
+using Basalto.Core.Theming;
 using Basalto.Rendering;
 using Basalto.Rendering.VisualBuilders;
-using Basalto.Wpf.Rendering;
 
 namespace Basalto.Wpf.Controls;
 
 /// <summary>
 /// Control piloto de interruptor de palanca que renderiza su croma (pista, pulgar, etiqueta,
 /// anillo de foco) mediante la <em>display list</em> compartida de <see cref="Basalto.Rendering"/>,
-/// y delega la interacción a un <see cref="System.Windows.Controls.Primitives.ToggleButton"/>
-/// nativo de WPF (ADR 0002). Sirve de prueba de concepto para la migración de controles nativos
-/// al display list compartido (Fase 2 de ADR 0007).
+/// y delega la interacción a un <see cref="ToggleButton"/> nativo de WPF (ADR 0002). Sirve de
+/// prueba de concepto para la migración de controles nativos al display list compartido
+/// (Fase 2 de ADR 0007).
 /// </summary>
-[TemplatePart(Name = "PART_ToggleButton", Type = typeof(System.Windows.Controls.Primitives.ToggleButton))]
-public class BasaltoRenderingToggleSwitch : Control
+public class BasaltoRenderingToggleSwitch : BasaltoVisualControl
 {
-    static BasaltoRenderingToggleSwitch()
-    {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(BasaltoRenderingToggleSwitch), new FrameworkPropertyMetadata(typeof(BasaltoRenderingToggleSwitch)));
-    }
+    private readonly ToggleButton _innerToggle = new();
+    private bool _syncing;
 
     /// <summary>Gets or sets the checked state.</summary>
     public bool IsChecked
@@ -33,15 +31,7 @@ public class BasaltoRenderingToggleSwitch : Control
     /// <summary>Identifies the <see cref="IsChecked"/> dependency property.</summary>
     public static readonly DependencyProperty IsCheckedProperty =
         DependencyProperty.Register(nameof(IsChecked), typeof(bool), typeof(BasaltoRenderingToggleSwitch),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsCheckedChanged));
-
-    private static void OnIsCheckedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is BasaltoRenderingToggleSwitch ts)
-        {
-            ts.InvalidateVisual();
-        }
-    }
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnVisualChanged));
 
     /// <summary>Gets or sets the label text.</summary>
     public string? Label
@@ -53,7 +43,7 @@ public class BasaltoRenderingToggleSwitch : Control
     /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
     public static readonly DependencyProperty LabelProperty =
         DependencyProperty.Register(nameof(Label), typeof(string), typeof(BasaltoRenderingToggleSwitch),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure, OnVisualChanged));
 
     /// <summary>Gets or sets the size key (<c>sm</c>, <c>md</c>, <c>lg</c>).</summary>
     public string Size
@@ -65,83 +55,104 @@ public class BasaltoRenderingToggleSwitch : Control
     /// <summary>Identifies the <see cref="Size"/> dependency property.</summary>
     public static readonly DependencyProperty SizeProperty =
         DependencyProperty.Register(nameof(Size), typeof(string), typeof(BasaltoRenderingToggleSwitch),
-            new PropertyMetadata("md", (d, _) => ((BasaltoRenderingToggleSwitch)d).InvalidateVisual()));
+            new FrameworkPropertyMetadata("md", FrameworkPropertyMetadataOptions.AffectsMeasure, OnVisualChanged));
 
-    private System.Windows.Controls.Primitives.ToggleButton? _innerToggle;
-    private RenderingSurface? _surface;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BasaltoRenderingToggleSwitch"/> class.
+    /// </summary>
+    public BasaltoRenderingToggleSwitch()
+    {
+        _innerToggle.FocusVisualStyle = null;
+        _innerToggle.Background = Brushes.Transparent;
+        _innerToggle.BorderThickness = new Thickness(0);
+        _innerToggle.Cursor = System.Windows.Input.Cursors.Hand;
+        _innerToggle.Template = CreateTransparentTemplate();
+        _innerToggle.Checked += (_, _) => OnToggleChanged(true);
+        _innerToggle.Unchecked += (_, _) => OnToggleChanged(false);
+        _innerToggle.GotKeyboardFocus += (_, _) => UpdateScene();
+        _innerToggle.LostKeyboardFocus += (_, _) => UpdateScene();
+        _innerToggle.MouseEnter += (_, _) => UpdateScene();
+        _innerToggle.MouseLeave += (_, _) => UpdateScene();
+        IsEnabledChanged += (_, _) => UpdateScene();
+
+        Children.Add(_innerToggle);
+
+        UpdateScene();
+    }
 
     /// <inheritdoc />
-    public override void OnApplyTemplate()
+    protected override Size MeasureOverride(Size availableSize)
     {
-        base.OnApplyTemplate();
-        _innerToggle = GetTemplateChild("PART_ToggleButton") as System.Windows.Controls.Primitives.ToggleButton;
-        _surface = GetTemplateChild("PART_Surface") as RenderingSurface;
-
-        if (_innerToggle is not null)
+        var style = ResolveStyle(VisualSpecs.Toggleswitch, VisualStateFromFlags(), null, Size);
+        var trackHeight = ToggleSwitchVisualBuilder.GetTrackHeight(style);
+        var trackWidth = ToggleSwitchVisualBuilder.GetTrackWidth(style, trackHeight);
+        var labelWidth = 0.0;
+        if (!string.IsNullOrEmpty(Label))
         {
-            _innerToggle.IsChecked = IsChecked;
-            _innerToggle.Checked += (_, _) =>
-            {
-                IsChecked = true;
-                InvalidateVisual();
-            };
-            _innerToggle.Unchecked += (_, _) =>
-            {
-                IsChecked = false;
-                InvalidateVisual();
-            };
-            _innerToggle.IsEnabled = IsEnabled;
-            _innerToggle.GotFocus += (_, _) => InvalidateVisual();
-            _innerToggle.LostFocus += (_, _) => InvalidateVisual();
+            var formatted = new FormattedText(
+                Label,
+                CultureInfo.CurrentUICulture,
+                FlowDirection.LeftToRight,
+                new Typeface(
+                    new FontFamily("Segoe UI"),
+                    FontStyles.Normal,
+                    ToFontWeight(style.FontWeight),
+                    FontStretches.Normal),
+                style.FontSize ?? DesignTokens.FontSizeBody,
+                Brushes.Black,
+                1.0);
+            labelWidth = formatted.WidthIncludingTrailingWhitespace + ToggleSwitchVisualBuilder.GetLabelGap(style);
         }
 
-        UpdateScene();
+        return new Size(trackWidth + labelWidth, Math.Max(trackHeight, style.FontSize ?? DesignTokens.FontSizeBody));
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void UpdateScene()
     {
-        base.OnRenderSizeChanged(sizeInfo);
-        UpdateScene();
+        var state = VisualStateFromFlags();
+        UpdateScene(
+            VisualSpecs.Toggleswitch,
+            state,
+            (spec, style, width, height) => ToggleSwitchVisualBuilder.Build(spec, style, width, height, IsChecked, Label),
+            null,
+            Size);
+
+        _innerToggle.IsChecked = IsChecked;
+        _innerToggle.IsEnabled = IsEnabled;
+        _innerToggle.Width = Math.Max(1, RenderSize.Width);
+        _innerToggle.Height = Math.Max(1, RenderSize.Height);
+        _innerToggle.HorizontalAlignment = HorizontalAlignment.Left;
+        _innerToggle.VerticalAlignment = VerticalAlignment.Top;
     }
 
-    private void UpdateScene()
+    private void OnToggleChanged(bool isChecked)
     {
-        if (_surface is null || _innerToggle is null)
+        if (_syncing)
         {
             return;
         }
 
-        var theme = Basalto.Core.Theming.ThemeCatalog.Light;
-        var resolver = new StyleResolver(theme);
-        var state = VisualStateFromFlags();
-        var style = resolver.Resolve(VisualSpecs.Toggleswitch, state, null, Size);
+        _syncing = true;
+        try
+        {
+            IsChecked = isChecked;
+        }
+        finally
+        {
+            _syncing = false;
+        }
 
-        var scene = ToggleSwitchVisualBuilder.Build(
-            VisualSpecs.Toggleswitch,
-            style,
-            RenderSize.Width,
-            RenderSize.Height,
-            IsChecked,
-            Label);
+        UpdateScene();
+    }
 
-        _surface.Scene = scene;
-        _surface.Theme = theme;
-
-        // Position the native toggle button over the painted track area.
-        var trackHeight = style.Height > 0 ? style.Height : 20.0;
-        var trackWidth = trackHeight * 2.0;
-        var thumbSize = trackHeight - 4.0;
-        var trackX = 0.0;
-        var trackY = (RenderSize.Height - trackHeight) / 2.0;
-
-        _innerToggle.Margin = new Thickness(trackX, trackY, RenderSize.Width - trackX - trackWidth, RenderSize.Height - trackY - trackHeight);
-        _innerToggle.HorizontalAlignment = HorizontalAlignment.Left;
-        _innerToggle.VerticalAlignment = VerticalAlignment.Top;
-        _innerToggle.Width = trackWidth;
-        _innerToggle.Height = trackHeight;
-        _innerToggle.Background = Brushes.Transparent;
-        _innerToggle.BorderThickness = new Thickness(0);
+    private static void OnVisualChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is BasaltoRenderingToggleSwitch toggle)
+        {
+            toggle.InvalidateMeasure();
+            toggle.UpdateScene();
+        }
     }
 
     private Basalto.Rendering.VisualState VisualStateFromFlags()
@@ -151,9 +162,14 @@ public class BasaltoRenderingToggleSwitch : Control
             return Basalto.Rendering.VisualState.Disabled;
         }
 
-        if (_innerToggle is { IsKeyboardFocused: true })
+        if (_innerToggle.IsKeyboardFocused)
         {
             return Basalto.Rendering.VisualState.FocusVisible;
+        }
+
+        if (_innerToggle.IsPressed)
+        {
+            return Basalto.Rendering.VisualState.Pressed;
         }
 
         if (IsChecked)
@@ -161,11 +177,28 @@ public class BasaltoRenderingToggleSwitch : Control
             return Basalto.Rendering.VisualState.Checked;
         }
 
-        if (IsMouseOver)
+        if (_innerToggle.IsMouseOver)
         {
             return Basalto.Rendering.VisualState.Hover;
         }
 
         return Basalto.Rendering.VisualState.Default;
     }
+
+    private static System.Windows.Controls.ControlTemplate CreateTransparentTemplate()
+    {
+        var factory = new FrameworkElementFactory(typeof(Border));
+        factory.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        factory.SetValue(Border.BorderThicknessProperty, new Thickness(0));
+        return new System.Windows.Controls.ControlTemplate(typeof(ToggleButton)) { VisualTree = factory };
+    }
+
+    private static FontWeight ToFontWeight(double weight) =>
+        weight switch
+        {
+            >= DesignTokens.FontWeightBold => FontWeights.Bold,
+            >= DesignTokens.FontWeightSemibold => FontWeights.SemiBold,
+            >= DesignTokens.FontWeightMedium => FontWeights.Medium,
+            _ => FontWeights.Normal,
+        };
 }

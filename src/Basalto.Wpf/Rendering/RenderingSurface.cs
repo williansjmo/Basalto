@@ -1,29 +1,19 @@
 using System.Windows;
 using System.Windows.Media;
 using Basalto.Core.Rendering;
+using Basalto.Core.Theming;
 using Basalto.Rendering;
+using Basalto.Wpf.Rendering;
 
 namespace Basalto.Wpf.Rendering;
 
 /// <summary>
-/// Elemento de framework WPF que renderiza una <see cref="RenderScene"/> mediante
+/// View de WPF que renderiza una <see cref="RenderScene"/> mediante
 /// <see cref="WpfCanvas"/> en su <see cref="OnRender"/>. Permite insertar una escena
-/// de display list compartida en el árbol visual de WPF como cualquier otro elemento.
+/// de display list compartida en el árbol visual de WPF como cualquier otro control.
 /// </summary>
 public class RenderingSurface : FrameworkElement
 {
-    /// <summary>Identifies the <see cref="Scene"/> dependency property.</summary>
-    public static readonly DependencyProperty SceneProperty =
-        DependencyProperty.Register(nameof(Scene), typeof(RenderScene), typeof(RenderingSurface),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
-                (d, _) => ((RenderingSurface)d).InvalidateVisual()));
-
-    /// <summary>Identifies the <see cref="Theme"/> dependency property.</summary>
-    public static readonly DependencyProperty ThemeProperty =
-        DependencyProperty.Register(nameof(Theme), typeof(Basalto.Core.Theming.Theme), typeof(RenderingSurface),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
-                (d, _) => ((RenderingSurface)d).InvalidateVisual()));
-
     /// <summary>Gets or sets the render scene to paint.</summary>
     public RenderScene? Scene
     {
@@ -31,12 +21,26 @@ public class RenderingSurface : FrameworkElement
         set => SetValue(SceneProperty, value);
     }
 
+    /// <summary>Identifies the <see cref="Scene"/> dependency property.</summary>
+    public static readonly DependencyProperty SceneProperty = DependencyProperty.Register(
+        nameof(Scene),
+        typeof(RenderScene),
+        typeof(RenderingSurface),
+        new PropertyMetadata(null, (d, _) => ((RenderingSurface)d).InvalidateVisual()));
+
     /// <summary>Gets or sets the active theme used to resolve color tokens.</summary>
-    public Basalto.Core.Theming.Theme? Theme
+    public Theme? Theme
     {
-        get => (Basalto.Core.Theming.Theme?)GetValue(ThemeProperty);
+        get => (Theme?)GetValue(ThemeProperty);
         set => SetValue(ThemeProperty, value);
     }
+
+    /// <summary>Identifies the <see cref="Theme"/> dependency property.</summary>
+    public static readonly DependencyProperty ThemeProperty = DependencyProperty.Register(
+        nameof(Theme),
+        typeof(Theme),
+        typeof(RenderingSurface),
+        new PropertyMetadata(null, (d, _) => ((RenderingSurface)d).InvalidateVisual()));
 
     /// <inheritdoc />
     protected override void OnRender(DrawingContext drawingContext)
@@ -48,15 +52,8 @@ public class RenderingSurface : FrameworkElement
             return;
         }
 
-        var size = new Size(
-            Math.Max(0, RenderSize.Width),
-            Math.Max(0, RenderSize.Height));
-
-        // Rebuild the scene to fit the current render size when the scene carries no intrinsic size,
-        // otherwise paint the scene as-is.
-        var sceneToPaint = Scene;
-
-        var canvas = new WpfCanvas(drawingContext, Theme);
-        SceneRenderer.Draw(sceneToPaint, canvas);
+        var resolver = new StyleResolver(Theme);
+        var canvas = new WpfCanvas(drawingContext, resolver);
+        SceneRenderer.Draw(Scene, canvas);
     }
 }

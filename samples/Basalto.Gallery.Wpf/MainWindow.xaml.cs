@@ -1,6 +1,8 @@
 using System.Windows;
+using Basalto.Core.Theming;
 using Basalto.Gallery.Shared;
 using Basalto.Gallery.Wpf.Demos;
+using Basalto.Wpf;
 
 namespace Basalto.Gallery.Wpf;
 
@@ -8,9 +10,9 @@ public partial class MainWindow : Window
 {
     private static readonly ThemeOption[] ThemeOptions =
     [
-        new("Claro", "/Basalto.Wpf;component/Themes/Generated/Light.xaml"),
-        new("Oscuro", "/Basalto.Wpf;component/Themes/Generated/Dark.xaml"),
-        new("Alto contraste", "/Basalto.Wpf;component/Themes/Generated/HighContrast.xaml"),
+        new("Claro", "/Basalto.Wpf;component/Themes/Generated/Light.xaml", ThemeCatalog.Light),
+        new("Oscuro", "/Basalto.Wpf;component/Themes/Generated/Dark.xaml", ThemeCatalog.Dark),
+        new("Alto contraste", "/Basalto.Wpf;component/Themes/Generated/HighContrast.xaml", ThemeCatalog.HighContrast),
     ];
 
     public MainWindow()
@@ -32,6 +34,8 @@ public partial class MainWindow : Window
         {
             return;
         }
+
+        BasaltoTheme.Current = option.Theme;
 
         ResourceDictionary resources = Application.Current.Resources;
         resources.MergedDictionaries.Clear();
@@ -86,7 +90,7 @@ public partial class MainWindow : Window
         _ => new PlaceholderDemo(),
     };
 
-    public sealed record ThemeOption(string Label, string Source)
+    public sealed record ThemeOption(string Label, string Source, Theme Theme)
     {
         /// <inheritdoc />
         public override string ToString() => Label;

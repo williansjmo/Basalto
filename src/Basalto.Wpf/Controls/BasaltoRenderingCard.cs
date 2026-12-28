@@ -1,28 +1,32 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using Basalto.Core.Rendering;
 using Basalto.Rendering;
 using Basalto.Rendering.VisualBuilders;
-using Basalto.Wpf.Rendering;
 
 namespace Basalto.Wpf.Controls;
 
 /// <summary>
 /// Control piloto de tarjeta que renderiza su croma (superficie, borde, radio, elevación)
 /// mediante la <em>display list</em> compartida de <see cref="Basalto.Rendering"/>, y usa
-/// un <see cref="ContentControl"/> nativo de WPF para el contenido (título, cuerpo, pie)
-/// (ADR 0002). Sirve de prueba de concepto para la migración de controles nativos al display
-/// list compartido (Fase 2 de ADR 0007).
+/// un <see cref="ContentPresenter"/> nativo de WPF para el contenido (ADR 0002). Sirve de
+/// prueba de concepto para la migración de controles nativos al display list compartido
+/// (Fase 2 de ADR 0007).
 /// </summary>
-[TemplatePart(Name = "PART_Surface", Type = typeof(RenderingSurface))]
-[TemplatePart(Name = "PART_Content", Type = typeof(ContentControl))]
-public class BasaltoRenderingCard : ContentControl
+public class BasaltoRenderingCard : BasaltoVisualControl
 {
-    static BasaltoRenderingCard()
+    private readonly ContentPresenter _innerContent = new();
+
+    /// <summary>Gets or sets the card content.</summary>
+    public object? Content
     {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(BasaltoRenderingCard), new FrameworkPropertyMetadata(typeof(BasaltoRenderingCard)));
+        get => GetValue(ContentProperty);
+        set => SetValue(ContentProperty, value);
     }
+
+    /// <summary>Identifies the <see cref="Content"/> dependency property.</summary>
+    public static readonly DependencyProperty ContentProperty =
+        DependencyProperty.Register(nameof(Content), typeof(object), typeof(BasaltoRenderingCard),
+            new FrameworkPropertyMetadata(null, (d, _) => ((BasaltoRenderingCard)d).OnContentChanged()));
 
     /// <summary>Gets or sets the card title.</summary>
     public string? Title
@@ -34,7 +38,8 @@ public class BasaltoRenderingCard : ContentControl
     /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
     public static readonly DependencyProperty TitleProperty =
         DependencyProperty.Register(nameof(Title), typeof(string), typeof(BasaltoRenderingCard),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
+                (d, _) => ((BasaltoRenderingCard)d).UpdateScene()));
 
     /// <summary>Gets or sets whether the card has elevated shadow.</summary>
     public bool IsElevated
@@ -46,48 +51,40 @@ public class BasaltoRenderingCard : ContentControl
     /// <summary>Identifies the <see cref="IsElevated"/> dependency property.</summary>
     public static readonly DependencyProperty IsElevatedProperty =
         DependencyProperty.Register(nameof(IsElevated), typeof(bool), typeof(BasaltoRenderingCard),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(false, (d, _) => ((BasaltoRenderingCard)d).UpdateScene()));
 
-    private RenderingSurface? _surface;
-
-    /// <inheritdoc />
-    public override void OnApplyTemplate()
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BasaltoRenderingCard"/> class.
+    /// </summary>
+    public BasaltoRenderingCard()
     {
-        base.OnApplyTemplate();
-        _surface = GetTemplateChild("PART_Surface") as RenderingSurface;
+        _innerContent.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _innerContent.VerticalAlignment = VerticalAlignment.Stretch;
+        Children.Add(_innerContent);
+
         UpdateScene();
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void UpdateScene()
     {
-        base.OnRenderSizeChanged(sizeInfo);
-        UpdateScene();
-    }
-
-    private void UpdateScene()
-    {
-        if (_surface is null)
-        {
-            return;
-        }
-
-        var theme = Basalto.Core.Theming.ThemeCatalog.Light;
-        var resolver = new StyleResolver(theme);
         var state = IsElevated
             ? Basalto.Rendering.VisualState.Hover
             : Basalto.Rendering.VisualState.Default;
-        var style = resolver.Resolve(VisualSpecs.Card, state, null, "md");
-
-        var scene = CardVisualBuilder.Build(
+        UpdateScene(
             VisualSpecs.Card,
-            style,
-            RenderSize.Width,
-            RenderSize.Height,
-            Title,
-            Content as string);
+            state,
+            (spec, style, width, height) => CardVisualBuilder.Build(spec, style, width, height, Title, Content as string));
 
-        _surface.Scene = scene;
-        _surface.Theme = theme;
+        var style = ResolveStyle(VisualSpecs.Card, state, null, "md");
+        var paddingInline = style.PaddingInline > 0 ? style.PaddingInline : 16;
+        var paddingBlock = style.PaddingBlock > 0 ? style.PaddingBlock : 16;
+        _innerContent.Margin = new Thickness(paddingInline, paddingBlock, paddingInline, paddingBlock);
+        _innerContent.Content = Content;
+    }
+
+    private void OnContentChanged()
+    {
+        UpdateScene();
     }
 }

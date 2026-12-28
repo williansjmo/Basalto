@@ -1,5 +1,7 @@
 using Basalto.Core.Controls;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
 
 namespace Basalto.Maui.Controls;
 
@@ -33,35 +35,74 @@ public class CheckBox : ContentView
         CheckBoxSize.Medium,
         propertyChanged: OnVisualPropertyChanged);
 
-    private readonly Microsoft.Maui.Controls.CheckBox _checkBox = new();
-    private readonly Label _indeterminateMark = new()
+    private readonly Border _box = new()
     {
-        Text = "\u2013",
-        FontAttributes = FontAttributes.Bold,
-        FontSize = 16,
+        StrokeThickness = 2,
+        StrokeShape = new RoundRectangle { CornerRadius = 4 },
+        BackgroundColor = Colors.Transparent,
+        HorizontalOptions = LayoutOptions.Start,
+        VerticalOptions = LayoutOptions.Center,
+    };
+    private readonly Polyline _checkmark = new()
+    {
+        StrokeLineCap = PenLineCap.Round,
+        StrokeLineJoin = PenLineJoin.Round,
         HorizontalOptions = LayoutOptions.Center,
         VerticalOptions = LayoutOptions.Center,
-        InputTransparent = true,
         IsVisible = false,
     };
-
-    private readonly Label _label = new() { VerticalTextAlignment = TextAlignment.Center };
-    private bool _syncing;
+    private readonly BoxView _indeterminateMark = new()
+    {
+        CornerRadius = 1,
+        HorizontalOptions = LayoutOptions.Center,
+        VerticalOptions = LayoutOptions.Center,
+        IsVisible = false,
+    };
+    private readonly Label _label = new()
+    {
+        VerticalTextAlignment = TextAlignment.Center,
+        LineBreakMode = LineBreakMode.WordWrap,
+    };
+    private readonly HorizontalStackLayout _layout;
+    private bool _pointerOver;
 
     /// <summary>Initializes a new instance of the <see cref="CheckBox"/> class.</summary>
     public CheckBox()
     {
-        _checkBox.CheckedChanged += OnNativeCheckedChanged;
-        SemanticProperties.SetHint(_checkBox, "Checkbox");
-        var checkHost = new Grid();
-        checkHost.Children.Add(_checkBox);
-        checkHost.Children.Add(_indeterminateMark);
-        var layout = new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center };
-        layout.Children.Add(checkHost);
-        layout.Children.Add(_label);
-        Content = layout;
+        var markHost = new Grid();
+        markHost.Children.Add(_checkmark);
+        markHost.Children.Add(_indeterminateMark);
+        _box.Content = markHost;
+
+        _layout = new HorizontalStackLayout
+        {
+            Spacing = 8,
+            VerticalOptions = LayoutOptions.Center,
+        };
+        _layout.Children.Add(_box);
+        _layout.Children.Add(_label);
+        Content = _layout;
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => Toggle();
+        _layout.GestureRecognizers.Add(tap);
+
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) =>
+        {
+            _pointerOver = true;
+            ApplyTheme();
+        };
+        pointer.PointerExited += (_, _) =>
+        {
+            _pointerOver = false;
+            ApplyTheme();
+        };
+        _layout.GestureRecognizers.Add(pointer);
+
         ThemeHelper.Attach(this, ApplyTheme);
         PropertyChanged += OnCheckBoxPropertyChanged;
+        ApplyTheme();
     }
 
     /// <summary>Gets or sets the checked state (null represents the indeterminate state).</summary>
@@ -102,41 +143,79 @@ public class CheckBox : ContentView
         }
     }
 
-    private void ApplyTheme()
-    {
-        double fontSize = Size switch
-        {
-            CheckBoxSize.Small => 12,
-            CheckBoxSize.Large => 16,
-            _ => 14,
-        };
+    /// <summary>Occurs when <see cref="IsChecked"/> changes.</summary>
+    public event EventHandler? IsCheckedChanged;
 
-        _checkBox.Color = IsEnabled ? ThemeColors.AccentDefault : ThemeColors.OnSurfaceDisabled;
-        _indeterminateMark.FontSize = Size switch
-        {
-            CheckBoxSize.Small => 12,
-            CheckBoxSize.Large => 20,
-            _ => 16,
-        };
-        _indeterminateMark.TextColor = IsEnabled ? ThemeColors.AccentDefault : ThemeColors.OnSurfaceDisabled;
-        _indeterminateMark.IsVisible = IsChecked is null;
-        _label.Text = Label;
-        _label.FontSize = fontSize;
-        _label.TextColor = IsEnabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
-        SemanticProperties.SetDescription(_checkBox, string.IsNullOrEmpty(Label) ? string.Empty : Label);
-        SemanticProperties.SetHint(
-            _checkBox,
-            IsChecked is null ? "Indeterminate" : IsChecked == true ? "Checked" : "Unchecked");
-    }
-
-    private void OnNativeCheckedChanged(object? sender, CheckedChangedEventArgs e)
+    private void Toggle()
     {
-        if (_syncing)
+        if (!IsEnabled)
         {
             return;
         }
 
-        IsChecked = e.Value;
+        IsChecked = IsChecked == true ? false : true;
+    }
+
+    private void ApplyTheme()
+    {
+        (double boxSize, double iconSize, double fontSize, double gap) = Size switch
+        {
+            CheckBoxSize.Small => (16d, 10d, 12d, 4d),
+            CheckBoxSize.Large => (24d, 16d, 16d, 12d),
+            _ => (20d, 14d, 14d, 8d),
+        };
+
+        bool enabled = IsEnabled;
+        bool isChecked = IsChecked == true;
+        bool isIndeterminate = IsChecked is null;
+
+        _layout.Spacing = gap;
+        _box.WidthRequest = boxSize;
+        _box.HeightRequest = boxSize;
+        _box.StrokeShape = new RoundRectangle { CornerRadius = Size == CheckBoxSize.Large ? 6 : 4 };
+
+        MauiColor accent = ThemeColors.AccentDefault;
+        MauiColor checkmarkColor = (isChecked || isIndeterminate) && !enabled
+            ? ThemeColors.OnSurfaceDisabled
+            : ThemeColors.OnAccent;
+        MauiColor borderColor = enabled
+            ? (_pointerOver ? ThemeColors.AccentHover : ThemeColors.BorderControl)
+            : ThemeColors.BorderHairline;
+
+        if (enabled && (isChecked || isIndeterminate))
+        {
+            borderColor = accent;
+        }
+
+        _box.Stroke = new SolidColorBrush(borderColor);
+        _box.BackgroundColor = isChecked || isIndeterminate ? accent : Colors.Transparent;
+
+        _checkmark.Stroke = new SolidColorBrush(checkmarkColor);
+        _checkmark.StrokeThickness = Size == CheckBoxSize.Small ? 2 : Size == CheckBoxSize.Large ? 3 : 2.5;
+        _checkmark.WidthRequest = iconSize;
+        _checkmark.HeightRequest = iconSize;
+        double pad = iconSize * 0.12;
+        double inner = iconSize - pad * 2;
+        _checkmark.Points.Clear();
+        _checkmark.Points.Add(new Point(pad, pad + inner * 0.52));
+        _checkmark.Points.Add(new Point(pad + inner * 0.36, pad + inner * 0.88));
+        _checkmark.Points.Add(new Point(pad + inner, pad + inner * 0.14));
+        _checkmark.IsVisible = isChecked && !isIndeterminate;
+
+        _indeterminateMark.WidthRequest = iconSize;
+        _indeterminateMark.HeightRequest = Math.Max(2, Size == CheckBoxSize.Large ? 3 : 2.5);
+        _indeterminateMark.Color = checkmarkColor;
+        _indeterminateMark.IsVisible = isIndeterminate;
+
+        _label.Text = Label;
+        _label.IsVisible = !string.IsNullOrEmpty(Label);
+        _label.FontSize = fontSize;
+        _label.TextColor = enabled ? ThemeColors.OnSurfacePrimary : ThemeColors.OnSurfaceDisabled;
+
+        SemanticProperties.SetDescription(this, string.IsNullOrEmpty(Label) ? "Checkbox" : Label);
+        SemanticProperties.SetHint(
+            this,
+            isIndeterminate ? "Indeterminate" : isChecked ? "Checked" : "Unchecked");
     }
 
     private void OnCheckBoxPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -150,10 +229,8 @@ public class CheckBox : ContentView
     private static void OnIsCheckedChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var checkBox = (CheckBox)bindable;
-        checkBox._syncing = true;
-        checkBox._checkBox.IsChecked = newValue is bool checkedValue && checkedValue;
-        checkBox._syncing = false;
         checkBox.ApplyTheme();
+        checkBox.IsCheckedChanged?.Invoke(checkBox, EventArgs.Empty);
     }
 
     private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)

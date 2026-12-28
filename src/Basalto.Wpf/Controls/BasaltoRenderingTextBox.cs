@@ -1,10 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Basalto.Core.Rendering;
+using Basalto.Core.Theming;
 using Basalto.Rendering;
 using Basalto.Rendering.VisualBuilders;
-using Basalto.Wpf.Rendering;
 
 namespace Basalto.Wpf.Controls;
 
@@ -15,13 +14,10 @@ namespace Basalto.Wpf.Controls;
 /// (ADR 0002). Sirve de prueba de concepto para la migración de controles nativos al display list
 /// compartido (Fase 2 de ADR 0007).
 /// </summary>
-[TemplatePart(Name = "PART_InnerTextBox", Type = typeof(System.Windows.Controls.TextBox))]
-public class BasaltoRenderingTextBox : Control
+public class BasaltoRenderingTextBox : BasaltoVisualControl
 {
-    static BasaltoRenderingTextBox()
-    {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(BasaltoRenderingTextBox), new FrameworkPropertyMetadata(typeof(BasaltoRenderingTextBox)));
-    }
+    private readonly System.Windows.Controls.TextBox _innerTextBox = new();
+    private bool _syncingText;
 
     /// <summary>Gets or sets the text content.</summary>
     public string Text
@@ -35,14 +31,6 @@ public class BasaltoRenderingTextBox : Control
         DependencyProperty.Register(nameof(Text), typeof(string), typeof(BasaltoRenderingTextBox),
             new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnTextChanged));
 
-    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is BasaltoRenderingTextBox tb)
-        {
-            tb.InvalidateVisual();
-        }
-    }
-
     /// <summary>Gets or sets the label text.</summary>
     public string? Label
     {
@@ -53,7 +41,8 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
     public static readonly DependencyProperty LabelProperty =
         DependencyProperty.Register(nameof(Label), typeof(string), typeof(BasaltoRenderingTextBox),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure,
+                (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
     /// <summary>Gets or sets the helper text shown below the input.</summary>
     public string? HelperText
@@ -65,7 +54,8 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="HelperText"/> dependency property.</summary>
     public static readonly DependencyProperty HelperTextProperty =
         DependencyProperty.Register(nameof(HelperText), typeof(string), typeof(BasaltoRenderingTextBox),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure,
+                (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
     /// <summary>Gets or sets the error text shown below the input.</summary>
     public string? ErrorText
@@ -77,7 +67,8 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="ErrorText"/> dependency property.</summary>
     public static readonly DependencyProperty ErrorTextProperty =
         DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(BasaltoRenderingTextBox),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure,
+                (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
     /// <summary>Gets or sets the size key (<c>sm</c>, <c>md</c>, <c>lg</c>).</summary>
     public string Size
@@ -89,7 +80,8 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="Size"/> dependency property.</summary>
     public static readonly DependencyProperty SizeProperty =
         DependencyProperty.Register(nameof(Size), typeof(string), typeof(BasaltoRenderingTextBox),
-            new PropertyMetadata("md", (d, _) => ((BasaltoRenderingTextBox)d).InvalidateVisual()));
+            new FrameworkPropertyMetadata("md", FrameworkPropertyMetadataOptions.AffectsMeasure,
+                (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
     /// <summary>Gets or sets whether the input is read-only.</summary>
     public bool IsReadOnly
@@ -101,7 +93,7 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="IsReadOnly"/> dependency property.</summary>
     public static readonly DependencyProperty IsReadOnlyProperty =
         DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(BasaltoRenderingTextBox),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(false, (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
     /// <summary>Gets or sets whether the input is required.</summary>
     public bool Required
@@ -113,87 +105,118 @@ public class BasaltoRenderingTextBox : Control
     /// <summary>Identifies the <see cref="Required"/> dependency property.</summary>
     public static readonly DependencyProperty RequiredProperty =
         DependencyProperty.Register(nameof(Required), typeof(bool), typeof(BasaltoRenderingTextBox),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(false, (d, _) => ((BasaltoRenderingTextBox)d).UpdateScene()));
 
-    private System.Windows.Controls.TextBox? _innerTextBox;
-    private RenderingSurface? _surface;
-
-    /// <inheritdoc />
-    public override void OnApplyTemplate()
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BasaltoRenderingTextBox"/> class.
+    /// </summary>
+    public BasaltoRenderingTextBox()
     {
-        base.OnApplyTemplate();
-        _innerTextBox = GetTemplateChild("PART_InnerTextBox") as System.Windows.Controls.TextBox;
-        _surface = GetTemplateChild("PART_Surface") as RenderingSurface;
-
-        if (_innerTextBox is not null)
+        _innerTextBox.BorderThickness = new Thickness(0);
+        _innerTextBox.Background = Brushes.Transparent;
+        _innerTextBox.Padding = new Thickness(0);
+        _innerTextBox.FocusVisualStyle = null;
+        _innerTextBox.VerticalContentAlignment = VerticalAlignment.Center;
+        _innerTextBox.TextChanged += (_, _) =>
         {
-            _innerTextBox.Text = Text;
-            _innerTextBox.TextChanged += (_, _) =>
+            if (_syncingText)
+            {
+                return;
+            }
+
+            _syncingText = true;
+            try
             {
                 Text = _innerTextBox.Text;
-                InvalidateVisual();
-            };
-            _innerTextBox.GotFocus += (_, _) => InvalidateVisual();
-            _innerTextBox.LostFocus += (_, _) => InvalidateVisual();
-            _innerTextBox.IsEnabled = IsEnabled;
-            _innerTextBox.IsReadOnly = IsReadOnly;
-        }
+            }
+            finally
+            {
+                _syncingText = false;
+            }
+
+            UpdateScene();
+        };
+        _innerTextBox.GotKeyboardFocus += (_, _) => UpdateScene();
+        _innerTextBox.LostKeyboardFocus += (_, _) => UpdateScene();
+        _innerTextBox.MouseEnter += (_, _) => UpdateScene();
+        _innerTextBox.MouseLeave += (_, _) => UpdateScene();
+        IsEnabledChanged += (_, _) => UpdateScene();
+
+        Children.Add(_innerTextBox);
 
         UpdateScene();
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override Size MeasureOverride(Size availableSize)
     {
-        base.OnRenderSizeChanged(sizeInfo);
-        UpdateScene();
+        var style = ResolveStyle(VisualSpecs.Textbox, VisualStateFromFlags(), null, Size);
+        var hasLabel = Label is { Length: > 0 };
+        var hasFeedback = !string.IsNullOrEmpty(ErrorText) || !string.IsNullOrEmpty(HelperText);
+        var height = TextboxVisualBuilder.GetDesiredHeight(hasLabel, hasFeedback, style);
+        var width = double.IsInfinity(availableSize.Width) || availableSize.Width <= 0
+            ? 240
+            : availableSize.Width;
+        return new Size(width, height);
     }
 
-    private static void OnTextChangedStatic(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    /// <inheritdoc />
+    protected override void UpdateScene()
     {
-        if (d is BasaltoRenderingTextBox tb)
-        {
-            tb.InvalidateVisual();
-        }
-    }
-
-    private void UpdateScene()
-    {
-        if (_surface is null || _innerTextBox is null)
-        {
-            return;
-        }
-
-        var theme = Basalto.Core.Theming.ThemeCatalog.Light;
-        var resolver = new StyleResolver(theme);
         var state = VisualStateFromFlags();
-        var style = resolver.Resolve(VisualSpecs.Textbox, state, null, Size);
-
+        var style = ResolveStyle(VisualSpecs.Textbox, state, null, Size);
+        var width = RenderSize.Width > 0 ? RenderSize.Width : Math.Max(1, DesiredSize.Width > 0 ? DesiredSize.Width : 240);
+        var height = RenderSize.Height > 0 ? RenderSize.Height : Math.Max(1, DesiredSize.Height);
         var scene = TextboxVisualBuilder.Build(
             VisualSpecs.Textbox,
             style,
-            RenderSize.Width,
-            RenderSize.Height,
+            width,
+            height,
             Label,
-            Text,
+            value: null,
             HelperText,
             ErrorText);
+        Surface.Scene = scene;
+        Surface.Theme = CurrentTheme;
 
-        _surface.Scene = scene;
-        _surface.Theme = theme;
+        var hasLabel = Label is { Length: > 0 };
+        var fieldTop = TextboxVisualBuilder.GetFieldTop(hasLabel);
+        var fieldHeight = TextboxVisualBuilder.GetFieldHeight(style);
+        var paddingInline = style.PaddingInline > 0 ? style.PaddingInline : 12;
 
-        // Position the native text box inside the painted field area.
-        var paddingInline = style.PaddingInline;
-        var fieldTop = Label is { Length: > 0 }
-            ? (style.FontSize.GetValueOrDefault(Basalto.Core.Theming.DesignTokens.FontSizeLabel) * 0.8) + Basalto.Core.Theming.DesignTokens.Spacing4
-            : 0.0;
-
+        var foreground = CreateBrush(style.Label ?? CurrentTheme.Palette.OnSurfacePrimary);
         _innerTextBox.Margin = new Thickness(paddingInline, fieldTop, paddingInline, 0);
-        _innerTextBox.VerticalAlignment = VerticalAlignment.Top;
+        _innerTextBox.Height = fieldHeight;
         _innerTextBox.HorizontalAlignment = HorizontalAlignment.Stretch;
-        _innerTextBox.BorderThickness = new Thickness(0);
-        _innerTextBox.Background = Brushes.Transparent;
-        _innerTextBox.Focusable = !IsReadOnly && IsEnabled;
+        _innerTextBox.VerticalAlignment = VerticalAlignment.Top;
+        _innerTextBox.FontFamily = new FontFamily("Segoe UI");
+        _innerTextBox.FontSize = style.FontSize ?? DesignTokens.FontSizeBody;
+        _innerTextBox.FontWeight = ToFontWeight(style.FontWeight);
+        _innerTextBox.Foreground = foreground;
+        _innerTextBox.CaretBrush = foreground;
+        _innerTextBox.IsReadOnly = IsReadOnly;
+        _innerTextBox.Focusable = IsEnabled;
+
+        if (!_syncingText && !string.Equals(_innerTextBox.Text, Text, StringComparison.Ordinal))
+        {
+            _syncingText = true;
+            try
+            {
+                _innerTextBox.Text = Text;
+            }
+            finally
+            {
+                _syncingText = false;
+            }
+        }
+    }
+
+    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is BasaltoRenderingTextBox textbox)
+        {
+            textbox.UpdateScene();
+        }
     }
 
     private Basalto.Rendering.VisualState VisualStateFromFlags()
@@ -208,7 +231,7 @@ public class BasaltoRenderingTextBox : Control
             return Basalto.Rendering.VisualState.ReadOnly;
         }
 
-        if (_innerTextBox is { IsKeyboardFocused: true })
+        if (_innerTextBox.IsKeyboardFocused)
         {
             return Basalto.Rendering.VisualState.FocusVisible;
         }
@@ -218,11 +241,27 @@ public class BasaltoRenderingTextBox : Control
             return Basalto.Rendering.VisualState.Error;
         }
 
-        if (IsMouseOver)
+        if (_innerTextBox.IsMouseOver || IsMouseOver)
         {
             return Basalto.Rendering.VisualState.Hover;
         }
 
         return Basalto.Rendering.VisualState.Default;
     }
+
+    private static SolidColorBrush CreateBrush(BasaltoColor color)
+    {
+        var brush = new SolidColorBrush(BasaltoTheme.ToColor(color));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static FontWeight ToFontWeight(double weight) =>
+        weight switch
+        {
+            >= DesignTokens.FontWeightBold => FontWeights.Bold,
+            >= DesignTokens.FontWeightSemibold => FontWeights.SemiBold,
+            >= DesignTokens.FontWeightMedium => FontWeights.Medium,
+            _ => FontWeights.Normal,
+        };
 }

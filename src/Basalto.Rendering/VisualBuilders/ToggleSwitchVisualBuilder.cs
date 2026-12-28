@@ -14,6 +14,26 @@ namespace Basalto.Rendering.VisualBuilders;
 /// </remarks>
 public static class ToggleSwitchVisualBuilder
 {
+    internal static double GetTrackHeight(ResolvedStyle style, double fallback = 20) =>
+        style.TrackHeight > 0 ? style.TrackHeight : style.Height > 0 ? style.Height : fallback;
+
+    internal static double GetTrackWidth(ResolvedStyle style, double trackHeight) =>
+        style.TrackWidth > 0 ? style.TrackWidth : trackHeight * 2.0;
+
+    internal static double GetThumbSize(ResolvedStyle style, double trackHeight) =>
+        style.ThumbSize > 0 ? style.ThumbSize : trackHeight - 4.0;
+
+    internal static double GetLabelGap(ResolvedStyle style)
+    {
+        var trackHeight = GetTrackHeight(style);
+        if (trackHeight <= 16)
+        {
+            return DesignTokens.Spacing8;
+        }
+
+        return trackHeight >= 24 ? DesignTokens.Spacing16 : DesignTokens.Spacing12;
+    }
+
     /// <summary>
     /// Builds a toggle switch render scene.
     /// </summary>
@@ -49,58 +69,39 @@ public static class ToggleSwitchVisualBuilder
         label ??= string.Empty;
 
         var sceneWidth = width;
-        var sceneHeight = style.Height > 0 ? style.Height : height;
-        if (sceneHeight <= 0)
-        {
-            sceneHeight = height;
-        }
+        var trackHeight = GetTrackHeight(style);
+        var trackWidth = GetTrackWidth(style, trackHeight);
+        var thumbSize = GetThumbSize(style, trackHeight);
+        var sceneHeight = Math.Max(height, trackHeight);
+        var trackRadius = trackHeight / 2.0;
+        var thumbRadius = thumbSize / 2.0;
+        var trackY = (sceneHeight - trackHeight) / 2.0;
+        const double trackX = 0.0;
 
         var nodes = new List<SceneNode>();
 
-        // Track dimensions from the resolved md size (fall back to scene height).
-        var trackHeight = ResolveTrackHeight(spec, sceneHeight);
-        var trackWidth = ResolveTrackWidth(spec, trackHeight);
-        var thumbSize = ResolveThumbSize(spec, trackHeight);
-        var trackRadius = trackHeight / 2.0;
-        var thumbRadius = thumbSize / 2.0;
-
-        // Center the control vertically in the available height.
-        var trackY = (sceneHeight - trackHeight) / 2.0;
-        var trackX = 0.0;
-
         // Focus ring behind the track.
-        if (style.StateLayer == VisualStateLayer.Focus
-            && style.StateContentToken is { } focusToken
-            && style.FocusRingWidth > 0)
-        {
-            var offset = style.FocusRingOffset;
-            nodes.Add(new SceneRectangle(
-                new SceneRect(trackX - offset, trackY - offset, trackWidth + 2 * offset, trackHeight + 2 * offset),
-                null,
-                1,
-                0,
-                new SceneStroke(focusToken, style.FocusRingWidth),
-                "Focus ring"));
-        }
+        VisualBuilderHelpers.AddFocusRing(nodes, style, trackX, trackY, trackWidth, trackHeight, trackRadius);
 
-        // Track surface + border.
-        var trackSurfaceToken = isChecked ? "color.accent.default" : style.SurfaceToken;
+        // Track surface + border. When the host resolved a checked/default style, honor it; otherwise
+        // fall back to the accent color for an explicitly checked switch.
+        var trackSurfaceToken = ResolveTrackSurface(style, isChecked);
         var trackBorderToken = style.BorderToken;
-        var trackWidthStroke = style.BorderWidth > 0 ? style.BorderWidth : 1.0;
+        var trackStrokeWidth = style.BorderWidth > 0 ? style.BorderWidth : 1.0;
         nodes.Add(new SceneRectangle(
             new SceneRect(trackX, trackY, trackWidth, trackHeight),
             trackSurfaceToken,
             style.Opacity,
             trackRadius,
-            trackBorderToken is not null ? new SceneStroke(trackBorderToken, trackWidthStroke) : null,
+            trackBorderToken is not null ? new SceneStroke(trackBorderToken, trackStrokeWidth) : null,
             "Toggle track"));
 
-        // Thumb.
+        // Thumb (raised surface; sunken when disabled).
         var thumbX = isChecked
             ? trackX + trackWidth - thumbSize - DesignTokens.Spacing2
             : trackX + DesignTokens.Spacing2;
-        var thumbY = trackY + (trackHeight - thumbSize) / 2.0;
-        var thumbToken = isChecked ? "color.onAccent" : style.SurfaceToken;
+        var thumbY = trackY + ((trackHeight - thumbSize) / 2.0);
+        var thumbToken = IsDisabledSurface(style) ? "color.surface.sunken" : "color.surface.raised";
         nodes.Add(new SceneCircle(
             new ScenePoint(thumbX + thumbRadius, thumbY + thumbRadius),
             thumbRadius,
@@ -112,48 +113,38 @@ public static class ToggleSwitchVisualBuilder
         // Label to the right of the track.
         if (label.Length > 0)
         {
-            var labelX = trackX + trackWidth + DesignTokens.Spacing8;
+            var gap = GetLabelGap(style);
+            var labelX = trackX + trackWidth + gap;
             nodes.Add(new SceneText(
                 label,
                 new ScenePoint(labelX, sceneHeight / 2.0),
-                (style.FontSize ?? DesignTokens.FontSizeBody),
+                style.FontSize ?? DesignTokens.FontSizeBody,
                 style.LabelToken ?? "color.onSurface.primary",
                 SceneTextAnchor.Start,
                 SceneTextBaseline.Middle,
-                SceneFontWeight.Regular,
+                VisualBuilderHelpers.ToSceneFontWeight(style.FontWeight),
                 "Toggle switch label"));
         }
 
         return new RenderScene(new SceneSize(sceneWidth, sceneHeight), nodes, "toggleswitch");
     }
 
-    private static double ResolveTrackHeight(VisualSpec spec, double fallback)
+    private static string ResolveTrackSurface(ResolvedStyle style, bool isChecked)
     {
-        if (spec.Sizes.TryGetValue("md", out var md) && md.TrackHeight is { } th)
+        if (!isChecked)
         {
-            return th;
+            return style.SurfaceToken ?? "color.border.control";
         }
 
-        return fallback;
-    }
-
-    private static double ResolveTrackWidth(VisualSpec spec, double trackHeight)
-    {
-        if (spec.Sizes.TryGetValue("md", out var md) && md.TrackWidth is { } tw)
+        if (style.SurfaceToken is null
+            || style.SurfaceToken is "color.border.control" or "color.border.strong")
         {
-            return tw;
+            return "color.accent.default";
         }
 
-        return trackHeight * 2.0;
+        return style.SurfaceToken;
     }
 
-    private static double ResolveThumbSize(VisualSpec spec, double trackHeight)
-    {
-        if (spec.Sizes.TryGetValue("md", out var md) && md.ThumbSize is { } ts)
-        {
-            return ts;
-        }
-
-        return trackHeight - 4.0;
-    }
+    private static bool IsDisabledSurface(ResolvedStyle style) =>
+        style.SurfaceToken is "color.border.hairline" or "color.surface.sunken" or "color.onSurface.disabled";
 }
