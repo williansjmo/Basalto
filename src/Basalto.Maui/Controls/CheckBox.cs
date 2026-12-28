@@ -51,9 +51,15 @@ public class CheckBox : ContentView
         VerticalOptions = LayoutOptions.Center,
         IsVisible = false,
     };
-    private readonly BoxView _indeterminateMark = new()
+
+    /// <summary>
+    /// Línea del estado indeterminado. Igual que el Path del WPF
+    /// (<c>M 5 12 L 19 12</c>, caps redondos): un Polyline de dos puntos, no un BoxView,
+    /// para que los extremos queden redondeados.
+    /// </summary>
+    private readonly Polyline _indeterminateMark = new()
     {
-        CornerRadius = 1,
+        StrokeLineCap = PenLineCap.Round,
         HorizontalOptions = LayoutOptions.Center,
         VerticalOptions = LayoutOptions.Center,
         IsVisible = false,
@@ -160,9 +166,11 @@ public class CheckBox : ContentView
     {
         (double boxSize, double iconSize, double fontSize, double gap) = Size switch
         {
-            CheckBoxSize.Small => (16d, 10d, 12d, 4d),
-            CheckBoxSize.Large => (24d, 16d, 16d, 12d),
-            _ => (20d, 14d, 14d, 8d),
+            // icono = area de contenido del box (box - 4), igual que el svg del CSS
+            // (position:absolute + inset:0 dentro de un box border-box).
+            CheckBoxSize.Small => (16d, 12d, 12d, 4d),
+            CheckBoxSize.Large => (24d, 20d, 16d, 12d),
+            _ => (20d, 16d, 14d, 8d),
         };
 
         bool enabled = IsEnabled;
@@ -172,7 +180,8 @@ public class CheckBox : ContentView
         _layout.Spacing = gap;
         _box.WidthRequest = boxSize;
         _box.HeightRequest = boxSize;
-        _box.StrokeShape = new RoundRectangle { CornerRadius = Size == CheckBoxSize.Large ? 6 : 4 };
+        // checkbox.radius = radius.sm = 6 en todos los tamaños (CSS, WPF y WinForms).
+        _box.StrokeShape = new RoundRectangle { CornerRadius = 6 };
 
         MauiColor accent = ThemeColors.AccentDefault;
         MauiColor checkmarkColor = (isChecked || isIndeterminate) && !enabled
@@ -194,17 +203,22 @@ public class CheckBox : ContentView
         _checkmark.StrokeThickness = Size == CheckBoxSize.Small ? 2 : Size == CheckBoxSize.Large ? 3 : 2.5;
         _checkmark.WidthRequest = iconSize;
         _checkmark.HeightRequest = iconSize;
-        double pad = iconSize * 0.12;
-        double inner = iconSize - pad * 2;
+        // Puntos del polyline del CSS (20 6, 9 17, 4 12) sobre un viewBox de 24,
+        // escalados al tamano del icono.
+        double k = iconSize / 24d;
         _checkmark.Points.Clear();
-        _checkmark.Points.Add(new Point(pad, pad + inner * 0.52));
-        _checkmark.Points.Add(new Point(pad + inner * 0.36, pad + inner * 0.88));
-        _checkmark.Points.Add(new Point(pad + inner, pad + inner * 0.14));
+        _checkmark.Points.Add(new Point(20 * k, 6 * k));
+        _checkmark.Points.Add(new Point(9 * k, 17 * k));
+        _checkmark.Points.Add(new Point(4 * k, 12 * k));
         _checkmark.IsVisible = isChecked && !isIndeterminate;
 
+        _indeterminateMark.Stroke = new SolidColorBrush(checkmarkColor);
+        _indeterminateMark.StrokeThickness = Size == CheckBoxSize.Large ? 3 : 2.5;
         _indeterminateMark.WidthRequest = iconSize;
-        _indeterminateMark.HeightRequest = Math.Max(2, Size == CheckBoxSize.Large ? 3 : 2.5);
-        _indeterminateMark.Color = checkmarkColor;
+        _indeterminateMark.HeightRequest = iconSize;
+        _indeterminateMark.Points.Clear();
+        _indeterminateMark.Points.Add(new Point(iconSize * 5 / 24, iconSize / 2));
+        _indeterminateMark.Points.Add(new Point(iconSize * 19 / 24, iconSize / 2));
         _indeterminateMark.IsVisible = isIndeterminate;
 
         _label.Text = Label;

@@ -36,19 +36,32 @@ public class ToggleSwitch : ContentView
         propertyChanged: OnVisualPropertyChanged);
 
     private readonly Label _label = new() { VerticalTextAlignment = TextAlignment.Center };
+    private readonly RoundRectangle _trackShape = new() { CornerRadius = 10 };
+    private readonly RoundRectangle _thumbShape = new() { CornerRadius = 8 };
     private readonly Border _track = new()
     {
         StrokeThickness = 0,
-        StrokeShape = new RoundRectangle { CornerRadius = 999 },
         VerticalOptions = LayoutOptions.Center,
     };
     private readonly Border _thumb = new()
     {
         StrokeThickness = 0,
-        StrokeShape = new RoundRectangle { CornerRadius = 999 },
         VerticalOptions = LayoutOptions.Center,
         HorizontalOptions = LayoutOptions.Start,
         Margin = new Thickness(2, 0, 0, 0),
+    };
+
+    /// <summary>
+    /// Capa propia para la sombra elevation.2 del pulgar. Va detrás del pulgar y fuera
+    /// del Border de la pista para que el recorte del CornerRadius no se la coma.
+    /// </summary>
+    private readonly Border _thumbShadow = new()
+    {
+        StrokeThickness = 0,
+        VerticalOptions = LayoutOptions.Center,
+        HorizontalOptions = LayoutOptions.Start,
+        Margin = new Thickness(2, 3, 0, 0),
+        InputTransparent = true,
     };
     private readonly Grid _switchHost = new();
     private readonly HorizontalStackLayout _layout = new() { VerticalOptions = LayoutOptions.Center };
@@ -65,7 +78,13 @@ public class ToggleSwitch : ContentView
         labelTap.Tapped += (_, _) => Toggle();
         _label.GestureRecognizers.Add(labelTap);
 
+        _track.StrokeShape = _trackShape;
+        _thumb.StrokeShape = _thumbShape;
+        _thumbShadow.StrokeShape = _thumbShape;
+
+        // Orden de pintado: pista, sombra y pulgar encima de la sombra.
         _switchHost.Children.Add(_track);
+        _switchHost.Children.Add(_thumbShadow);
         _switchHost.Children.Add(_thumb);
 
         var pointer = new PointerGestureRecognizer();
@@ -152,6 +171,15 @@ public class ToggleSwitch : ContentView
         _track.HeightRequest = height;
         _thumb.WidthRequest = thumbSize;
         _thumb.HeightRequest = thumbSize;
+        _thumbShadow.WidthRequest = thumbSize;
+        _thumbShadow.HeightRequest = thumbSize;
+
+        // Igual que el CSS (--bsl-radius-full) y el WPF: el radio se limita a la mitad
+        // de la altura. Un CornerRadius mayor no se recorta igual en todos los hosts.
+        double trackRadius = height / 2.0;
+        double thumbRadius = thumbSize / 2.0;
+        _trackShape.CornerRadius = trackRadius;
+        _thumbShape.CornerRadius = thumbRadius;
 
         Color trackColor = !enabled
             ? ThemeColors.BorderHairline
@@ -162,13 +190,16 @@ public class ToggleSwitch : ContentView
         _thumb.BackgroundColor = enabled ? ThemeColors.SurfaceRaised : ThemeColors.SurfaceSunken;
 
         // elevation.1: 0 1px 2px rgba(8,15,30,0.06), 0 1px 3px rgba(8,15,30,0.08)
-        _thumb.Shadow = enabled
+        _thumbShadow.IsVisible = enabled;
+        _thumbShadow.BackgroundColor = MauiColor.FromRgb(0x08 / 255.0, 0x0F / 255.0, 0x1E / 255.0);
+        _thumbShadow.Opacity = 0.30;
+        _thumbShadow.Shadow = enabled
             ? new Shadow
             {
                 Brush = new SolidColorBrush(MauiColor.FromRgb(0x08 / 255.0, 0x0F / 255.0, 0x1E / 255.0)),
-                Offset = new Point(0, 1),
-                Radius = 3,
-                Opacity = 0.14f,
+                Offset = new Point(0, 2),
+                Radius = 7,
+                Opacity = 0.30f,
             }
             : null!;
 
@@ -176,10 +207,12 @@ public class ToggleSwitch : ContentView
         if (animate && !MotionPreferences.IsReducedMotionEnabled)
         {
             _ = _thumb.TranslateToAsync(target, 0, 120, Easing.CubicOut);
+            _ = _thumbShadow.TranslateToAsync(target, 0, 120, Easing.CubicOut);
         }
         else
         {
             _thumb.TranslationX = target;
+            _thumbShadow.TranslationX = target;
         }
 
         SemanticProperties.SetDescription(_switchHost, string.IsNullOrEmpty(Label) ? "Toggle" : Label);
