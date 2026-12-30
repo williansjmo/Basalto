@@ -14,6 +14,12 @@ namespace Basalto.WinForms.Controls;
 [Description("A styled date picker with an inline month calendar popup and Basalto styling.")]
 public class DatePicker : Control
 {
+    private const int LabelHeight = 20;
+    private const int MessageHeight = 18;
+    private const int FieldRadius = 10;
+    private const int FieldHorizontalPadding = 12;
+    private const int ChevronAreaWidth = 36;
+
     private DateTime? _value;
     private DateTime _displayDate = DateTime.Today;
     private DatePickerSize _size = DatePickerSize.Medium;
@@ -24,16 +30,9 @@ public class DatePicker : Control
     private bool _required;
     private bool _readOnly;
     private bool _popupOpen;
+    private bool _hovered;
     private ToolStripDropDown? _popup;
     private MonthCalendar? _calendar;
-    private readonly Panel _inputContainer = new();
-    private readonly Label _labelControl = new();
-    private readonly Panel _displayPanel = new();
-    private readonly Label _displayText = new();
-    private readonly System.Windows.Forms.Button _button = new();
-    private readonly Label _helperControl = new();
-    private readonly Label _errorControl = new();
-    private TableLayoutPanel _layout = null!;
 
     /// <summary>Gets or sets the selected date.</summary>
     [Description("Gets or sets the selected date.")]
@@ -51,7 +50,6 @@ public class DatePicker : Control
                     _displayDate = value.Value;
                 }
 
-                UpdateDisplayText();
                 Invalidate();
             }
         }
@@ -69,7 +67,7 @@ public class DatePicker : Control
             if (_size != value)
             {
                 _size = value;
-                UpdateLayout();
+                UpdateMinimumHeight();
                 Invalidate();
             }
         }
@@ -86,7 +84,7 @@ public class DatePicker : Control
             if (_label != value)
             {
                 _label = value;
-                UpdateLabel();
+                UpdateMinimumHeight();
                 Invalidate();
             }
         }
@@ -103,7 +101,7 @@ public class DatePicker : Control
             if (_helperText != value)
             {
                 _helperText = value;
-                UpdateMessages();
+                UpdateMinimumHeight();
                 Invalidate();
             }
         }
@@ -120,7 +118,7 @@ public class DatePicker : Control
             if (_errorText != value)
             {
                 _errorText = value;
-                UpdateMessages();
+                UpdateMinimumHeight();
                 Invalidate();
             }
         }
@@ -137,7 +135,6 @@ public class DatePicker : Control
             if (_placeholder != value)
             {
                 _placeholder = value;
-                UpdateDisplayText();
                 Invalidate();
             }
         }
@@ -155,7 +152,6 @@ public class DatePicker : Control
             if (_required != value)
             {
                 _required = value;
-                UpdateLabel();
                 Invalidate();
             }
         }
@@ -173,8 +169,11 @@ public class DatePicker : Control
             if (_readOnly != value)
             {
                 _readOnly = value;
-                _button.Enabled = Enabled && !value;
-                UpdateColors();
+                if (_readOnly)
+                {
+                    ClosePopup();
+                }
+
                 Invalidate();
             }
         }
@@ -199,99 +198,19 @@ public class DatePicker : Control
             true);
         BackColor = Color.Transparent;
         TabStop = true;
+        AccessibleRole = AccessibleRole.ComboBox;
+        Size = new Size(280, GetInputHeight());
+        UpdateMinimumHeight();
 
-        _labelControl.AutoSize = true;
-        _labelControl.Font = new Font(Font, FontStyle.Bold);
-        _labelControl.ForeColor = BasaltoTheme.OnSurfacePrimary;
-        _labelControl.Visible = false;
-
-        _displayText.AutoEllipsis = true;
-        _displayText.TextAlign = ContentAlignment.MiddleLeft;
-        _displayText.Dock = DockStyle.Fill;
-        _displayText.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-
-        _displayPanel.Dock = DockStyle.Fill;
-        _displayPanel.Padding = new Padding(10, 0, 0, 0);
-        _displayPanel.Margin = new Padding(0);
-        _displayPanel.Controls.Add(_displayText);
-        _displayPanel.BackColor = Color.Transparent;
-
-        _button.Text = "▾";
-        _button.FlatStyle = FlatStyle.Flat;
-        _button.FlatAppearance.BorderSize = 0;
-        _button.FlatAppearance.MouseOverBackColor = BasaltoTheme.SurfaceSunken;
-        _button.FlatAppearance.MouseDownBackColor = BasaltoTheme.SurfaceSunken;
-        _button.BackColor = BasaltoTheme.SurfaceRaised;
-        _button.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-        _button.Font = new Font(Font.FontFamily, 9.5f, FontStyle.Bold);
-        _button.Width = 30;
-        _button.Dock = DockStyle.Right;
-        _button.Margin = new Padding(0);
-        _button.Cursor = Cursors.Hand;
-        _button.TabStop = false;
-        _button.Click += (_, _) => TogglePopup();
-
-        _helperControl.AutoSize = true;
-        _helperControl.Font = new Font(Font.FontFamily, 9f);
-        _helperControl.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-        _helperControl.Visible = false;
-
-        _errorControl.AutoSize = true;
-        _errorControl.Font = new Font(Font.FontFamily, 9f);
-        _errorControl.ForeColor = BasaltoTheme.DangerDefault;
-        _errorControl.Visible = false;
-
-        var layout = new TableLayoutPanel
+        EnabledChanged += (_, _) =>
         {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            ColumnCount = 1,
-            RowCount = 5,
+            if (!Enabled)
+            {
+                ClosePopup();
+            }
+
+            Invalidate();
         };
-        _layout = layout;
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.Controls.Add(_labelControl, 0, 0);
-
-        _inputContainer.Dock = DockStyle.Fill;
-        _inputContainer.Height = 40;
-        _inputContainer.Margin = new Padding(0);
-        _inputContainer.BackColor = Color.Transparent;
-        _inputContainer.Controls.Add(_displayPanel);
-        _inputContainer.Controls.Add(_button);
-        layout.Controls.Add(_inputContainer, 0, 1);
-        layout.Controls.Add(_helperControl, 0, 2);
-        layout.Controls.Add(_errorControl, 0, 3);
-
-        Controls.Add(layout);
-
-        UpdateLayout();
-        UpdateLabel();
-        UpdateMessages();
-        UpdateDisplayText();
-        Size = new Size(280, 50);
-
-        EnabledChanged += (_, _) => UpdateColors();
-    }
-
-    private void UpdateLabel()
-    {
-        _labelControl.Text = _required && !string.IsNullOrEmpty(_label) ? $"{_label} *" : _label ?? string.Empty;
-        _labelControl.Visible = !string.IsNullOrEmpty(_label);
-        UpdateMinimumHeight();
-    }
-
-    private void UpdateMessages()
-    {
-        bool hasError = !string.IsNullOrEmpty(_errorText);
-        _errorControl.Text = _errorText ?? string.Empty;
-        _errorControl.Visible = hasError;
-        _helperControl.Text = _helperText ?? string.Empty;
-        _helperControl.Visible = !hasError && !string.IsNullOrEmpty(_helperText);
-        UpdateMinimumHeight();
     }
 
     private int GetInputHeight() => _size switch
@@ -301,20 +220,13 @@ public class DatePicker : Control
         _ => 40,
     };
 
+    private int TopOffset => string.IsNullOrEmpty(_label) ? 0 : LabelHeight;
+
+    private int BottomOffset => string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(_errorText) ? 0 : MessageHeight;
+
     private void UpdateMinimumHeight()
     {
-        int height = GetInputHeight();
-        if (!string.IsNullOrEmpty(_label))
-        {
-            // 22 = 15 (alto del Label) + 4 (margen inferior de la etiqueta) + 3 de aire
-            height += 22;
-        }
-
-        if (!string.IsNullOrEmpty(_helperText) || !string.IsNullOrEmpty(_errorText))
-        {
-            height += 18;
-        }
-
+        int height = TopOffset + GetInputHeight() + BottomOffset;
         MinimumSize = new Size(0, height);
         if (Height < height)
         {
@@ -322,49 +234,104 @@ public class DatePicker : Control
         }
     }
 
-    private void UpdateLayout()
+    private Rectangle GetFieldBounds()
     {
-        int height = GetInputHeight();
-        _inputContainer.Height = height;
-        _displayPanel.Height = height;
-        _button.Height = height;
-        _displayText.Font = new Font(Font.FontFamily, _size switch
-        {
-            DatePickerSize.Small => 9f,
-            DatePickerSize.Large => 11.5f,
-            _ => 10.25f,
-        });
-        UpdateMinimumHeight();
+        Rectangle bounds = ClientRectangle;
+        bounds.Y += TopOffset;
+        bounds.Height = Math.Min(GetInputHeight(), Math.Max(0, bounds.Height - TopOffset));
+        bounds.Inflate(-1, 0);
+        return bounds;
     }
 
-    private void UpdateColors()
+    /// <inheritdoc />
+    protected override void OnEnabledChanged(EventArgs e)
     {
-        bool enabled = Enabled;
-        _displayText.ForeColor = !enabled
-            ? BasaltoTheme.OnSurfaceDisabled
-            : Value.HasValue
-                ? BasaltoTheme.OnSurfacePrimary
-                : BasaltoTheme.OnSurfaceSecondary;
-        _button.ForeColor = enabled && !_readOnly ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
-        _button.BackColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        _button.FlatAppearance.MouseOverBackColor = enabled && !_readOnly ? BasaltoTheme.SurfaceSunken : _button.BackColor;
-        _button.FlatAppearance.MouseDownBackColor = _button.FlatAppearance.MouseOverBackColor;
-        _button.Enabled = enabled && !_readOnly;
-        _labelControl.ForeColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
-        _helperControl.ForeColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
-        _errorControl.ForeColor = enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled;
+        base.OnEnabledChanged(e);
         Invalidate();
     }
 
-    private void UpdateDisplayText()
+    /// <inheritdoc />
+    protected override void OnGotFocus(EventArgs e)
     {
-        _displayText.Text = Value.HasValue ? Value.Value.ToString("d") : _placeholder;
-        bool enabled = Enabled;
-        _displayText.ForeColor = !enabled
-            ? BasaltoTheme.OnSurfaceDisabled
-            : Value.HasValue
-                ? BasaltoTheme.OnSurfacePrimary
-                : BasaltoTheme.OnSurfaceSecondary;
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        _hovered = true;
+        UpdateCursor(PointToClient(Cursor.Position));
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hovered = false;
+        Cursor = Cursors.Default;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        UpdateCursor(e.Location);
+    }
+
+    private void UpdateCursor(Point location)
+    {
+        Cursor = Enabled && !_readOnly && GetFieldBounds().Contains(location) ? Cursors.Hand : Cursors.Default;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left || !Enabled)
+        {
+            return;
+        }
+
+        Focus();
+        if (!_readOnly && GetFieldBounds().Contains(e.Location))
+        {
+            TogglePopup();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!Enabled)
+        {
+            return;
+        }
+
+        if (e.KeyCode == Keys.Escape && _popupOpen)
+        {
+            ClosePopup();
+            e.Handled = true;
+        }
+        else if (!_readOnly
+            && (e.KeyCode == Keys.Enter
+                || e.KeyCode == Keys.Space
+                || (e.KeyCode == Keys.Down && e.Alt)))
+        {
+            TogglePopup();
+            e.Handled = true;
+        }
     }
 
     private void TogglePopup()
@@ -425,7 +392,9 @@ public class DatePicker : Control
             Invalidate();
         };
         _popup.OwnerItem = null;
-        _popup.Show(this, new Point(0, Height));
+
+        Rectangle field = GetFieldBounds();
+        _popup.Show(this, new Point(field.Left, field.Bottom + 4));
         _popupOpen = true;
         Invalidate();
     }
@@ -450,63 +419,123 @@ public class DatePicker : Control
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // El borde se dibuja en coordenadas del control, no del contenedor:
-        // _inputContainer.Bounds esta desplazado por su Margin dentro del
-        // TableLayoutPanel (x=3), asi que el marco salia 3 px a la derecha.
-        Rectangle bounds = _inputContainer.Bounds;
-        bounds.Offset(-_inputContainer.Left, -_inputContainer.Top);
-        bounds.Inflate(-1, 0);
-        bounds.Width -= 1;
-
         bool enabled = Enabled;
         bool hasError = !string.IsNullOrEmpty(_errorText);
-        bool focused = ContainsFocus;
+        bool focused = Focused || _popupOpen;
+        Color textColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        Color secondaryColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
 
-        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        Color borderColor = !enabled
+        if (!string.IsNullOrEmpty(_label))
+        {
+            string labelText = _required ? $"{_label} *" : _label;
+            using var labelFont = new Font(Font, FontStyle.Bold);
+            TextRenderer.DrawText(
+                graphics,
+                labelText,
+                labelFont,
+                new Rectangle(0, 0, Width, LabelHeight),
+                textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
+        Rectangle field = GetFieldBounds();
+        Color surface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color border = !enabled
             ? BasaltoTheme.BorderHairline
             : hasError
                 ? BasaltoTheme.DangerDefault
-                : focused ? BasaltoTheme.FocusRing : BasaltoTheme.BorderControl;
+                : focused
+                    ? BasaltoTheme.FocusRing
+                    : _hovered && !_readOnly ? BasaltoTheme.BorderStrong : BasaltoTheme.BorderControl;
 
-        using var path = CreateRoundedRectanglePath(bounds, 10);
-        using var brush = new SolidBrush(backColor);
-        using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
-        graphics.FillPath(brush, path);
-
-        // El TableLayoutPanel le da 3 px de margen a sus hijos: la etiqueta
-        // (row 0) y el campo (row 1) quedaban desfasados entre si y respecto
-        // al marco, que se dibuja en x=0.
-        foreach (Control child in _layout.Controls)
+        using (var path = CreateRoundedRectanglePath(field, FieldRadius))
+        using (var brush = new SolidBrush(surface))
+        using (var pen = new Pen(border, hasError || focused ? 2f : 1f))
         {
-            child.Margin = new Padding(0);
+            graphics.FillPath(brush, path);
+            graphics.DrawPath(pen, path);
         }
 
-        // La etiqueta necesita su propio margen inferior: sin el, la fila 0
-        // mide solo el alto del texto y la etiqueta se pega al borde superior
-        // del marco del campo.
-        _labelControl.Margin = new Padding(0, 0, 0, 4);
+        string display = _value.HasValue ? _value.Value.ToString("d") : _placeholder;
+        using var valueFont = new Font(Font.FontFamily, _size switch
+        {
+            DatePickerSize.Small => 9f,
+            DatePickerSize.Large => 11.5f,
+            _ => 10.25f,
+        });
+        Rectangle textRect = new(
+            field.X + FieldHorizontalPadding,
+            field.Y,
+            Math.Max(0, field.Width - FieldHorizontalPadding - ChevronAreaWidth),
+            field.Height);
+        Color valueColor = !enabled
+            ? BasaltoTheme.OnSurfaceDisabled
+            : _value.HasValue
+                ? BasaltoTheme.OnSurfacePrimary
+                : BasaltoTheme.OnSurfaceSecondary;
+        TextRenderer.DrawText(
+            graphics,
+            display,
+            valueFont,
+            textRect,
+            valueColor,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
-        graphics.DrawPath(pen, path);
+        int chevronX = field.Right - 24;
+        int chevronY = field.Y + (field.Height / 2);
+        using var chevronPen = new Pen(
+            enabled && !_readOnly ? secondaryColor : BasaltoTheme.OnSurfaceDisabled,
+            2f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+            LineJoin = LineJoin.Round,
+        };
+        if (_popupOpen)
+        {
+            graphics.DrawLines(chevronPen,
+            [
+                new Point(chevronX, chevronY + 2),
+                new Point(chevronX + 4, chevronY - 2),
+                new Point(chevronX + 8, chevronY + 2),
+            ]);
+        }
+        else
+        {
+            graphics.DrawLines(chevronPen,
+            [
+                new Point(chevronX, chevronY - 2),
+                new Point(chevronX + 4, chevronY + 2),
+                new Point(chevronX + 8, chevronY - 2),
+            ]);
+        }
+
+        string? message = hasError ? _errorText : _helperText;
+        if (!string.IsNullOrEmpty(message))
+        {
+            using var helperFont = new Font(Font.FontFamily, 9f);
+            TextRenderer.DrawText(
+                graphics,
+                message,
+                helperFont,
+                new Rectangle(0, Height - MessageHeight, Width, MessageHeight),
+                hasError
+                    ? (enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled)
+                    : secondaryColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        int diameter = radius * 2;
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
         path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
         path.CloseFigure();
         return path;
-    }
-
-    /// <inheritdoc />
-    protected override void OnEnabledChanged(EventArgs e)
-    {
-        base.OnEnabledChanged(e);
-        UpdateColors();
     }
 
     /// <inheritdoc />

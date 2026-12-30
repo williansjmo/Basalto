@@ -14,6 +14,12 @@ namespace Basalto.WinForms.Controls;
 [Description("A styled time picker with hour/minute spinner controls and Basalto styling.")]
 public class TimePicker : Control
 {
+    private const int LabelHeight = 20;
+    private const int MessageHeight = 18;
+    private const int FieldRadius = 10;
+    private const int TextInset = 12;
+    private const int SpinAreaWidth = 52;
+
     private TimeSpan? _value;
     private TimePickerSize _size = TimePickerSize.Medium;
     private string? _label;
@@ -23,17 +29,10 @@ public class TimePicker : Control
     private bool _required;
     private bool _readOnly;
     private bool _updatingText;
-    private readonly Panel _inputContainer = new();
-    private readonly Label _labelControl = new();
-    private readonly Panel _displayPanel = new();
+    private bool _hovered;
+    private int _hoverSpin = -1;
+    private Font? _valueFont;
     private readonly System.Windows.Forms.TextBox _timeText = new();
-    private readonly System.Windows.Forms.Button _upHour = new();
-    private readonly System.Windows.Forms.Button _downHour = new();
-    private readonly System.Windows.Forms.Button _upMinute = new();
-    private readonly System.Windows.Forms.Button _downMinute = new();
-    private readonly Label _helperControl = new();
-    private readonly Label _errorControl = new();
-    private TableLayoutPanel _layout = null!;
 
     /// <summary>Gets or sets the selected time of day.</summary>
     [Description("Gets or sets the selected time of day.")]
@@ -81,7 +80,7 @@ public class TimePicker : Control
             if (_label != value)
             {
                 _label = value;
-                UpdateLabel();
+                UpdateLayout();
                 Invalidate();
             }
         }
@@ -98,7 +97,7 @@ public class TimePicker : Control
             if (_helperText != value)
             {
                 _helperText = value;
-                UpdateMessages();
+                UpdateLayout();
                 Invalidate();
             }
         }
@@ -115,7 +114,7 @@ public class TimePicker : Control
             if (_errorText != value)
             {
                 _errorText = value;
-                UpdateMessages();
+                UpdateLayout();
                 Invalidate();
             }
         }
@@ -150,7 +149,6 @@ public class TimePicker : Control
             if (_required != value)
             {
                 _required = value;
-                UpdateLabel();
                 Invalidate();
             }
         }
@@ -168,7 +166,6 @@ public class TimePicker : Control
             if (_readOnly != value)
             {
                 _readOnly = value;
-                _timeText.ReadOnly = value;
                 UpdateColors();
                 Invalidate();
             }
@@ -191,17 +188,17 @@ public class TimePicker : Control
             true);
         BackColor = Color.Transparent;
         TabStop = true;
+        AccessibleRole = AccessibleRole.Grouping;
+        Size = new Size(220, GetInputHeight());
 
-        _labelControl.AutoSize = true;
-        _labelControl.Font = new Font(Font, FontStyle.Bold);
-        _labelControl.ForeColor = BasaltoTheme.OnSurfacePrimary;
-        _labelControl.Visible = false;
-
-        _timeText.TextAlign = HorizontalAlignment.Center;
         _timeText.BorderStyle = BorderStyle.None;
+        _timeText.AutoSize = false;
+        _timeText.TextAlign = HorizontalAlignment.Center;
+        _timeText.TabStop = false;
         _timeText.BackColor = BasaltoTheme.SurfaceRaised;
         _timeText.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-        _timeText.Dock = DockStyle.Fill;
+        _timeText.GotFocus += (_, _) => Invalidate();
+        _timeText.LostFocus += (_, _) => Invalidate();
         _timeText.TextChanged += (_, _) =>
         {
             if (_updatingText)
@@ -240,102 +237,12 @@ public class TimePicker : Control
             }
         };
 
-        _displayPanel.Dock = DockStyle.Fill;
-        _displayPanel.Padding = new Padding(10, 0, 0, 0);
-        _displayPanel.Margin = new Padding(0);
-        _displayPanel.Controls.Add(_timeText);
-        _displayPanel.BackColor = Color.Transparent;
-
-        MakeSpinButton(_upHour, "▴", () => ChangeHour(1));
-        MakeSpinButton(_downHour, "▾", () => ChangeHour(-1));
-        MakeSpinButton(_upMinute, "▴", () => ChangeMinute(1));
-        MakeSpinButton(_downMinute, "▾", () => ChangeMinute(-1));
-
-        _helperControl.AutoSize = true;
-        _helperControl.Font = new Font(Font.FontFamily, 9f);
-        _helperControl.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-        _helperControl.Visible = false;
-
-        _errorControl.AutoSize = true;
-        _errorControl.Font = new Font(Font.FontFamily, 9f);
-        _errorControl.ForeColor = BasaltoTheme.DangerDefault;
-        _errorControl.Visible = false;
-
-        var layout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            ColumnCount = 1,
-            RowCount = 5,
-        };
-        _layout = layout;
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.Controls.Add(_labelControl, 0, 0);
-
-        _inputContainer.Dock = DockStyle.Fill;
-        _inputContainer.Height = 40;
-        _inputContainer.Margin = new Padding(0);
-        _inputContainer.BackColor = Color.Transparent;
-        _inputContainer.Controls.Add(_displayPanel);
-
-        // Un solo panel para las cuatro flechas: horas y minutos en dos
-        // columnas. Antes eran dos TableLayoutPanel Dock=Right independientes
-        // y WinForms los apilaba en el mismo punto (el segundo quedaba encima
-        // del primero), asi que las flechas se veian duplicadas y desfasadas.
-        var spins = new TableLayoutPanel
-        {
-            Dock = DockStyle.Right,
-            Width = 52,
-            ColumnCount = 2,
-            RowCount = 2,
-            Margin = new Padding(0),
-            BackColor = BasaltoTheme.SurfaceRaised,
-        };
-        spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        spins.Controls.Add(_upHour, 0, 0);
-        spins.Controls.Add(_upMinute, 1, 0);
-        spins.Controls.Add(_downHour, 0, 1);
-        spins.Controls.Add(_downMinute, 1, 1);
-
-        _inputContainer.Controls.Add(spins);
-        layout.Controls.Add(_inputContainer, 0, 1);
-        layout.Controls.Add(_helperControl, 0, 2);
-        layout.Controls.Add(_errorControl, 0, 3);
-
-        Controls.Add(layout);
-
+        Controls.Add(_timeText);
         UpdateLayout();
-        UpdateLabel();
-        UpdateMessages();
         UpdateTimeText();
         UpdateColors();
-        Size = new Size(220, 50);
 
         EnabledChanged += (_, _) => UpdateColors();
-    }
-
-    private void UpdateLabel()
-    {
-        _labelControl.Text = _required && !string.IsNullOrEmpty(_label) ? $"{_label} *" : _label ?? string.Empty;
-        _labelControl.Visible = !string.IsNullOrEmpty(_label);
-        UpdateMinimumHeight();
-    }
-
-    private void UpdateMessages()
-    {
-        bool hasError = !string.IsNullOrEmpty(_errorText);
-        _errorControl.Text = _errorText ?? string.Empty;
-        _errorControl.Visible = hasError;
-        _helperControl.Text = _helperText ?? string.Empty;
-        _helperControl.Visible = !hasError && !string.IsNullOrEmpty(_helperText);
-        UpdateMinimumHeight();
     }
 
     private int GetInputHeight() => _size switch
@@ -345,20 +252,13 @@ public class TimePicker : Control
         _ => 40,
     };
 
+    private int TopOffset => string.IsNullOrEmpty(_label) ? 0 : LabelHeight;
+
+    private int BottomOffset => string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(_errorText) ? 0 : MessageHeight;
+
     private void UpdateMinimumHeight()
     {
-        int height = GetInputHeight();
-        if (!string.IsNullOrEmpty(_label))
-        {
-            // 22 = 15 (alto del Label) + 4 (margen inferior de la etiqueta) + 3 de aire
-            height += 22;
-        }
-
-        if (!string.IsNullOrEmpty(_helperText) || !string.IsNullOrEmpty(_errorText))
-        {
-            height += 18;
-        }
-
+        int height = TopOffset + GetInputHeight() + BottomOffset;
         MinimumSize = new Size(0, height);
         if (Height < height)
         {
@@ -366,64 +266,72 @@ public class TimePicker : Control
         }
     }
 
-    private void MakeSpinButton(System.Windows.Forms.Button button, string text, Action action)
+    private Rectangle GetFieldBounds()
     {
-        button.Text = text;
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 0;
-        button.FlatAppearance.MouseOverBackColor = BasaltoTheme.SurfaceSunken;
-        button.FlatAppearance.MouseDownBackColor = BasaltoTheme.SurfaceSunken;
-        button.BackColor = BasaltoTheme.SurfaceRaised;
-        button.ForeColor = BasaltoTheme.OnSurfaceSecondary;
-        button.TabStop = false;
-        button.Dock = DockStyle.Fill;
-        button.Margin = Padding.Empty;
-        button.Font = new Font(Font.FontFamily, 7.5f, FontStyle.Bold);
-        button.Cursor = Cursors.Hand;
-        button.Click += (_, _) =>
+        Rectangle bounds = ClientRectangle;
+        bounds.Y += TopOffset;
+        bounds.Height = Math.Min(GetInputHeight(), Math.Max(0, bounds.Height - TopOffset));
+        bounds.Inflate(-1, 0);
+        return bounds;
+    }
+
+    private Rectangle GetSpinArea(Rectangle field)
+    {
+        int width = Math.Min(SpinAreaWidth, Math.Max(0, field.Width / 2));
+        return new Rectangle(field.Right - width, field.Y, width, field.Height);
+    }
+
+    private int HitTestSpin(Point location, Rectangle field)
+    {
+        Rectangle area = GetSpinArea(field);
+        if (!area.Contains(location))
         {
-            if (!Enabled || _readOnly)
-            {
-                return;
-            }
+            return -1;
+        }
 
-            action();
-            ValueChanged?.Invoke(this, EventArgs.Empty);
-        };
+        int halfWidth = Math.Max(1, area.Width / 2);
+        int halfHeight = Math.Max(1, area.Height / 2);
+        int column = location.X < area.Left + halfWidth ? 0 : 1;
+        int row = location.Y < area.Top + halfHeight ? 0 : 1;
+        return (row * 2) + column;
     }
 
-    private void ChangeHour(int delta)
+    private Font GetValueFont()
     {
-        var hours = ((_value?.Hours ?? 0) + delta + 24) % 24;
-        Value = new TimeSpan(hours, _value?.Minutes ?? 0, 0);
-    }
-
-    private void ChangeMinute(int delta)
-    {
-        var minutes = ((_value?.Minutes ?? 0) + delta + 60) % 60;
-        Value = new TimeSpan(_value?.Hours ?? 0, minutes, 0);
-    }
-
-    private void UpdateLayout()
-    {
-        int height = GetInputHeight();
-        _inputContainer.Height = height;
-        _displayPanel.Height = height;
-
-        // El TextBox nativo mide su propia altura (19 px) y con Dock=Fill no se
-        // estiraba: quedaba pegado arriba en vez de centrado en el campo.
-        _timeText.Top = Math.Max(0, (height - _timeText.Height) / 2);
-        _timeText.Font = new Font(Font.FontFamily, _size switch
+        float size = _size switch
         {
             TimePickerSize.Small => 9f,
             TimePickerSize.Large => 11.5f,
             _ => 10.25f,
-        }, FontStyle.Regular);
-        _upHour.Height = height / 2;
-        _downHour.Height = height / 2;
-        _upMinute.Height = height / 2;
-        _downMinute.Height = height / 2;
+        };
+        if (_valueFont is not null && _valueFont.Size == size && _valueFont.FontFamily.Name == Font.FontFamily.Name)
+        {
+            return _valueFont;
+        }
+
+        var font = new Font(Font.FontFamily, size, FontStyle.Regular);
+        Font? stale = _valueFont;
+        _valueFont = font;
+        _timeText.Font = font;
+        stale?.Dispose();
+        return font;
+    }
+
+    private void UpdateLayout()
+    {
         UpdateMinimumHeight();
+        if (Width <= 0 || Height <= 0)
+        {
+            return;
+        }
+
+        Font font = GetValueFont();
+        Rectangle field = GetFieldBounds();
+        Rectangle spinArea = GetSpinArea(field);
+        int textWidth = Math.Max(10, field.Width - spinArea.Width - (TextInset * 2));
+        int textHeight = Math.Min(field.Height, Math.Max(16, font.Height + 2));
+        int top = field.Y + Math.Max(0, (field.Height - textHeight) / 2);
+        _timeText.Bounds = new Rectangle(field.X + TextInset, top, textWidth, textHeight);
     }
 
     private string UpdateTimeTextValue()
@@ -449,24 +357,130 @@ public class TimePicker : Control
                 ? BasaltoTheme.OnSurfacePrimary
                 : BasaltoTheme.OnSurfaceSecondary;
         _timeText.ReadOnly = !enabled || _readOnly;
-        Color spinColor = enabled && !_readOnly ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
-        Color spinBack = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        Color spinHover = enabled && !_readOnly ? BasaltoTheme.SurfaceSunken : spinBack;
-        _upHour.ForeColor = spinColor;
-        _downHour.ForeColor = spinColor;
-        _upMinute.ForeColor = spinColor;
-        _downMinute.ForeColor = spinColor;
-        foreach (System.Windows.Forms.Button spin in new[] { _upHour, _downHour, _upMinute, _downMinute })
-        {
-            spin.BackColor = spinBack;
-            spin.FlatAppearance.MouseOverBackColor = spinHover;
-            spin.FlatAppearance.MouseDownBackColor = spinHover;
-            spin.Enabled = enabled && !_readOnly;
-        }
-        _labelControl.ForeColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
-        _helperControl.ForeColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
-        _errorControl.ForeColor = enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled;
         Invalidate();
+    }
+
+    private void ChangeHour(int delta)
+    {
+        var hours = ((_value?.Hours ?? 0) + delta + 24) % 24;
+        Value = new TimeSpan(hours, _value?.Minutes ?? 0, 0);
+    }
+
+    private void ChangeMinute(int delta)
+    {
+        var minutes = ((_value?.Minutes ?? 0) + delta + 60) % 60;
+        Value = new TimeSpan(_value?.Hours ?? 0, minutes, 0);
+    }
+
+    /// <inheritdoc />
+    protected override void OnEnabledChanged(EventArgs e)
+    {
+        base.OnEnabledChanged(e);
+        UpdateColors();
+    }
+
+    /// <inheritdoc />
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        UpdateLayout();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        UpdateLayout();
+    }
+
+    /// <inheritdoc />
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (!_timeText.Focused)
+        {
+            _timeText.Focus();
+        }
+
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        _hovered = true;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hovered = false;
+        _hoverSpin = -1;
+        Cursor = Cursors.Default;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        bool interactive = Enabled && !_readOnly;
+        int spin = interactive ? HitTestSpin(e.Location, GetFieldBounds()) : -1;
+        Cursor = spin >= 0 ? Cursors.Hand : Cursors.Default;
+        if (spin != _hoverSpin)
+        {
+            _hoverSpin = spin;
+            Invalidate();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left)
+        {
+            return;
+        }
+
+        Rectangle field = GetFieldBounds();
+        int spin = HitTestSpin(e.Location, field);
+        if (spin >= 0)
+        {
+            if (!Enabled || _readOnly)
+            {
+                return;
+            }
+
+            switch (spin)
+            {
+                case 0:
+                    ChangeHour(1);
+                    break;
+                case 1:
+                    ChangeMinute(1);
+                    break;
+                case 2:
+                    ChangeHour(-1);
+                    break;
+                default:
+                    ChangeMinute(-1);
+                    break;
+            }
+
+            ValueChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+            return;
+        }
+
+        if (Enabled && field.Contains(e.Location))
+        {
+            _timeText.Focus();
+        }
     }
 
     /// <inheritdoc />
@@ -477,50 +491,103 @@ public class TimePicker : Control
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // El borde se dibuja en coordenadas del control, no del contenedor:
-        // _inputContainer.Bounds esta desplazado por su Margin dentro del
-        // TableLayoutPanel (x=3), asi que el marco salia 3 px a la derecha.
-        Rectangle bounds = _inputContainer.Bounds;
-        bounds.Offset(-_inputContainer.Left, -_inputContainer.Top);
-        bounds.Inflate(-1, 0);
-        bounds.Width -= 1;
-
         bool enabled = Enabled;
+        bool interactive = enabled && !_readOnly;
         bool hasError = !string.IsNullOrEmpty(_errorText);
         bool focused = ContainsFocus;
+        Color textColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
+        Color secondaryColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
 
-        Color backColor = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
-        Color borderColor = !enabled
+        if (!string.IsNullOrEmpty(_label))
+        {
+            string labelText = _required ? $"{_label} *" : _label;
+            using var labelFont = new Font(Font, FontStyle.Bold);
+            TextRenderer.DrawText(
+                graphics,
+                labelText,
+                labelFont,
+                new Rectangle(0, 0, Width, LabelHeight),
+                textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
+        Rectangle field = GetFieldBounds();
+        Color surface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color border = !enabled
             ? BasaltoTheme.BorderHairline
             : hasError
                 ? BasaltoTheme.DangerDefault
-                : focused ? BasaltoTheme.FocusRing : BasaltoTheme.BorderControl;
+                : focused
+                    ? BasaltoTheme.FocusRing
+                    : _hovered && interactive ? BasaltoTheme.BorderStrong : BasaltoTheme.BorderControl;
 
-        using var path = CreateRoundedRectanglePath(bounds, 10);
-        using var brush = new SolidBrush(backColor);
-        using var pen = new Pen(borderColor, hasError || focused ? 2 : 1);
-        graphics.FillPath(brush, path);
-
-        // El TableLayoutPanel le da 3 px de margen a sus hijos: la etiqueta
-        // (row 0) y el campo (row 1) quedaban desfasados entre si y respecto
-        // al marco, que se dibuja en x=0.
-        foreach (Control child in _layout.Controls)
+        using (var path = CreateRoundedRectanglePath(field, FieldRadius))
+        using (var brush = new SolidBrush(surface))
+        using (var pen = new Pen(border, hasError || focused ? 2f : 1f))
         {
-            child.Margin = new Padding(0);
+            graphics.FillPath(brush, path);
+            graphics.DrawPath(pen, path);
         }
 
-        // La etiqueta necesita su propio margen inferior: sin el, la fila 0
-        // mide solo el alto del texto y la etiqueta se pega al borde superior
-        // del marco del campo.
-        _labelControl.Margin = new Padding(0, 0, 0, 4);
+        Rectangle spinArea = GetSpinArea(field);
+        if (spinArea.Width > 0)
+        {
+            using var dividerPen = new Pen(BasaltoTheme.BorderHairline, 1f);
+            graphics.DrawLine(dividerPen, spinArea.Left, field.Y + 6, spinArea.Left, field.Bottom - 6);
 
-        graphics.DrawPath(pen, path);
+            int halfWidth = Math.Max(1, spinArea.Width / 2);
+            int halfHeight = Math.Max(1, spinArea.Height / 2);
+            Color arrowColor = interactive ? secondaryColor : BasaltoTheme.OnSurfaceDisabled;
+            for (int index = 0; index < 4; index++)
+            {
+                int column = index % 2;
+                int row = index / 2;
+                Rectangle cell = new(
+                    spinArea.Left + (column * halfWidth),
+                    spinArea.Top + (row * halfHeight),
+                    halfWidth,
+                    halfHeight);
+
+                if (interactive && index == _hoverSpin)
+                {
+                    Rectangle highlight = cell;
+                    highlight.Inflate(-2, -2);
+                    using var highlightPath = CreateRoundedRectanglePath(highlight, 4);
+                    using var highlightBrush = new SolidBrush(BasaltoTheme.SurfaceSunken);
+                    graphics.FillPath(highlightBrush, highlightPath);
+                }
+
+                int centerX = cell.Left + (cell.Width / 2);
+                int centerY = cell.Top + (cell.Height / 2);
+                Point[] points = (row == 0)
+                    ? [new Point(centerX, centerY - 4), new Point(centerX - 4, centerY + 3), new Point(centerX + 4, centerY + 3)]
+                    : [new Point(centerX, centerY + 4), new Point(centerX - 4, centerY - 3), new Point(centerX + 4, centerY - 3)];
+
+                using var arrowBrush = new SolidBrush(arrowColor);
+                graphics.FillPolygon(arrowBrush, points);
+            }
+        }
+
+        string? message = hasError ? _errorText : _helperText;
+        if (!string.IsNullOrEmpty(message))
+        {
+            using var helperFont = new Font(Font.FontFamily, 9f);
+            TextRenderer.DrawText(
+                graphics,
+                message,
+                helperFont,
+                new Rectangle(0, Height - MessageHeight, Width, MessageHeight),
+                hasError
+                    ? (enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled)
+                    : secondaryColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
     }
 
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        int diameter = radius * 2;
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
@@ -530,9 +597,15 @@ public class TimePicker : Control
     }
 
     /// <inheritdoc />
-    protected override void OnEnabledChanged(EventArgs e)
+    protected override void Dispose(bool disposing)
     {
-        base.OnEnabledChanged(e);
-        UpdateColors();
+        if (disposing)
+        {
+            _timeText.Dispose();
+            _valueFont?.Dispose();
+            _valueFont = null;
+        }
+
+        base.Dispose(disposing);
     }
 }
