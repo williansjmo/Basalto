@@ -58,7 +58,10 @@ public class CheckBox : System.Windows.Forms.CheckBox
     {
         BackColor = Color.Transparent;
         ForeColor = BasaltoTheme.OnSurfacePrimary;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        // SupportsTransparentBackColor es obligatorio: sin el, un BackColor
+        // Transparent no se resuelve contra el padre y el buffer queda con
+        // restos de la pintura anterior (texto de otro control encimado).
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         UpdateSize();
     }
 
@@ -105,6 +108,9 @@ public class CheckBox : System.Windows.Forms.CheckBox
         // control base se dibujaba encima de la etiqueta de este control.
         Graphics graphics = e.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+        // Limpia el buffer con el color del padre (Transparent no lo hace solo).
+        graphics.Clear(Parent?.BackColor ?? BackColor);
 
         int boxSize = checkBoxSize switch
         {

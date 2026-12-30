@@ -282,22 +282,29 @@ public class TimePicker : Control
         _inputContainer.BackColor = Color.Transparent;
         _inputContainer.Controls.Add(_displayPanel);
 
-        var spins = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2, Margin = new Padding(0) };
+        // Un solo panel para las cuatro flechas: horas y minutos en dos
+        // columnas. Antes eran dos TableLayoutPanel Dock=Right independientes
+        // y WinForms los apilaba en el mismo punto (el segundo quedaba encima
+        // del primero), asi que las flechas se veian duplicadas y desfasadas.
+        var spins = new TableLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            Width = 52,
+            ColumnCount = 2,
+            RowCount = 2,
+            Margin = new Padding(0),
+            BackColor = BasaltoTheme.SurfaceRaised,
+        };
+        spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         spins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         spins.Controls.Add(_upHour, 0, 0);
+        spins.Controls.Add(_upMinute, 1, 0);
         spins.Controls.Add(_downHour, 0, 1);
-
-        var spinsMin = new TableLayoutPanel { Dock = DockStyle.Right, Width = 26, ColumnCount = 1, RowCount = 2, Margin = new Padding(0) };
-        spinsMin.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        spinsMin.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        spinsMin.Controls.Add(_upMinute, 0, 0);
-        spinsMin.Controls.Add(_downMinute, 0, 1);
+        spins.Controls.Add(_downMinute, 1, 1);
 
         _inputContainer.Controls.Add(spins);
-        _inputContainer.Controls.Add(spinsMin);
         layout.Controls.Add(_inputContainer, 0, 1);
         layout.Controls.Add(_helperControl, 0, 2);
         layout.Controls.Add(_errorControl, 0, 3);

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <RootNamespace>Basalto.Performance.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    BenchmarkDotNet se agregará aquí cuando se ejecute en CI con acceso a nuget.org:
+    <ItemGroup>
+      <PackageReference Include="BenchmarkDotNet" />
+    </ItemGroup>
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Basalto.Core\Basalto.Core.csproj" />
+  </ItemGroup>
+
+</Project>
