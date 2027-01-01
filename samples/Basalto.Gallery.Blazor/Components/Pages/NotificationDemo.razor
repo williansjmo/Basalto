@@ -7,6 +7,7 @@
                                                 Title="Operación completada"
                                                 Message="La operación se ha completado con éxito."
                                                 ConfirmText="Aceptar"
+                                                CancelText=""
                                                 OnConfirm="OnConfirm" />
         <p class="gallery-demo__status">Resultado: @_basicResult</p>
     </section>
@@ -19,6 +20,7 @@
                                                 Title="Error"
                                                 Message="No se pudo completar la operación."
                                                 ConfirmText="Aceptar"
+                                                CancelText=""
                                                 OnConfirm="OnErrorConfirm" />
         <p class="gallery-demo__status">Resultado: @_errorResult</p>
     </section>
@@ -59,9 +61,33 @@
     private string? _errorResult;
     private string? _toastResult;
 
-    private void OpenBasic() => _basicOpen = true;
-    private void OpenError() => _errorOpen = true;
-    private void OpenClosable() => _closableOpen = true;
+    private void OpenBasic()
+    {
+        CloseInlineNotifications();
+        Notifications.CloseAll();
+        _basicOpen = true;
+    }
+
+    private void OpenError()
+    {
+        CloseInlineNotifications();
+        Notifications.CloseAll();
+        _errorOpen = true;
+    }
+
+    private void OpenClosable()
+    {
+        CloseInlineNotifications();
+        Notifications.CloseAll();
+        _closableOpen = true;
+    }
+
+    private void CloseInlineNotifications()
+    {
+        _basicOpen = false;
+        _errorOpen = false;
+        _closableOpen = false;
+    }
 
     private Task OnConfirm(bool confirmed)
     {
@@ -79,6 +105,7 @@
 
     private void ShowToast()
     {
+        CloseInlineNotifications();
         Notifications.Notify(new NotificationMessage
         {
             Title = "Cambios guardados",
@@ -90,6 +117,7 @@
 
     private void ShowConfirmToast()
     {
+        CloseInlineNotifications();
         Notifications.Notify(new NotificationMessage
         {
             Title = "Cambios sin guardar",
