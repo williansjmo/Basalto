@@ -1,28 +1,49 @@
-<div @attributes="AdditionalAttributes" class="@WrapperCssClass">
-    <div class="bsl-notification__body" role="status" aria-live="polite">
+@using Basalto.Core.Controls
+@using Basalto.Core.Rendering
+
+<div @attributes="AdditionalAttributes"
+     class="@WrapperCssClass"
+     @onmouseenter="HandleMouseEnter"
+     @onmouseleave="HandleMouseLeave">
+    <div class="@BodyCssClass" role="@Role" aria-live="@AriaLive">
         <div class="bsl-notification__header">
-            <h2 class="bsl-notification__title" id="@ResolvedInputId">@Title</h2>
-            <button type="button" class="bsl-notification__close"
-                    aria-label="Cerrar"
-                    @onclick="OnCloseClick">&#x2715;</button>
+            @if (HasContent)
+            {
+                <span class="bsl-notification__icon" aria-hidden="true">@((MarkupString)SeverityIcon.ToSvg(18))</span>
+            }
+            <div class="bsl-notification__heading">
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h2 class="bsl-notification__title" id="@ResolvedInputId">@Title</h2>
+                }
+
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <div class="bsl-notification__content">
+                        @Message
+                    </div>
+                }
+            </div>
+            @if (Closable)
+            {
+                <button type="button" class="bsl-notification__close"
+                        aria-label="Cerrar"
+                        @onclick="OnCloseClick">&#x2715;</button>
+            }
         </div>
 
-        <div class="bsl-notification__content">
-            @Message
-        </div>
-
-        @if (OnCancel.HasDelegate || OnConfirm.HasDelegate)
+        @if (ShowCancel || ShowConfirm)
         {
             <div class="bsl-notification__actions">
-                @if (OnCancel.HasDelegate)
+                @if (ShowCancel)
                 {
                     <button type="button" class="bsl-notification__button bsl-notification__button--cancel"
-                            @onclick="OnCancelClick">@(CancelText ?? "Cerrar")</button>
+                            @onclick="OnCancelClick">@CancelText</button>
                 }
-                @if (OnConfirm.HasDelegate)
+                @if (ShowConfirm)
                 {
                     <button type="button" class="bsl-notification__button bsl-notification__button--action"
-                            @onclick="OnConfirmClick">@(ConfirmText ?? "Aceptar")</button>
+                            @onclick="OnConfirmClick">@ConfirmText</button>
                 }
             </div>
         }

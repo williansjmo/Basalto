@@ -3028,7 +3028,7 @@ internal static class CssGenerator
   /* Notification */
   :where(.bsl-notification-wrapper) {
     position: fixed;
-    inset-block-end: var(--bsl-space-24);
+    inset-block-start: var(--bsl-space-24);
     inset-inline-end: var(--bsl-space-24);
     z-index: 900;
     display: flex;
@@ -3036,7 +3036,7 @@ internal static class CssGenerator
     inline-size: min(calc(100% - var(--bsl-space-48)), var(--bsl-notification-max-width));
     visibility: hidden;
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
     pointer-events: none;
     transition:
       opacity var(--bsl-motion-duration-normal) var(--bsl-motion-ease-standard),
@@ -3051,7 +3051,60 @@ internal static class CssGenerator
     pointer-events: auto;
   }
 
+  :where(.bsl-notification-host .bsl-notification-wrapper) {
+    position: static;
+    inline-size: 100%;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  :where(.bsl-notification-host) {
+    position: fixed;
+    inset-block-start: var(--bsl-space-24);
+    inset-inline-end: var(--bsl-space-24);
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--bsl-space-12);
+    inline-size: min(calc(100% - var(--bsl-space-48)), var(--bsl-notification-max-width));
+    pointer-events: none;
+  }
+
+  :where(.bsl-notification-host > *) {
+    pointer-events: auto;
+  }
+
+  :where(.bsl-notification-host--top-left) {
+    inset-inline-end: auto;
+    inset-inline-start: var(--bsl-space-24);
+  }
+
+  :where(.bsl-notification-host--top-right) {
+    inset-block-start: var(--bsl-space-24);
+    inset-inline-end: var(--bsl-space-24);
+  }
+
+  :where(.bsl-notification-host--bottom-left) {
+    inset-block-start: auto;
+    inset-block-end: var(--bsl-space-24);
+    inset-inline-end: auto;
+    inset-inline-start: var(--bsl-space-24);
+    flex-direction: column-reverse;
+  }
+
+  :where(.bsl-notification-host--bottom-right) {
+    inset-block-start: auto;
+    inset-block-end: var(--bsl-space-24);
+    flex-direction: column-reverse;
+  }
+
   :where(.bsl-notification__body) {
+    --_bsl-notification-accent: var(--bsl-notification-info-accent);
+    --_bsl-notification-icon-container: var(--bsl-notification-info-container);
+    --_bsl-notification-icon-content: var(--bsl-notification-info-on-container);
     display: flex;
     flex-direction: column;
     gap: var(--bsl-space-8);
@@ -3062,16 +3115,53 @@ internal static class CssGenerator
     color: var(--bsl-notification-text);
     background-color: var(--bsl-notification-surface);
     border: 1px solid var(--bsl-notification-border);
-    border-inline-start: 3px solid var(--bsl-notification-action);
+    border-inline-start: 4px solid var(--_bsl-notification-accent);
     border-radius: var(--bsl-notification-radius);
     box-shadow: var(--bsl-elevation-3);
+  }
+
+  :where(.bsl-notification__body--success) {
+    --_bsl-notification-accent: var(--bsl-notification-success-accent);
+    --_bsl-notification-icon-container: var(--bsl-notification-success-container);
+    --_bsl-notification-icon-content: var(--bsl-notification-success-on-container);
+  }
+
+  :where(.bsl-notification__body--warning) {
+    --_bsl-notification-accent: var(--bsl-notification-warning-accent);
+    --_bsl-notification-icon-container: var(--bsl-notification-warning-container);
+    --_bsl-notification-icon-content: var(--bsl-notification-warning-on-container);
+  }
+
+  :where(.bsl-notification__body--error) {
+    --_bsl-notification-accent: var(--bsl-notification-error-accent);
+    --_bsl-notification-icon-container: var(--bsl-notification-error-container);
+    --_bsl-notification-icon-content: var(--bsl-notification-error-on-container);
   }
 
   :where(.bsl-notification__header) {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
     gap: var(--bsl-space-8);
+  }
+
+  :where(.bsl-notification__icon) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 28px;
+    block-size: 28px;
+    color: var(--_bsl-notification-icon-content);
+    background-color: var(--_bsl-notification-icon-container);
+    border-radius: var(--bsl-radius-full);
+  }
+
+  :where(.bsl-notification__heading) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--bsl-space-4);
+    min-inline-size: 0;
   }
 
   :where(.bsl-notification__title) {
@@ -3490,6 +3580,12 @@ internal static class CssGenerator
   :where(.bsl-notification__content),
   :where(.bsl-notification__close) {
     color: CanvasText;
+  }
+
+  :where(.bsl-notification__icon) {
+    color: CanvasText;
+    background-color: Canvas;
+    border: 1px solid CanvasText;
   }
 
   :where(.bsl-notification__button--cancel) {

@@ -17,16 +17,28 @@ namespace Basalto.WinForms.Controls;
 public class ColorPicker : Control
 {
     private const int LabelHeight = 20;
-    private const int HelperHeight = 18;
-    private const int SwatchSize = 22;
+    private const int MessageHeight = 18;
+    private const int BodyPadding = 12;
+    private const int PreviewSize = 32;
+    private const int ControlsGap = 12;
+    private const int StackGap = 8;
+    private const int HueRowHeight = 20;
+    private const int HueSliderHeight = 12;
+    private const int SwatchSize = 24;
     private const int SwatchGap = 4;
     private const int SwatchColumns = 8;
+    private const int SwatchRows = 2;
+    private const int InputWidth = 110;
+    private const int InputHeight = 32;
+    private const int SwatchesHeight = (SwatchRows * SwatchSize) + ((SwatchRows - 1) * SwatchGap);
+    private const int StackHeight = HueRowHeight + StackGap + SwatchesHeight + StackGap + InputHeight;
+    private const int BodyHeight = (BodyPadding * 2) + StackHeight;
 
     private static readonly string[] DefaultSwatches =
     [
         "#000000", "#FFFFFF", "#2D5BFF", "#1E46E0", "#0F1F5E",
-        "#9DB4FF", "#EEF2FF", "#0B0F17", "#7A8594", "#F5F6F8",
-        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27",
+        "#9DB4FF", "#EEF2FF", "#0B0F17", "#7A8598", "#F5F6F8",
+        "#F97066", "#4A160F", "#273142", "#06080C", "#151C27", "#12B76A",
     ];
 
     private string? _value;
@@ -40,9 +52,11 @@ public class ColorPicker : Control
     private bool _updatingText;
     private bool _draggingHue;
     private bool _hexFocused;
+    private bool _hovered;
 
     private readonly System.Windows.Forms.TextBox _hexInput = new();
     private readonly System.Windows.Forms.Timer _textDebounce = new() { Interval = 150 };
+    private Font? _hexFont;
 
     /// <summary>Gets or sets the selected color in hexadecimal format.</summary>
     [Description("Gets or sets the selected color in hexadecimal format.")]
@@ -98,6 +112,7 @@ public class ColorPicker : Control
             if (_helperText != value)
             {
                 _helperText = value;
+                UpdateLayout();
                 Invalidate();
             }
         }
@@ -114,6 +129,7 @@ public class ColorPicker : Control
             if (_errorText != value)
             {
                 _errorText = value;
+                UpdateLayout();
                 Invalidate();
             }
         }
@@ -122,15 +138,15 @@ public class ColorPicker : Control
     /// <summary>Gets or sets the placeholder text.</summary>
     [Description("Gets or sets the placeholder text.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Placeholder
+    public string? Placeholder
     {
         get => _placeholder;
         set
         {
             if (_placeholder != value)
             {
-                _placeholder = value;
-                _hexInput.PlaceholderText = value;
+                _placeholder = value ?? string.Empty;
+                _hexInput.PlaceholderText = _placeholder;
                 Invalidate();
             }
         }
@@ -190,14 +206,13 @@ public class ColorPicker : Control
         BackColor = Color.Transparent;
         TabStop = true;
         AccessibleRole = AccessibleRole.Grouping;
-        MinimumSize = new Size(320, 170);
-        Size = new Size(420, 170);
+        Size = new Size(420, BodyHeight);
         Cursor = Cursors.Default;
 
         _hexInput.BorderStyle = BorderStyle.None;
         _hexInput.BackColor = BasaltoTheme.SurfaceRaised;
         _hexInput.ForeColor = BasaltoTheme.OnSurfacePrimary;
-        _hexInput.Font = new Font(Font.FontFamily, 10f);
+        UpdateHexFont();
         _hexInput.PlaceholderText = _placeholder;
         _hexInput.Text = string.Empty;
         _hexInput.GotFocus += (_, _) =>
@@ -226,6 +241,86 @@ public class ColorPicker : Control
             UpdateInteraction();
             Invalidate();
         };
+    }
+
+    private int TopOffset => string.IsNullOrEmpty(_label) ? 0 : LabelHeight;
+
+    private int BottomOffset => string.IsNullOrEmpty(_helperText) && string.IsNullOrEmpty(_errorText) ? 0 : MessageHeight;
+
+    private Rectangle GetBodyBounds()
+    {
+        return new Rectangle(1, TopOffset, Math.Max(0, Width - 2), BodyHeight - 1);
+    }
+
+    private Rectangle GetPreviewRectangle()
+    {
+        Rectangle body = GetBodyBounds();
+        return new Rectangle(body.Left + BodyPadding, body.Top + BodyPadding, PreviewSize, PreviewSize);
+    }
+
+    private int ContentTop => GetBodyBounds().Top + BodyPadding;
+
+    private int ControlsLeft => GetPreviewRectangle().Right + ControlsGap;
+
+    private int ControlsWidth => Math.Max(40, GetBodyBounds().Right - BodyPadding - ControlsLeft);
+
+    private Rectangle GetHueTrackRectangle()
+    {
+        return new Rectangle(
+            ControlsLeft,
+            ContentTop + ((HueRowHeight - HueSliderHeight) / 2),
+            ControlsWidth,
+            HueSliderHeight);
+    }
+
+    private Rectangle GetHueHitRectangle()
+    {
+        Rectangle track = GetHueTrackRectangle();
+        return new Rectangle(track.X, ContentTop, track.Width, HueRowHeight);
+    }
+
+    private Rectangle GetSwatchBounds(int index)
+    {
+        int column = index % SwatchColumns;
+        int row = index / SwatchColumns;
+        return new Rectangle(
+            ControlsLeft + (column * (SwatchSize + SwatchGap)),
+            ContentTop + HueRowHeight + StackGap + (row * (SwatchSize + SwatchGap)),
+            SwatchSize,
+            SwatchSize);
+    }
+
+    private Rectangle GetHexRectangle()
+    {
+        int width = Math.Min(InputWidth, ControlsWidth);
+        return new Rectangle(
+            ControlsLeft,
+            ContentTop + HueRowHeight + StackGap + SwatchesHeight + StackGap,
+            width,
+            InputHeight);
+    }
+
+    private void UpdateMinimumHeight()
+    {
+        int height = TopOffset + BodyHeight + BottomOffset;
+        MinimumSize = new Size(320, height);
+        if (Height < height)
+        {
+            Height = height;
+        }
+    }
+
+    private void UpdateLayout()
+    {
+        UpdateMinimumHeight();
+        Rectangle hex = GetHexRectangle();
+        int inputHeight = Math.Max(16, _hexInput.PreferredHeight);
+        int inputTop = hex.Y + Math.Max(0, (hex.Height - inputHeight) / 2);
+        _hexInput.Bounds = new Rectangle(
+            hex.X + 8,
+            inputTop,
+            Math.Max(10, hex.Width - 16),
+            inputHeight);
     }
 
     private void OnHexTextChanged()
@@ -284,63 +379,14 @@ public class ColorPicker : Control
 
     private void UpdateInteraction()
     {
-        bool interactive = Enabled && !_readOnly;
+        bool interactive = CanInteract;
         _hexInput.Enabled = Enabled;
         _hexInput.ReadOnly = !interactive;
         _hexInput.BackColor = Enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
         _hexInput.ForeColor = Enabled
             ? (interactive ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceSecondary)
             : BasaltoTheme.OnSurfaceDisabled;
-        _ = UpdateLayout();
-    }
-
-    private int TopOffset => string.IsNullOrEmpty(_label) ? 4 : LabelHeight + 4;
-
-    private Rectangle GetPreviewRectangle()
-    {
-        int top = TopOffset;
-        return new Rectangle(10, top, 44, 32);
-    }
-
-    private Rectangle GetHueTrackRectangle()
-    {
-        Rectangle preview = GetPreviewRectangle();
-        int rightPadding = 14;
-        int left = preview.Right + 12;
-        int width = Math.Max(60, Right - left - rightPadding);
-        return new Rectangle(left, preview.Y + ((preview.Height - 6) / 2), width, 6);
-    }
-
-    private Rectangle GetHueHitRectangle()
-    {
-        Rectangle track = GetHueTrackRectangle();
-        return Rectangle.Inflate(track, 0, 8);
-    }
-
-    private Rectangle GetSwatchBounds(int index)
-    {
-        Rectangle preview = GetPreviewRectangle();
-        int top = preview.Bottom + 10;
-        int column = index % SwatchColumns;
-        int row = index / SwatchColumns;
-        return new Rectangle(
-            preview.X + (column * (SwatchSize + SwatchGap)),
-            top + (row * (SwatchSize + SwatchGap)),
-            SwatchSize,
-            SwatchSize);
-    }
-
-    private Rectangle GetHexRectangle()
-    {
-        int top = GetSwatchBounds(DefaultSwatches.Length - 1).Bottom + 10;
-        return new Rectangle(10, top, 110, 30);
-    }
-
-    private int UpdateLayout()
-    {
-        Rectangle hex = GetHexRectangle();
-        _hexInput.Bounds = new Rectangle(hex.X + 8, hex.Y + ((hex.Height - _hexInput.PreferredHeight) / 2), hex.Width - 16, _hexInput.PreferredHeight);
-        return hex.Bottom;
+        UpdateLayout();
     }
 
     /// <inheritdoc />
@@ -350,17 +396,62 @@ public class ColorPicker : Control
         UpdateLayout();
     }
 
+    private void UpdateHexFont()
+    {
+        var font = new Font(Font.FontFamily, 10f);
+        Font? stale = _hexFont;
+        _hexFont = font;
+        _hexInput.Font = font;
+        stale?.Dispose();
+    }
+
     /// <inheritdoc />
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);
+        UpdateHexFont();
         UpdateLayout();
+    }
+
+    /// <inheritdoc />
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        _hovered = true;
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hovered = false;
+        Invalidate();
     }
 
     /// <inheritdoc />
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (Enabled)
+        {
+            Focus();
+        }
+
         if (!CanInteract || e.Button != MouseButtons.Left)
         {
             return;
@@ -402,6 +493,7 @@ public class ColorPicker : Control
         {
             _draggingHue = false;
             Capture = false;
+            Invalidate();
         }
     }
 
@@ -523,6 +615,7 @@ public class ColorPicker : Control
         bool enabled = Enabled;
         bool interactive = CanInteract;
         bool hasError = !string.IsNullOrEmpty(_errorText);
+        bool focused = ContainsFocus || _hexFocused || _draggingHue;
         Color textColor = enabled ? BasaltoTheme.OnSurfacePrimary : BasaltoTheme.OnSurfaceDisabled;
         Color secondaryColor = enabled ? BasaltoTheme.OnSurfaceSecondary : BasaltoTheme.OnSurfaceDisabled;
 
@@ -539,6 +632,23 @@ public class ColorPicker : Control
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
+        Rectangle body = GetBodyBounds();
+        Color bodySurface = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color bodyBorder = !enabled
+            ? BasaltoTheme.BorderHairline
+            : hasError
+                ? BasaltoTheme.DangerDefault
+                : focused
+                    ? BasaltoTheme.FocusRing
+                    : _hovered && interactive ? BasaltoTheme.BorderStrong : BasaltoTheme.BorderControl;
+        using (var bodyPath = CreateRoundedRectanglePath(body, 10))
+        using (var bodyBrush = new SolidBrush(bodySurface))
+        using (var bodyPen = new Pen(bodyBorder, hasError || focused ? 2f : 1f))
+        {
+            graphics.FillPath(bodyBrush, bodyPath);
+            graphics.DrawPath(bodyPen, bodyPath);
+        }
+
         // Preview swatch
         Rectangle preview = GetPreviewRectangle();
         Color previewColor = Color.Empty;
@@ -547,18 +657,29 @@ public class ColorPicker : Control
             previewColor = ColorTranslator.FromHtml(_value);
         }
 
-        using (var previewPath = CreateRoundedRectanglePath(preview, 8))
-        using (var previewBrush = new SolidBrush(previewColor.IsEmpty ? (enabled ? BasaltoTheme.SurfaceSunken : BasaltoTheme.SurfaceSunken) : previewColor))
-        using (var previewPen = new Pen(hasError ? BasaltoTheme.DangerDefault : BasaltoTheme.BorderControl, 1f))
+        Color previewBorder = enabled ? BasaltoTheme.BorderControl : BasaltoTheme.BorderHairline;
+        using (var previewPath = CreateRoundedRectanglePath(preview, 10))
         {
-            graphics.FillPath(previewBrush, previewPath);
+            if (previewColor.IsEmpty)
+            {
+                using var emptyBrush = new SolidBrush(bodySurface);
+                graphics.FillPath(emptyBrush, previewPath);
+                using var diagonalPen = new Pen(previewBorder, 1f);
+                graphics.DrawLine(diagonalPen, preview.Left + 2, preview.Bottom - 2, preview.Right - 2, preview.Top + 2);
+            }
+            else
+            {
+                using var previewBrush = new SolidBrush(enabled ? previewColor : Color.FromArgb(140, previewColor));
+                graphics.FillPath(previewBrush, previewPath);
+            }
+
+            using var previewPen = new Pen(previewBorder, 1f);
             graphics.DrawPath(previewPen, previewPath);
         }
 
-        // Hue bar
+        // Hue slider
         Rectangle track = GetHueTrackRectangle();
-        RectangleF hueRect = new(track.X, track.Y, track.Width, track.Height);
-        using (var huePath = CreateRoundedRectanglePath(Rectangle.Round(hueRect), 3))
+        using (var huePath = CreateRoundedRectanglePath(track, HueSliderHeight / 2))
         using (var hueBrush = new LinearGradientBrush(
             new Rectangle(track.X - 1, track.Y, track.Width + 2, track.Height),
             Color.Red,
@@ -581,14 +702,25 @@ public class ColorPicker : Control
             };
             hueBrush.InterpolationColors = blend;
             graphics.FillPath(hueBrush, huePath);
+
+            if (!interactive)
+            {
+                using var wash = new SolidBrush(Color.FromArgb(enabled ? 115 : 140, bodySurface));
+                graphics.FillPath(wash, huePath);
+            }
+
+            Color hueBorder = interactive ? BasaltoTheme.BorderControl : BasaltoTheme.BorderHairline;
+            using var huePen = new Pen(hueBorder, 1f);
+            graphics.DrawPath(huePen, huePath);
         }
 
         float thumbX = track.Left + ((float)(_hue / 360.0) * track.Width);
-        float thumbY = track.Y + (track.Height / 2f);
-        Color thumbBorder = !interactive
-            ? BasaltoTheme.BorderHairline
-            : _draggingHue ? BasaltoTheme.AccentPressed : BasaltoTheme.AccentDefault;
-        using (var thumbBrush = new SolidBrush(BasaltoTheme.SurfaceRaised))
+        float thumbY = track.Top + (track.Height / 2f);
+        Color thumbFill = enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken;
+        Color thumbBorder = interactive
+            ? (_draggingHue ? BasaltoTheme.AccentPressed : BasaltoTheme.AccentDefault)
+            : (enabled ? BasaltoTheme.BorderStrong : BasaltoTheme.BorderHairline);
+        using (var thumbBrush = new SolidBrush(thumbFill))
         using (var thumbPen = new Pen(thumbBorder, 2f))
         {
             graphics.FillEllipse(thumbBrush, thumbX - 8, thumbY - 8, 16, 16);
@@ -602,21 +734,22 @@ public class ColorPicker : Control
             Rectangle bounds = GetSwatchBounds(i);
             Color swatchColor = ColorTranslator.FromHtml(swatch);
             using var swatchPath = CreateRoundedRectanglePath(bounds, 4);
-            using var swatchBrush = new SolidBrush(enabled ? swatchColor : Color.FromArgb(120, swatchColor));
+            Color swatchFill = enabled && interactive ? swatchColor : Color.FromArgb(140, swatchColor);
+            using var swatchBrush = new SolidBrush(swatchFill);
             graphics.FillPath(swatchBrush, swatchPath);
             bool selected = string.Equals(_value, swatch, StringComparison.OrdinalIgnoreCase);
             Color borderColor = !enabled
                 ? BasaltoTheme.BorderHairline
                 : selected
                     ? BasaltoTheme.FocusRing
-                    : BasaltoTheme.BorderHairline;
-            using var borderPen = new Pen(borderColor, selected ? 2f : 1f);
+                    : BasaltoTheme.BorderControl;
+            using var borderPen = new Pen(borderColor, selected && enabled ? 2f : 1f);
             graphics.DrawPath(borderPen, swatchPath);
         }
 
         // Hex input frame
         Rectangle hex = GetHexRectangle();
-        using (var hexPath = CreateRoundedRectanglePath(hex, 8))
+        using (var hexPath = CreateRoundedRectanglePath(hex, 4))
         using (var hexBrush = new SolidBrush(enabled ? BasaltoTheme.SurfaceRaised : BasaltoTheme.SurfaceSunken))
         {
             Color hexBorder = !enabled
@@ -637,8 +770,10 @@ public class ColorPicker : Control
                 graphics,
                 message,
                 helperFont,
-                new Rectangle(0, Height - HelperHeight, Width, HelperHeight),
-                hasError ? BasaltoTheme.DangerDefault : secondaryColor,
+                new Rectangle(0, Height - MessageHeight, Width, MessageHeight),
+                hasError
+                    ? (enabled ? BasaltoTheme.DangerDefault : BasaltoTheme.OnSurfaceDisabled)
+                    : secondaryColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
@@ -646,7 +781,7 @@ public class ColorPicker : Control
     private static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        int diameter = radius * 2;
+        int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
         path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
         path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
         path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
@@ -662,6 +797,8 @@ public class ColorPicker : Control
         {
             _textDebounce.Dispose();
             _hexInput.Dispose();
+            _hexFont?.Dispose();
+            _hexFont = null;
         }
 
         base.Dispose(disposing);

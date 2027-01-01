@@ -583,6 +583,30 @@
     <SolidColorBrush x:Key="BasaltoBrushNotificationCancelButton" Color="{StaticResource BasaltoColorNotificationCancelButton}" />
     <Color x:Key="BasaltoColorNotificationCancelText">#FF151C27</Color>
     <SolidColorBrush x:Key="BasaltoBrushNotificationCancelText" Color="{StaticResource BasaltoColorNotificationCancelText}" />
+    <Color x:Key="BasaltoColorNotificationInfoContainer">#FFF0F9FF</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationInfoContainer" Color="{StaticResource BasaltoColorNotificationInfoContainer}" />
+    <Color x:Key="BasaltoColorNotificationInfoOnContainer">#FF075985</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationInfoOnContainer" Color="{StaticResource BasaltoColorNotificationInfoOnContainer}" />
+    <Color x:Key="BasaltoColorNotificationInfoAccent">#FF0369A1</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationInfoAccent" Color="{StaticResource BasaltoColorNotificationInfoAccent}" />
+    <Color x:Key="BasaltoColorNotificationSuccessContainer">#FFECFDF3</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationSuccessContainer" Color="{StaticResource BasaltoColorNotificationSuccessContainer}" />
+    <Color x:Key="BasaltoColorNotificationSuccessOnContainer">#FF027A48</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationSuccessOnContainer" Color="{StaticResource BasaltoColorNotificationSuccessOnContainer}" />
+    <Color x:Key="BasaltoColorNotificationSuccessAccent">#FF027A48</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationSuccessAccent" Color="{StaticResource BasaltoColorNotificationSuccessAccent}" />
+    <Color x:Key="BasaltoColorNotificationWarningContainer">#FFFFFAEB</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationWarningContainer" Color="{StaticResource BasaltoColorNotificationWarningContainer}" />
+    <Color x:Key="BasaltoColorNotificationWarningOnContainer">#FF7A2E0E</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationWarningOnContainer" Color="{StaticResource BasaltoColorNotificationWarningOnContainer}" />
+    <Color x:Key="BasaltoColorNotificationWarningAccent">#FFF79009</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationWarningAccent" Color="{StaticResource BasaltoColorNotificationWarningAccent}" />
+    <Color x:Key="BasaltoColorNotificationErrorContainer">#FFFEF3F2</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationErrorContainer" Color="{StaticResource BasaltoColorNotificationErrorContainer}" />
+    <Color x:Key="BasaltoColorNotificationErrorOnContainer">#FF912018</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationErrorOnContainer" Color="{StaticResource BasaltoColorNotificationErrorOnContainer}" />
+    <Color x:Key="BasaltoColorNotificationErrorAccent">#FFD92D20</Color>
+    <SolidColorBrush x:Key="BasaltoBrushNotificationErrorAccent" Color="{StaticResource BasaltoColorNotificationErrorAccent}" />
     <Color x:Key="BasaltoColorChartSeries1">#FF2D5BFF</Color>
     <SolidColorBrush x:Key="BasaltoBrushChartSeries1" Color="{StaticResource BasaltoColorChartSeries1}" />
     <Color x:Key="BasaltoColorChartSeries2">#FF0E7490</Color>

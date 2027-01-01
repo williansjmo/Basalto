@@ -99,8 +99,9 @@ public class DonutChart : Control
         int titleHeight = 0;
         if (!string.IsNullOrEmpty(Title))
         {
-            SizeF titleSize = graphics.MeasureString(Title, new Font(Font, FontStyle.Bold));
-            TextRenderer.DrawText(graphics, Title, new Font(Font, FontStyle.Bold), new Rectangle(0, 0, Width, (int)titleSize.Height), BasaltoTheme.OnSurfacePrimary, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top);
+            using var titleFont = new Font(Font, FontStyle.Bold);
+            SizeF titleSize = graphics.MeasureString(Title, titleFont);
+            TextRenderer.DrawText(graphics, Title, titleFont, new Rectangle(0, 0, Width, (int)titleSize.Height), BasaltoTheme.OnSurfacePrimary, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top);
             titleHeight = (int)titleSize.Height + 8;
         }
 
@@ -121,13 +122,72 @@ public class DonutChart : Control
             return;
         }
 
-        // Calculate ring dimensions
-        int ringSize = Math.Min(Width - 20, Height - titleHeight - 20);
+        // Reserve the bottom strip for the legend so it never overlaps the ring.
+        const int legendRowHeight = 16;
+        const int legendVerticalPadding = 8;
+        int legendHeight = (sliceList.Count * legendRowHeight) + (legendVerticalPadding * 2);
+        int plotHeight = Math.Max(0, Height - titleHeight - legendHeight);
+
+        // Calculate ring dimensions inside the area above the legend
+        int ringSize = Math.Min(Width - 20, plotHeight);
         int centerX = Width / 2;
-        int centerY = titleHeight + (Height - titleHeight) / 2;
+        int centerY = titleHeight + (plotHeight / 2);
         int outerRadius = ringSize / 2;
         int innerRadius = (int)(outerRadius * innerRadiusRatio);
 
+        if (outerRadius >= 4)
+        {
+            Color[] sliceColors =
+            [
+                BasaltoTheme.AccentDefault,
+                Color.FromArgb(14, 116, 144),
+                Color.FromArgb(4, 120, 87),
+                Color.FromArgb(180, 83, 9),
+                Color.FromArgb(190, 18, 60),
+                Color.FromArgb(109, 40, 217),
+            ];
+
+            float startAngle = -90;
+            for (int i = 0; i < sliceList.Count; i++)
+            {
+                DonutSlice slice = sliceList[i];
+                float sweepAngle = (float)(slice.Value / total * 360);
+                Color color = sliceColors[i % sliceColors.Length];
+
+                // Draw slice
+                using var path = new GraphicsPath();
+                path.AddArc(
+                    centerX - outerRadius,
+                    centerY - outerRadius,
+                    outerRadius * 2,
+                    outerRadius * 2,
+                    startAngle + (float)gapDegrees / 2,
+                    sweepAngle - (float)gapDegrees);
+                if (innerRadius > 0)
+                {
+                    path.AddArc(
+                        centerX - innerRadius,
+                        centerY - innerRadius,
+                        innerRadius * 2,
+                        innerRadius * 2,
+                        startAngle + sweepAngle - (float)gapDegrees / 2,
+                        -(sweepAngle - (float)gapDegrees));
+                }
+                path.CloseFigure();
+
+                using var brush = new SolidBrush(color);
+                graphics.FillPath(brush, path);
+
+                startAngle += sweepAngle;
+            }
+        }
+
+        // Draw legend in the reserved bottom strip
+        DrawLegend(graphics, sliceList, legendHeight, legendRowHeight, legendVerticalPadding, titleHeight);
+    }
+
+    private void DrawLegend(Graphics graphics, List<DonutSlice> sliceList, int legendHeight, int rowHeight, int verticalPadding, int titleHeight)
+    {
         Color[] sliceColors =
         [
             BasaltoTheme.AccentDefault,
@@ -138,47 +198,7 @@ public class DonutChart : Control
             Color.FromArgb(109, 40, 217),
         ];
 
-        float startAngle = -90;
-        for (int i = 0; i < sliceList.Count; i++)
-        {
-            DonutSlice slice = sliceList[i];
-            float sweepAngle = (float)(slice.Value / total * 360);
-            Color color = sliceColors[i % sliceColors.Length];
-
-            // Draw slice
-            using var path = new GraphicsPath();
-            path.AddArc(
-                centerX - outerRadius,
-                centerY - outerRadius,
-                outerRadius * 2,
-                outerRadius * 2,
-                startAngle + (float)gapDegrees / 2,
-                sweepAngle - (float)gapDegrees);
-            if (innerRadius > 0)
-            {
-                path.AddArc(
-                    centerX - innerRadius,
-                    centerY - innerRadius,
-                    innerRadius * 2,
-                    innerRadius * 2,
-                    startAngle + sweepAngle - (float)gapDegrees / 2,
-                    -(sweepAngle - (float)gapDegrees));
-            }
-            path.CloseFigure();
-
-            using var brush = new SolidBrush(color);
-            graphics.FillPath(brush, path);
-
-            startAngle += sweepAngle;
-        }
-
-        // Draw legend
-        DrawLegend(graphics, sliceList, sliceColors, titleHeight);
-    }
-
-    private void DrawLegend(Graphics graphics, List<DonutSlice> sliceList, Color[] sliceColors, int titleHeight)
-    {
-        int legendY = Height - 20 - (sliceList.Count * 16);
+        int legendY = Height - legendHeight + verticalPadding;
         if (legendY < titleHeight)
         {
             return;
@@ -192,16 +212,16 @@ public class DonutChart : Control
 
             // Draw color swatch
             using var brush = new SolidBrush(color);
-            graphics.FillRectangle(brush, 10, legendY + (i * 16) + 2, 10, 10);
+            graphics.FillRectangle(brush, 10, legendY + (i * rowHeight) + 3, 10, 10);
 
             // Draw label
             TextRenderer.DrawText(
                 graphics,
                 $"{slice.Label} ({slice.Value})",
                 legendFont,
-                new Rectangle(26, legendY + (i * 16), Width - 36, 16),
+                new Rectangle(26, legendY + (i * rowHeight), Width - 36, rowHeight),
                 BasaltoTheme.OnSurfacePrimary,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
 }

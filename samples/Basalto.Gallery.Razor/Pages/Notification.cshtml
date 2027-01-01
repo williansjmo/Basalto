@@ -7,60 +7,107 @@
 
 <p class="gallery-meta"><a asp-page="/Index">Catálogo</a> / Control 27</p>
 <h1>Notification</h1>
-<p>Notificación toast con auto-cierre y acciones.</p>
+<p>Notificación toast con severidades, auto-cierre y acciones opcionales.</p>
 
-<section class="gallery-demo__section" aria-labelledby="notification-basic">
-    <h2 id="notification-basic">Notificación básica</h2>
-    <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-        <div class="bsl-notification__body" role="status">
-            <div class="bsl-notification__header">
-                <h2 class="bsl-notification__title" id="notification-basic-title">Operación completada</h2>
-                <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
+<section class="gallery-demo__section" aria-labelledby="notification-severities">
+    <h2 id="notification-severities">Severidades</h2>
+    <div class="gallery-demo__row">
+        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+            <div class="bsl-notification__body bsl-notification__body--informational" role="status" aria-live="polite">
+                <div class="bsl-notification__header">
+                    <span class="bsl-notification__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11L12 16M12 8L12.01 8" /></svg>
+                    </span>
+                    <div class="bsl-notification__heading">
+                        <h2 class="bsl-notification__title" id="notification-info-title">Información</h2>
+                        <div class="bsl-notification__content">Hay una actualización disponible.</div>
+                    </div>
+                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
+                </div>
             </div>
-            <div class="bsl-notification__content">
-                La operación se ha completado con éxito.
+        </div>
+
+        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+            <div class="bsl-notification__body bsl-notification__body--success" role="status" aria-live="polite">
+                <div class="bsl-notification__header">
+                    <span class="bsl-notification__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    </span>
+                    <div class="bsl-notification__heading">
+                        <h2 class="bsl-notification__title" id="notification-success-title">Operación completada</h2>
+                        <div class="bsl-notification__content">Los cambios se han guardado correctamente.</div>
+                    </div>
+                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
+                </div>
             </div>
-            <div class="bsl-notification__actions">
-                <button type="button" class="bsl-notification__button bsl-notification__button--cancel">Cerrar</button>
-                <button type="button" class="bsl-notification__button bsl-notification__button--action">Aceptar</button>
+        </div>
+
+        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+            <div class="bsl-notification__body bsl-notification__body--warning" role="status" aria-live="polite">
+                <div class="bsl-notification__header">
+                    <span class="bsl-notification__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>
+                    </span>
+                    <div class="bsl-notification__heading">
+                        <h2 class="bsl-notification__title" id="notification-warning-title">Sesión a punto de caducar</h2>
+                        <div class="bsl-notification__content">La sesión caducará en 5 minutos.</div>
+                    </div>
+                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+            <div class="bsl-notification__body bsl-notification__body--error" role="alert" aria-live="assertive">
+                <div class="bsl-notification__header">
+                    <span class="bsl-notification__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9l6 6M15 9l-6 6" /></svg>
+                    </span>
+                    <div class="bsl-notification__heading">
+                        <h2 class="bsl-notification__title" id="notification-error-title">Error</h2>
+                        <div class="bsl-notification__content">No se pudo completar la operación.</div>
+                    </div>
+                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="gallery-demo__section" aria-labelledby="notification-error">
-    <h2 id="notification-error">Notificación de error</h2>
+<section class="gallery-demo__section" aria-labelledby="notification-basic">
+    <h2 id="notification-basic">Notificación con acciones</h2>
     <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-        <div class="bsl-notification__body" role="status">
+        <div class="bsl-notification__body bsl-notification__body--success" role="status" aria-live="polite">
             <div class="bsl-notification__header">
-                <h2 class="bsl-notification__title" id="notification-error-title">Error</h2>
+                <span class="bsl-notification__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </span>
+                <div class="bsl-notification__heading">
+                    <h2 class="bsl-notification__title" id="notification-basic-title">Guardar cambios</h2>
+                    <div class="bsl-notification__content">¿Quieres guardar la configuración antes de salir?</div>
+                </div>
                 <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
             </div>
-            <div class="bsl-notification__content">
-                No se pudo completar la operación.
-            </div>
             <div class="bsl-notification__actions">
-                <button type="button" class="bsl-notification__button bsl-notification__button--cancel">Cerrar</button>
-                <button type="button" class="bsl-notification__button bsl-notification__button--action">Aceptar</button>
+                <button type="button" class="bsl-notification__button bsl-notification__button--cancel">Descartar</button>
+                <button type="button" class="bsl-notification__button bsl-notification__button--action">Guardar</button>
             </div>
         </div>
     </div>
 </section>
 
 <section class="gallery-demo__section" aria-labelledby="notification-closable">
-    <h2 id="notification-closable">Notificación cerrarable</h2>
+    <h2 id="notification-closable">Notificación no cerrable</h2>
     <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-        <div class="bsl-notification__body" role="status">
+        <div class="bsl-notification__body bsl-notification__body--warning" role="status" aria-live="polite">
             <div class="bsl-notification__header">
-                <h2 class="bsl-notification__title" id="notification-closable-title">Notificación</h2>
-                <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
-            </div>
-            <div class="bsl-notification__content">
-                Puede cerrar esta notificación haciendo clic en la X.
-            </div>
-            <div class="bsl-notification__actions">
-                <button type="button" class="bsl-notification__button bsl-notification__button--cancel">Cancelar</button>
-                <button type="button" class="bsl-notification__button bsl-notification__button--action">Aceptar</button>
+                <span class="bsl-notification__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>
+                </span>
+                <div class="bsl-notification__heading">
+                    <h2 class="bsl-notification__title" id="notification-closable-title">Aviso</h2>
+                    <div class="bsl-notification__content">Esta notificación no se puede cerrar.</div>
+                </div>
             </div>
         </div>
     </div>

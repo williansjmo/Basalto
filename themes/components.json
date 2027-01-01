@@ -460,9 +460,21 @@
     "buttonSize": 32,
     "buttonRadius": "{radius.md}",
     "padding": "{space.12}",
-    "maxWidth": "340px",
+    "maxWidth": "380px",
     "iconSize": 16,
-    "timeout": 5000
+    "timeout": 5000,
+    "infoContainer": "{color.info.container}",
+    "infoOnContainer": "{color.info.onContainer}",
+    "infoAccent": "{color.info.default}",
+    "successContainer": "{color.success.container}",
+    "successOnContainer": "{color.success.onContainer}",
+    "successAccent": "{color.success.default}",
+    "warningContainer": "{color.warning.container}",
+    "warningOnContainer": "{color.warning.onContainer}",
+    "warningAccent": "{color.warning.default}",
+    "errorContainer": "{color.danger.container}",
+    "errorOnContainer": "{color.danger.onContainer}",
+    "errorAccent": "{color.danger.default}"
   },
   "chart": {
     "series": {

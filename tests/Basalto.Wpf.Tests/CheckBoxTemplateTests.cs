@@ -14,6 +14,7 @@ namespace Basalto.Wpf.Tests;
 /// contenido del box (box - 4) y dibuja un polyline de 16 unidades sobre un viewBox
 /// de 24, asi que el trazo visible es 16 * (box - 4) / 24.
 /// </summary>
+[Collection("WpfApplication")]
 public sealed class CheckBoxTemplateTests
 {
     private static void RunSta(Action action)

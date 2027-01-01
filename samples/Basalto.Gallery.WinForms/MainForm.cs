@@ -931,16 +931,6 @@ public class MainForm : Form
     {
         var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
 
-        var notification = new Basalto.WinForms.Controls.Notification
-        {
-            Title = "Operación completada",
-            Message = "La operación se ha completado con éxito.",
-            ConfirmText = "Aceptar",
-            CancelText = "Cerrar",
-            Size = new Size(380, 150),
-            Timeout = 600000,
-        };
-
         var status = new Label
         {
             Text = "Resultado: ninguno",
@@ -948,18 +938,79 @@ public class MainForm : Form
             AutoSize = true,
         };
 
-        notification.OnConfirm = (_, value) => status.Text = $"Resultado: {value}";
-        notification.OnCancel = (_, value) => status.Text = $"Resultado: {value}";
+        NotificationService? service = null;
+        NotificationService GetService()
+        {
+            Form form = FindForm() ?? throw new InvalidOperationException("La galería debe estar dentro de un formulario.");
+            return service ??= new NotificationService(form);
+        }
 
-        var open = new Basalto.WinForms.Controls.Button { Text = "Mostrar notificación", Width = 190 };
-        open.Click += (_, _) =>
+        var showSuccess = new Basalto.WinForms.Controls.Button { Text = "Mostrar notificación", Width = 200 };
+        showSuccess.Click += (_, _) =>
         {
             status.Text = "Resultado: ninguno";
-            notification.IsOpen = true;
+            GetService().Notify(new NotificationMessage
+            {
+                Title = "Operación completada",
+                Message = "La operación se ha completado con éxito.",
+                Severity = InfoBarSeverity.Success,
+                Timeout = 5000,
+            });
         };
 
-        panel.Controls.AddRange([open, notification, status]);
-        notification.IsOpen = true;
+        var showError = new Basalto.WinForms.Controls.Button { Text = "Notificación de error", Width = 200 };
+        showError.Click += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
+            GetService().Notify(new NotificationMessage
+            {
+                Title = "Error",
+                Message = "No se pudo completar la operación. Inténtalo de nuevo.",
+                Severity = InfoBarSeverity.Error,
+                Timeout = 5000,
+            });
+        };
+
+        var showWarning = new Basalto.WinForms.Controls.Button { Text = "Notificación de aviso", Width = 200 };
+        showWarning.Click += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
+            GetService().Notify(new NotificationMessage
+            {
+                Title = "Atención",
+                Message = "Quedan pocos créditos disponibles en tu plan.",
+                Severity = InfoBarSeverity.Warning,
+                Timeout = 5000,
+            });
+        };
+
+        var showAction = new Basalto.WinForms.Controls.Button { Text = "Notificación con acciones", Width = 200 };
+        showAction.Click += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
+            GetService().Notify(new NotificationMessage
+            {
+                Title = "Cambios sin guardar",
+                Message = "¿Quieres guardar los cambios antes de salir?",
+                Severity = InfoBarSeverity.Informational,
+                Timeout = 0,
+                ConfirmText = "Guardar",
+                CancelText = "Descartar",
+                OnConfirm = (_, value) => status.Text = $"Resultado: {value}",
+                OnCancel = (_, value) => status.Text = $"Resultado: {value}",
+            });
+        };
+
+        var buttons = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = true,
+            MaximumSize = new Size(430, 0),
+        };
+        buttons.Controls.AddRange([showSuccess, showError, showWarning, showAction]);
+
+        panel.Controls.AddRange([buttons, status]);
         return panel;
     }
 

@@ -43,6 +43,7 @@ public sealed class MainPage : ContentPage
     private bool _compactLayoutApplied;
     private bool _syncingSelectors;
     private bool _syncingThemes;
+    private NotificationService? _notifications;
 
     public MainPage()
     {
@@ -1330,6 +1331,7 @@ public sealed class MainPage : ContentPage
         {
             Title = "Operación completada",
             Message = "La operación se ha completado con éxito.",
+            Severity = InfoBarSeverity.Success,
             ConfirmText = "Aceptar",
             CancelText = "Cerrar",
             Timeout = 600000,
@@ -1349,7 +1351,47 @@ public sealed class MainPage : ContentPage
             notification.IsOpen = true;
         };
 
-        return Column(14, notification, status, openButton);
+        var service = _notifications ??= new NotificationService(this);
+        var toastButton = new BButton { Text = "Mostrar toast flotante", MaximumWidthRequest = 240 };
+        toastButton.Clicked += (_, _) =>
+        {
+            service.Notify(new NotificationMessage
+            {
+                Title = "Cambios guardados",
+                Message = "La configuración se ha guardado correctamente.",
+                Severity = InfoBarSeverity.Success,
+                Timeout = 5000,
+            });
+        };
+        var actionToastButton = new BButton
+        {
+            Text = "Mostrar toast con acciones",
+            Variant = ButtonVariant.Outline,
+            MaximumWidthRequest = 280,
+        };
+        actionToastButton.Clicked += (_, _) =>
+        {
+            service.Notify(new NotificationMessage
+            {
+                Title = "Cambios sin guardar",
+                Message = "¿Quieres guardar los cambios antes de salir?",
+                Severity = InfoBarSeverity.Warning,
+                Timeout = 0,
+                ConfirmText = "Guardar",
+                CancelText = "Descartar",
+                OnConfirm = (_, value) => status.Text = $"Resultado: {(value ? "Guardado" : "Cancelado")}",
+                OnCancel = (_, value) => status.Text = $"Resultado: {(value ? "Guardado" : "Descartado")}",
+            });
+        };
+        var closeAllButton = new BButton
+        {
+            Text = "Cerrar todos",
+            Variant = ButtonVariant.Ghost,
+            MaximumWidthRequest = 200,
+        };
+        closeAllButton.Clicked += (_, _) => service.CloseAll();
+
+        return Column(14, notification, status, openButton, toastButton, actionToastButton, closeAllButton);
     }
 
     private View CreateTabsDemo()

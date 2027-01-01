@@ -135,4 +135,13 @@ public static class BasaltoTheme
 
     /// <summary>Gets the danger default color of the active theme.</summary>
     public static System.Drawing.Color DangerDefault => ToColor(Palette.DangerDefault);
+
+    /// <summary>Gets the success default color of the active theme.</summary>
+    public static System.Drawing.Color SuccessDefault => ToColor(Palette.SuccessDefault);
+
+    /// <summary>Gets the warning default color of the active theme.</summary>
+    public static System.Drawing.Color WarningDefault => ToColor(Palette.WarningDefault);
+
+    /// <summary>Gets the info default color of the active theme.</summary>
+    public static System.Drawing.Color InfoDefault => ToColor(Palette.InfoDefault);
 }

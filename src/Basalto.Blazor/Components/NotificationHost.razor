@@ -1,0 +1,17 @@
+<div class="@HostCssClass">
+    @foreach (NotificationMessage message in Service.Messages)
+    {
+        <Basalto.Blazor.Components.Notification @key="message.Id"
+            IsOpen="true"
+            Severity="@message.Severity"
+            Title="@message.Title"
+            Message="@message.Message"
+            ConfirmText="@message.ConfirmText"
+            CancelText="@message.CancelText"
+            Closable="@message.Closable"
+            Timeout="@message.Timeout"
+            OnConfirm="@message.OnConfirm"
+            OnCancel="@message.OnCancel"
+            IsOpenChanged="@(value => HandleClosedAsync(message, value))" />
+    }
+</div>
