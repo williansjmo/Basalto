@@ -1,52 +1,13 @@
 <div class="gallery-demo">
-    <section class="gallery-demo__section" aria-labelledby="notification-basic">
-        <h2 id="notification-basic">Notificación básica</h2>
-        <Basalto.Blazor.Components.Button @onclick="OpenBasic">Mostrar notificación</Basalto.Blazor.Components.Button>
-        <Basalto.Blazor.Components.Notification @bind-IsOpen="_basicOpen"
-                                                Severity="InfoBarSeverity.Success"
-                                                Title="Operación completada"
-                                                Message="La operación se ha completado con éxito."
-                                                ConfirmText="Aceptar"
-                                                CancelText=""
-                                                OnConfirm="OnConfirm" />
-        <p class="gallery-demo__status">Resultado: @_basicResult</p>
-    </section>
-
-    <section class="gallery-demo__section" aria-labelledby="notification-error">
-        <h2 id="notification-error">Notificación de error</h2>
-        <Basalto.Blazor.Components.Button @onclick="OpenError">Mostrar error</Basalto.Blazor.Components.Button>
-        <Basalto.Blazor.Components.Notification @bind-IsOpen="_errorOpen"
-                                                Severity="InfoBarSeverity.Error"
-                                                Title="Error"
-                                                Message="No se pudo completar la operación."
-                                                ConfirmText="Aceptar"
-                                                CancelText=""
-                                                OnConfirm="OnErrorConfirm" />
-        <p class="gallery-demo__status">Resultado: @_errorResult</p>
-    </section>
-
-    <section class="gallery-demo__section" aria-labelledby="notification-closable">
-        <h2 id="notification-closable">Notificación cerrarable</h2>
-        <Basalto.Blazor.Components.Button @onclick="OpenClosable">Mostrar notificación cerrarable</Basalto.Blazor.Components.Button>
-        <Basalto.Blazor.Components.Notification @bind-IsOpen="_closableOpen"
-                                                Severity="InfoBarSeverity.Warning"
-                                                Title="Notificación"
-                                                Message="Esta notificación se puede cerrar haciendo clic en la X."
-                                                ConfirmText=""
-                                                CancelText=""
-                                                Closable="true"
-                                                Timeout="0" />
-        <p class="gallery-demo__status">Estado: @(_closableOpen ? "visible" : "cerrada")</p>
-    </section>
-
-    <section class="gallery-demo__section" aria-labelledby="notification-toasts">
-        <h2 id="notification-toasts">Toasts flotantes (NotificationService)</h2>
+    <section class="gallery-demo__section" aria-labelledby="notification-demo">
+        <h2 id="notification-demo">Notificaciones</h2>
         <div class="gallery-demo__row">
-            <Basalto.Blazor.Components.Button @onclick="ShowToast">Mostrar toast</Basalto.Blazor.Components.Button>
-            <Basalto.Blazor.Components.Button Variant="ButtonVariant.Outline" @onclick="ShowConfirmToast">Mostrar toast con acciones</Basalto.Blazor.Components.Button>
-            <Basalto.Blazor.Components.Button Variant="ButtonVariant.Ghost" @onclick="CloseAllToasts">Cerrar todos</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button @onclick="ShowSuccess">Mostrar notificación</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button @onclick="ShowError">Notificación de error</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button @onclick="ShowWarning">Notificación de aviso</Basalto.Blazor.Components.Button>
+            <Basalto.Blazor.Components.Button @onclick="ShowActions">Notificación con acciones</Basalto.Blazor.Components.Button>
         </div>
-        <p class="gallery-demo__status">Resultado: @_toastResult</p>
+        <p class="gallery-demo__status" aria-live="polite">Resultado: @_result</p>
     </section>
 </div>
 
@@ -54,75 +15,52 @@
     [Inject]
     private NotificationService Notifications { get; set; } = default!;
 
-    private bool _basicOpen;
-    private bool _errorOpen;
-    private bool _closableOpen;
-    private string? _basicResult;
-    private string? _errorResult;
-    private string? _toastResult;
+    private string _result = "ninguno";
 
-    private void OpenBasic()
+    private void ShowSuccess()
     {
-        CloseInlineNotifications();
-        Notifications.CloseAll();
-        _basicOpen = true;
-    }
-
-    private void OpenError()
-    {
-        CloseInlineNotifications();
-        Notifications.CloseAll();
-        _errorOpen = true;
-    }
-
-    private void OpenClosable()
-    {
-        CloseInlineNotifications();
-        Notifications.CloseAll();
-        _closableOpen = true;
-    }
-
-    private void CloseInlineNotifications()
-    {
-        _basicOpen = false;
-        _errorOpen = false;
-        _closableOpen = false;
-    }
-
-    private Task OnConfirm(bool confirmed)
-    {
-        _basicResult = confirmed ? "Confirmado" : "Cancelado";
-        _basicOpen = false;
-        return Task.CompletedTask;
-    }
-
-    private Task OnErrorConfirm(bool confirmed)
-    {
-        _errorResult = confirmed ? "Confirmado" : "Cancelado";
-        _errorOpen = false;
-        return Task.CompletedTask;
-    }
-
-    private void ShowToast()
-    {
-        CloseInlineNotifications();
+        _result = "ninguno";
         Notifications.Notify(new NotificationMessage
         {
-            Title = "Cambios guardados",
-            Message = "La configuración se ha guardado correctamente.",
+            Title = "Operación completada",
+            Message = "La operación se ha completado con éxito.",
             Severity = InfoBarSeverity.Success,
             Timeout = 5000,
         });
     }
 
-    private void ShowConfirmToast()
+    private void ShowError()
     {
-        CloseInlineNotifications();
+        _result = "ninguno";
+        Notifications.Notify(new NotificationMessage
+        {
+            Title = "Error",
+            Message = "No se pudo completar la operación. Inténtalo de nuevo.",
+            Severity = InfoBarSeverity.Error,
+            Timeout = 5000,
+        });
+    }
+
+    private void ShowWarning()
+    {
+        _result = "ninguno";
+        Notifications.Notify(new NotificationMessage
+        {
+            Title = "Atención",
+            Message = "Quedan pocos créditos disponibles en tu plan.",
+            Severity = InfoBarSeverity.Warning,
+            Timeout = 5000,
+        });
+    }
+
+    private void ShowActions()
+    {
+        _result = "ninguno";
         Notifications.Notify(new NotificationMessage
         {
             Title = "Cambios sin guardar",
             Message = "¿Quieres guardar los cambios antes de salir?",
-            Severity = InfoBarSeverity.Warning,
+            Severity = InfoBarSeverity.Informational,
             Timeout = 0,
             ConfirmText = "Guardar",
             CancelText = "Descartar",
@@ -131,9 +69,7 @@
         });
     }
 
-    private void OnToastConfirm(bool value) => _toastResult = value ? "Guardado" : "Cancelado";
+    private void OnToastConfirm(bool confirmed) => _result = confirmed ? "Confirmado" : "Cancelado";
 
-    private void OnToastCancel(bool value) => _toastResult = value ? "Guardado" : "Descartado";
-
-    private void CloseAllToasts() => Notifications.CloseAll();
+    private void OnToastCancel(bool confirmed) => _result = confirmed ? "Confirmado" : "Cancelado";
 }

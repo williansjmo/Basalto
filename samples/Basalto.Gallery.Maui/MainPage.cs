@@ -1327,71 +1327,70 @@ public sealed class MainPage : ContentPage
 
     private View CreateNotificationDemo()
     {
-        var notification = new Basalto.Maui.Controls.Notification
-        {
-            Title = "Operación completada",
-            Message = "La operación se ha completado con éxito.",
-            Severity = InfoBarSeverity.Success,
-            ConfirmText = "Aceptar",
-            CancelText = "Cerrar",
-            Timeout = 600000,
-            IsOpen = false,
-        };
+        var service = _notifications ??= new NotificationService(this);
         var status = new Label
         {
             Text = "Resultado: ninguno",
             TextColor = Token("color.onSurface.secondary"),
         };
-        notification.OnConfirm += (_, value) => status.Text = $"Resultado: {value}";
-        notification.OnCancel += (_, value) => status.Text = $"Resultado: {value}";
-        var openButton = new BButton { Text = "Mostrar notificación", MaximumWidthRequest = 220 };
-        openButton.Clicked += (_, _) =>
+
+        var successButton = new BButton { Text = "Mostrar notificación", MaximumWidthRequest = 240 };
+        successButton.Clicked += (_, _) =>
         {
             status.Text = "Resultado: ninguno";
-            notification.IsOpen = true;
-        };
-
-        var service = _notifications ??= new NotificationService(this);
-        var toastButton = new BButton { Text = "Mostrar toast flotante", MaximumWidthRequest = 240 };
-        toastButton.Clicked += (_, _) =>
-        {
             service.Notify(new NotificationMessage
             {
-                Title = "Cambios guardados",
-                Message = "La configuración se ha guardado correctamente.",
+                Title = "Operación completada",
+                Message = "La operación se ha completado con éxito.",
                 Severity = InfoBarSeverity.Success,
                 Timeout = 5000,
             });
         };
-        var actionToastButton = new BButton
+
+        var errorButton = new BButton { Text = "Notificación de error", MaximumWidthRequest = 240 };
+        errorButton.Clicked += (_, _) =>
         {
-            Text = "Mostrar toast con acciones",
-            Variant = ButtonVariant.Outline,
-            MaximumWidthRequest = 280,
+            status.Text = "Resultado: ninguno";
+            service.Notify(new NotificationMessage
+            {
+                Title = "Error",
+                Message = "No se pudo completar la operación. Inténtalo de nuevo.",
+                Severity = InfoBarSeverity.Error,
+                Timeout = 5000,
+            });
         };
-        actionToastButton.Clicked += (_, _) =>
+
+        var warningButton = new BButton { Text = "Notificación de aviso", MaximumWidthRequest = 240 };
+        warningButton.Clicked += (_, _) =>
         {
+            status.Text = "Resultado: ninguno";
+            service.Notify(new NotificationMessage
+            {
+                Title = "Atención",
+                Message = "Quedan pocos créditos disponibles en tu plan.",
+                Severity = InfoBarSeverity.Warning,
+                Timeout = 5000,
+            });
+        };
+
+        var actionButton = new BButton { Text = "Notificación con acciones", MaximumWidthRequest = 240 };
+        actionButton.Clicked += (_, _) =>
+        {
+            status.Text = "Resultado: ninguno";
             service.Notify(new NotificationMessage
             {
                 Title = "Cambios sin guardar",
                 Message = "¿Quieres guardar los cambios antes de salir?",
-                Severity = InfoBarSeverity.Warning,
+                Severity = InfoBarSeverity.Informational,
                 Timeout = 0,
                 ConfirmText = "Guardar",
                 CancelText = "Descartar",
-                OnConfirm = (_, value) => status.Text = $"Resultado: {(value ? "Guardado" : "Cancelado")}",
-                OnCancel = (_, value) => status.Text = $"Resultado: {(value ? "Guardado" : "Descartado")}",
+                OnConfirm = (_, value) => status.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
+                OnCancel = (_, value) => status.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
             });
         };
-        var closeAllButton = new BButton
-        {
-            Text = "Cerrar todos",
-            Variant = ButtonVariant.Ghost,
-            MaximumWidthRequest = 200,
-        };
-        closeAllButton.Clicked += (_, _) => service.CloseAll();
 
-        return Column(14, notification, status, openButton, toastButton, actionToastButton, closeAllButton);
+        return Column(14, Wrap(12, successButton, errorButton, warningButton, actionButton), status);
     }
 
     private View CreateTabsDemo()

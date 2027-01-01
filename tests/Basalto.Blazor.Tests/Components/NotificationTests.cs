@@ -214,4 +214,20 @@ public sealed class NotificationTests
 
         Assert.Contains("bsl-notification-host--bottom-left", cut.Find(".bsl-notification-host").GetAttribute("class"));
     }
+
+    [Fact]
+    public void Service_ToastWidth_ClampsToMinimumAndUpdatesHost()
+    {
+        using var context = new BunitContext();
+        var service = new NotificationService { ToastWidth = 100 };
+        Assert.Equal(240, service.ToastWidth);
+
+        service.ToastWidth = 420;
+        context.Services.AddSingleton(service);
+
+        var cut = context.Render<Basalto.Blazor.Components.NotificationHost>();
+
+        var host = cut.Find(".bsl-notification-host");
+        Assert.Contains("--bsl-notification-max-width: 420px", host.GetAttribute("style"));
+    }
 }

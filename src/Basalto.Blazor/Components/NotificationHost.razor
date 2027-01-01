@@ -1,4 +1,4 @@
-<div class="@HostCssClass">
+<div class="@HostCssClass" style="--bsl-notification-max-width: @(Service.ToastWidth)px">
     @foreach (NotificationMessage message in Service.Messages)
     {
         <Basalto.Blazor.Components.Notification @key="message.Id"

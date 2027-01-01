@@ -72,6 +72,7 @@ public sealed class NotificationService
 {
     private readonly List<NotificationMessage> _messages = [];
     private NotificationPosition _position = NotificationPosition.TopRight;
+    private int _toastWidth = 380;
 
     /// <summary>Raised when notifications are added, removed or the stack position changes.</summary>
     public event Action? Changed;
@@ -91,6 +92,21 @@ public sealed class NotificationService
             if (_position != value)
             {
                 _position = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    /// <summary>Gets or sets the width of each toast in CSS pixels. Defaults to 380 with a minimum of 240.</summary>
+    public int ToastWidth
+    {
+        get => _toastWidth;
+        set
+        {
+            int normalized = Math.Max(240, value);
+            if (_toastWidth != normalized)
+            {
+                _toastWidth = normalized;
                 Changed?.Invoke();
             }
         }

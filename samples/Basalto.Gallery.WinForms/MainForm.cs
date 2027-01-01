@@ -996,8 +996,8 @@ public class MainForm : Form
                 Timeout = 0,
                 ConfirmText = "Guardar",
                 CancelText = "Descartar",
-                OnConfirm = (_, value) => status.Text = $"Resultado: {value}",
-                OnCancel = (_, value) => status.Text = $"Resultado: {value}",
+                OnConfirm = (_, value) => status.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
+                OnCancel = (_, value) => status.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
             });
         };
 

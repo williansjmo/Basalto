@@ -87,8 +87,8 @@ public partial class NotificationDemo : UserControl
             Timeout = 0,
             ConfirmText = "Guardar",
             CancelText = "Descartar",
-            OnConfirm = (_, value) => StatusText.Text = $"Resultado: {value}",
-            OnCancel = (_, value) => StatusText.Text = $"Resultado: {value}",
+            OnConfirm = (_, value) => StatusText.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
+            OnCancel = (_, value) => StatusText.Text = $"Resultado: {(value ? "Confirmado" : "Cancelado")}",
         });
     }
 }

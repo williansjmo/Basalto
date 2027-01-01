@@ -60,7 +60,7 @@ En `NotificationMessage`, `OnConfirm` y `OnCancel` son siempre propiedades `Even
 
 Todas las tecnologías ofrecen un servicio que muestra toasts apilados en una esquina, con ancho común, separación de 12 px y reordenación al cerrarse. El host se coloca arriba a la derecha por defecto (`NotificationPosition.TopRight`), con `ToastWidth` por defecto de 380 px (mínimo 240 px) y `Position` configurable entre `TopLeft`, `TopRight`, `BottomLeft` y `BottomRight`.
 
-- **Blazor:** `NotificationService` (registrado en DI, normalmente `Scoped`) expone `Messages`, `HasNotifications`, `Position`, evento `Changed`, `Notify(NotificationMessage)` y `CloseAll()`. El componente `<NotificationHost />` se coloca una vez en el layout y renderiza la pila de toasts.
+- **Blazor:** `NotificationService` (registrado en DI, normalmente `Scoped`) expone `Messages`, `HasNotifications`, `Position`, `ToastWidth`, evento `Changed`, `Notify(NotificationMessage)` y `CloseAll()`. El componente `<NotificationHost />` se coloca una vez en el layout y renderiza la pila de toasts aplicando `ToastWidth` como `--bsl-notification-max-width`.
 - **WPF:** `new NotificationService(window)` usa un `Adorner` sobre la ventana propietaria. Escucha `Loaded`, `SizeChanged` y `Closed` y se libera con `Dispose()`.
 - **WinForms:** `new NotificationService(form)` usa un formulario de toast superpuesto al propietario. Se libera con `Dispose()`.
 - **MAUI:** `new NotificationService(page)` envuelve el `Content` de la `ContentPage` en un `Grid` con el host superpuesto. Al liberarse restaura el contenido original.

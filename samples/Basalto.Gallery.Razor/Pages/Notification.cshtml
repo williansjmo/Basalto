@@ -10,107 +10,257 @@
 <p>Notificación toast con severidades, auto-cierre y acciones opcionales.</p>
 
 <div class="gallery-demo">
-<section class="gallery-demo__section" aria-labelledby="notification-severities">
-    <h2 id="notification-severities">Severidades</h2>
-    <div class="gallery-demo__row">
-        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-            <div class="bsl-notification__body bsl-notification__body--informational" role="status" aria-live="polite">
-                <div class="bsl-notification__header">
-                    <span class="bsl-notification__icon" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11L12 16M12 8L12.01 8" /></svg>
-                    </span>
-                    <div class="bsl-notification__heading">
-                        <h2 class="bsl-notification__title" id="notification-info-title">Información</h2>
-                        <div class="bsl-notification__content">Hay una actualización disponible.</div>
+    <section class="gallery-demo__section" aria-labelledby="notification-severities">
+        <h2 id="notification-severities">Severidades</h2>
+        <div class="gallery-demo__row">
+            <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+                <div class="bsl-notification__body bsl-notification__body--informational" role="status" aria-live="polite">
+                    <div class="bsl-notification__header">
+                        <span class="bsl-notification__icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11L12 16M12 8L12.01 8" /></svg>
+                        </span>
+                        <div class="bsl-notification__heading">
+                            <h2 class="bsl-notification__title" id="notification-info-title">Información</h2>
+                            <div class="bsl-notification__content">Hay una actualización disponible.</div>
+                        </div>
+                        <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                     </div>
-                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                 </div>
             </div>
-        </div>
 
-        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-            <div class="bsl-notification__body bsl-notification__body--success" role="status" aria-live="polite">
-                <div class="bsl-notification__header">
-                    <span class="bsl-notification__icon" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                    </span>
-                    <div class="bsl-notification__heading">
-                        <h2 class="bsl-notification__title" id="notification-success-title">Operación completada</h2>
-                        <div class="bsl-notification__content">Los cambios se han guardado correctamente.</div>
+            <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+                <div class="bsl-notification__body bsl-notification__body--success" role="status" aria-live="polite">
+                    <div class="bsl-notification__header">
+                        <span class="bsl-notification__icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                        </span>
+                        <div class="bsl-notification__heading">
+                            <h2 class="bsl-notification__title" id="notification-success-title">Operación completada</h2>
+                            <div class="bsl-notification__content">Los cambios se han guardado correctamente.</div>
+                        </div>
+                        <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                     </div>
-                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                 </div>
             </div>
-        </div>
 
-        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-            <div class="bsl-notification__body bsl-notification__body--warning" role="status" aria-live="polite">
-                <div class="bsl-notification__header">
-                    <span class="bsl-notification__icon" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>
-                    </span>
-                    <div class="bsl-notification__heading">
-                        <h2 class="bsl-notification__title" id="notification-warning-title">Sesión a punto de caducar</h2>
-                        <div class="bsl-notification__content">La sesión caducará en 5 minutos.</div>
+            <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+                <div class="bsl-notification__body bsl-notification__body--warning" role="status" aria-live="polite">
+                    <div class="bsl-notification__header">
+                        <span class="bsl-notification__icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>
+                        </span>
+                        <div class="bsl-notification__heading">
+                            <h2 class="bsl-notification__title" id="notification-warning-title">Sesión a punto de caducar</h2>
+                            <div class="bsl-notification__content">La sesión caducará en 5 minutos.</div>
+                        </div>
+                        <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                     </div>
-                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                 </div>
             </div>
-        </div>
 
-        <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-            <div class="bsl-notification__body bsl-notification__body--error" role="alert" aria-live="assertive">
-                <div class="bsl-notification__header">
-                    <span class="bsl-notification__icon" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9l6 6M15 9l-6 6" /></svg>
-                    </span>
-                    <div class="bsl-notification__heading">
-                        <h2 class="bsl-notification__title" id="notification-error-title">Error</h2>
-                        <div class="bsl-notification__content">No se pudo completar la operación.</div>
+            <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
+                <div class="bsl-notification__body bsl-notification__body--error" role="alert" aria-live="assertive">
+                    <div class="bsl-notification__header">
+                        <span class="bsl-notification__icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9l6 6M15 9l-6 6" /></svg>
+                        </span>
+                        <div class="bsl-notification__heading">
+                            <h2 class="bsl-notification__title" id="notification-error-title">Error</h2>
+                            <div class="bsl-notification__content">No se pudo completar la operación.</div>
+                        </div>
+                        <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                     </div>
-                    <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="gallery-demo__section" aria-labelledby="notification-basic">
-    <h2 id="notification-basic">Notificación con acciones</h2>
-    <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-        <div class="bsl-notification__body bsl-notification__body--success" role="status" aria-live="polite">
-            <div class="bsl-notification__header">
-                <span class="bsl-notification__icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </span>
-                <div class="bsl-notification__heading">
-                    <h2 class="bsl-notification__title" id="notification-basic-title">Guardar cambios</h2>
-                    <div class="bsl-notification__content">¿Quieres guardar la configuración antes de salir?</div>
-                </div>
-                <button type="button" class="bsl-notification__close" aria-label="Cerrar">&#x2715;</button>
-            </div>
-            <div class="bsl-notification__actions">
-                <button type="button" class="bsl-notification__button bsl-notification__button--cancel">Descartar</button>
-                <button type="button" class="bsl-notification__button bsl-notification__button--action">Guardar</button>
-            </div>
+    <section class="gallery-demo__section" aria-labelledby="notification-demo">
+        <h2 id="notification-demo">Notificaciones</h2>
+        <div class="gallery-demo__row">
+            <button type="button" class="bsl-button bsl-button--primary bsl-button--md" data-notification="success">Mostrar notificación</button>
+            <button type="button" class="bsl-button bsl-button--primary bsl-button--md" data-notification="error">Notificación de error</button>
+            <button type="button" class="bsl-button bsl-button--primary bsl-button--md" data-notification="warning">Notificación de aviso</button>
+            <button type="button" class="bsl-button bsl-button--primary bsl-button--md" data-notification="actions">Notificación con acciones</button>
         </div>
-    </div>
-</section>
-
-<section class="gallery-demo__section" aria-labelledby="notification-closable">
-    <h2 id="notification-closable">Notificación no cerrable</h2>
-    <div class="bsl-notification-wrapper bsl-notification-wrapper--preview bsl-notification-wrapper--open">
-        <div class="bsl-notification__body bsl-notification__body--warning" role="status" aria-live="polite">
-            <div class="bsl-notification__header">
-                <span class="bsl-notification__icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>
-                </span>
-                <div class="bsl-notification__heading">
-                    <h2 class="bsl-notification__title" id="notification-closable-title">Aviso</h2>
-                    <div class="bsl-notification__content">Esta notificación no se puede cerrar.</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+        <p class="gallery-demo__status" id="notification-status" aria-live="polite">Resultado: ninguno</p>
+    </section>
 </div>
+
+<div class="bsl-notification-host bsl-notification-host--top-right" id="notification-host"></div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var host = document.getElementById('notification-host');
+            var status = document.getElementById('notification-status');
+            var icons = {
+                informational: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11L12 16M12 8L12.01 8" /></svg>',
+                success: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>',
+                warning: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 15h-17zM12 10L12 14M12 16.5L12.01 16.5" /></svg>',
+                error: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9l6 6M15 9l-6 6" /></svg>'
+            };
+
+            function removeToast(toast) {
+                if (toast._timer) {
+                    clearTimeout(toast._timer);
+                    toast._timer = null;
+                }
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }
+
+            function startTimer(toast, timeout) {
+                if (toast._timer) {
+                    clearTimeout(toast._timer);
+                    toast._timer = null;
+                }
+                if (timeout > 0) {
+                    toast._timer = setTimeout(function () { removeToast(toast); }, timeout);
+                }
+            }
+
+            function createButton(label, modifier, handler) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'bsl-notification__button ' + modifier;
+                button.textContent = label;
+                button.addEventListener('click', handler);
+                return button;
+            }
+
+            function notify(options) {
+                var severity = options.severity || 'informational';
+                var closable = options.closable !== false;
+                var timeout = options.timeout === undefined ? 5000 : options.timeout;
+
+                var wrapper = document.createElement('div');
+                wrapper.className = 'bsl-notification-wrapper bsl-notification-wrapper--open';
+
+                var body = document.createElement('div');
+                body.className = 'bsl-notification__body bsl-notification__body--' + severity;
+                body.setAttribute('role', severity === 'error' ? 'alert' : 'status');
+                body.setAttribute('aria-live', severity === 'error' ? 'assertive' : 'polite');
+
+                var header = document.createElement('div');
+                header.className = 'bsl-notification__header';
+
+                var icon = document.createElement('span');
+                icon.className = 'bsl-notification__icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = icons[severity] || icons.informational;
+                header.appendChild(icon);
+
+                var heading = document.createElement('div');
+                heading.className = 'bsl-notification__heading';
+                if (options.title) {
+                    var title = document.createElement('h2');
+                    title.className = 'bsl-notification__title';
+                    title.textContent = options.title;
+                    heading.appendChild(title);
+                }
+                if (options.message) {
+                    var content = document.createElement('div');
+                    content.className = 'bsl-notification__content';
+                    content.textContent = options.message;
+                    heading.appendChild(content);
+                }
+                header.appendChild(heading);
+
+                if (closable) {
+                    var close = document.createElement('button');
+                    close.type = 'button';
+                    close.className = 'bsl-notification__close';
+                    close.setAttribute('aria-label', 'Cerrar');
+                    close.innerHTML = '&#x2715;';
+                    close.addEventListener('click', function () { removeToast(wrapper); });
+                    header.appendChild(close);
+                }
+
+                body.appendChild(header);
+
+                if (options.confirmText || options.cancelText) {
+                    var actions = document.createElement('div');
+                    actions.className = 'bsl-notification__actions';
+                    if (options.cancelText) {
+                        actions.appendChild(createButton(options.cancelText, 'bsl-notification__button--cancel', function () {
+                            if (options.onCancel) { options.onCancel(false); }
+                            removeToast(wrapper);
+                        }));
+                    }
+                    if (options.confirmText) {
+                        actions.appendChild(createButton(options.confirmText, 'bsl-notification__button--action', function () {
+                            if (options.onConfirm) { options.onConfirm(true); }
+                            removeToast(wrapper);
+                        }));
+                    }
+                    body.appendChild(actions);
+                }
+
+                wrapper.appendChild(body);
+                wrapper.addEventListener('mouseenter', function () {
+                    if (wrapper._timer) {
+                        clearTimeout(wrapper._timer);
+                        wrapper._timer = null;
+                    }
+                });
+                wrapper.addEventListener('mouseleave', function () { startTimer(wrapper, timeout); });
+
+                host.appendChild(wrapper);
+                startTimer(wrapper, timeout);
+            }
+
+            var actions = {
+                success: function () {
+                    status.textContent = 'Resultado: ninguno';
+                    notify({
+                        title: 'Operación completada',
+                        message: 'La operación se ha completado con éxito.',
+                        severity: 'success',
+                        timeout: 5000
+                    });
+                },
+                error: function () {
+                    status.textContent = 'Resultado: ninguno';
+                    notify({
+                        title: 'Error',
+                        message: 'No se pudo completar la operación. Inténtalo de nuevo.',
+                        severity: 'error',
+                        timeout: 5000
+                    });
+                },
+                warning: function () {
+                    status.textContent = 'Resultado: ninguno';
+                    notify({
+                        title: 'Atención',
+                        message: 'Quedan pocos créditos disponibles en tu plan.',
+                        severity: 'warning',
+                        timeout: 5000
+                    });
+                },
+                actions: function () {
+                    status.textContent = 'Resultado: ninguno';
+                    notify({
+                        title: 'Cambios sin guardar',
+                        message: '¿Quieres guardar los cambios antes de salir?',
+                        severity: 'informational',
+                        timeout: 0,
+                        confirmText: 'Guardar',
+                        cancelText: 'Descartar',
+                        onConfirm: function (value) { status.textContent = 'Resultado: ' + (value ? 'Confirmado' : 'Cancelado'); },
+                        onCancel: function (value) { status.textContent = 'Resultado: ' + (value ? 'Confirmado' : 'Cancelado'); }
+                    });
+                }
+            };
+
+            var triggers = document.querySelectorAll('[data-notification]');
+            for (var i = 0; i < triggers.length; i++) {
+                triggers[i].addEventListener('click', function (event) {
+                    var key = event.currentTarget.getAttribute('data-notification');
+                    if (actions[key]) { actions[key](); }
+                });
+            }
+        })();
+    </script>
+}
